@@ -459,11 +459,25 @@ Subtracting $2$ times the first row from the second and $3$ times the first row 
 \left(\begin{array}{cccc|c}1 & 2 & 0 & 1 & 1\\ 0 & 0 & 1 & -1 & 0\\ 0 & 0 & 0 & 0 & 0\end{array}\right),
 \]
 where the last step multiplies the second row by $-\frac12$ and subtracts it from the first. The rank of $A$ and of $(A \mid b)$ is $2$, the pivot columns are the first and the third, and the free
-variables are $x_2 = s$ and $x_4 = t$. The equations $x_1 + 2x_2 + x_4 = 1$ and $x_3 - x_4 = 0$ give the solutions
+variables are $x_2$ and $x_4$. The reduced matrix gives all solutions in four steps.
+\begin{enumerate}
+\item \emph{Read off the equations.} The two nonzero rows of the reduced matrix are the equations $x_1 + 2x_2 + x_4 = 1$ and $x_3 - x_4 = 0$; the zero row says $0 = 0$. Each equation contains exactly
+one pivot unknown ($x_1$, respectively $x_3$), and the other unknowns in it are free.
+\item \emph{Solve for the pivot unknowns.} Give the free variables arbitrary values, $x_2 = s$ and $x_4 = t$. The first equation gives $x_1 = 1 - 2x_2 - x_4 = 1 - 2s - t$, and the second gives
+$x_3 = x_4 = t$. Conversely these values satisfy both equations for every $s$ and $t$. So the solutions are exactly the vectors
 \[
-x = (1, 0, 0, 0) + s(-2, 1, 0, 0) + t(-1, 0, 1, 1), \qquad s, t \in k,
+x = (1 - 2s - t,\ s,\ t,\ t), \qquad s, t \in k.
 \]
-a plane in $k^4$, of dimension $4 - 2$. By Theorem~\ref{linear-algebra:theorem-gaussian-elimination}(3), the first and third columns of $A$ form a basis of its column space: indeed the second column is
+\item \emph{Separate the parameters.} Write each coordinate as a constant, plus a multiple of $s$, plus a multiple of $t$, and collect the three parts into vectors:
+\[
+(1 - 2s - t,\ s,\ t,\ t) = (1, 0, 0, 0) + s(-2, 1, 0, 0) + t(-1, 0, 1, 1).
+\]
+The constant vector $(1, 0, 0, 0)$ is the solution with $s = t = 0$, a \emph{particular solution}. The vectors $(-2, 1, 0, 0)$ and $(-1, 0, 1, 1)$ are the solutions of the homogeneous system $Ax = 0$
+(same reduced matrix, right-hand side $0$) for $(s, t) = (1, 0)$ and $(s, t) = (0, 1)$. Their second and fourth coordinates show that they are linearly independent, so they form a basis of $\ker A$.
+\item \emph{Check.} Substituting into the original system gives $(1 - 2s - t) + 2s + t = 1$, $2(1 - 2s - t) + 4s + 2t = 2$ and $3(1 - 2s - t) + 6s + t + 2t = 3$, for all $s$ and $t$.
+\end{enumerate}
+So the solution set is the plane through $(1, 0, 0, 0)$ spanned by $(-2, 1, 0, 0)$ and $(-1, 0, 1, 1)$: a particular solution plus the kernel, an affine subspace of $k^4$ of dimension
+$4 - \operatorname{rank}A = 2$. By Theorem~\ref{linear-algebra:theorem-gaussian-elimination}(3), the first and third columns of $A$ form a basis of its column space: indeed the second column is
 twice the first, and the fourth is the first minus the third, as the coefficients in the reduced form show. With right-hand side $(1, 2, 4)$ instead, the same operations produce the row
 $(0\ 0\ 0\ 0 \mid 1)$, and there is no solution: the third equation contradicts the sum of the first two.
 \end{example}
@@ -760,6 +774,98 @@ A = \begin{pmatrix}2 & 1 & 1\\ 0 & 2 & 1\\ 0 & 0 & 2\end{pmatrix}, \qquad N = A 
 and $N^3 = 0$. Here $\dim\ker N = 1$, $\dim\ker N^2 = 2$, $\dim\ker N^3 = 3$, so there is a single block $J_3(2)$. Take $v_3 = e_3 \notin \ker N^2$, $v_2 = Nv_3 = (1, 1, 0)$, $v_1 = Nv_2 = (1, 0, 0)$.
 Then $Av_1 = 2v_1$, $Av_2 = 2v_2 + v_1$, $Av_3 = 2v_3 + v_2$, so with $P = (v_1\ v_2\ v_3)$, $P^{-1}AP = J_3(2)$. By contrast $B = \operatorname{diag}(J_2(2), 2)$ has $\dim\ker(B - 2) = 2$,
 two blocks, and the same characteristic polynomial $(x - 2)^3$ as $A$; the dimensions of the kernels of the powers distinguish them.
+\end{example}
+
+\begin{example}\label{linear-algebra:example-jordan-block-powers}
+\emph{Powers and inverse of a Jordan block.} Write $J = J_e(\lambda) = \lambda I + N$ with $N = J_e(0)$. The matrix $N$ sends $e_1$ to $0$ and $e_j$ to $e_{j-1}$ for $j \geq 2$. So $N^m$ has
+ones on the $m$-th diagonal above the main one, $(N^m)_{i, i+m} = 1$, and zeros elsewhere, and $N^e = 0$. Since $\lambda I$ commutes with $N$, the binomial formula (valid for commuting elements of a ring)
+gives
+\[
+J^n = \sum_{m = 0}^{\min(n, e - 1)}\binom{n}{m}\lambda^{n-m}N^m, \qquad\text{that is,}\qquad (J^n)_{ij} = \binom{n}{j - i}\lambda^{n - (j - i)} \quad (j \geq i),
+\]
+with $(J^n)_{ij} = 0$ for $j < i$ and the convention $\binom{n}{m} = 0$ for $m > n$. For instance
+\[
+J_3(\lambda)^n = \begin{pmatrix}\lambda^n & n\lambda^{n-1} & \binom{n}{2}\lambda^{n-2}\\ 0 & \lambda^n & n\lambda^{n-1}\\ 0 & 0 & \lambda^n\end{pmatrix}.
+\]
+If $\lambda \neq 0$, the block is invertible with $J^{-1} = \sum_{m=0}^{e-1}(-1)^m\lambda^{-m-1}N^m$: multiplying by $\lambda I + N$, the sum telescopes to $I - (-1)^e\lambda^{-e}N^e = I$. For example
+$J_2(\lambda)^{-1} = \begin{pmatrix}\lambda^{-1} & -\lambda^{-2}\\ 0 & \lambda^{-1}\end{pmatrix}$. The eigenspace $\ker(J - \lambda) = \ker N$ is spanned by $e_1$, so it has dimension $1$. For $e \geq 2$
+the block is therefore not diagonalisable: a diagonalisable matrix whose only eigenvalue is $\lambda$ equals $\lambda I$.
+
+The formula shows how Jordan blocks control growth. Over $\CC$, if $|\lambda| < 1$ then $J^n \to 0$ entrywise, since $\binom{n}{m}|\lambda|^{n-m} \leq n^m|\lambda|^{n-m} \to 0$ for each fixed $m$. If
+$|\lambda| = 1$ and $e \geq 2$, the entry $n\lambda^{n-1}$ is unbounded, although every eigenvalue has modulus $1$. The same computation with the exponential series gives
+$e^{tJ} = e^{\lambda t}\sum_{m < e}\frac{t^m}{m!}N^m$; this is where the solutions $t^me^{\lambda t}$ of linear differential equations come from (Chapter~\ref{ordinary-differential-equations}).
+\end{example}
+
+\begin{example}\label{linear-algebra:example-jordan-two-eigenvalues}
+\emph{A Jordan basis with two eigenvalues.} Let
+\[
+A = \begin{pmatrix}1 & 1 & 0\\ 0 & 1 & 0\\ 0 & 1 & 3\end{pmatrix}.
+\]
+\begin{enumerate}
+\item \emph{Characteristic polynomial.} The only nonzero entry in the third column of $xI - A$ is $x - 3$. Expanding along that column gives
+$\chi_A = (x - 3)\det\begin{pmatrix}x - 1 & -1\\ 0 & x - 1\end{pmatrix} = (x - 1)^2(x - 3)$.
+\item \emph{The eigenvalue $1$.} Here
+\[
+A - I = \begin{pmatrix}0 & 1 & 0\\ 0 & 0 & 0\\ 0 & 1 & 2\end{pmatrix}, \qquad (A - I)^2 = \begin{pmatrix}0 & 0 & 0\\ 0 & 0 & 0\\ 0 & 2 & 4\end{pmatrix}.
+\]
+A vector $(a, b, c)$ lies in $\ker(A - I)$ if and only if $b = 0$ and $b + 2c = 0$, so $\ker(A - I) = ke_1$ has dimension $1$. The generalised eigenspace $\ker(A - I)^2 = \{b + 2c = 0\}$ has
+dimension $2$, so it carries a single block $J_2(1)$. Choose $v_2 = (0, 2, -1)$, which lies in $\ker(A - I)^2$ but not in $\ker(A - I)$, and put $v_1 = (A - I)v_2 = (2, 0, 0)$.
+\item \emph{The eigenvalue $3$.} The rows of $A - 3I$ are $(-2, 1, 0)$, $(0, -2, 0)$ and $(0, 1, 0)$, so its kernel is spanned by $v_3 = e_3$.
+\item \emph{Change of basis.} Now $Av_1 = v_1$, $Av_2 = (2, 2, -1) = v_1 + v_2$ and $Av_3 = 3v_3$. So with
+\[
+P = (v_1\ v_2\ v_3) = \begin{pmatrix}2 & 0 & 0\\ 0 & 2 & 0\\ 0 & -1 & 1\end{pmatrix}, \qquad P^{-1} = \begin{pmatrix}\frac12 & 0 & 0\\ 0 & \frac12 & 0\\ 0 & \frac12 & 1\end{pmatrix},
+\]
+we get $P^{-1}AP = J_2(1) \oplus J_1(3)$. The minimal polynomial is $(x - 1)^2(x - 3)$: it must kill each block, and the minimal polynomial of $J_e(\lambda)$ is $(x - \lambda)^e$
+(Lemma~\ref{linear-algebra:lemma-companion}). It has a repeated root, and $A$ is not diagonalisable.
+\item \emph{Powers.} By Example~\ref{linear-algebra:example-jordan-block-powers}, $A^n = P\bigl(J_2(1)^n \oplus J_1(3)^n\bigr)P^{-1}$, and multiplying out,
+\[
+A^n = \begin{pmatrix}2 & 2n & 0\\ 0 & 2 & 0\\ 0 & -1 & 3^n\end{pmatrix}P^{-1} = \begin{pmatrix}1 & n & 0\\ 0 & 1 & 0\\ 0 & \frac{3^n - 1}{2} & 3^n\end{pmatrix},
+\]
+which gives $A$ back for $n = 1$ and $I$ for $n = 0$.
+\end{enumerate}
+\end{example}
+
+\begin{example}\label{linear-algebra:example-nilpotent-four}
+\emph{Nilpotent $4 \times 4$ matrices.} By Example~\ref{linear-algebra:example-jordan}, the similarity classes of nilpotent $4 \times 4$ matrices correspond to the partitions of $4$. For
+$N = J_{e_1}(0) \oplus \cdots \oplus J_{e_r}(0)$, each block contributes one dimension to the kernel, so the number of blocks is $r = \dim\ker N$, and the minimal polynomial is $x^{\max_ie_i}$. Moreover
+$\operatorname{rank}N^m = \sum_i\max(e_i - m, 0)$, since $J_e(0)^m$ has rank $e - m$ for $m \leq e$. The five classes are:
+\[
+\begin{array}{c|c|c|c}
+\text{blocks} & m_N & \dim\ker N & (\operatorname{rank}N, \operatorname{rank}N^2, \operatorname{rank}N^3)\\ \hline
+4 & x^4 & 1 & (3, 2, 1)\\
+3 + 1 & x^3 & 2 & (2, 1, 0)\\
+2 + 2 & x^2 & 2 & (2, 0, 0)\\
+2 + 1 + 1 & x^2 & 3 & (1, 0, 0)\\
+1 + 1 + 1 + 1 & x & 4 & (0, 0, 0)
+\end{array}
+\]
+The classes $2 + 2$ and $2 + 1 + 1$ have the same characteristic polynomial $x^4$ and the same minimal polynomial $x^2$. So \emph{the characteristic and minimal polynomials do not determine the
+Jordan form} in dimension $4$; in dimension at most $3$ they do, as one checks on the partitions of $1$, $2$ and $3$. Adding $\dim\ker N$ separates the two classes. The minimal polynomial (the size of
+the largest block) and $\dim\ker N$ (the number of blocks) together determine the partition for every $n \leq 6$, as a look at the eleven partitions of $6$ confirms. They fail first for $n = 7$: the
+partitions $3 + 3 + 1$ and $3 + 2 + 2$ both have three blocks, the largest of size $3$, but $\operatorname{rank}N^2$ is $2$ for the first and $1$ for the second. The complete invariant is the sequence
+of ranks of the powers (Exercise~\ref{linear-algebra:exercise-jordan-count}). For a general matrix with split characteristic polynomial, the same applies to $A - \lambda I$ on each generalised
+eigenspace.
+\end{example}
+
+\begin{example}\label{linear-algebra:example-jordan-applications}
+\emph{Three uses of the Jordan form.}
+\begin{enumerate}
+\item \emph{Square roots.} $N = J_2(0)$ has no square root. If $B^2 = N$, then $B^4 = N^2 = 0$, so $B$ is nilpotent and $\chi_B = x^2$ (Example~\ref{linear-algebra:example-jordan}); then $B^2 = 0$ by the
+Cayley--Hamilton theorem (Theorem~\ref{linear-algebra:theorem-cayley-hamilton}), a contradiction. On the other hand, if $2$ is invertible in $k$, then $J_2(1) = I + N$ has the square root
+$I + \frac12N$, since $(I + \frac12N)^2 = I + N + \frac14N^2 = I + N$. More generally, over $\CC$ every invertible matrix has a square root. On a block $J_e(\lambda) = \lambda(I + \lambda^{-1}N)$ with
+$\lambda \neq 0$, take $\mu\sum_m\binom{1/2}{m}(\lambda^{-1}N)^m$, where $\mu^2 = \lambda$; the sum is finite as $N^e = 0$, and its square is $\lambda(I + \lambda^{-1}N)$ by the identity
+$\bigl(\sum_m\binom{1/2}{m}u^m\bigr)^2 = 1 + u$ of formal power series.
+\item \emph{A matrix is similar to its transpose.} Let $W$ be the $e \times e$ matrix with ones on the antidiagonal ($W_{i, e+1-i} = 1$) and zeros elsewhere. Then $W^2 = I$, and
+$(WJ_e(\lambda)W)_{ij} = J_e(\lambda)_{e+1-i, e+1-j}$, which is $\lambda$ for $i = j$, $1$ for $i = j + 1$ and $0$ otherwise. So $WJ_e(\lambda)W = J_e(\lambda)^T$. If $A = PJP^{-1}$ with $J$ a
+direct sum of Jordan blocks, then $A^T = (P^T)^{-1}J^TP^T$ is similar to $J^T$, hence to $J$, hence to $A$. The statement holds over every field, without splitting: since $p(A^T) = p(A)^T$ for every
+polynomial $p$, the transpose $C(g)^T$ of a companion matrix has minimal polynomial $g$, equal to its characteristic polynomial, so by
+Theorem~\ref{linear-algebra:theorem-rational-canonical-form} its only invariant factor is $g$ and it is similar to $C(g)$; now transpose the rational canonical form block by block.
+\item \emph{Linear recurrences.} Let $a_{n+2} = 4a_{n+1} - 4a_n$. The vectors $v_n = (a_n, a_{n+1})^T$ satisfy $v_{n+1} = Mv_n$ with $M = \begin{pmatrix}0 & 1\\ -4 & 4\end{pmatrix}$, and
+$\chi_M = x^2 - 4x + 4 = (x - 2)^2$. As $M \neq 2I$, its Jordan form is $J_2(2)$, say $M = PJ_2(2)P^{-1}$. Since $J_2(2)^n = \begin{pmatrix}2^n & n2^{n-1}\\ 0 & 2^n\end{pmatrix}$, every entry of
+$M^n = PJ_2(2)^nP^{-1}$, and hence $a_n$, the first entry of $M^nv_0$, has the form $(c + dn)2^n$ for constants $c$, $d$. For $a_0 = 1$ and $a_1 = 4$ this gives $c = 1$ and $2(1 + d) = 4$, so
+$a_n = (n + 1)2^n$; indeed $a_2 = 16 - 4 = 12 = 3 \cdot 2^2$. In general a root $\lambda$ of multiplicity $e$ of the characteristic polynomial of a recurrence contributes the terms
+$n^j\lambda^n$, $j < e$.
+\end{enumerate}
 \end{example}
 
 \begin{counterexample}\label{linear-algebra:counterexample-jordan-real}
@@ -1350,7 +1456,10 @@ system for the coefficients. Why is there exactly one?
 \begin{solution}
 With $a_0, a_1, a_2, a_3 = -1, 0, 1, 2$:
 \[
-L_0 = -\tfrac16x(x - 1)(x - 2), \quad L_1 = \tfrac12(x + 1)(x - 1)(x - 2), \quad L_2 = -\tfrac12(x + 1)x(x - 2), \quad L_3 = \tfrac16(x + 1)x(x - 1),
+\begin{aligned}
+L_0 &= -\tfrac16x(x - 1)(x - 2), & L_1 &= \tfrac12(x + 1)(x - 1)(x - 2),\\
+L_2 &= -\tfrac12(x + 1)x(x - 2), & L_3 &= \tfrac16(x + 1)x(x - 1),
+\end{aligned}
 \]
 and $p = 2L_0 + L_1 + 2L_2 + 11L_3$. Expanding, the coefficients of $x^3$ are $-\frac13 + \frac12 - 1 + \frac{11}6 = 1$, of $x^2$ are $1 - 1 + 1 + 0 = 1$, of $x$ are $-\frac23 - \frac12 + 2 - \frac{11}6 = -1$, and the constant
 term is $L_1(0) = 1$; so $p = x^3 + x^2 - x + 1$. Directly, $p = c_0 + c_1x + c_2x^2 + c_3x^3$ must satisfy $c_0 = 1$, $c_0 + c_1 + c_2 + c_3 = 2$, $c_0 - c_1 + c_2 - c_3 = 2$ and
@@ -1436,4 +1545,27 @@ $f(v)$ that lie in $U^{\prime}$, that is, of the elements of $U^{\prime}$ that a
 $f(v_1 + v_2) = f(v_1) + f(v_2) \in U_1^{\prime} + U_2^{\prime}$ if $f(v_i) \in U_i^{\prime}$, which is the inclusion. The statement for intersections holds for preimages under any map of sets. The dimension formula is
 rank--nullity (Theorem~\ref{linear-algebra:theorem-rank-nullity}) for the restriction $f|_U \colon U \to W$, whose kernel is $U \cap \ker f$ and whose image is $f(U)$. For a strict inclusion, take
 $f \colon \RR \to \RR^2$, $f(t) = (t, t)$, and the two coordinate axes $U_1^{\prime}$, $U_2^{\prime}$: their preimages are $0$, but $U_1^{\prime} + U_2^{\prime} = \RR^2$ has preimage $\RR$.
+\end{solution}
+
+\begin{exercise}\label{linear-algebra:exercise-jordan-two-by-two}
+Find the Jordan form and a Jordan basis of $A = \begin{pmatrix}3 & 1\\ -1 & 1\end{pmatrix}$, and compute $A^n$.
+\end{exercise}
+
+\begin{solution}
+$\chi_A = (x - 3)(x - 1) + 1 = x^2 - 4x + 4 = (x - 2)^2$. The matrix $N = A - 2I = \begin{pmatrix}1 & 1\\ -1 & -1\end{pmatrix}$ is nonzero and $N^2 = 0$, so the Jordan form is $J_2(2)$. Take
+$v_2 = e_1 \notin \ker N$ and $v_1 = Nv_2 = (1, -1)$: then $Av_1 = 2v_1$ and $Av_2 = (3, -1) = 2v_2 + v_1$, so $P = \begin{pmatrix}1 & 1\\ -1 & 0\end{pmatrix}$, with
+$P^{-1} = \begin{pmatrix}0 & -1\\ 1 & 1\end{pmatrix}$, gives $P^{-1}AP = J_2(2)$. Since $2I$ and $N$ commute and $N^2 = 0$, the binomial formula gives $A^n = 2^nI + n2^{n-1}N$, that is,
+$A^n = 2^{n-1}\begin{pmatrix}2 + n & n\\ -n & 2 - n\end{pmatrix}$; for $n = 1$ this is $A$.
+\end{solution}
+
+\begin{exercise}\label{linear-algebra:exercise-jordan-classes}
+List the Jordan forms of the complex $4 \times 4$ matrices with characteristic polynomial $(x - 1)^2(x - 2)^2$. For each, give the minimal polynomial and the dimensions of the two eigenspaces. Which are
+diagonalisable?
+\end{exercise}
+
+\begin{solution}
+The blocks for the eigenvalue $1$ have sizes adding up to $2$, so they are $J_2(1)$ or $J_1(1) \oplus J_1(1)$, and likewise for $2$. This gives four classes, pairwise non-similar by the uniqueness in
+Theorem~\ref{linear-algebra:theorem-jordan}: $J_2(1) \oplus J_2(2)$, with minimal polynomial $(x - 1)^2(x - 2)^2$ and eigenspaces of dimensions $1, 1$; $J_2(1) \oplus J_1(2) \oplus J_1(2)$, with
+$(x - 1)^2(x - 2)$ and $1, 2$; $J_1(1) \oplus J_1(1) \oplus J_2(2)$, with $(x - 1)(x - 2)^2$ and $2, 1$; and $\operatorname{diag}(1, 1, 2, 2)$, with $(x - 1)(x - 2)$ and $2, 2$. Only the last is
+diagonalisable. Here the minimal polynomial alone determines the class, because each eigenvalue has multiplicity $2$.
 \end{solution}
