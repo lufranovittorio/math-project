@@ -275,6 +275,11 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 - `calabi-yau` (complete, 249, thin): Calabi conjecture (Yau's proof sketch), mirror symmetry
   (survey); consider merging into `kahler`. *SYZ* (user, 2026-11-08): special Lagrangian
   fibrations and the Strominger–Yau–Zaslow conjecture go into the new chapter `mirror-symmetry`.
+- `special-holonomy` (draft 2026-12-02, user asked about hyperkähler/HKT): to deepen: Obata connection
+  formula and existence, Bismut connection existence with torsion Jdω, Grantcharov–Poon theorem with
+  proof, twistor space construction, hyperkähler quotient with proof and examples (Eguchi–Hanson,
+  ALE spaces via Kronheimer), Beauville's examples, quaternionic Kähler (Einstein property, Wolf
+  spaces), G2 and Spin(7) linear algebra (φ₀, octonions) proved.
 
 ### XIII. Algebraic and Arithmetic Geometry
 - `varieties`, `schemes` (complete): rebuild to Stacks depth: morphisms (finite, proper, flat,
@@ -637,6 +642,14 @@ spectral-sequences 300 (then everything below about 800 lines).
   parts).
 
 ## Done
+
+- [x] 2026-12-02: **New chapter `special-holonomy`** (draft, after `calabi-yau`; not in the plan,
+  added on the user's question about hyperkähler and HKT): Kähler ⇔ ∇J = 0 proved, Ricci formula
+  for Kähler metrics, quaternionic linear algebra and Sp(n) ⊆ SU(2n), Sp(1) = SU(2), hyperkähler
+  manifolds (Hitchin's lemma, Ricci-flatness, holomorphic symplectic form, twistor sphere, K3,
+  Gibbons–Hawking ansatz, multi-centre, Eguchi–Hanson, hyperkähler quotients), hypercomplex and HKT
+  (Obata uniqueness, skew-torsion lemma, Bismut uniqueness, HKT on Lie groups with bi-invariant
+  metric, Hopf surface S¹×S³), survey of quaternionic Kähler, G2, Spin(7); reading path added.
 
 - [x] 2026-11-07: **Drafts** of `additive-number-theory` (circle-method identity, Schnirelmann,
   Legendre sieve, Cauchy–Davenport, Ruzsa) and `diophantine-equations` (Frobenius/Sylvester,
