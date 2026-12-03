@@ -211,7 +211,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 - `local-fields` (draft 2026-11-08): to deepen: Hensel's lemma in factorisation form with proof (removes
   the sketch in the extension theorem), ramification groups and the different, proofs of local
   class field theory (Galois cohomology, Lubin–Tate), Kronecker–Weber proof, Chebotarev, Tate's thesis;
-  Iwasawa theory and p-adic Hodge theory (surveys).
+  Iwasawa theory (survey); p-adic Hodge theory now has its own chapter (Part XIV).
 - Arithmetic of curves stays in Part *Algebraic and Arithmetic Geometry* (modular forms, elliptic curves).
 
 ### IX. Differential Equations and Dynamical Systems
@@ -301,6 +301,13 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 
 ### XIV. Hodge Theory
 - All complete but thin (363–1016): computed examples, counterexamples, exercises (Phase 2).
+- `p-adic-hodge-theory` (draft 2026-12-03): to deepen: proofs of Tate's theorems (normalised
+  traces, Ax's proof of Ax–Sen–Tate), Sen theory (Sen operator, proof of Sen's theorem), Witt
+  vectors (perhaps in `commutative-algebra`) and the full construction of A_inf, B_dR, A_cris,
+  B_cris, B_st; subquotients of admissible representations; Lubin–Tate characters and Hodge–Tate
+  characters; p-divisible groups and Tate's theorem with proof; Kummer theory and the extensions
+  of Q_p by Q_p(1); Bloch–Kato H^1_e, H^1_f, H^1_g; (phi, Gamma)-modules; Fontaine–Laffaille;
+  p-adic monodromy theorem; integral theory (Breuil–Kisin modules); the Tate curve worked out.
 
 ### XV. Mathematical Physics (new part)
 - Supersymmetry and supermathematics (user, 2026-11-07): super linear algebra is in
@@ -643,6 +650,16 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-03: new chapter `p-adic-hodge-theory` (draft, end of Part XIV): C_p algebraically
+  closed (proved), Q-bar_p not complete, cyclotomic character and twists, continuous H^1 and
+  extensions, Tate and Ax–Sen–Tate (quoted), uniqueness of the Hodge–Tate decomposition, the
+  log-chi extension is not Hodge–Tate; Fontaine's regular rings and admissibility (proved),
+  Galois descent, finite-image representations; B_HT regular; B_dR (quoted construction with
+  sketch), de Rham => Hodge–Tate; de Rham comparison and Hodge numbers determined by the Galois
+  representation (Batyrev, Ito); B_cris, B_st, filtered (phi, N)-modules, weak admissibility,
+  Colmez–Fontaine, hierarchy cris => st => dR => HT; good reduction criteria; tilt; exercises.
+  `riemannian-geometry`: Riemannian Gauss–Bonnet–Chern with boundary (shape operator,
+  constant-curvature formula with sigma_p of the principal curvatures, flat case).
 - [x] 2026-12-03: user questions, batch. `characteristic-classes`: Gauss–Bonnet–Chern for
   manifolds with boundary proved with Chern's transgression form (boundary term from the
   second fundamental form, explicit coefficients), surface case, Hopf's theorem on the Gauss
