@@ -643,6 +643,23 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-03: user questions, batch. `characteristic-classes`: Gauss–Bonnet–Chern for
+  manifolds with boundary proved with Chern's transgression form (boundary term from the
+  second fundamental form, explicit coefficients), surface case, Hopf's theorem on the Gauss
+  map of a domain in R^{2m}; odd-dimensional balls and spheres, Gamma formula, table, the
+  largest unit ball (n = 5). `riemannian-geometry`: totally geodesic boundary, check on
+  spherical caps. `differential-forms`: Haar measure of a compact Lie group from a
+  left-invariant volume form, with modular character det Ad^{-1} (O(2), ax+b examples);
+  `lie-groups`: the old sketch replaced by a four-step remark. `general-topology`:
+  sigma-compact spaces (definition, examples, proposition, R^N not sigma-compact), table of
+  hereditary/productive properties with justifications, G_delta proposition (zero sets,
+  points in first countable spaces, {0,1}^T, F_sigma-delta convergence sets) and a remark,
+  Lusin separation theorem and Suslin's theorem proved, Borel functions with analytic graph.
+  `measure-theory`: converse of Lusin's theorem; `radon-measures`: Lusin for Radon measures.
+  `groups`: subgroup of smallest prime index is normal (+ kernel of the coset action), S_3
+  counterexample, A_4 has no subgroup of order 6, exercise with full solution: all Sylow
+  normal ⇔ direct product of Sylows ⇔ nilpotent, abelian iff Sylows abelian, minimal
+  counterexample order 24.
 - [x] 2026-12-02: **New chapter `special-holonomy`** (draft, after `calabi-yau`; not in the plan,
   added on the user's question about hyperkähler and HKT): Kähler ⇔ ∇J = 0 proved, Ricci formula
   for Kähler metrics, quaternionic linear algebra and Sp(n) ⊆ SU(2n), Sp(1) = SU(2), hyperkähler
