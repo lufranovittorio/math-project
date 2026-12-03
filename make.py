@@ -1228,6 +1228,8 @@ def write_search_index(project, entries, label_tag):
     shutil.copy2(ROOT / "web" / "search.js", HTML_DIR / "js" / "search.js")
     (HTML_DIR / "search.html").write_text(SEARCH_PAGE.replace("@MATHJAX_URL@", MATHJAX_URL), encoding="utf-8")
     shutil.copy2(ROOT / "web" / "print.js", HTML_DIR / "js" / "print.js")
+    # print-fit.js is a theme script (loaded on every page); print.html loads it too.
+    shutil.copy2(ROOT / "web" / "Themes" / "math" / "js" / "print-fit.js", HTML_DIR / "js" / "print-fit.js")
     (HTML_DIR / "print.html").write_text(PRINT_PAGE.replace("@MATHJAX_URL@", MATHJAX_URL), encoding="utf-8")
     return len(items)
 
@@ -1341,6 +1343,7 @@ MathJax.Hub.Config({
 <article class="main-text" id="print-body"></article>
 </main>
 <noscript><p>This page needs JavaScript. The PDF of the whole book is <a href="book.pdf">here</a>.</p></noscript>
+<script src="js/print-fit.js"></script>
 <script src="js/print.js"></script>
 </body>
 </html>

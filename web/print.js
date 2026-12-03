@@ -62,11 +62,16 @@
     MathJax.Hub.Queue(["Typeset", MathJax.Hub, body], function () {
       status.textContent = "Ready. Use “Print or save as PDF” and choose “Save as PDF” as the printer.";
       button.hidden = false;
+      // Scale down the formulas wider than the printed column (js/print-fit.js).
+      if (window.mathPrintFit) window.mathPrintFit.fit();
       window.print();
     });
   }).catch(function (error) {
     fail("The chapter could not be loaded (" + error.message + ").");
   });
 
-  button.addEventListener("click", function () { window.print(); });
+  button.addEventListener("click", function () {
+    if (window.mathPrintFit) window.mathPrintFit.fit();
+    window.print();
+  });
 })();
