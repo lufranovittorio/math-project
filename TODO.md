@@ -639,6 +639,13 @@ spectral-sequences 300 (then everything below about 800 lines).
   constructions, the field of constructible numbers, Wantzel: doubling the
   cube and trisecting the angle are impossible, Gauss–Wantzel for regular
   polygons, the $17$-gon), expanding `fields:exercise-constructible`.
+- [ ] Website: a suggestion box for readers of the site (idea of the user, 2026-12-03; to discuss
+  with the user before building, as it changes the publication setup). A visitor writes what
+  they would like added; Claude then reviews each suggestion and decides whether and how to act
+  on it, by the project's rules (no repetition, logical order, depth, chapter organisation).
+  The site is static (GitHub Pages), so the box needs a backend: e.g. a prefilled GitHub issue
+  form (needs a GitHub account), or an external form service; spam filtering and moderation to
+  decide.
 - [ ] Thin chapters to expand: `sheaves`, `complex-analysis`,
   `commutative-algebra`, second half of `singular-homology`.
 - [ ] Lean links (`web/mathlib.txt`): verified names exist for

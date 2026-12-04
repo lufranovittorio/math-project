@@ -172,7 +172,7 @@ $p - 1 \mid M$, so $a^M \equiv 1 \pmod p$ by Fermat's theorem.
 
 The gcd is a proper factor unless $a^M \equiv 1$ modulo every prime factor of $n$; computing $a^M$ costs $O(B\log B)$ multiplications. The method fails when every prime factor $p$ has $p - 1$ with a large prime
 factor; Lenstra's \emph{elliptic curve method} replaces the group $U_p$, of fixed order $p - 1$, by the group of points of a random elliptic curve modulo $p$, whose order varies in $[p + 1 - 2\sqrt p, p + 1 + 2\sqrt p]$
-(Chapter~\ref{elliptic-curves-arithmetic}).
+(Remark~\ref{cryptography:remark-ecm}).
 
 \begin{lemma}[Birthday bound]\label{cryptography:lemma-birthday}
 If $k$ elements are drawn independently and uniformly from a set with $N$ elements, the probability that they are pairwise distinct is at most $e^{-k(k-1)/2N}$.
@@ -255,6 +255,203 @@ discrete logarithms in polynomial time on a quantum computer, by finding periods
 such as those based on the \emph{learning with errors} problem, whose hardness is related to worst-case problems on lattices \cite{regev-2009}.
 \end{remark}
 
+\section{Elliptic curve cryptography}\label{cryptography:section-elliptic}
+
+Diffie--Hellman and ElGamal work in any cyclic group in which discrete logarithms are hard. For $\mathbb{F}_p^\times$ index calculus forces very large $p$. Koblitz and Miller proposed independently
+\cite{koblitz-1987}, \cite{miller-1986} to use instead the group of points of an elliptic curve over a finite field, for which the best known attacks are, apart from special families of curves, the generic ones
+of order $\sqrt N$. The curves appear here only as explicit equations with an explicit group law; their geometry is the subject of Chapter~\ref{elliptic-curves-arithmetic}.
+
+\begin{definition}\label{cryptography:definition-elliptic-curve}
+Let $K$ be a field of characteristic different from $2$ and $3$ (for instance $K = \mathbb{F}_p$ with $p > 3$ prime), and let $a, b \in K$ with $4a^3 + 27b^2 \neq 0$. The \emph{elliptic curve} $E$ given by the
+\emph{short Weierstrass equation} $y^2 = x^3 + ax + b$ has the set of \emph{$K$-points}
+\[
+E(K) = \{(x, y) \in K^2 : y^2 = x^3 + ax + b\} \cup \{O\},
+\]
+where $O$ is an extra symbol, the \emph{point at infinity}. The number $\Delta = -16(4a^3 + 27b^2)$ is the \emph{discriminant}.
+\end{definition}
+
+\begin{lemma}\label{cryptography:lemma-discriminant}
+Let $f = x^3 + ax + b$. Then $4a^3 + 27b^2 = 0$ if and only if $f$ has a repeated root in an algebraic closure of $K$, if and only if the curve $y^2 = f(x)$ has a \emph{singular point}, a point of $\bar{K}^2$ where
+$y^2 - f(x)$ and both its partial derivatives vanish.
+\end{lemma}
+
+\begin{proof}
+\emph{Repeated root $\Rightarrow$ $4a^3 + 27b^2 = 0$.} A repeated root $r$ satisfies $f(r) = f^{\prime}(r) = 0$, so $r^2 = -a/3$ and $0 = r(r^2 + a) + b = \frac{2a}{3}r + b$. If $a = 0$ then $r = 0$ and $b = 0$. If
+$a \neq 0$ then $r = -\frac{3b}{2a}$, and $r^2 = -\frac a3$ becomes $\frac{9b^2}{4a^2} = -\frac a3$, that is, $27b^2 = -4a^3$.
+
+\emph{Converse.} If $a = 0$ then $b = 0$ and $f = x^3$. If $a \neq 0$, put $r = -\frac{3b}{2a}$: then $f^{\prime}(r) = \frac{27b^2 + 4a^3}{4a^2} = 0$, so $r^2 = -\frac a3$ and $f(r) = \frac{2a}{3}r + b = -b + b = 0$.
+
+\emph{Singular points.} The partial derivatives of $y^2 - f(x)$ are $2y$ and $-f^{\prime}(x)$. They vanish at a point of the curve exactly when $y = 0$ and $f(x) = f^{\prime}(x) = 0$, that is, when $x$ is a repeated root
+($2 \neq 0$ in $K$).
+\end{proof}
+
+\begin{notation}\label{cryptography:notation-elliptic}
+The group law on $E(K)$ defined below is written additively: $P + Q$, $-P$, $O$ for the neutral element, and $kP = P + \dots + P$ ($k$ terms) for $k \geq 1$, $0P = O$, $(-k)P = -(kP)$. The discrete logarithm of
+Definition~\ref{cryptography:definition-discrete-log} becomes: given $P$ and $Q = kP$, find $k$. For $P = (x, y)$ we write $x(P) = x$ and $y(P) = y$.
+\end{notation}
+
+\begin{definition}\label{cryptography:definition-group-law}
+The \emph{chord-and-tangent law} on $E(K)$ is defined as follows. $O + P = P + O = P$ for every $P$. For $P = (x, y)$, $-P = (x, -y)$, $-O = O$, and $P + (-P) = O$. If $P_1 = (x_1, y_1)$ and $P_2 = (x_2, y_2)$ are
+affine points with $P_2 \neq -P_1$, put
+\[
+\lambda = \frac{y_2 - y_1}{x_2 - x_1} \ \text{ if } x_1 \neq x_2, \qquad \lambda = \frac{3x_1^2 + a}{2y_1} \ \text{ if } P_1 = P_2,
+\]
+and $P_1 + P_2 = (x_3, y_3)$ with
+\[
+x_3 = \lambda^2 - x_1 - x_2, \qquad y_3 = \lambda(x_1 - x_3) - y_1 .
+\]
+\end{definition}
+
+The cases are exhaustive: if $x_1 = x_2$ then $y_2 = \pm y_1$, so $P_2 = P_1$ or $P_2 = -P_1$, and if $P_1 = P_2 \neq -P_1$ then $y_1 \neq 0$. Geometrically, over $\RR$, the line through $P_1$ and $P_2$ (the
+tangent if $P_1 = P_2$) has slope $\lambda$ and meets the curve in a third point $R = (x_3, -y_3)$, and $P_1 + P_2 = -R$ is its mirror image in the $x$-axis: three points add up to $O$ exactly when they are
+collinear. Vertical lines pass through $O$, which is why $P + (-P) = O$.
+
+\begin{proposition}\label{cryptography:proposition-group-law}
+The sum of two points of $E(K)$ is a point of $E(K)$. The law is commutative, $O$ is a neutral element and $-P$ is an inverse of $P$.
+\end{proposition}
+
+\begin{proof}
+Only closure needs proof in the case of Definition~\ref{cryptography:definition-group-law} with two affine points and $P_2 \neq -P_1$. Let $\nu = y_1 - \lambda x_1$, so that the line $y = \lambda x + \nu$
+passes through $P_1$. Substituting it into the equation of the curve, its points on the curve are given by the roots of
+\[
+g(x) = x^3 + ax + b - (\lambda x + \nu)^2 = x^3 - \lambda^2x^2 + (a - 2\lambda\nu)x + (b - \nu^2) .
+\]
+\emph{Chord.} If $x_1 \neq x_2$, the line passes through $P_2$ too, so $x_1$ and $x_2$ are distinct roots of $g$; hence $g = (x - x_1)(x - x_2)(x - x_3^{\prime})$ with $x_3^{\prime} \in K$, and comparing the
+coefficients of $x^2$, $x_3^{\prime} = \lambda^2 - x_1 - x_2 = x_3$.
+
+\emph{Tangent.} If $P_1 = P_2$, then $g(x_1) = 0$ and $g^{\prime}(x_1) = 3x_1^2 + a - 2\lambda(\lambda x_1 + \nu) = 3x_1^2 + a - 2\lambda y_1 = 0$ by the choice of $\lambda$, so $x_1$ is a double root, and
+$g = (x - x_1)^2(x - x_3)$ with $x_3 = \lambda^2 - 2x_1$.
+
+In both cases $(x_3, \lambda x_3 + \nu)$ lies on the curve, hence so does its mirror image $(x_3, -\lambda x_3 - \nu) = (x_3, \lambda(x_1 - x_3) - y_1) = (x_3, y_3)$. Commutativity: $\lambda$ and $x_3$ are
+symmetric in $P_1, P_2$, and $\lambda(x_2 - x_3) - y_2 = \lambda(x_1 - x_3) - y_1$ because $y_2 - y_1 = \lambda(x_2 - x_1)$. The rest is the definition.
+\end{proof}
+
+\begin{theorem}\label{cryptography:theorem-group-law}
+The chord-and-tangent law makes $E(K)$ an abelian group.
+\end{theorem}
+
+After Proposition~\ref{cryptography:proposition-group-law}, what remains is associativity, $(P + Q) + R = P + (Q + R)$. It can be verified directly from the formulas, a long case analysis best done with
+computer algebra \cite[Section 2.4]{washington-elliptic}; the conceptual proof identifies $E(K)$ with a group of divisor classes on the curve, by the Riemann--Roch theorem \cite[Chapter III]{silverman-aec}. Over $\CC$,
+$E(\CC)$ is the complex torus $\CC/\Lambda$ of Chapter~\ref{deformations}, with addition induced by that of $\CC$ \cite[Chapter VI]{silverman-aec}.
+
+\begin{example}\label{cryptography:example-elliptic-f17}
+Let $E: y^2 = x^3 + 2x + 2$ over $\mathbb{F}_{17}$; here $4a^3 + 27b^2 = 140 \equiv 4 \not\equiv 0$. Running through $x \in \mathbb{F}_{17}$ and testing whether $x^3 + 2x + 2$ is a square gives $18$ affine points,
+so $\#E(\mathbb{F}_{17}) = 19$, a prime: the group is cyclic, and every point other than $O$ generates it. Take $P = (5, 1)$. For $2P$, $\lambda = (3 \cdot 25 + 2)/(2 \cdot 1) = 77 \cdot 2^{-1} = 9 \cdot 9 = 81 = 13$, so
+$x(2P) = 13^2 - 10 = 159 = 6$ and $y(2P) = 13(5 - 6) - 1 = -14 = 3$. Continuing,
+\[
+\begin{array}{c|ccccccccc}
+k & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\ \hline
+kP & (5,1) & (6,3) & (10,6) & (3,1) & (9,16) & (16,13) & (0,6) & (13,7) & (7,6)
+\end{array}
+\]
+and $(19 - k)P = -kP$ gives the rest; for instance $18P = (5, 16) = -P$ and $19P = O$.
+\end{example}
+
+\subsection{The number of points}\label{cryptography:subsection-elliptic-counting}
+
+\begin{proposition}\label{cryptography:proposition-point-count}
+For $E: y^2 = f(x) = x^3 + ax + b$ over $\mathbb{F}_p$, $p > 3$,
+\[
+\#E(\mathbb{F}_p) = p + 1 + \sum_{x \in \mathbb{F}_p}\Bigl(\frac{f(x)}{p}\Bigr),
+\]
+with the Legendre symbol of Definition~\ref{number-theory:definition-legendre}, extended by $(\frac 0p) = 0$.
+\end{proposition}
+
+\begin{proof}
+For $c \in \mathbb{F}_p$, the equation $y^2 = c$ has $1 + (\frac cp)$ solutions: one if $c = 0$, two if $c$ is a nonzero square, none otherwise. Summing over $x$ and adding $O$ gives
+$1 + \sum_x(1 + (\frac{f(x)}{p}))$.
+\end{proof}
+
+Heuristically $f(x)$ is a square about half of the time, so the sum of $p$ signs should be of size $\sqrt p$. This is a theorem.
+
+\begin{theorem}[Hasse]\label{cryptography:theorem-hasse}
+For an elliptic curve $E$ over the finite field $\mathbb{F}_q$,
+\[
+|\#E(\mathbb{F}_q) - (q + 1)| \leq 2\sqrt q .
+\]
+\end{theorem}
+
+This is quoted from \cite[Chapter V]{silverman-aec}; the proof uses the Frobenius endomorphism $(x, y) \mapsto (x^q, y^q)$ and the positivity of the degree map on endomorphisms. It is the case of curves of
+the Riemann hypothesis for varieties over finite fields. In Example~\ref{cryptography:example-elliptic-f17}, $|19 - 18| = 1 \leq 2\sqrt{17} \approx 8.2$. \emph{Schoof's algorithm} computes $\#E(\mathbb{F}_p)$ in
+time polynomial in $\log p$ \cite{schoof-1985}, by computing the trace $p + 1 - \#E(\mathbb{F}_p)$ modulo many small primes $\ell$ from the action of Frobenius on the points of order $\ell$; this is what makes it
+possible to search for curves whose number of points is a prime, or a prime times a small \emph{cofactor}.
+
+\begin{remark}[Lenstra's elliptic curve method]\label{cryptography:remark-ecm}
+To factor $n$, pick a random curve and point modulo $n$ and compute $MP$ with the formulas of Definition~\ref{cryptography:definition-group-law}, $M = \operatorname{lcm}(1, \dots, B)$, as in Pollard's $p - 1$ method
+(Proposition~\ref{cryptography:proposition-pollard}). Each step requires inverting a denominator modulo $n$; if some prime $p \mid n$ has $\#E(\mathbb{F}_p) \mid M$, then modulo $p$ the computation reaches $O$,
+which shows up as a denominator divisible by $p$, and $\gcd(\text{denominator}, n)$ is a factor. Unlike $p - 1$, the group order varies with the curve over the whole Hasse interval, so one tries curves until one
+has a smooth order. The heuristic running time $L_p[\frac12, \sqrt 2]$ depends on the size of the smallest prime factor $p$ \cite{lenstra-1987}, which makes it the method of choice for finding prime factors that are
+small compared with $n$.
+\end{remark}
+
+\subsection{Protocols}\label{cryptography:subsection-elliptic-protocols}
+
+\emph{Domain parameters} are a prime $p$, a curve $E$ over $\mathbb{F}_p$, and a point $G \in E(\mathbb{F}_p)$ of large prime order $n$, with $\#E(\mathbb{F}_p) = hn$ for a small cofactor $h$. A private key is
+$d \in \{1, \dots, n - 1\}$, and the public key is $Q = dG$, computed with $O(\log n)$ group operations by double-and-add, the additive form of Proposition~\ref{cryptography:proposition-exponentiation}.
+
+\begin{example}[ECDH]\label{cryptography:example-ecdh}
+The Diffie--Hellman exchange of Definition~\ref{cryptography:definition-diffie-hellman} in $\langle G\rangle$: Alice publishes $aG$, Bob publishes $bG$, and both compute $abG$; in practice the shared key is derived from
+$x(abG)$. In Example~\ref{cryptography:example-elliptic-f17} with $G = P$, $n = 19$, $a = 3$, $b = 7$: Alice sends $3P = (10, 6)$, Bob sends $7P = (0, 6)$, and Alice computes $3(0, 6) = 21P = 2P = (6, 3)$, which is
+also Bob's $7(10, 6)$.
+\end{example}
+
+\begin{definition}\label{cryptography:definition-ecdsa}
+The \emph{elliptic curve digital signature algorithm} (ECDSA) signs a message whose hash is $e \in \ZZ/n$ as follows. The signer chooses a random secret \emph{nonce} $k \in \{1, \dots, n - 1\}$, computes $R = kG$ and
+$r = x(R) \bmod n$ (reading $x(R) \in \{0, \dots, p - 1\}$ as an integer), and $s = k^{-1}(e + rd) \bmod n$, starting again with a new $k$ if $r = 0$ or $s = 0$. The signature is $(r, s)$. A verifier computes
+$w = s^{-1}$, $u_1 = ew$, $u_2 = rw$ modulo $n$ and $X = u_1G + u_2Q$, and accepts if $X \neq O$ and $x(X) \equiv r \pmod n$.
+\end{definition}
+
+\begin{proposition}\label{cryptography:proposition-ecdsa}
+A signature produced by the signer is accepted.
+\end{proposition}
+
+\begin{proof}
+$u_1 + u_2d = s^{-1}(e + rd) = k$ modulo $n$, and $G$ has order $n$, so $X = u_1G + u_2dG = kG = R$.
+\end{proof}
+
+\begin{example}\label{cryptography:example-ecdsa}
+With $G = P = (5, 1)$ of Example~\ref{cryptography:example-elliptic-f17}, $n = 19$, $d = 7$ and $Q = 7P = (0, 6)$, sign $e = 10$ with $k = 3$: $R = 3P = (10, 6)$, $r = 10$, and since $3^{-1} = 13$ modulo $19$,
+$s = 13(10 + 70) = 13 \cdot 4 = 52 \equiv 14$. To verify, $w = 14^{-1} = 15$, $u_1 = 150 \equiv 17$, $u_2 = 150 \equiv 17$, and $X = 17P + 17 \cdot 7P = 136P = 3P = (10, 6)$, whose $x$-coordinate is $r$.
+\end{example}
+
+The nonce must be secret, uniformly random, and never reused: two signatures with the same $k$ reveal $d$ (Exercise~\ref{cryptography:exercise-ecdsa-nonce}); this is how the signing key of a well-known game
+console was extracted in 2010. Deterministic variants derive $k$ from $d$ and the message with a hash function.
+
+\subsection{Attacks and the choice of curves}\label{cryptography:subsection-elliptic-attacks}
+
+\begin{remark}[Pollard's $\rho$ for discrete logarithms]\label{cryptography:remark-rho-dlog}
+To find $k$ with $Q = kG$ in a group of prime order $n$, walk pseudo-randomly through points $X_i = \alpha_iG + \beta_iQ$ with known $\alpha_i, \beta_i \in \ZZ/n$, for instance by adding $G$, adding $Q$ or doubling
+according to which third of the group $X_i$ lies in. By the birthday bound (Lemma~\ref{cryptography:lemma-birthday}) a collision $X_i = X_j$ is expected heuristically after about $\sqrt{\pi n/2}$ steps, and Floyd's
+cycle finding needs only constant memory. Then $(\alpha_i - \alpha_j)G = (\beta_j - \beta_i)kG$, so $k = (\alpha_i - \alpha_j)(\beta_j - \beta_i)^{-1}$ if $\beta_i \neq \beta_j$ \cite{pollard-1978}. With
+Pohlig--Hellman (Proposition~\ref{cryptography:proposition-pohlig-hellman}) the cost of a generic attack is about $\sqrt\ell$, for $\ell$ the largest prime factor of the group order. For curves of prime order
+$n \approx 2^{256}$ this is about $2^{128}$ operations, while for $\mathbb{F}_p^\times$ and for RSA index calculus and the number field sieve require moduli of several thousand bits for a comparable security; this is
+the advantage of elliptic curves.
+\end{remark}
+
+For particular curves, the discrete logarithm problem is much easier.
+
+\begin{remark}[Weak curves]\label{cryptography:remark-weak-curves}
+\begin{enumerate}
+\item \emph{The MOV attack.} If $n \mid p^k - 1$ for a small $k$ (the \emph{embedding degree}), the Weil pairing maps $\langle G\rangle$ injectively and homomorphically into the group of $n$-th roots of unity in
+$\mathbb{F}_{p^k}^\times$, transforming the problem into a discrete logarithm in a finite field, where index calculus applies \cite{menezes-okamoto-vanstone-1993}. This happens for \emph{supersingular} curves; for
+instance if $\#E(\mathbb{F}_p) = p + 1$ then $n \mid p^2 - 1$ and $k \leq 2$ (Exercise~\ref{cryptography:exercise-supersingular}).
+\item \emph{Anomalous curves.} If $\#E(\mathbb{F}_p) = p$, lifting to the $p$-adic numbers and using the formal group logarithm solves the discrete logarithm in polynomial time \cite{smart-1999}.
+\item \emph{Singular curves.} If $4a^3 + 27b^2 = 0$, the formulas still define a group on the nonsingular points, but it is isomorphic to $(\mathbb{F}_p, +)$ or to a multiplicative group, where logarithms
+are easy or subexponential \cite{washington-elliptic}; Exercise~\ref{cryptography:exercise-singular-cubic} treats $y^2 = x^3$. This is one reason for the condition on the discriminant.
+\item \emph{Invalid points.} An implementation that does not check that a received point lies on the curve can be fed points of small order on other curves (the formulas do not involve $b$), leaking $d$ modulo
+small primes; checking the equation, and the cofactor, prevents this.
+\end{enumerate}
+\end{remark}
+
+\begin{example}[Curve25519]\label{cryptography:example-curve25519}
+Bernstein's \emph{Curve25519} \cite{bernstein-2006} is $y^2 = x^3 + 486662x^2 + x$ over $\mathbb{F}_p$ with $p = 2^{255} - 19$, a prime close to a power of $2$, so that reduction modulo $p$ is fast. The substitution
+$x \mapsto x - 486662/3$ puts it in short Weierstrass form; its number of points is $8$ times a prime close to $2^{252}$. The form $y^2 = x^3 + Ax^2 + x$, a \emph{Montgomery curve}, allows computing $x(kP)$
+from $x(P)$ alone by the \emph{Montgomery ladder}, with the same sequence of operations for every $k$, which protects against timing attacks. Its Diffie--Hellman function X25519, and the signature scheme
+Ed25519 on an equivalent Edwards curve, are used in TLS, SSH and messaging protocols.
+\end{example}
+
+Shor's algorithm (Remark~\ref{cryptography:remark-signatures-quantum}) solves elliptic discrete logarithms as well, so elliptic curve cryptography is not post-quantum.
+
 \section{Exercises}\label{cryptography:section-exercises}
 
 \begin{exercise}\label{cryptography:exercise-carmichael}
@@ -299,4 +496,56 @@ Two users share an RSA modulus $n$ with coprime public exponents $e_1$, $e_2$, a
 \begin{solution}
 With Bézout, $ue_1 + ve_2 = 1$ (one of $u$, $v$ negative; invert the corresponding ciphertext modulo $n$, which is possible unless it reveals a factor of $n$). Then
 $c_1^uc_2^v \equiv m^{ue_1 + ve_2} = m \pmod n$.
+\end{solution}
+
+\begin{exercise}\label{cryptography:exercise-ecdsa-nonce}
+Two ECDSA signatures $(r, s_1)$ and $(r, s_2)$ of messages with hashes $e_1 \neq e_2$ were made with the same nonce $k$ (which shows in the equal values of $r$). Recover $k$ and the private key $d$, assuming
+$s_1 \neq s_2$ and $r \neq 0$ in $\ZZ/n$.
+\end{exercise}
+
+\begin{solution}
+$s_1k = e_1 + rd$ and $s_2k = e_2 + rd$ modulo $n$. Subtracting, $(s_1 - s_2)k = e_1 - e_2$, so $k = (e_1 - e_2)(s_1 - s_2)^{-1}$, and then $d = (s_1k - e_1)r^{-1}$; both inverses exist because $n$ is prime.
+For instance with the parameters of Example~\ref{cryptography:example-ecdsa}, signing $e_2 = 5$ with $k = 3$ gives $s_2 = 13(5 + 70) = 13 \cdot 18 \equiv 6$, and then $k = (10 - 5)(14 - 6)^{-1} = 5 \cdot 12 = 60 \equiv 3$
+and $d = (14 \cdot 3 - 10) \cdot 10^{-1} = 32 \cdot 2 = 64 \equiv 7$.
+\end{solution}
+
+\begin{exercise}\label{cryptography:exercise-supersingular}
+Let $p > 3$ be prime. Show that $\#E(\mathbb{F}_p) = p + 1$ for
+\begin{enumerate}
+\item $E: y^2 = x^3 + x$ when $p \equiv 3 \pmod 4$;
+\item $E: y^2 = x^3 + b$, $b \neq 0$, when $p \equiv 2 \pmod 3$.
+\end{enumerate}
+Deduce that for these curves every subgroup order $n$ divides $p^2 - 1$, so that the MOV attack reduces their discrete logarithms to $\mathbb{F}_{p^2}^\times$.
+\end{exercise}
+
+\begin{solution}
+We use Proposition~\ref{cryptography:proposition-point-count}. (1) $f(x) = x^3 + x$ is odd, $f(-x) = -f(x)$, and $(\frac{-1}{p}) = -1$ for $p \equiv 3 \pmod 4$ (Corollary~\ref{number-theory:corollary-minus-one}), so
+the terms for $x$ and $-x$ cancel; the term for $x = 0$ is $0$. So the sum vanishes. (2) Since $3 \nmid p - 1$, the map $x \mapsto x^3$ is injective on the cyclic group $\mathbb{F}_p^\times$ of order $p - 1$, hence a
+bijection of $\mathbb{F}_p$; so $\sum_x(\frac{x^3 + b}{p}) = \sum_u(\frac{u + b}{p}) = \sum_v(\frac vp) = 0$, as there are equally many nonzero squares and non-squares. In both cases a subgroup order $n$ divides
+$p + 1$ by Lagrange's theorem, hence divides $(p + 1)(p - 1)$. The discriminant conditions hold: $4 \neq 0$ and $27b^2 \neq 0$.
+\end{solution}
+
+\begin{exercise}\label{cryptography:exercise-singular-cubic}
+Let $p > 3$ and let $C: y^2 = x^3$ over $\mathbb{F}_p$, singular at $(0, 0)$ (Lemma~\ref{cryptography:lemma-discriminant}). Let $C_{\mathrm{ns}} = \{(x, y) \in \mathbb{F}_p^2 : y^2 = x^3, (x, y) \neq (0, 0)\} \cup \{O\}$,
+with the formulas of Definition~\ref{cryptography:definition-group-law} ($a = 0$). Show that $\phi(x, y) = x/y$, $\phi(O) = 0$, is a bijection $C_{\mathrm{ns}} \to \mathbb{F}_p$ with
+$\phi(P + Q) = \phi(P) + \phi(Q)$. Conclude that discrete logarithms on $C_{\mathrm{ns}}$ are computed by one division modulo $p$.
+\end{exercise}
+
+\begin{solution}
+\emph{Bijection.} On $C_{\mathrm{ns}}$, $y \neq 0$ (if $y = 0$ then $x = 0$). For $t \neq 0$ the point $(t^{-2}, t^{-3})$ lies on $C$, and $(x, y) \mapsto x/y$ and $t \mapsto (t^{-2}, t^{-3})$ are inverse to each
+other: $(x/y)^{-2} = y^2/x^2 = x$ and $(x/y)^{-3} = y^3/x^3 = y$. With $O \leftrightarrow 0$, $\phi$ is a bijection.
+
+\emph{Additivity.} Let $P_i = (t_i^{-2}, t_i^{-3})$ and $s = t_1 + t_2$. Then $-P_1$ corresponds to $-t_1$, so the cases $P_2 = -P_1$ ($s = 0$) and $O$ are clear. Otherwise $x_1 = x_2$ means $t_2 = \pm t_1$, so
+$t_2 = t_1$. For $t_1 \neq \pm t_2$,
+\[
+\lambda = \frac{t_2^{-3} - t_1^{-3}}{t_2^{-2} - t_1^{-2}} = \frac{t_1^2 + t_1t_2 + t_2^2}{t_1t_2s},
+\]
+and for $t_1 = t_2$ the tangent slope $3x_1^2/(2y_1) = 3/(2t_1)$ is the same expression. Then
+\[
+x_3 = \lambda^2 - t_1^{-2} - t_2^{-2} = \frac{(t_1^2 + t_1t_2 + t_2^2)^2 - s^2(t_1^2 + t_2^2)}{t_1^2t_2^2s^2} = \frac{t_1^2t_2^2}{t_1^2t_2^2s^2} = s^{-2},
+\]
+\[
+y_3 = \lambda(t_1^{-2} - s^{-2}) - t_1^{-3} = \frac{(t_1^2 + t_1t_2 + t_2^2)(2t_1 + t_2) - s^3}{t_1^3s^3} = \frac{t_1^3}{t_1^3s^3} = s^{-3},
+\]
+using $s^2 - t_1^2 = t_2(2t_1 + t_2)$ and expanding. So $P_1 + P_2$ corresponds to $s = t_1 + t_2$. In particular $\phi(kP) = k\phi(P)$, and $Q = kP$ gives $k \equiv \phi(Q)/\phi(P) \pmod p$ for $P \neq O$.
 \end{solution}
