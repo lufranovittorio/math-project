@@ -77,6 +77,12 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   expanders, random graphs; draft in `drafts/graph-theory-part1.tex`.
 - `probabilistic-method` (planned): first and second moment, Lovász local lemma, martingale
   concentration, random graphs (thresholds), entropy methods.
+- `algorithms` (planned, added 2026-12-05 at the user's request: "there is no chapter on
+  algorithms"): models of computation, asymptotics and amortised analysis, master theorem,
+  sorting and its lower bound, data structures (heaps, balanced trees, hashing, union-find),
+  graph algorithms (search, shortest paths, MST, flows), greedy/matroids, dynamic programming,
+  FFT/Karatsuba/Strassen, string algorithms, randomised and approximation algorithms.
+  Graph algorithms move here from `graph-theory` (which keeps only an outline).
 
 ### III bis. Classical and Discrete Geometry (new part, 2026-11-08)
 - `classical-geometry` (planned, new): axiomatics, Euclidean isometries and Platonic solids,
