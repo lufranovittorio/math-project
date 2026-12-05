@@ -342,6 +342,11 @@ def bibliography_years():
 
 def check_references(project):
     keys = bibliography_keys()
+    if BIBLIOGRAPHY.exists():
+        # BibTeX stops with an error on a repeated key, which breaks the PDF build.
+        all_keys = re.findall(r"^@\w+\s*\{\s*([^,\s]+)\s*,", BIBLIOGRAPHY.read_text(encoding="utf-8"), re.M)
+        for key in sorted({k for k in all_keys if all_keys.count(k) > 1}):
+            project.errors.append(f"{BIBLIOGRAPHY.name}: entry '{key}' occurs more than once")
     for key, where in project.citations:
         if key not in keys:
             project.errors.append(f"{where}: citation '{key}' is not in {BIBLIOGRAPHY.name}")
