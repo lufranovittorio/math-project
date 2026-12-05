@@ -33,9 +33,12 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   Ax–Grothendieck, ultraproducts and Łoś.
 - `categories` (complete, 1315): monads, Kan extensions, ends, abelian and triangulated
   categories (survey here, details in homological algebra), topoi (survey).
-- `computability-and-complexity` (planned): Turing machines, Church–Turing, halting problem,
-  recursive and r.e. sets, Rice, degrees; P, NP, Cook–Levin, NP-complete problems, space
-  complexity, Savitch, hierarchy theorems; randomised classes; Kolmogorov complexity.
+- `computability-and-complexity` (draft 2026-12-05, see Done). To deepen: Turing degrees and
+  Friedberg–Muchnik, arithmetical hierarchy with completeness proofs, the second
+  incompleteness theorem (derivability conditions), Tarski's theorem with the diagonal lemma,
+  full proof of Post correspondence and Cook–Levin, Kolmogorov complexity, Immerman–
+  Szelepcsényi, BPP and error reduction, the context-free pumping lemma and pushdown automata,
+  the simply typed lambda calculus with strong normalisation.
 
 ### II. Algebra
 - `groups` (complete, 1050): free groups and presentations, Nielsen–Schreier, word problem;
@@ -666,6 +669,19 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-05: `computability-and-complexity` brought to draft: primitive recursive
+  functions, sequence coding, course-of-values recursion, Ackermann (not primitive recursive,
+  but recursive via tables); partial recursive functions; register machines, Kleene normal
+  form, universal function, Turing machines (sketch), Church–Turing thesis; s-m-n, recursion
+  theorem, quines; c.e. sets, Post's theorem, halting problem, m-completeness of K, Tot,
+  Rice, computably inseparable sets; Diophantine sets, MRDP (quoted), Post correspondence
+  (sketch); Delta_0/Sigma_1 formulas, beta-function, c.e. = Sigma_1, Goedel numbering
+  (sketch), truth not c.e., Sigma_1-completeness of Q, Goedel–Rosser incompleteness and
+  Church's theorem (proved: this proves logic's first incompleteness theorem); DFA/NFA, subset
+  construction, Kleene's theorem, pumping lemma, Myhill–Nerode, context-free grammars; P, NP,
+  PSPACE, EXP, Cook–Levin (sketch), SAT -> 3SAT -> independent set/clique/vertex cover, 3SAT
+  -> subset sum, time hierarchy and Savitch (sketches), Shannon's circuit bound; lambda
+  calculus, Church numerals, Y, Church–Rosser (quoted); 10 exercises. `logic` now points to it.
 - [x] 2026-12-05: `algorithms` brought to draft: word RAM, asymptotic notation, potential
   method (dynamic arrays, binary counter), master theorem; merge sort, heapsort, quicksort
   with exact expected comparisons 2(n+1)H_n - 4n, comparison lower bound, median of medians;

@@ -1,23 +1,1699 @@
 \chapter{Computability and Complexity}\label{computability-and-complexity}
-\chapterstatus{planned}
-
-What can be computed at all, and what can be computed efficiently? This chapter makes the notion of an
-algorithm precise in several equivalent ways, proves that some problems have no algorithmic solution, and
-introduces the complexity classes that measure the cost of computation.
+\chapterstatus{draft}
 
 \noindent\textbf{Prerequisites.} Chapter~\ref{logic} (Mathematical Logic), Chapter~\ref{sets} (Set Theory) and Chapter~\ref{number-systems} (Number Systems).
 
-\noindent\textbf{Planned contents.}
+\section{Introduction}\label{computability-and-complexity:section-introduction}
+
+What can be computed at all, and what can be computed efficiently? Chapter~\ref{logic} used the word ``algorithm'' informally, in the definition of a computably
+axiomatized theory, and quoted the incompleteness theorems because their proofs need a precise notion of computation. This chapter supplies it.
+
+We define the computable functions in two ways: as the \emph{partial recursive functions}, built from very simple functions by composition, primitive recursion and
+unbounded search (Sections~\ref{computability-and-complexity:section-primitive-recursive} and~\ref{computability-and-complexity:section-partial-recursive}), and as the
+functions computed by \emph{register machines}, idealised computers with finitely many instructions and unboundedly large memory
+(Section~\ref{computability-and-complexity:section-machines}). The two definitions agree, and so do all other proposed definitions (Turing machines, the $\lambda$-calculus);
+this is the evidence for the \emph{Church--Turing thesis}, which identifies the informal and the formal notions. The key technical result is Kleene's normal form theorem: a
+single program, the \emph{universal machine}, simulates all others.
+
+With a precise notion in hand we can prove \emph{impossibility}: there is no algorithm deciding whether a program halts (Turing's theorem), no algorithm deciding any
+nontrivial property of the function a program computes (Rice's theorem), and no algorithm deciding whether a polynomial equation with integer coefficients has an integer
+solution (the Matiyasevich--Robinson--Davis--Putnam theorem, quoted). Section~\ref{computability-and-complexity:section-arithmetic} returns to logic: the computably
+enumerable sets are exactly the sets definable in arithmetic by $\Sigma_1$ formulas, Robinson arithmetic proves every true $\Sigma_1$ sentence, and from this we prove the
+\emph{first incompleteness theorem} in Rosser's form, which Chapter~\ref{logic} quoted, together with Church's theorem that first-order validity is undecidable.
+
+The second half of the chapter asks what can be computed with bounded resources. Section~\ref{computability-and-complexity:section-automata} treats the simplest machines,
+finite automata, which have a fixed finite memory and recognise exactly the languages described by regular expressions; it ends with context-free grammars.
+Section~\ref{computability-and-complexity:section-complexity} measures time and memory: it introduces the classes $\mathrm{P}$, $\mathrm{NP}$, $\mathrm{PSPACE}$, $\mathrm{EXP}$,
+the notion of $\mathrm{NP}$-completeness, the Cook--Levin theorem and a chain of reductions, and states the $\mathrm{P}$ versus $\mathrm{NP}$ problem. Section~\ref{computability-and-complexity:section-lambda} sketches the $\lambda$-calculus, the third
+classical model of computation and the basis of functional programming and of proof assistants. The design and analysis of concrete efficient algorithms is the subject of
+Chapter~\ref{algorithms}.
+
+Throughout the chapter, $\NN = \{0, 1, 2, \ldots\}$, and $\vec{x}$ abbreviates a tuple $(x_1, \ldots, x_n)$ of natural numbers whose length $n$ is clear from the context.
+
+\section{Primitive recursive functions}\label{computability-and-complexity:section-primitive-recursive}
+
+The functions $n \mapsto n + 1$, $(m, n) \mapsto m + n$, $(m, n) \mapsto m^n$ are computable in any reasonable sense, and so is every function defined from computable functions
+by a recursion of the form $f(x, y + 1) = h(x, y, f(x, y))$: to compute $f(x, y)$ one computes $f(x, 0), f(x, 1), \ldots, f(x, y)$ in turn. The primitive recursive functions are
+those obtained from a few trivial functions by composition and such recursions. They include almost every function met in practice; but we shall see that not every computable
+function is primitive recursive (Theorem~\ref{computability-and-complexity:theorem-ackermann}).
+
+\begin{definition}\label{computability-and-complexity:definition-primitive-recursive}
+The \emph{basic functions} are the \emph{zero function} $Z \colon \NN \to \NN$, $Z(x) = 0$, the \emph{successor function} $S \colon \NN \to \NN$, $S(x) = x + 1$, and for
+$1 \leq i \leq n$ the \emph{projections} $P^n_i \colon \NN^n \to \NN$, $P^n_i(x_1, \ldots, x_n) = x_i$.
 \begin{enumerate}
-\item Primitive recursive and partial recursive functions; the Ackermann function is not primitive recursive.
-\item Turing machines and register machines; the Church--Turing thesis; equivalence of the models; universal machines and the $s$-$m$-$n$ theorem.
-\item Recursively enumerable sets; the halting problem; Rice's theorem; many-one and Turing reducibility; Kleene's recursion theorem.
-\item Undecidable problems from mathematics: Hilbert's tenth problem (statement of the Matiyasevich--Robinson--Davis--Putnam theorem, with the proof of the exponential case), the word problem for groups, Post correspondence.
-\item Connection with Chapter~\ref{logic}: representability of recursive functions in arithmetic and a second proof of the incompleteness theorems.
-\item Time and space complexity; the classes $\mathrm{P}$, $\mathrm{NP}$, $\mathrm{PSPACE}$, $\mathrm{EXP}$; the hierarchy theorems; Savitch's theorem.
-\item $\mathrm{NP}$-completeness: the Cook--Levin theorem, reductions to 3-SAT, clique, Hamilton cycle, subset sum; the $\mathrm{P}$ versus $\mathrm{NP}$ problem.
-\item Randomised computation ($\mathrm{BPP}$), interactive proofs and an overview of $\mathrm{IP} = \mathrm{PSPACE}$; circuit complexity.
-\item Automata and formal languages: finite automata, regular expressions, Kleene's theorem, the pumping lemma, Myhill--Nerode; context-free grammars, pushdown automata, the Chomsky hierarchy.
-\item The $\lambda$-calculus and combinatory logic, Church--Rosser; simple type theory, the Curry--Howard correspondence; dependent type theory and proof assistants (survey).
-\item Exercises with solutions.
+\item If $h \colon \NN^m \to \NN$ and $g_1, \ldots, g_m \colon \NN^n \to \NN$, the function $f(\vec{x}) = h(g_1(\vec{x}), \ldots, g_m(\vec{x}))$ is obtained from them by
+\emph{composition}.
+\item If $g \colon \NN^n \to \NN$ and $h \colon \NN^{n+2} \to \NN$, the function $f \colon \NN^{n+1} \to \NN$ defined by
+\[
+f(\vec{x}, 0) = g(\vec{x}), \qquad f(\vec{x}, y + 1) = h(\vec{x}, y, f(\vec{x}, y))
+\]
+is obtained from $g$ and $h$ by \emph{primitive recursion}. For $n = 0$ the function $g$ is replaced by a number $a \in \NN$: $f(0) = a$, $f(y + 1) = h(y, f(y))$.
 \end{enumerate}
+The class of \emph{primitive recursive functions} is the smallest class of functions $\NN^n \to \NN$ ($n \geq 1$) containing the basic functions and closed under composition and
+primitive recursion. A relation $R \subseteq \NN^n$ is \emph{primitive recursive} if its \emph{characteristic function} $\chi_R$, equal to $1$ on $R$ and to $0$ outside $R$,
+is primitive recursive. We write $R(\vec{x})$ for $\vec{x} \in R$.
+\end{definition}
+
+By the recursion theorem of set theory (Theorem~\ref{sets:theorem-recursion}), primitive recursion defines a unique function. Equivalently, a function is primitive recursive if
+there is a finite list of functions ending with it, each of which is basic or is obtained from earlier ones by composition or primitive recursion; such a list is a
+\emph{primitive recursive definition}. This description gives a principle of proof: to show that all primitive recursive functions have a property, show that the basic
+functions have it and that composition and primitive recursion preserve it.
+
+\begin{example}\label{computability-and-complexity:example-primitive-recursive}
+The following functions are primitive recursive.
+\begin{enumerate}
+\item Constants: $x \mapsto k$ is $S \circ \cdots \circ S \circ Z$ ($k$ times $S$).
+\item Addition: $x + 0 = P^1_1(x)$, $x + (y + 1) = S(x + y)$; formally, the second equation is $h(x, y, z) = S(P^3_3(x, y, z))$.
+\item Multiplication: $x \cdot 0 = 0$, $x \cdot (y + 1) = x \cdot y + x$. Exponentiation: $x^0 = 1$, $x^{y+1} = x^y \cdot x$. The factorial: $0! = 1$, $(y + 1)! = y! \cdot (y + 1)$.
+\item The predecessor: $\mathrm{pd}(0) = 0$, $\mathrm{pd}(y + 1) = y$. Truncated subtraction $x \mathbin{\dot{-}} y = \max(x - y, 0)$: $x \mathbin{\dot{-}} 0 = x$,
+$x \mathbin{\dot{-}} (y + 1) = \mathrm{pd}(x \mathbin{\dot{-}} y)$. The distance $|x - y| = (x \mathbin{\dot{-}} y) + (y \mathbin{\dot{-}} x)$.
+\item The sign $\mathrm{sg}(0) = 0$, $\mathrm{sg}(y + 1) = 1$, and $\overline{\mathrm{sg}}(x) = 1 \mathbin{\dot{-}} \mathrm{sg}(x)$; $\max(x, y) = x + (y \mathbin{\dot{-}} x)$ and
+$\min(x, y) = x \mathbin{\dot{-}} (x \mathbin{\dot{-}} y)$.
+\item The relations $x = y$, $x < y$ and $x \leq y$, with characteristic functions $\overline{\mathrm{sg}}(|x - y|)$, $\mathrm{sg}(y \mathbin{\dot{-}} x)$ and
+$\overline{\mathrm{sg}}(x \mathbin{\dot{-}} y)$.
+\end{enumerate}
+In (2), the dummy variables are handled by projections. From now on we leave such manipulations implicit: adding, permuting or identifying variables preserves primitive
+recursiveness, since $f(x_{\sigma(1)}, \ldots, x_{\sigma(m)})$ is the composition of $f$ with projections.
+\end{example}
+
+\begin{proposition}\label{computability-and-complexity:proposition-closure-primitive-recursive}
+Let $f \colon \NN^{n+1} \to \NN$ be primitive recursive and let $R, R^{\prime} \subseteq \NN^{n+1}$ be primitive recursive relations.
+\begin{enumerate}
+\item The relations $\neg R$, $R \wedge R^{\prime}$, $R \vee R^{\prime}$ are primitive recursive, and so is $\{\vec{x} : R(g_1(\vec{x}), \ldots, g_{n+1}(\vec{x}))\}$ for
+primitive recursive $g_i$.
+\item The \emph{bounded sum} $\sum_{z < y}f(\vec{x}, z)$ and the \emph{bounded product} $\prod_{z < y}f(\vec{x}, z)$ are primitive recursive functions of $(\vec{x}, y)$.
+\item The relations $\exists z < y\, R(\vec{x}, z)$ and $\forall z < y\, R(\vec{x}, z)$ of $(\vec{x}, y)$ are primitive recursive.
+\item The \emph{bounded minimisation} $\mu z < y\, R(\vec{x}, z)$, the least $z < y$ with $R(\vec{x}, z)$ if there is one and $y$ otherwise, is a primitive recursive function
+of $(\vec{x}, y)$.
+\item \emph{Definition by cases}: if $R_1, \ldots, R_k \subseteq \NN^n$ are primitive recursive relations such that every $\vec{x}$ satisfies exactly one of them, and
+$g_1, \ldots, g_k$ are primitive recursive, then the function equal to $g_i(\vec{x})$ when $R_i(\vec{x})$ is primitive recursive.
+\end{enumerate}
+In (2)--(4) the bound $y$ may be replaced by $b(\vec{x}) + 1$ for a primitive recursive $b$, giving $\sum_{z \leq b(\vec{x})}$, $\exists z \leq b(\vec{x})$, and so on.
+\end{proposition}
+
+\begin{proof}
+(1) The characteristic functions are $1 \mathbin{\dot{-}} \chi_R$, $\chi_R \cdot \chi_{R^{\prime}}$, $\mathrm{sg}(\chi_R + \chi_{R^{\prime}})$ and
+$\chi_R(g_1(\vec{x}), \ldots, g_{n+1}(\vec{x}))$.
+
+(2) $F(\vec{x}, y) = \sum_{z < y}f(\vec{x}, z)$ satisfies $F(\vec{x}, 0) = 0$ and $F(\vec{x}, y + 1) = F(\vec{x}, y) + f(\vec{x}, y)$, a primitive recursion; products are
+similar.
+
+(3) The characteristic functions are $\mathrm{sg}\bigl(\sum_{z < y}\chi_R(\vec{x}, z)\bigr)$ and $\prod_{z < y}\chi_R(\vec{x}, z)$.
+
+(4) For $v < y$ the product $\prod_{z \leq v}(1 \mathbin{\dot{-}} \chi_R(\vec{x}, z))$ is $1$ if no $z \leq v$ satisfies $R(\vec{x}, z)$ and $0$ otherwise. Summing over $v < y$
+counts the $v < y$ below the least witness, so
+\[
+\mu z < y\, R(\vec{x}, z) = \sum_{v < y}\prod_{z < v + 1}\bigl(1 \mathbin{\dot{-}} \chi_R(\vec{x}, z)\bigr),
+\]
+which is primitive recursive by (2) and composition.
+
+(5) The function is $g_1\chi_{R_1} + \cdots + g_k\chi_{R_k}$.
+
+For the last sentence, compose with $y = b(\vec{x}) + 1$.
+\end{proof}
+
+\begin{example}\label{computability-and-complexity:example-arithmetic-primitive-recursive}
+\begin{enumerate}
+\item Divisibility $y \mid x$ is primitive recursive: $y \mid x \iff \exists z \leq x\,(z \cdot y = x)$. The quotient $\lfloor x/y \rfloor = \mu z < x + 1\,(x < (z + 1)y)$ (for
+$y \geq 1$) and the remainder $x - y\lfloor x/y \rfloor$ are primitive recursive.
+\item The set of primes is primitive recursive: $x$ is prime if and only if $x \geq 2$ and $\forall y < x\,(y \mid x \to y = 1)$.
+\item The function $n \mapsto p_n$ enumerating the primes in increasing order, $p_0 = 2$, $p_1 = 3$, $p_2 = 5$, \ldots, is primitive recursive:
+\[
+p_0 = 2, \qquad p_{n+1} = \mu z \leq p_n! + 1\,(z > p_n \wedge z \text{ prime}).
+\]
+The bound is correct: $p_n! + 1 > 1$ has a prime factor $q$ (Theorem~\ref{number-systems:theorem-fundamental-arithmetic}), and $q > p_n$, since a prime $q \leq p_n$ divides $p_n!$
+and so would divide $1$.
+\item The exponent of $p_i$ in $x \geq 1$, $\mathrm{ex}(i, x) = \mu e < x\,\neg(p_i^{e+1} \mid x)$, is primitive recursive; the bound is correct because $p_i^e \mid x$ implies
+$2^e \leq x$, so $e < x$.
+\end{enumerate}
+\end{example}
+
+\subsection{Coding finite sequences}\label{computability-and-complexity:subsection-coding}
+
+Computations manipulate finite objects: lists, programs, configurations. To treat them with functions on $\NN$ we code them by numbers, using the uniqueness of prime
+factorisation.
+
+\begin{definition}\label{computability-and-complexity:definition-sequence-code}
+The \emph{code} of a finite sequence $(a_0, \ldots, a_{k-1})$ of natural numbers is
+\[
+\langle a_0, \ldots, a_{k-1}\rangle = p_0^{a_0 + 1}p_1^{a_1 + 1}\cdots p_{k-1}^{a_{k-1} + 1},
+\]
+with $\langle\,\rangle = 1$ for the empty sequence. For $s \in \NN$ we put $\mathrm{lh}(s) = \mu i < s\,\neg(p_i \mid s)$ and $(s)_i = \mathrm{ex}(i, s) \mathbin{\dot{-}} 1$,
+and we let $\mathrm{Seq}$ be the set of codes of sequences.
+\end{definition}
+
+\begin{proposition}\label{computability-and-complexity:proposition-sequence-code}
+\begin{enumerate}
+\item The map $(a_0, \ldots, a_{k-1}) \mapsto \langle a_0, \ldots, a_{k-1}\rangle$ is injective on the set of all finite sequences, and for $s = \langle a_0, \ldots, a_{k-1}\rangle$
+we have $\mathrm{lh}(s) = k$ and $(s)_i = a_i$ for $i < k$.
+\item The functions $\mathrm{lh}$ and $(s, i) \mapsto (s)_i$, the relation $\mathrm{Seq}$, the functions $(a_0, \ldots, a_{k-1}) \mapsto \langle a_0, \ldots, a_{k-1}\rangle$ for
+each fixed $k$, and the concatenation $s \ast t = s \cdot \prod_{i < \mathrm{lh}(t)}p_{\mathrm{lh}(s) + i}^{(t)_i + 1}$ are primitive recursive.
+\item \emph{Course-of-values recursion.} Let $h$ be primitive recursive, and define $f$ by $f(\vec{x}, y) = h(\vec{x}, y, \tilde{f}(\vec{x}, y))$, where
+$\tilde{f}(\vec{x}, y) = \langle f(\vec{x}, 0), \ldots, f(\vec{x}, y - 1)\rangle$. Then $f$ is primitive recursive.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) By the fundamental theorem of arithmetic (Theorem~\ref{number-systems:theorem-fundamental-arithmetic}), $s = \langle a_0, \ldots, a_{k-1}\rangle$ determines the exponents
+$a_i + 1 \geq 1$ of $p_0, \ldots, p_{k-1}$ and the vanishing of all other exponents; so $p_i \mid s$ exactly for $i < k$. As $s \geq 2^k > k$, the least $i$ with $p_i \nmid s$ is
+$k$ and lies below $s$, so $\mathrm{lh}(s) = k$; and $(s)_i = (a_i + 1) - 1$. Injectivity follows.
+
+(2) The functions are built with the operations of
+Proposition~\ref{computability-and-complexity:proposition-closure-primitive-recursive} from primitive recursive functions
+(Example~\ref{computability-and-complexity:example-arithmetic-primitive-recursive}). For $\mathrm{Seq}$: $s$ is a code if and only if $s \geq 1$ and the primes dividing $s$ form an
+initial segment of $p_0, p_1, \ldots$, that is, $\forall j < s\,(p_j \mid s \to \forall i < j\,(p_i \mid s))$; the bound is harmless as $p_j \mid s$ implies $j < p_j \leq s$.
+
+(3) $\tilde{f}(\vec{x}, 0) = 1$ and $\tilde{f}(\vec{x}, y + 1) = \tilde{f}(\vec{x}, y) \cdot p_y^{h(\vec{x}, y, \tilde{f}(\vec{x}, y)) + 1}$, a primitive recursion. Then
+$f(\vec{x}, y) = h(\vec{x}, y, \tilde{f}(\vec{x}, y))$ is a composition.
+\end{proof}
+
+\begin{example}\label{computability-and-complexity:example-fibonacci-primitive-recursive}
+The Fibonacci numbers $F_0 = 0$, $F_1 = 1$, $F_{y+2} = F_{y+1} + F_y$ form a primitive recursive function: $F_y = h(y, \tilde{F}(y))$ with $h(y, s) = y$ for $y \leq 1$ and
+$h(y, s) = (s)_{y - 1} + (s)_{y - 2}$ for $y \geq 2$, a definition by cases.
+\end{example}
+
+\subsection{The Ackermann function}\label{computability-and-complexity:subsection-ackermann}
+
+Primitive recursion defines $f(\vec{x}, y + 1)$ from $f(\vec{x}, y)$ alone, with the other arguments fixed. Allowing a recursion on two variables at once produces a function that
+is clearly computable but grows too fast to be primitive recursive.
+
+\begin{definition}\label{computability-and-complexity:definition-ackermann}
+The \emph{Ackermann function} $A \colon \NN^2 \to \NN$ is defined by
+\[\begin{aligned}
+A(0, n) &= n + 1, \qquad A(m + 1, 0) = A(m, 1),\\
+A(m + 1, n + 1) &= A(m, A(m + 1, n)).
+\end{aligned}\]
+\end{definition}
+
+The definition makes sense: by induction on $m$, the function $A(m, \cdot)$ is a well-defined function $\NN \to \NN$, since $A(m + 1, \cdot)$ is defined from $A(m, \cdot)$ by a
+recursion on $n$ (Theorem~\ref{sets:theorem-recursion}). This two-variable form is due to P\'eter and Robinson; Ackermann's original function had three variables
+\cite{ackermann-1928}.
+
+\begin{example}\label{computability-and-complexity:example-ackermann-values}
+By induction on $n$: $A(1, n) = n + 2$, $A(2, n) = 2n + 3$, $A(3, n) = 2^{n+3} - 3$, and $A(4, n) + 3$ is a tower $2^{2^{\cdot^{\cdot^{2}}}}$ of $n + 3$ twos. For instance
+$A(3, n + 1) = A(2, A(3, n)) = 2(2^{n+3} - 3) + 3 = 2^{n+4} - 3$. Already $A(4, 2) = 2^{65536} - 3$ has $19729$ decimal digits. Each row iterates the previous one:
+$A(m + 1, n) = A(m, \cdot)^{(n+1)}(1)$.
+\end{example}
+
+\begin{lemma}\label{computability-and-complexity:lemma-ackermann-monotone}
+For all $m, n$:
+\begin{enumerate}
+\item $A(m, n) > n$;
+\item $A(m, n + 1) > A(m, n)$;
+\item $A(m + 1, n) \geq A(m, n + 1)$;
+\item $A(m + 1, n) > A(m, n)$;
+\item $A(m + 2, n) > A(m, A(m, n))$.
+\end{enumerate}
+In particular $A$ is strictly increasing in each variable.
+\end{lemma}
+
+\begin{proof}
+(1) By induction on $m$, and for fixed $m + 1$ by induction on $n$. For $m = 0$, $n + 1 > n$. Next, $A(m + 1, 0) = A(m, 1) > 1 > 0$, and
+$A(m + 1, n + 1) = A(m, A(m + 1, n)) > A(m + 1, n) > n$, so $A(m + 1, n + 1) \geq n + 2$; both inequalities use the induction hypothesis.
+
+(2) For $m = 0$ this is clear; and $A(m + 1, n + 1) = A(m, A(m + 1, n)) > A(m + 1, n)$ by (1).
+
+(3) By induction on $n$. For $n = 0$ both sides equal $A(m, 1)$. If $A(m + 1, n) \geq A(m, n + 1)$, then by (2) and (1), the latter giving $A(m, n + 1) \geq n + 2$,
+\[
+A(m + 1, n + 1) = A(m, A(m + 1, n)) \geq A(m, A(m, n + 1)) \geq A(m, n + 2).
+\]
+
+(4) $A(m, n) < A(m, n + 1) \leq A(m + 1, n)$ by (2) and (3).
+
+(5) $A(m + 2, n) \geq A(m + 1, n + 1) = A(m, A(m + 1, n)) > A(m, A(m, n))$, by (3), then (4) and (2).
+\end{proof}
+
+\begin{theorem}\label{computability-and-complexity:theorem-ackermann}
+For every primitive recursive $f \colon \NN^n \to \NN$ there is $m$ with $f(\vec{x}) < A(m, \max\vec{x})$ for all $\vec{x}$. Consequently the Ackermann function is not
+primitive recursive.
+\end{theorem}
+
+\begin{proof}
+Say that $f$ is \emph{dominated at level $m$} if $f(\vec{x}) < A(m, \max\vec{x})$ for all $\vec{x}$. By
+Lemma~\ref{computability-and-complexity:lemma-ackermann-monotone}(4), a function dominated at level $m$ is dominated at every level $m^{\prime} \geq m$. We show by induction on
+primitive recursive definitions that every primitive recursive function is dominated at some level.
+
+\emph{Step 1: basic functions.} $Z(x) = 0 < A(0, x)$, $P^n_i(\vec{x}) \leq \max\vec{x} < A(0, \max\vec{x})$, and $S(x) = x + 1 < x + 2 = A(1, x)$.
+
+\emph{Step 2: composition.} Let $f(\vec{x}) = h(g_1(\vec{x}), \ldots, g_k(\vec{x}))$ with $h, g_1, \ldots, g_k$ all dominated at level $m$. Then
+$\max_i g_i(\vec{x}) < A(m, \max\vec{x})$, and by monotonicity and
+Lemma~\ref{computability-and-complexity:lemma-ackermann-monotone}(5)
+\[
+f(\vec{x}) < A\bigl(m, \max_i g_i(\vec{x})\bigr) < A(m, A(m, \max\vec{x})) < A(m + 2, \max\vec{x}).
+\]
+
+\emph{Step 3: primitive recursion.} Let $f(\vec{x}, 0) = g(\vec{x})$ and $f(\vec{x}, y + 1) = h(\vec{x}, y, f(\vec{x}, y))$ with $g$, $h$ dominated at level $m$, and put
+$M = \max\vec{x}$. We claim $f(\vec{x}, y) < A(m + 1, M + y)$. For $y = 0$, $f(\vec{x}, 0) < A(m, M) < A(m + 1, M)$. If the claim holds for $y$, then $M$, $y$ and
+$f(\vec{x}, y)$ are all smaller than $A(m + 1, M + y)$ (using Lemma~\ref{computability-and-complexity:lemma-ackermann-monotone}(1) for the first two), so
+\[\begin{aligned}
+f(\vec{x}, y + 1) &< A(m, \max(M, y, f(\vec{x}, y)))\\
+&< A(m, A(m + 1, M + y)) = A(m + 1, M + y + 1).
+\end{aligned}\]
+Now let $z = \max(\vec{x}, y)$ and $k = \max(m + 1, 2)$. Then $M + y \leq 2z < 2z + 3 = A(2, z)$, so
+\[
+f(\vec{x}, y) < A(k, A(k, z)) < A(k + 2, z).
+\]
+If $n = 0$, so that $f(0) = a$ and $f(y + 1) = h(y, f(y))$, the same computation applies with $M = 0$, after raising $m$ so that $a < A(m, 0)$, which is possible as
+$A(m, 0) \geq m + 1$ by Lemma~\ref{computability-and-complexity:lemma-ackermann-monotone}(4).
+
+\emph{Step 4: conclusion.} If $A$ were primitive recursive, so would be $g(n) = A(n, n)$, dominated at some level $m$: $A(n, n) < A(m, n)$ for all $n$. For $n = m$ this is
+absurd.
+\end{proof}
+
+\section{Partial recursive functions}\label{computability-and-complexity:section-partial-recursive}
+
+A computer program need not halt: it may search forever for something that does not exist. So the functions computed by programs are \emph{partial}: defined on some inputs
+only. The operation that introduces partiality is unbounded search.
+
+\begin{definition}\label{computability-and-complexity:definition-partial-function}
+A \emph{partial function} $f \colon \NN^n \rightharpoonup \NN$ is a function from a subset $\mathrm{dom}(f) \subseteq \NN^n$, its \emph{domain}, to $\NN$. We write
+$f(\vec{x}) \downarrow$ (``$f(\vec{x})$ is defined'' or ``converges'') if $\vec{x} \in \mathrm{dom}(f)$, and $f(\vec{x}) \uparrow$ otherwise. For two expressions built from
+partial functions, $E \simeq E^{\prime}$ means that either both are undefined, or both are defined and equal. A partial function is \emph{total} if its domain is $\NN^n$.
+\end{definition}
+
+\begin{definition}\label{computability-and-complexity:definition-partial-recursive}
+Composition and primitive recursion are extended to partial functions by the same formulas, with $\simeq$ in place of $=$: a composition
+$h(g_1(\vec{x}), \ldots, g_m(\vec{x}))$ is defined if and only if all $g_i(\vec{x})$ are defined and $h$ is defined at their values, and $f(\vec{x}, y + 1)$ is undefined if
+$f(\vec{x}, y)$ is. For a partial function $g \colon \NN^{n+1} \rightharpoonup \NN$, the \emph{minimisation}
+\[
+\mu y\,[g(\vec{x}, y) = 0]
+\]
+is the least $y$ such that $g(\vec{x}, y) = 0$ and $g(\vec{x}, z)$ is defined for all $z < y$, and is undefined if there is no such $y$. The class of \emph{partial recursive
+functions} is the smallest class of partial functions containing the basic functions and closed under composition, primitive recursion and minimisation. A \emph{recursive}
+function is a total partial recursive function. A relation $R \subseteq \NN^n$ is \emph{recursive}, or \emph{decidable}, if $\chi_R$ is recursive. For a relation $R$ with
+recursive $\chi_R$ we write $\mu y\, R(\vec{x}, y)$ for $\mu y\,[1 \mathbin{\dot{-}} \chi_R(\vec{x}, y) = 0]$.
+\end{definition}
+
+\begin{remark}\label{computability-and-complexity:remark-minimisation-definedness}
+The requirement that $g(\vec{x}, z)$ be defined for all $z < y$ reflects how a search is carried out: compute $g(\vec{x}, 0)$, then $g(\vec{x}, 1)$, and so on, stopping at the
+first zero. If some $g(\vec{x}, z)$ does not converge, the search never gets past $z$. Dropping the requirement would allow non-computable functions: for instance, with
+$g(x, 0) \simeq 0$ if program $x$ halts and undefined otherwise, and $g(x, 1) = 0$, the ``least $y$ with $g(x, y) = 0$'' would decide the halting problem, which is impossible
+(Theorem~\ref{computability-and-complexity:theorem-halting}).
+\end{remark}
+
+\begin{example}\label{computability-and-complexity:example-partial-recursive}
+\begin{enumerate}
+\item Every primitive recursive function is recursive. The function $\mu y\,[S(x + y) = 0]$ is partial recursive and nowhere defined.
+\item The function $x \mapsto \sqrt{x}$ if $x$ is a perfect square, undefined otherwise, is $\mu y\,[|y \cdot y - x| = 0]$.
+\item If $R \subseteq \NN^{n+1}$ is recursive and for every $\vec{x}$ there is $y$ with $R(\vec{x}, y)$, then $\mu y\, R(\vec{x}, y)$ is recursive. This is the only way
+minimisation produces total functions in practice.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{computability-and-complexity:proposition-ackermann-recursive}
+The Ackermann function is recursive. So the recursive functions strictly contain the primitive recursive ones.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: tables.} Call $s \in \NN$ a \emph{table} if $s$ codes a nonempty sequence of codes of triples $\langle m, n, v\rangle$ such that each entry
+$(s)_k = \langle m, n, v\rangle$ is justified by earlier entries: either $m = 0$ and $v = n + 1$; or $m > 0$, $n = 0$ and $\langle m - 1, 1, v\rangle = (s)_{k^{\prime}}$ for some
+$k^{\prime} < k$; or $m, n > 0$ and there are $k^{\prime}, k^{\prime\prime} < k$ with $(s)_{k^{\prime}} = \langle m, n - 1, w\rangle$ and
+$(s)_{k^{\prime\prime}} = \langle m - 1, w, v\rangle$, where $w = ((s)_{k^{\prime}})_2$. Every quantifier in this description is bounded by $\mathrm{lh}(s)$, so the set of tables is
+primitive recursive by Propositions~\ref{computability-and-complexity:proposition-closure-primitive-recursive}
+and~\ref{computability-and-complexity:proposition-sequence-code}.
+
+\emph{Step 2: tables are correct.} By induction on $k$, every entry $\langle m, n, v\rangle$ of a table satisfies $v = A(m, n)$, because the three justifications are the three
+defining equations of $A$.
+
+\emph{Step 3: tables exist.} The concatenation of two tables is a table, since justifications refer to earlier entries. We show by induction on $m$, and for fixed $m$ by
+induction on $n$, that some table contains $\langle m, n, A(m, n)\rangle$. For $m = 0$ take $\langle\langle 0, n, n + 1\rangle\rangle$. For $(m + 1, 0)$, append
+$\langle m + 1, 0, A(m, 1)\rangle$ to a table containing $\langle m, 1, A(m, 1)\rangle$. For $(m + 1, n + 1)$, let $w = A(m + 1, n)$; concatenate a table containing
+$\langle m + 1, n, w\rangle$ and one containing $\langle m, w, A(m, w)\rangle$, and append $\langle m + 1, n + 1, A(m, w)\rangle$.
+
+\emph{Step 4.} Appending the triple to its table, we may take it to be the last entry. Let $L(s) = (s)_{\mathrm{lh}(s) \mathbin{\dot{-}} 1}$ be the last entry. By Steps 2 and 3,
+\[
+A(m, n) = \bigl(L(t)\bigr)_2, \qquad t = \mu s\,\bigl[s \text{ is a table},\ (L(s))_0 = m,\ (L(s))_1 = n\bigr],
+\]
+a minimisation of a primitive recursive relation that always has a witness, followed by a primitive recursive function. So $A$ is recursive, and not primitive recursive by
+Theorem~\ref{computability-and-complexity:theorem-ackermann}.
+\end{proof}
+
+\section{Machines}\label{computability-and-complexity:section-machines}
+
+The recursive functions were defined by closure properties. We now define computability by machines, and show that the two definitions agree. Among the many equivalent machine
+models we use \emph{register machines}, whose programs are particularly easy to code by numbers, and describe Turing machines more briefly.
+
+\begin{definition}\label{computability-and-complexity:definition-register-machine}
+A \emph{register machine} has registers $R_0, R_1, R_2, \ldots$, each holding a natural number. A \emph{program} is a finite sequence $P = (I_0, \ldots, I_{q-1})$ of
+\emph{instructions}, each of one of the forms
+\begin{enumerate}
+\item $\mathtt{inc}(i, j)$: add $1$ to $R_i$ and go to instruction $j$;
+\item $\mathtt{dec}(i, j, k)$: if $R_i > 0$, subtract $1$ from $R_i$ and go to instruction $j$; if $R_i = 0$, go to instruction $k$.
+\end{enumerate}
+Here $i, j, k \in \NN$, and jumping to a label $\geq q$ means \emph{halting}. A \emph{configuration} is a pair $(l, r)$ of a label $l \in \NN$ and a sequence
+$r = (r_0, r_1, \ldots)$ of register contents with only finitely many nonzero terms; it is \emph{halting} if $l \geq q$, and otherwise it has a unique \emph{successor}
+configuration given by instruction $I_l$. The \emph{computation} of $P$ on input $\vec{x} \in \NN^n$ starts at the configuration $(0, r)$ with $r_i = x_i$ for
+$1 \leq i \leq n$ and $r_i = 0$ otherwise, and passes from each configuration to its successor. If it reaches a halting configuration, the \emph{output} is the content of $R_0$
+there. The partial function $\NN^n \rightharpoonup \NN$ so defined is \emph{computed} by $P$; a partial function is \emph{RM-computable} if some program computes it.
+\end{definition}
+
+\begin{example}\label{computability-and-complexity:example-register-programs}
+\begin{enumerate}
+\item The empty program ($q = 0$) halts at once with output $0$: it computes $Z$, and in fact the constant function $0$ in any number of variables.
+\item Addition: the program
+\[
+I_0 = \mathtt{dec}(1, 1, 2), \quad I_1 = \mathtt{inc}(0, 0), \quad I_2 = \mathtt{dec}(2, 3, 4), \quad I_3 = \mathtt{inc}(0, 2)
+\]
+first moves the content of $R_1$ into $R_0$ one unit at a time, then does the same with $R_2$, and halts at label $4$ with $x_1 + x_2$ in $R_0$.
+\item The program $I_0 = \mathtt{inc}(0, 0)$ never halts: it computes the nowhere defined function.
+\item \emph{Clearing} $R_i$: $\mathtt{dec}(i, l, l + 1)$ placed at label $l$. \emph{Transferring} $R_i$ to $R_j$ ($i \neq j$, adding its content to $R_j$ and clearing $R_i$):
+$\mathtt{dec}(i, l + 1, l + 2)$, $\mathtt{inc}(j, l)$ at labels $l$, $l + 1$. \emph{Copying} $R_i$ to $R_j$ through an auxiliary register $R_k$, all distinct and with $R_j$, $R_k$
+initially zero: transfer $R_i$ to both $R_j$ and $R_k$ (use $\mathtt{inc}(j, \cdot)$ followed by $\mathtt{inc}(k, \cdot)$ in the loop), then transfer $R_k$ back to $R_i$.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}\label{computability-and-complexity:theorem-recursive-implies-rm}
+Every partial recursive function is RM-computable.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: conventions.} A program $P$ of length $q$ can be normalised so that its only halting label is $q$, by replacing every label $> q$ in its instructions by $q$. The
+\emph{concatenation} $P;P^{\prime}$ of normalised programs is $P$ followed by $P^{\prime}$ with all labels of $P^{\prime}$ increased by $q$: it runs $P$ and then, if $P$ halts,
+runs $P^{\prime}$ on the resulting registers. Every program mentions only finitely many registers; renaming them by an injective map gives a program doing the same on the renamed
+registers. With the routines of Example~\ref{computability-and-complexity:example-register-programs}(4) we can therefore write programs as sequences of steps such as ``clear
+$R_0, \ldots, R_N$'', ``copy $R_i$ to $R_j$'', ``run $P$'', and loops ``if $R_i = 0$ go to step $a$, else decrease $R_i$ and go to step $b$''.
+
+\emph{Step 2: the induction.} We show by induction on the definition of a partial recursive function $f \colon \NN^n \rightharpoonup \NN$ that it is computed by a program $P_f$
+which, started with $\vec{x}$ in $R_1, \ldots, R_n$ and zeros elsewhere, halts if and only if $f(\vec{x}) \downarrow$, and then holds $f(\vec{x})$ in $R_0$. The basic functions
+are computed by the empty program, by ``copy $R_1$ to $R_0$, add $1$ to $R_0$'', and by ``copy $R_i$ to $R_0$''. In the remaining cases let $N$ exceed the indices of all
+registers used by the programs already constructed, and use registers $R_{N+1}, R_{N+2}, \ldots$ for storage; before running a program, clear $R_0, \ldots, R_N$, so that it starts
+from the configuration it expects.
+
+\emph{Composition} $f(\vec{x}) = h(g_1(\vec{x}), \ldots, g_m(\vec{x}))$: store $\vec{x}$ in $R_{N+1}, \ldots, R_{N+n}$. For $j = 1, \ldots, m$: clear $R_0, \ldots, R_N$, copy
+the stored $\vec{x}$ to $R_1, \ldots, R_n$, run $P_{g_j}$, and copy $R_0$ to $R_{N+n+j}$. Then clear $R_0, \ldots, R_N$, copy $R_{N+n+1}, \ldots, R_{N+n+m}$ to $R_1, \ldots, R_m$
+and run $P_h$. If some $g_j(\vec{x})$ is undefined, $P_{g_j}$ does not halt and neither does the whole program, as required.
+
+\emph{Primitive recursion} $f(\vec{x}, 0) = g(\vec{x})$, $f(\vec{x}, y + 1) = h(\vec{x}, y, f(\vec{x}, y))$: store $\vec{x}$ and $y$; compute $g(\vec{x})$ as above and keep it in a
+storage register $V$; keep a counter $C = 0$. While $C \neq y$ (tested by copying $y$ and $C$ and decreasing both in a loop): compute $h(\vec{x}, C, V)$, put the result in $V$, and
+increase $C$. Finally copy $V$ to $R_0$. By induction on $C$, after $C$ rounds $V = f(\vec{x}, C)$.
+
+\emph{Minimisation} $f(\vec{x}) \simeq \mu y\,[g(\vec{x}, y) = 0]$: store $\vec{x}$, set a counter $C = 0$, and repeat: compute $g(\vec{x}, C)$; if the result is $0$, copy $C$
+to $R_0$ and halt; otherwise increase $C$. The loop halts with output $y$ exactly when $g(\vec{x}, z)$ is defined and nonzero for $z < y$ and $g(\vec{x}, y) = 0$.
+\end{proof}
+
+\subsection{Kleene's normal form theorem}\label{computability-and-complexity:subsection-normal-form}
+
+For the converse we code programs and computations by numbers and observe that a single step of a computation is a primitive recursive operation on codes.
+
+\begin{definition}\label{computability-and-complexity:definition-program-code}
+The code of an instruction is $\ulcorner\mathtt{inc}(i, j)\urcorner = \langle 0, i, j\rangle$ and $\ulcorner\mathtt{dec}(i, j, k)\urcorner = \langle 1, i, j, k\rangle$; the
+code of a program $(I_0, \ldots, I_{q-1})$ is $\langle\ulcorner I_0\urcorner, \ldots, \ulcorner I_{q-1}\urcorner\rangle$. The register contents $(r_0, r_1, \ldots)$ are coded by
+$\prod_i p_i^{r_i}$, and a configuration $(l, r)$ by $\langle l, \prod_i p_i^{r_i}\rangle$.
+\end{definition}
+
+\begin{theorem}[Kleene's normal form theorem]\label{computability-and-complexity:theorem-normal-form}
+For each $n \geq 1$ there are a primitive recursive relation $T_n \subseteq \NN^{n+2}$ and a primitive recursive function $U \colon \NN \to \NN$ such that, for every code $e$ of
+a program, the partial function computed by that program is
+\[
+\vec{x} \longmapsto U\bigl(\mu y\, T_n(e, \vec{x}, y)\bigr),
+\]
+and for every $e$ and $\vec{x}$ there is at most one $y$ with $T_n(e, \vec{x}, y)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: programs.} The set $\mathrm{Prog}$ of codes of programs is primitive recursive: $e \in \mathrm{Prog}$ if and only if $\mathrm{Seq}(e)$ and every $(e)_l$,
+$l < \mathrm{lh}(e)$, codes a sequence of length $3$ with first term $0$ or of length $4$ with first term $1$.
+
+\emph{Step 2: one step.} Define $\mathrm{Next}(e, c)$ by cases, writing $l = (c)_0$, $\rho = (c)_1$, $I = (e)_l$ and $i = (I)_1$:
+\begin{enumerate}
+\item if $l \geq \mathrm{lh}(e)$, then $\mathrm{Next}(e, c) = c$;
+\item if $l < \mathrm{lh}(e)$ and $(I)_0 = 0$, then $\mathrm{Next}(e, c) = \langle (I)_2, \rho \cdot p_i\rangle$;
+\item if $l < \mathrm{lh}(e)$, $(I)_0 = 1$ and $p_i \mid \rho$, then $\mathrm{Next}(e, c) = \langle (I)_2, \lfloor\rho/p_i\rfloor\rangle$;
+\item otherwise $\mathrm{Next}(e, c) = \langle (I)_3, \rho\rangle$.
+\end{enumerate}
+This is primitive recursive, and for a program code $e$ it sends the code of a non-halting configuration to the code of its successor: multiplying by $p_i$ raises the exponent
+$r_i$ by one, and $p_i \mid \rho$ means $r_i > 0$.
+
+\emph{Step 3: many steps.} Define $\mathrm{Conf}_n(e, \vec{x}, 0) = \langle 0, p_1^{x_1}\cdots p_n^{x_n}\rangle$ and
+$\mathrm{Conf}_n(e, \vec{x}, t + 1) = \mathrm{Next}(e, \mathrm{Conf}_n(e, \vec{x}, t))$, a primitive recursion. By induction on $t$, $\mathrm{Conf}_n(e, \vec{x}, t)$ is the code of
+the configuration after $t$ steps of the computation on $\vec{x}$ (or of the halting configuration, if the computation halted earlier). The relation
+$\mathrm{Halt}(e, c) \iff (c)_0 \geq \mathrm{lh}(e)$ and the output function $\mathrm{Out}(c) = \mathrm{ex}(0, (c)_1)$, the content of $R_0$, are primitive recursive.
+
+\emph{Step 4: the normal form.} Let $T_n(e, \vec{x}, y)$ say: $e \in \mathrm{Prog}$, $y = \langle t, v\rangle$ for some $t, v$ (that is, $\mathrm{Seq}(y)$ and
+$\mathrm{lh}(y) = 2$, with $t = (y)_0$, $v = (y)_1$), $\mathrm{Halt}(e, \mathrm{Conf}_n(e, \vec{x}, t))$, $\neg\mathrm{Halt}(e, \mathrm{Conf}_n(e, \vec{x}, t^{\prime}))$ for all
+$t^{\prime} < t$, and $v = \mathrm{Out}(\mathrm{Conf}_n(e, \vec{x}, t))$. Let $U(y) = (y)_1$. Both are primitive recursive. If the computation of $e$ on $\vec{x}$ halts, first at
+step $t$ with output $v$, the only $y$ with $T_n(e, \vec{x}, y)$ is $\langle t, v\rangle$, and $U$ of it is $v$; if it does not halt, there is no such $y$ and the minimisation is
+undefined.
+\end{proof}
+
+\begin{definition}\label{computability-and-complexity:definition-index}
+For $e \in \NN$ and $n \geq 1$ let $\varphi^{(n)}_e(\vec{x}) \simeq U(\mu y\, T_n(e, \vec{x}, y))$; we write $\varphi_e$ for $\varphi^{(1)}_e$ and $W_e = \mathrm{dom}(\varphi_e)$.
+The number $e$ is an \emph{index} of $\varphi^{(n)}_e$. If $e$ is not the code of a program, $\varphi^{(n)}_e$ is nowhere defined.
+\end{definition}
+
+\begin{corollary}\label{computability-and-complexity:corollary-equivalence}
+\begin{enumerate}
+\item A partial function is partial recursive if and only if it is RM-computable, if and only if it equals $\varphi^{(n)}_e$ for some $e$.
+\item Every partial recursive function can be written as $U(\mu y\, T_n(e, \vec{x}, y))$, using a single minimisation.
+\item \emph{Universal function.} The partial function $\Phi_n(e, \vec{x}) \simeq \varphi^{(n)}_e(\vec{x})$ of $n + 1$ variables is partial recursive.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{computability-and-complexity:theorem-recursive-implies-rm}, a partial recursive function is computed by a program, with code $e$ say, and then it is
+$\varphi^{(n)}_e$ by Theorem~\ref{computability-and-complexity:theorem-normal-form}. Each $\varphi^{(n)}_e$, and $\Phi_n$ itself, is partial recursive by its definition
+$U(\mu y\, T_n(e, \vec{x}, y))$, a minimisation of a primitive recursive relation followed by a primitive recursive function; and $\varphi^{(n)}_e$ is computed by the program
+coded by $e$, or by the looping program of Example~\ref{computability-and-complexity:example-register-programs}(3) if $e \notin \mathrm{Prog}$.
+\end{proof}
+
+Part~(3) says that there is a single program, a \emph{universal} program, which given $e$ and $\vec{x}$ simulates the program $e$ on $\vec{x}$. This is the mathematical
+content of the idea of a stored-program computer, which treats programs as data. Every partial recursive function has infinitely many indices, since adding instructions that
+are never reached does not change the computed function (the \emph{padding lemma}).
+
+\subsection{Turing machines and the Church--Turing thesis}\label{computability-and-complexity:subsection-turing}
+
+\begin{definition}\label{computability-and-complexity:definition-turing-machine}
+A \emph{Turing machine} consists of a finite set $Q$ of \emph{states} with an initial state $q_0$ and a halting state $q_h$, a finite \emph{tape alphabet} $\Gamma$ containing a
+\emph{blank} symbol $\sqcup$ and the symbol $1$, and a \emph{transition function} $\delta \colon (Q \setminus \{q_h\}) \times \Gamma \to Q \times \Gamma \times \{-1, +1\}$. A
+\emph{configuration} consists of a state, a \emph{tape} (a map $\ZZ \to \Gamma$ taking the value $\sqcup$ at all but finitely many places) and a head position $h \in \ZZ$. If the
+state is $q \neq q_h$ and the head reads $a$, and $\delta(q, a) = (q^{\prime}, b, d)$, the machine writes $b$ at position $h$, moves to $h + d$ and enters state $q^{\prime}$. The
+machine computes $f \colon \NN^n \rightharpoonup \NN$ if, started in state $q_0$ at position $0$ on the tape $1^{x_1}\sqcup 1^{x_2}\sqcup\cdots\sqcup 1^{x_n}$ (blanks
+elsewhere), it reaches $q_h$ exactly when $f(\vec{x}) \downarrow$, and then the number of $1$s on the tape is $f(\vec{x})$.
+\end{definition}
+
+\begin{theorem}\label{computability-and-complexity:theorem-turing-equivalence}
+A partial function is computable by a Turing machine if and only if it is partial recursive.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+A Turing-computable function is partial recursive by the method of Theorem~\ref{computability-and-complexity:theorem-normal-form}: code a configuration by the state, the code
+of the finite word to the left of the head and the code of the finite word from the head on, and check that one step is a primitive recursive operation on these codes. Conversely,
+a Turing machine can simulate a register machine by keeping the contents of the finitely many registers used by the program in unary, in blocks separated by a marker symbol;
+an increment or decrement shifts the blocks to the right of the register by one cell. The verifications of these two constructions are omitted; see
+\cite[Chapter 3]{cutland-computability} and \cite[Chapter 3]{sipser-computation}.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-church-turing}
+\emph{The Church--Turing thesis.} In 1936 Church proposed to identify the effectively computable functions with the $\lambda$-definable ones, equivalently the recursive ones
+\cite{church-1936}, and Turing independently proposed his machines, arguing from an analysis of what a human computer does with pencil and paper \cite{turing-1937}. All models
+proposed since (register machines, Post systems, the $\lambda$-calculus of Section~\ref{computability-and-complexity:section-lambda}, cellular automata, programming languages
+with unbounded memory) compute exactly the partial recursive functions. The \emph{Church--Turing thesis} asserts that the partial recursive functions are exactly the functions
+computable by an effective procedure. It is not a theorem, since ``effective procedure'' is informal; it is a definition supported by this evidence. We use it only as
+motivation: every result below is proved for the formal notion.
+\end{remark}
+
+\section{Universality and self-reference}\label{computability-and-complexity:section-universality}
+
+\begin{theorem}[The $s$-$m$-$n$ theorem]\label{computability-and-complexity:theorem-smn}
+For $m, n \geq 1$ there is a primitive recursive function $s^m_n \colon \NN^{m+1} \to \NN$ such that for all $e$, $\vec{x} \in \NN^m$ and $\vec{y} \in \NN^n$
+\[
+\varphi^{(n)}_{s^m_n(e, \vec{x})}(\vec{y}) \simeq \varphi^{(m+n)}_e(\vec{x}, \vec{y}).
+\]
+\end{theorem}
+
+\begin{proof}
+If $e \notin \mathrm{Prog}$, put $s^m_n(e, \vec{x}) = e$; both sides are undefined. If $e$ codes a program $P$ of length $q$, let $s^m_n(e, \vec{x})$ be the code of the
+program consisting of:
+\begin{enumerate}
+\item for $i = n, n - 1, \ldots, 1$ in this order, the transfer of $R_i$ to $R_{i+m}$ ($2n$ instructions);
+\item for $j = 1, \ldots, m$, $x_j$ instructions $\mathtt{inc}(j, \cdot)$, each jumping to the next ($x_1 + \cdots + x_m$ instructions);
+\item the instructions of $P$ with every label increased by $2n + x_1 + \cdots + x_m$.
+\end{enumerate}
+In part (1), when $R_i$ is transferred, $R_{i+m}$ is zero: either $i + m > n$, or $R_{i+m}$ was emptied earlier, as $i + m > i$. So after (1) and (2) the registers hold
+$\vec{x}, \vec{y}$ in $R_1, \ldots, R_{m+n}$ and zeros elsewhere, and (3) runs $P$ on them. The code of this program is obtained from $e$ and $\vec{x}$ by concatenations of
+sequence codes and bounded products (Proposition~\ref{computability-and-complexity:proposition-sequence-code}), so $s^m_n$ is primitive recursive.
+\end{proof}
+
+The $s$-$m$-$n$ theorem says that fixing some inputs of a program is a computable operation on programs. With it, programs can be manipulated as data, and a program can
+even refer to its own code.
+
+\begin{theorem}[Kleene's recursion theorem]\label{computability-and-complexity:theorem-recursion}
+For every recursive function $f \colon \NN \to \NN$ there is $e$ with $\varphi_e = \varphi_{f(e)}$.
+\end{theorem}
+
+\begin{proof}
+The partial function $\psi(u, x) \simeq \Phi_1(\Phi_1(u, u), x)$ is partial recursive (Corollary~\ref{computability-and-complexity:corollary-equivalence}); let $c$ be an index
+and $d(u) = s^1_1(c, u)$. Then $\varphi_{d(u)}(x) \simeq \varphi_{\varphi_u(u)}(x)$ when $\varphi_u(u) \downarrow$. The function $f \circ d$ is recursive; let $v$ be an index of
+it, and put $e = d(v)$. As $\varphi_v(v) = f(d(v))$ is defined,
+\[
+\varphi_e(x) \simeq \varphi_{d(v)}(x) \simeq \varphi_{\varphi_v(v)}(x) \simeq \varphi_{f(e)}(x). \qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{computability-and-complexity:corollary-quine}
+There is $e$ with $\varphi_e(x) = e$ for all $x$: a program that outputs its own code.
+\end{corollary}
+
+\begin{proof}
+Let $c$ be an index of $(u, x) \mapsto u$ and $f(u) = s^1_1(c, u)$, so that $\varphi_{f(u)}$ is the constant function $u$. If $\varphi_e = \varphi_{f(e)}$, then $\varphi_e$ is the
+constant function $e$.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-quines}
+Programs printing their own source text are called \emph{quines}; the corollary guarantees them in every programming language, and the proof is the recipe. The recursion
+theorem is the computational form of the diagonal argument of Cantor (Theorem~\ref{sets:theorem-cantor}) and of the self-referential sentence in G\"odel's proof. It is due to
+Kleene \cite{kleene-metamathematics}.
+\end{remark}
+
+\section{Decidable and computably enumerable sets}\label{computability-and-complexity:section-ce}
+
+\begin{definition}\label{computability-and-complexity:definition-ce}
+A set $A \subseteq \NN$ is \emph{computably enumerable} (\emph{c.e.}, or \emph{recursively enumerable}) if it is the domain of a partial recursive function, that is, if
+$A = W_e$ for some $e$.
+\end{definition}
+
+So $A$ is c.e. if some program halts exactly on the elements of $A$; for $x \notin A$ it runs forever, and at no finite time do we learn that $x \notin A$. The name comes from the
+following characterisations.
+
+\begin{proposition}\label{computability-and-complexity:proposition-ce-characterisations}
+For $A \subseteq \NN$ the following are equivalent:
+\begin{enumerate}
+\item $A$ is c.e.;
+\item $A = \{x : \exists y\, R(x, y)\}$ for a primitive recursive relation $R$;
+\item $A = \{x : \exists y\, R(x, y)\}$ for a recursive relation $R$;
+\item $A = \emptyset$, or $A$ is the range of a primitive recursive function $\NN \to \NN$;
+\item $A$ is the range of a partial recursive function $\NN \rightharpoonup \NN$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1)$\Rightarrow$(2): $x \in W_e$ if and only if $\exists y\, T_1(e, x, y)$. (2)$\Rightarrow$(3) is clear. (3)$\Rightarrow$(1): $A$ is the domain of $\mu y\, R(x, y)$.
+(2)$\Rightarrow$(4): if $A \neq \emptyset$, pick $a \in A$ and let $f(z) = (z)_0$ if $R((z)_0, (z)_1)$ and $f(z) = a$ otherwise; then $f$ is primitive recursive with range
+$A$, since $x \in A$ is the value at $z = \langle x, y\rangle$ for a witness $y$. (4)$\Rightarrow$(5): the empty set is the range of the nowhere defined function.
+(5)$\Rightarrow$(2): $x$ is in the range of $\varphi_e$ if and only if $\exists z\,\bigl(T_1(e, (z)_0, (z)_1) \wedge U((z)_1) = x\bigr)$.
+\end{proof}
+
+\begin{proposition}\label{computability-and-complexity:proposition-decidable-ce}
+\begin{enumerate}
+\item The c.e. sets are closed under finite unions and finite intersections.
+\item \emph{Post's theorem.} A set $A \subseteq \NN$ is decidable if and only if both $A$ and $\NN \setminus A$ are c.e.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $A = \{x : \exists y\, R(x, y)\}$ and $B = \{x : \exists y\, S(x, y)\}$ with $R$, $S$ primitive recursive, then $A \cup B = \{x : \exists y\,(R(x, y) \vee S(x, y))\}$ and
+$A \cap B = \{x : \exists z\,(R(x, (z)_0) \wedge S(x, (z)_1))\}$.
+
+(2) If $A$ is decidable, then $A$ and its complement are of the form (3) of Proposition~\ref{computability-and-complexity:proposition-ce-characterisations} with $R(x, y)$ given
+by $\chi_A(x) = 1$, respectively $\chi_A(x) = 0$. Conversely let $A = \{x : \exists y\, R(x, y)\}$ and $\NN \setminus A = \{x : \exists y\, S(x, y)\}$ with $R$, $S$ primitive
+recursive. Every $x$ lies in $A$ or in its complement, so $g(x) = \mu y\,(R(x, y) \vee S(x, y))$ is total, hence recursive, and $\chi_A(x) = \chi_R(x, g(x))$: if $x \in A$
+then $S(x, y)$ never holds, so $R(x, g(x))$; if $x \notin A$ then $R(x, y)$ never holds.
+\end{proof}
+
+\begin{theorem}[Turing]\label{computability-and-complexity:theorem-halting}
+The set $K = \{e : e \in W_e\} = \{e : \varphi_e(e) \downarrow\}$ is c.e. but not decidable, and $\NN \setminus K$ is not c.e. Consequently the \emph{halting problem}
+$H = \{\langle e, x\rangle : \varphi_e(x) \downarrow\}$ is not decidable.
+\end{theorem}
+
+\begin{proof}
+$K = \{e : \exists y\, T_1(e, e, y)\}$ is c.e. If $\NN \setminus K = W_d$ for some $d$, then
+\[
+d \in K \iff d \in W_d \iff d \in \NN \setminus K,
+\]
+a contradiction. So $\NN \setminus K$ is not c.e., and $K$ is not decidable by Post's theorem. If $H$ were decidable, so would be $K$, as $e \in K \iff \langle e, e\rangle \in H$.
+\end{proof}
+
+This is Turing's theorem \cite{turing-1937}, quoted in Remark~\ref{logic:remark-turing}: no program decides whether an arbitrary program halts on an arbitrary input. The
+argument is the diagonal argument of Cantor's theorem, applied to the list $W_0, W_1, W_2, \ldots$ of all c.e. sets. In particular, the c.e. sets that are not decidable exist,
+and the complement of a c.e. set need not be c.e.
+
+\subsection{Reductions}\label{computability-and-complexity:subsection-reductions}
+
+\begin{definition}\label{computability-and-complexity:definition-many-one}
+For $A, B \subseteq \NN$, $A$ is \emph{many-one reducible} to $B$, written $A \leq_m B$, if there is a recursive $f \colon \NN \to \NN$ with $x \in A \iff f(x) \in B$ for all $x$.
+A c.e. set $B$ is \emph{m-complete} if $A \leq_m B$ for every c.e. set $A$.
+\end{definition}
+
+\begin{proposition}\label{computability-and-complexity:proposition-many-one}
+\begin{enumerate}
+\item $\leq_m$ is reflexive and transitive. If $A \leq_m B$ and $B$ is decidable (resp.\ c.e.), so is $A$; and $\NN \setminus A \leq_m \NN \setminus B$.
+\item $K$ is m-complete.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Compose the reductions; $\chi_A = \chi_B \circ f$; and $x \in A \iff \exists y\, R(f(x), y)$ if $B = \{z : \exists y\, R(z, y)\}$.
+
+(2) Let $A = W_e$. The partial function $\psi(x, y) \simeq \varphi_e(x)$ is partial recursive; let $c$ be an index and $f(x) = s^1_1(c, x)$, so that
+$\varphi_{f(x)}(y) \simeq \varphi_e(x)$ for all $y$. If $x \in A$, then $\varphi_{f(x)}$ is total, so $f(x) \in K$; if $x \notin A$, then $\varphi_{f(x)}$ is nowhere defined, so
+$f(x) \notin K$.
+\end{proof}
+
+\begin{proposition}\label{computability-and-complexity:proposition-totality}
+The set $\mathrm{Tot} = \{e : \varphi_e \text{ is total}\}$ is not c.e., and neither is its complement.
+\end{proposition}
+
+\begin{proof}
+The reduction $f$ in the proof of Proposition~\ref{computability-and-complexity:proposition-many-one}(2), for $A = K$, satisfies $e \in K \iff f(e) \in \mathrm{Tot}$; so
+$\NN \setminus K \leq_m \NN \setminus \mathrm{Tot}$, and $\NN \setminus \mathrm{Tot}$ is not c.e.
+
+For the other half, the partial function $\psi(e, t) \simeq 0$ if $\neg\exists y \leq t\, T_1(e, e, y)$, and undefined otherwise, is partial recursive (in the second case take a
+nowhere defined minimisation). Let $g(e) = s^1_1(c, e)$ for an index $c$ of $\psi$. Then $\varphi_{g(e)}(t)$ is defined if and only if no $y \leq t$ satisfies
+$T_1(e, e, y)$. If $e \notin K$ no $y$ at all satisfies it, and $\varphi_{g(e)}$ is total; if $e \in K$ and $T_1(e, e, y_0)$, then $\varphi_{g(e)}(t)$ is undefined for $t \geq y_0$.
+So $\varphi_{g(e)}$ is total if and only if $e \notin K$. Thus $\NN \setminus K \leq_m \mathrm{Tot}$, and $\mathrm{Tot}$ is not
+c.e.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-diagonal-total}
+That $\mathrm{Tot}$ is not c.e.\ has a direct meaning: there is no programming language in which every program halts on every input and which computes every total recursive
+function. Indeed, if $f_0, f_1, \ldots$ were a computable list of total functions containing all recursive ones, then $x \mapsto f_x(x) + 1$ would be recursive and differ from
+every $f_x$. The primitive recursive functions are such a language, and the Ackermann function escapes it.
+\end{remark}
+
+\begin{theorem}[Rice]\label{computability-and-complexity:theorem-rice}
+Let $\mathcal{C}$ be a set of partial recursive functions $\NN \rightharpoonup \NN$ other than the empty set and the set of all of them. Then the \emph{index set}
+$I_{\mathcal{C}} = \{e : \varphi_e \in \mathcal{C}\}$ is not decidable.
+\end{theorem}
+
+\begin{proof}
+Choose $a \in I_{\mathcal{C}}$ and $b \notin I_{\mathcal{C}}$. If $I_{\mathcal{C}}$ were decidable, the function $f$ with $f(e) = b$ for $e \in I_{\mathcal{C}}$ and $f(e) = a$
+for $e \notin I_{\mathcal{C}}$ would be recursive. By the recursion theorem there is $e$ with $\varphi_e = \varphi_{f(e)}$. If $e \in I_{\mathcal{C}}$, then
+$\varphi_e = \varphi_b \notin \mathcal{C}$; if $e \notin I_{\mathcal{C}}$, then $\varphi_e = \varphi_a \in \mathcal{C}$. Both are contradictions.
+\end{proof}
+
+\begin{example}\label{computability-and-complexity:example-rice}
+By Rice's theorem \cite{rice-1953} none of the following is decidable: whether $\varphi_e$ is the zero function; whether $W_e$ is empty, finite, or equal to $\NN$; whether
+$\varphi_e(3) = 7$; whether two programs compute the same function (otherwise, comparing with a fixed program for the zero function would decide the first property). On the
+other hand properties of the program text rather than of the function computed, such as ``$e$ codes a program with fewer than ten instructions'', may well be decidable. Rice's
+theorem is the theoretical reason why no tool can verify, for all programs, that they meet a nontrivial specification.
+\end{example}
+
+\begin{proposition}\label{computability-and-complexity:proposition-inseparable}
+The sets $A_0 = \{e : \varphi_e(e) = 0\}$ and $A_1 = \{e : \varphi_e(e) = 1\}$ are disjoint and c.e., and \emph{computably inseparable}: there is no decidable set $C$ with
+$A_0 \subseteq C$ and $A_1 \cap C = \emptyset$.
+\end{proposition}
+
+\begin{proof}
+$A_j = \{e : \exists y\,(T_1(e, e, y) \wedge U(y) = j)\}$ is c.e. Let $C$ be decidable with $A_0 \subseteq C$, and let $c$ be an index of the recursive function equal to $1$ on
+$C$ and to $0$ outside. If $c \in C$, then $\varphi_c(c) = 1$, so $c \in A_1$ and $A_1 \cap C \neq \emptyset$. If $c \notin C$, then $\varphi_c(c) = 0$, so $c \in A_0 \subseteq C$, a
+contradiction.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-degrees}
+\emph{Beyond many-one reducibility.} A set $A$ is \emph{Turing reducible} to $B$, $A \leq_T B$, if $\chi_A$ is computable by a register machine with an additional instruction
+asking whether a register's content lies in $B$ (an \emph{oracle}). The equivalence classes are the \emph{Turing degrees}. Post asked in 1944 whether there are c.e. sets strictly
+between the decidable sets and $K$; Friedberg and Muchnik answered yes, by the \emph{priority method}, and the structure of the c.e. degrees turned out to be extremely
+complicated \cite{soare-1987}. Iterating the jump $A \mapsto K^A$ gives the \emph{arithmetical hierarchy}: the sets definable by formulas $\exists y_1 \forall y_2 \cdots R$ with $R$
+decidable and $k$ alternating quantifiers; $K$ is complete at level $\Sigma_1$, $\mathrm{Tot}$ at level $\Pi_2$ \cite{soare-1987}.
+\end{remark}
+
+\section{Undecidable problems in mathematics}\label{computability-and-complexity:section-undecidable-problems}
+
+The halting problem is about programs. Its importance is that it can be translated into problems that mathematicians posed without any reference to computation, showing that
+they have no algorithmic solution.
+
+\subsection{Hilbert's tenth problem}\label{computability-and-complexity:subsection-hilbert-tenth}
+
+The tenth of the problems Hilbert posed in 1900 asks for a procedure deciding whether a polynomial equation with integer coefficients, in any number of unknowns, has an integer
+solution.
+
+\begin{definition}\label{computability-and-complexity:definition-diophantine}
+A set $A \subseteq \NN^n$ is \emph{Diophantine} if there is a polynomial $P(x_1, \ldots, x_n, y_1, \ldots, y_k)$ with integer coefficients such that
+\[
+A = \{\vec{x} \in \NN^n : P(\vec{x}, \vec{y}) = 0 \text{ for some } \vec{y} \in \NN^k\}.
+\]
+\end{definition}
+
+\begin{example}\label{computability-and-complexity:example-diophantine}
+\begin{enumerate}
+\item The even numbers ($x - 2y = 0$), the composite numbers ($x - (y_1 + 2)(y_2 + 2) = 0$) and the relation $x \leq x^{\prime}$ ($x^{\prime} - x - y = 0$) are Diophantine.
+\item If $A$, $B$ are defined by $P = 0$ and $Q = 0$ (with disjoint sets of unknowns $\vec{y}$), then $A \cap B$ is defined by $P^2 + Q^2 = 0$ and $A \cup B$ by $PQ = 0$; so
+the Diophantine sets are closed under finite intersections and unions.
+\item Non-divisibility $\{(a, b) : a \nmid b\}$ is Diophantine: $a \nmid b$ if and only if $b = qa + r$ with $0 < r < a$, that is, there are $q, r, s$ with $b = qa + r + 1$ and
+$a = r + s + 2$.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{computability-and-complexity:proposition-diophantine-ce}
+Every Diophantine subset of $\NN$ is c.e.
+\end{proposition}
+
+\begin{proof}
+Write $P = P_+ - P_-$ with $P_\pm$ having coefficients in $\NN$. The relation $P_+(x, \vec{y}) = P_-(x, \vec{y})$ is primitive recursive, as $P_\pm$ are compositions of sums
+and products. So $A = \{x : \exists z\,(P_+(x, (z)_0, \ldots, (z)_{k-1}) = P_-(x, (z)_0, \ldots, (z)_{k-1}))\}$ is c.e.\ by
+Proposition~\ref{computability-and-complexity:proposition-ce-characterisations}.
+\end{proof}
+
+\begin{theorem}[Matiyasevich, Robinson, Davis, Putnam]\label{computability-and-complexity:theorem-mrdp}
+Every c.e. subset of $\NN^n$ is Diophantine.
+\end{theorem}
+
+Davis, Putnam and Robinson proved this for \emph{exponential} Diophantine equations, in which unknowns may occur as exponents \cite{davis-putnam-robinson-1961}; Matiyasevich
+completed the proof in 1970 by showing that the relation $z = x^y$ is Diophantine \cite{matiyasevich-1970}. A complete account is \cite{matiyasevich-hilbert}.
+
+\begin{corollary}\label{computability-and-complexity:corollary-hilbert-tenth}
+There is a polynomial $P(x, y_1, \ldots, y_k)$ with integer coefficients such that the set of $n \in \NN$ for which $P(n, \vec{y}) = 0$ has a solution $\vec{y} \in \NN^k$ is not
+decidable. In particular, Hilbert's tenth problem has no algorithmic solution.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{computability-and-complexity:theorem-mrdp} the set $K$ is Diophantine, defined by some $P$; and $K$ is not decidable
+(Theorem~\ref{computability-and-complexity:theorem-halting}). An algorithm deciding solvability of all polynomial equations would, applied to the polynomials $P(n, \vec{y})$,
+decide $K$.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-hilbert-tenth}
+\begin{enumerate}
+\item Hilbert asked about solutions in $\ZZ$. The two versions are equivalent: by Lagrange's four-square theorem (Chapter~\ref{number-theory}), $P(\vec{y}) = 0$ has a solution in
+$\NN$ if and only if $P(a_1^2 + b_1^2 + c_1^2 + d_1^2, \ldots) = 0$ has a solution in $\ZZ$; conversely $P(\vec{y}) = 0$ has a solution in $\ZZ$ if and only if one of the $2^k$
+polynomials $P(\pm y_1, \ldots, \pm y_k)$ has a zero in $\NN^k$.
+\item Applied to the set of primes, which is decidable and hence c.e., the theorem gives a polynomial whose positive values, as its arguments range over $\NN$, are exactly the
+primes; one with $26$ variables was written down explicitly in \cite{jones-sato-wada-wiens}. Applied to the universal c.e. set, it gives a single \emph{universal} Diophantine
+equation $P(e, x, \vec{y}) = 0$ that, as the parameter $e$ varies, encodes all others.
+\item Many famous conjectures have the form ``a certain decidable property holds for all $n$'' (Goldbach's conjecture, and also, after some work, the Riemann hypothesis). Each is
+therefore equivalent to the unsolvability of one explicit Diophantine equation.
+\item The analogue of Hilbert's tenth problem over $\QQ$ is open (Chapter~\ref{diophantine-equations}).
+\end{enumerate}
+\end{remark}
+
+\subsection{Other undecidable problems}\label{computability-and-complexity:subsection-other-undecidable}
+
+\begin{definition}\label{computability-and-complexity:definition-post-correspondence}
+An instance of the \emph{Post correspondence problem} is a finite list of pairs $(u_1, v_1), \ldots, (u_k, v_k)$ of nonempty words over a finite alphabet. A \emph{solution} is a
+nonempty sequence of indices $i_1, \ldots, i_m$ with $u_{i_1}u_{i_2}\cdots u_{i_m} = v_{i_1}v_{i_2}\cdots v_{i_m}$.
+\end{definition}
+
+\begin{example}\label{computability-and-complexity:example-post-correspondence}
+The instance $(a, ab)$, $(b, ca)$, $(ca, a)$, $(abc, c)$ has the solution $1, 2, 3, 1, 4$: both rows spell $abcaaabc$, as $a \cdot b \cdot ca \cdot a \cdot abc$ and
+$ab \cdot ca \cdot a \cdot ab \cdot c$. The instance $(ab, a)$, $(ba, b)$ has no solution, since every top word is longer than the corresponding bottom word. A solution must
+start with a pair one of whose words is a prefix of the other, and individual instances can often be settled by such arguments; the theorem says that no single method settles all of
+them.
+\end{example}
+
+\begin{theorem}[Post]\label{computability-and-complexity:theorem-post-correspondence}
+There is no algorithm deciding whether an instance of the Post correspondence problem has a solution.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+One reduces the halting problem for Turing machines to it. Given a machine and an input, one builds pairs of words such that a solution, if it exists, spells in both rows the
+successive configurations of a halting computation, written one after the other; the top row is always one configuration behind the bottom row, and the pairs allow it to catch
+up only by copying a configuration while performing one legal step, and finally only after the halting state has appeared. The verification that solutions correspond exactly to
+halting computations is omitted; see \cite{post-1946} and \cite[Section 5.2]{sipser-computation}.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-undecidable-mathematics}
+Further undecidable problems from mathematics, all proved by reduction from the halting problem:
+\begin{enumerate}
+\item \emph{The word problem for groups.} There is a group given by finitely many generators and finitely many relations for which no algorithm decides whether a word in the
+generators represents the identity \cite{novikov-1955, boone-1959} (groups are the subject of Chapter~\ref{groups}). Consequently there is no algorithm deciding whether two
+finite presentations define isomorphic groups, and none deciding whether a finitely presented group is trivial.
+\item \emph{Tilings.} There is no algorithm deciding whether a finite set of square tiles with coloured edges (\emph{Wang tiles}) tiles the plane with matching colours
+\cite{berger-1966}. A by-product of the proof is a finite set of tiles that tiles the plane only non-periodically.
+\item \emph{First-order validity} is undecidable (Corollary~\ref{computability-and-complexity:corollary-church} below), as is the theory of the natural numbers.
+\end{enumerate}
+\end{remark}
+
+\section{Arithmetic and the incompleteness theorem}\label{computability-and-complexity:section-arithmetic}
+
+We now connect computability with the logic of Chapter~\ref{logic}. Throughout this section $\mathcal{L}_A$ is the language of arithmetic, $\mathcal{N} = (\NN, 0, S, +, \cdot)$
+its standard structure, $\underline{n} = S(\cdots S(0)\cdots)$ the numeral of $n$ (Example~\ref{logic:example-nonstandard-arithmetic}), and $Q$ Robinson arithmetic
+(Definition~\ref{logic:definition-arithmetic}). The plan is: the c.e. sets are exactly those definable by $\Sigma_1$ formulas; $Q$ proves every true $\Sigma_1$ sentence; and these
+two facts, together with the computably inseparable sets of Proposition~\ref{computability-and-complexity:proposition-inseparable}, prove the first incompleteness theorem.
+
+\subsection{Bounded formulas}\label{computability-and-complexity:subsection-bounded-formulas}
+
+\begin{notation}\label{computability-and-complexity:notation-bounded-quantifiers}
+In $\mathcal{L}_A$ we write $s \leq t$ for $\exists z\,(z + s = t)$, with $z$ a variable not occurring in $s, t$, and $s < t$ for $S(s) \leq t$. For a term $t$ and a variable $x$
+not occurring in $t$, we write $\forall x \leq t\,\varphi$ for $\forall x\,(x \leq t \to \varphi)$ and $\exists x \leq t\,\varphi$ for $\exists x\,(x \leq t \wedge \varphi)$.
+These are the \emph{bounded quantifiers}. In $\mathcal{N}$, $s \leq t$ has its usual meaning.
+\end{notation}
+
+\begin{definition}\label{computability-and-complexity:definition-sigma-one}
+The \emph{$\Delta_0$ formulas} form the smallest set of formulas of $\mathcal{L}_A$ containing the atomic formulas and closed under $\neg$, $\to$ and bounded quantification
+$\forall x \leq t$, $\exists x \leq t$. A \emph{$\Sigma_1$ formula} is one of the form $\exists x_1 \cdots \exists x_k\,\delta$ with $\delta$ a $\Delta_0$ formula and $k \geq 0$.
+A relation $R \subseteq \NN^n$ is \emph{$\Delta_0$}, resp.\ \emph{$\Sigma_1$}, if there is a $\Delta_0$, resp.\ $\Sigma_1$, formula $\varphi$ whose free variables are among the
+distinct variables $x_1, \ldots, x_n$ with $R = \{\vec{a} : \mathcal{N} \models \varphi[\vec{a}]\}$, where $[\vec{a}]$ denotes any assignment sending $x_i$ to $a_i$. A function
+$\NN^n \to \NN$ is $\Sigma_1$ if its graph is.
+\end{definition}
+
+So a $\Delta_0$ formula speaks only about numbers below bounds given by its free variables, and its truth can be checked by a finite search; a $\Sigma_1$ formula asserts that some
+witnesses exist.
+
+\begin{lemma}\label{computability-and-complexity:lemma-delta-zero-primitive-recursive}
+Every $\Delta_0$ relation is primitive recursive.
+\end{lemma}
+
+\begin{proof}
+By induction on terms, the value $t^{\mathcal{N}}[\vec{a}]$ of a term is a polynomial, hence primitive recursive, function of the values $\vec{a}$ of its variables. So atomic
+formulas define primitive recursive relations, and so do $\neg\varphi$ and $\varphi \to \psi$ if $\varphi$ and $\psi$ do
+(Proposition~\ref{computability-and-complexity:proposition-closure-primitive-recursive}). If $\varphi$ defines a primitive recursive relation of $(x, \vec{y})$, then
+$\forall x \leq t\,\varphi$ defines $\forall x \leq t(\vec{y})\,\varphi(x, \vec{y})$, a bounded quantification with primitive recursive bound, and similarly for $\exists$.
+\end{proof}
+
+\begin{lemma}\label{computability-and-complexity:lemma-sigma-one-closure}
+\begin{enumerate}
+\item The $\Sigma_1$ relations are closed under $\wedge$, $\vee$ and existential quantification $\exists y$.
+\item If $R(\vec{x}, z)$ is $\Sigma_1$, so are $\forall z \leq y\, R(\vec{x}, z)$ and $\exists z \leq y\, R(\vec{x}, z)$, as relations of $(\vec{x}, y)$.
+\item If $R \subseteq \NN^k$ is $\Sigma_1$ and $g_1, \ldots, g_k \colon \NN^n \to \NN$ are $\Sigma_1$ functions, then $\{\vec{x} : R(g_1(\vec{x}), \ldots, g_k(\vec{x}))\}$ is
+$\Sigma_1$; a composition of $\Sigma_1$ functions is $\Sigma_1$.
+\item Every $\Sigma_1$ relation is defined by a formula $\exists w\,\delta$ with a single existential quantifier and $\delta$ a $\Delta_0$ formula.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In each case we exhibit a formula and check, using the definition of satisfaction, that it defines the relation in $\mathcal{N}$; bound variables are renamed apart when
+necessary.
+
+(1) $\exists\vec{u}\,\delta \wedge \exists\vec{v}\,\varepsilon$ is equivalent in $\mathcal{N}$ to $\exists\vec{u}\,\exists\vec{v}\,(\delta \wedge \varepsilon)$, and similarly for
+$\vee$; the $\Delta_0$ formulas are closed under $\wedge$, $\vee$, which are abbreviations built from $\neg$, $\to$.
+
+(2) The formula $\forall z \leq y\,\exists\vec{u}\,\delta$ is equivalent in $\mathcal{N}$ to $\exists w\,\forall z \leq y\,\exists u_1 \leq w \cdots \exists u_k \leq w\,\delta$:
+if for each $z \leq y$ there are witnesses $\vec{u}$, let $w$ be the largest of the finitely many witnesses chosen. And $\exists z \leq y\,\exists\vec{u}\,\delta$ is equivalent to
+$\exists\vec{u}\,\exists z \leq y\,\delta$.
+
+(3) $R(g_1(\vec{x}), \ldots, g_k(\vec{x}))$ holds if and only if $\exists v_1 \cdots \exists v_k\,\bigl(v_1 = g_1(\vec{x}) \wedge \cdots \wedge v_k = g_k(\vec{x}) \wedge R(\vec{v})\bigr)$;
+apply (1). A composition $h(g_1(\vec{x}), \ldots)$ has graph $\{(\vec{x}, y) : \mathrm{graph}(h)(g_1(\vec{x}), \ldots, y)\}$.
+
+(4) $\exists u_1 \cdots \exists u_k\,\delta$ is equivalent in $\mathcal{N}$ to $\exists w\,\exists u_1 \leq w \cdots \exists u_k \leq w\,\delta$.
+\end{proof}
+
+\begin{lemma}[G\"odel's $\beta$-function]\label{computability-and-complexity:lemma-beta}
+Let $\beta(c, d, i)$ be the remainder of $c$ on division by $1 + (i + 1)d$. Then $\beta$ is a $\Delta_0$ function, and for every finite sequence $a_0, \ldots, a_{k-1}$ there are
+$c, d \in \NN$ with $\beta(c, d, i) = a_i$ for all $i < k$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: definability.} $v = \beta(c, d, i)$ if and only if
+$\exists q \leq c\,\bigl(c = q \cdot (S(0) + S(i) \cdot d) + v\bigr) \wedge v < S(0) + S(i) \cdot d$, a $\Delta_0$ formula.
+
+\emph{Step 2: coprime moduli.} Let $s = \max(k, a_0, \ldots, a_{k-1})$, $d = s!$ and $m_i = 1 + (i + 1)d$ for $i < k$. Then $a_i \leq s \leq d < m_i$. The $m_i$ are pairwise
+coprime: if a prime $p$ divides $m_i$ and $m_j$ with $i < j$, then $p$ divides $m_j - m_i = (j - i)d$. But $p \nmid d$, since otherwise $p$ would divide $m_i - (i + 1)d = 1$; so
+$p \mid j - i$ by Euclid's lemma (Lemma~\ref{number-systems:lemma-euclid}). As $0 < j - i < k \leq s$, $j - i$ divides $s! = d$, so $p \mid d$, a contradiction.
+
+\emph{Step 3: Chinese remainders.} Let $M = m_0 m_1 \cdots m_{k-1}$. If $c, c^{\prime} < M$ have the same remainders modulo every $m_i$, then each $m_i$ divides $|c - c^{\prime}|$;
+since the $m_i$ are pairwise coprime, their product $M$ divides $|c - c^{\prime}|$ (if $a \mid N$, $b \mid N$ and $ua + vb = 1$ by B\'ezout's theorem,
+Theorem~\ref{number-systems:theorem-bezout}, then $ab$ divides $uaN + vbN = N$; and induct on $k$, noting that $m_k$ is coprime to $m_0\cdots m_{k-1}$ by Euclid's lemma). So
+$c = c^{\prime}$. Hence the map $c \mapsto (c \bmod m_0, \ldots, c \bmod m_{k-1})$ from $\{0, \ldots, M - 1\}$ to $\prod_i\{0, \ldots, m_i - 1\}$ is injective between sets with $M$
+elements, hence bijective by the pigeonhole principle (Proposition~\ref{sets:proposition-pigeonhole}). Some $c$ is sent to $(a_0, \ldots, a_{k-1})$.
+\end{proof}
+
+The $\beta$-function lets a formula of arithmetic, which has no symbol for sequences, quantify over finite sequences: ``there is a sequence $a_0, \ldots, a_y$ with \ldots'' becomes
+``there are $c, d$ with \ldots $\beta(c, d, i)$ \ldots''. This is the key to the following theorem.
+
+\begin{theorem}\label{computability-and-complexity:theorem-ce-sigma-one}
+\begin{enumerate}
+\item Every primitive recursive function is $\Sigma_1$.
+\item A set $A \subseteq \NN$ is c.e. if and only if it is $\Sigma_1$. More generally, a relation is c.e.\ (the domain of a partial recursive function) if and only if it is
+$\Sigma_1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By induction on primitive recursive definitions. The graphs of $Z$, $S$ and $P^n_i$ are defined by $y = 0$, $y = S(x)$ and $y = x_i$. Compositions are handled by
+Lemma~\ref{computability-and-complexity:lemma-sigma-one-closure}(3). Let $f(\vec{x}, 0) = g(\vec{x})$ and $f(\vec{x}, y + 1) = h(\vec{x}, y, f(\vec{x}, y))$ with $g$, $h$
+$\Sigma_1$. We claim that $f(\vec{x}, y) = v$ if and only if there are $c, d$ with
+\[\begin{aligned}
+&\beta(c, d, 0) = g(\vec{x}), \qquad \beta(c, d, y) = v, \quad\text{and}\\
+&\forall i < y\ \bigl(\beta(c, d, i + 1) = h(\vec{x}, i, \beta(c, d, i))\bigr).
+\end{aligned}\]
+If $f(\vec{x}, y) = v$, choose $c$, $d$ with $\beta(c, d, i) = f(\vec{x}, i)$ for $i \leq y$ (Lemma~\ref{computability-and-complexity:lemma-beta}). Conversely, the conditions give
+$\beta(c, d, i) = f(\vec{x}, i)$ for all $i \leq y$ by induction on $i$, so $v = f(\vec{x}, y)$. By Lemmas~\ref{computability-and-complexity:lemma-beta}
+and~\ref{computability-and-complexity:lemma-sigma-one-closure}, the displayed condition is $\Sigma_1$, and so is its existential quantification over $c, d$. The case $n = 0$ is the
+same with the constant $a$ in place of $g(\vec{x})$.
+
+(2) A c.e. relation has the form $\{\vec{x} : \exists y\, R(\vec{x}, y)\}$ with $R$ primitive recursive (Proposition~\ref{computability-and-complexity:proposition-ce-characterisations},
+whose proof works for relations), that is, $\exists y\,(\chi_R(\vec{x}, y) = 1)$, which is $\Sigma_1$ by (1) and Lemma~\ref{computability-and-complexity:lemma-sigma-one-closure}.
+Conversely, by Lemma~\ref{computability-and-complexity:lemma-sigma-one-closure}(4) a $\Sigma_1$ relation is $\{\vec{x} : \exists w\,\delta(\vec{x}, w)\}$ with $\delta$ a $\Delta_0$
+formula, and $\delta$ defines a primitive recursive relation by Lemma~\ref{computability-and-complexity:lemma-delta-zero-primitive-recursive}.
+\end{proof}
+
+\subsection{G\"odel numbering}\label{computability-and-complexity:subsection-godel-numbering}
+
+To apply computability to theories we code formulas by numbers.
+
+\begin{proposition}\label{computability-and-complexity:proposition-godel-numbering}
+There is an injective map $\varphi \mapsto \ulcorner\varphi\urcorner$ from the terms and formulas of $\mathcal{L}_A$ to $\NN$, the \emph{G\"odel numbering}, with the following
+properties.
+\begin{enumerate}
+\item The sets of codes of formulas and of sentences are primitive recursive, and $\ulcorner\neg\varphi\urcorner$ and $\ulcorner\varphi \to \psi\urcorner$ are primitive recursive
+functions of $\ulcorner\varphi\urcorner$, $\ulcorner\psi\urcorner$.
+\item For every formula $\varphi$ and variable $x$, the function $n \mapsto \ulcorner\varphi[\underline{n}/x]\urcorner$ is primitive recursive.
+\item If $\Gamma$ is a set of sentences such that $\{\ulcorner\sigma\urcorner : \sigma \in \Gamma\}$ is c.e., then $\{\ulcorner\sigma\urcorner : \Gamma \vdash \sigma\}$ is c.e.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+Number the symbols: $v_i \mapsto \langle 0, i\rangle$, $0 \mapsto \langle 1\rangle$, $S \mapsto \langle 2\rangle$, $+ \mapsto \langle 3\rangle$, $\cdot \mapsto \langle 4\rangle$,
+$= \mapsto \langle 5\rangle$, $\neg \mapsto \langle 6\rangle$, $\to \mapsto \langle 7\rangle$, $\forall \mapsto \langle 8\rangle$. Terms and formulas are finite trees
+(Definition~\ref{logic:definition-terms-formulas}); code the tuple $(a_1, \ldots, a_m)$ by $\langle\ulcorner a_1\urcorner, \ldots, \ulcorner a_m\urcorner\rangle$. Being a term, being
+a formula, the set of free variables, substitution and substitutability are defined by recursion on trees, and become course-of-values recursions on codes, hence primitive
+recursive (Proposition~\ref{computability-and-complexity:proposition-sequence-code}); this gives (1) and (2). For (3): the logical axioms
+(Definition~\ref{logic:definition-logical-axioms}) form a primitive recursive set of codes (a tautology is recognised by computing its truth table), and a deduction
+(Definition~\ref{logic:definition-deduction}) is a finite sequence of formulas each of which is an axiom, a member of $\Gamma$ or follows by modus ponens; so
+$\Gamma \vdash \sigma$ if and only if there is a number coding a deduction from $\Gamma$ ending with $\sigma$, an existential quantification of a c.e. relation. The routine
+verification that all these operations are primitive recursive is omitted; see \cite[Chapters 19--20]{smith-godel} or \cite[Chapter 6]{shoenfield-logic}.
+\end{proof}
+
+\begin{definition}\label{computability-and-complexity:definition-computably-axiomatized}
+A theory $T$ in $\mathcal{L}_A$ (a set of sentences) is \emph{computably axiomatized} if $\{\ulcorner\sigma\urcorner : \sigma \in T\}$ is decidable, and \emph{decidable} if
+$\{\ulcorner\sigma\urcorner : T \vdash \sigma\}$ is decidable.
+\end{definition}
+
+This makes Definition~\ref{logic:definition-complete-theory} precise. By the Church--Turing thesis it agrees with the informal notion, and the theories called computably
+axiomatized in Example~\ref{logic:example-computably-axiomatized} are so in this sense, by the methods of the sketch above.
+
+\begin{theorem}[G\"odel, Tarski]\label{computability-and-complexity:theorem-truth-not-ce}
+The set $\{\ulcorner\sigma\urcorner : \mathcal{N} \models \sigma\}$ of codes of true sentences of arithmetic is not c.e. Consequently, if $T$ is a computably axiomatized theory
+all of whose sentences are true in $\mathcal{N}$, there is a sentence $\sigma$, true in $\mathcal{N}$, such that $T \nvdash \sigma$ and $T \nvdash \neg\sigma$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{computability-and-complexity:theorem-ce-sigma-one} there is a $\Sigma_1$ formula $\kappa$ with one free variable $x$ such that $n \in K$ if and only if
+$\mathcal{N} \models \kappa[n]$. By the substitution lemma (Lemma~\ref{logic:lemma-substitution}), as the value of $\underline{n}$ in $\mathcal{N}$ is $n$,
+\[
+n \notin K \iff \mathcal{N} \models \neg\kappa[\underline{n}/x].
+\]
+The function $f(n) = \ulcorner\neg\kappa[\underline{n}/x]\urcorner$ is primitive recursive (Proposition~\ref{computability-and-complexity:proposition-godel-numbering}), and it
+reduces $\NN \setminus K$ to the set of true sentences. If the latter were c.e., so would be $\NN \setminus K$ (Proposition~\ref{computability-and-complexity:proposition-many-one}),
+contradicting Theorem~\ref{computability-and-complexity:theorem-halting}.
+
+For the second statement, the set of theorems of $T$ is c.e.\ (Proposition~\ref{computability-and-complexity:proposition-godel-numbering}(3)), and consists of true sentences by
+soundness (Theorem~\ref{logic:theorem-soundness}). So it is not the set of all true sentences: some true $\sigma$ is not provable, and $\neg\sigma$, being false, is not provable
+either.
+\end{proof}
+
+This already shows that no computably axiomatized collection of true axioms proves all truths of arithmetic. The hypothesis ``all axioms true'' is semantic; G\"odel and Rosser
+replaced it by consistency, which is what the rest of the section achieves.
+
+\subsection{What Robinson arithmetic proves}\label{computability-and-complexity:subsection-robinson}
+
+\begin{lemma}\label{computability-and-complexity:lemma-numerals}
+Let $\mathcal{M}$ be a model of $Q$, write $\bar{n} = \underline{n}^{\mathcal{M}}$ for the value of the numeral, and let $\leq$ denote the relation defined in $\mathcal{M}$ by
+$x \leq y$ (Notation~\ref{computability-and-complexity:notation-bounded-quantifiers}). For all $m, n \in \NN$ and $a \in \mathcal{M}$:
+\begin{enumerate}
+\item $\bar{m} + \bar{n} = \overline{m + n}$ and $\bar{m} \cdot \bar{n} = \overline{mn}$ in $\mathcal{M}$;
+\item if $m \neq n$, then $\bar{m} \neq \bar{n}$;
+\item if $a \leq \bar{n}$, then $a = \bar{k}$ for some $k \leq n$;
+\item $a \leq \bar{n}$ or $\bar{n} \leq a$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We use the axioms of $Q$ (Definition~\ref{logic:definition-arithmetic}), which hold in $\mathcal{M}$, and $\overline{n + 1} = S(\bar{n})$.
+
+(1) By induction on $n$: $\bar{m} + \bar{0} = \bar{m}$, and $\bar{m} + S(\bar{n}) = S(\bar{m} + \bar{n}) = S(\overline{m + n})$. Then $\bar{m} \cdot \bar{0} = \bar{0}$ and
+$\bar{m} \cdot S(\bar{n}) = \bar{m}\cdot\bar{n} + \bar{m} = \overline{mn} + \bar{m} = \overline{mn + m}$.
+
+(2) Let $m < n$; we induct on $m$. If $m = 0$, then $\bar{n} = S(\overline{n - 1}) \neq 0$. If $m + 1 < n$ and $S(\bar{m}) = S(\overline{n - 1})$, then $\bar{m} = \overline{n - 1}$
+by injectivity of $S$, contradicting the induction hypothesis.
+
+(3) Let $c + a = \bar{n}$; we induct on $n$. If $a \neq 0$, then $a = S(a^{\prime})$ for some $a^{\prime}$, and $c + a = S(c + a^{\prime})$. For $n = 0$ this is impossible as
+$S(\cdot) \neq 0$, so $a = 0 = \bar{0}$. For $n + 1$: either $a = 0$, or $S(c + a^{\prime}) = S(\bar{n})$, so $c + a^{\prime} = \bar{n}$, and by induction $a^{\prime} = \bar{k}$
+with $k \leq n$, so $a = \overline{k + 1}$.
+
+(4) By induction on $n$. For $n = 0$: $a + \bar{0} = a$, so $\bar{0} \leq a$. For $n + 1$: if $a = 0$, then $\overline{n + 1} + a = \overline{n + 1}$, so $a \leq \overline{n + 1}$.
+Otherwise $a = S(a^{\prime})$, and by induction $a^{\prime} \leq \bar{n}$ or $\bar{n} \leq a^{\prime}$. If $c + a^{\prime} = \bar{n}$, then $c + a = S(c + a^{\prime}) = \overline{n + 1}$,
+so $a \leq \overline{n + 1}$. If $c + \bar{n} = a^{\prime}$, then $c + \overline{n + 1} = S(c + \bar{n}) = a$, so $\overline{n + 1} \leq a$.
+\end{proof}
+
+\begin{lemma}[Absoluteness of $\Delta_0$ formulas]\label{computability-and-complexity:lemma-delta-zero-absolute}
+Let $\mathcal{M}$ be a model of $Q$ and $\iota \colon \NN \to M$, $\iota(n) = \bar{n}$. For every $\Delta_0$ formula $\delta$ and every assignment $s$ in $\mathcal{N}$,
+\[
+\mathcal{N} \models \delta[s] \iff \mathcal{M} \models \delta[\iota \circ s].
+\]
+\end{lemma}
+
+\begin{proof}
+For terms, $t^{\mathcal{M}}[\iota \circ s] = \iota(t^{\mathcal{N}}[s])$ by induction on $t$, using $\iota(0) = 0^{\mathcal{M}}$, $S^{\mathcal{M}}(\bar{n}) = \overline{n + 1}$ and
+Lemma~\ref{computability-and-complexity:lemma-numerals}(1). Since $\iota$ is injective (Lemma~\ref{computability-and-complexity:lemma-numerals}(2)), the claim holds for atomic
+formulas, and it passes to $\neg$ and $\to$. Let $\delta = \forall x \leq t\,\varphi$ and $n = t^{\mathcal{N}}[s]$, so that $t^{\mathcal{M}}[\iota \circ s] = \bar{n}$ ($x$ does not occur
+in $t$). The elements $a \leq \bar{n}$ of $\mathcal{M}$ are exactly the $\bar{k}$ with $k \leq n$: by Lemma~\ref{computability-and-complexity:lemma-numerals}(3), and conversely
+$\overline{n - k} + \bar{k} = \bar{n}$. Hence $\mathcal{M} \models \delta[\iota \circ s]$ if and only if $\mathcal{M} \models \varphi[\iota \circ (s[x \mapsto k])]$ for all $k \leq n$, if
+and only if (induction hypothesis) $\mathcal{N} \models \varphi[s[x \mapsto k]]$ for all $k \leq n$, that is, $\mathcal{N} \models \delta[s]$. The case $\exists x \leq t$ is the
+same.
+\end{proof}
+
+\begin{theorem}[$\Sigma_1$-completeness of $Q$]\label{computability-and-complexity:theorem-sigma-one-completeness}
+Every $\Sigma_1$ sentence true in $\mathcal{N}$ is provable in $Q$.
+\end{theorem}
+
+\begin{proof}
+Let $\sigma = \exists x_1 \cdots \exists x_k\,\delta$ be true in $\mathcal{N}$, with $\delta$ a $\Delta_0$ formula, and choose $a_1, \ldots, a_k$ with
+$\mathcal{N} \models \delta[\vec{a}]$. For every model $\mathcal{M}$ of $Q$, Lemma~\ref{computability-and-complexity:lemma-delta-zero-absolute} gives
+$\mathcal{M} \models \delta[\bar{a}_1, \ldots, \bar{a}_k]$, so $\mathcal{M} \models \sigma$. Thus $\sigma$ is true in every model of $Q$, and $Q \vdash \sigma$ by the completeness
+theorem (Corollary~\ref{logic:corollary-completeness}).
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-q-weak}
+$Q$ is very weak: it does not prove $\forall x\,(0 + x = x)$ (Exercise~\ref{computability-and-complexity:exercise-q-model}), nor the commutativity of addition. What the theorem
+says is that $Q$ proves every true \emph{numerical} statement with only existential unbounded quantifiers; general laws need induction, as in $\mathrm{PA}$.
+\end{remark}
+
+\subsection{The first incompleteness theorem}\label{computability-and-complexity:subsection-incompleteness}
+
+\begin{theorem}[G\"odel, Rosser, Church]\label{computability-and-complexity:theorem-rosser}
+Let $T$ be a consistent theory in $\mathcal{L}_A$ with $T \vdash \sigma$ for every $\sigma \in Q$. Then $T$ is not decidable. If moreover $T$ is computably axiomatized, then $T$ is
+not complete.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: a Rosser formula.} By Theorem~\ref{computability-and-complexity:theorem-ce-sigma-one} and Lemma~\ref{computability-and-complexity:lemma-sigma-one-closure}(4), the
+computably inseparable sets $A_0$, $A_1$ of Proposition~\ref{computability-and-complexity:proposition-inseparable} are defined by formulas $\exists y\,\alpha_0(x, y)$ and
+$\exists y\,\alpha_1(x, y)$ with $\alpha_0$, $\alpha_1$ $\Delta_0$. Let
+\[
+\rho(x) = \exists y\,\bigl(\alpha_0(x, y) \wedge \forall z \leq y\,\neg\alpha_1(x, z)\bigr),
+\]
+and write $\rho(\underline{n})$ for $\rho[\underline{n}/x]$; it is a $\Sigma_1$ sentence.
+
+\emph{Step 2: if $n \in A_0$, then $Q \vdash \rho(\underline{n})$.} Choose $y_0$ with $\mathcal{N} \models \alpha_0[n, y_0]$. As $n \notin A_1$, no $z$ satisfies
+$\alpha_1[n, z]$. So $\rho(\underline{n})$ is true in $\mathcal{N}$ (substitution lemma), and $Q$ proves it by
+Theorem~\ref{computability-and-complexity:theorem-sigma-one-completeness}.
+
+\emph{Step 3: if $n \in A_1$, then $Q \vdash \neg\rho(\underline{n})$.} Choose $z_0$ with $\mathcal{N} \models \alpha_1[n, z_0]$, and let $\mathcal{M}$ be a model of $Q$. Suppose
+$\mathcal{M} \models \rho(\underline{n})$: there is $b \in M$ with $\mathcal{M} \models \alpha_0[\bar{n}, b]$ and $\mathcal{M} \models \neg\alpha_1[\bar{n}, c]$ for all $c \leq b$. By
+Lemma~\ref{computability-and-complexity:lemma-numerals}(4), $b \leq \bar{z}_0$ or $\bar{z}_0 \leq b$. In the first case $b = \bar{k}$ for some $k$
+(Lemma~\ref{computability-and-complexity:lemma-numerals}(3)), and by absoluteness $\mathcal{N} \models \alpha_0[n, k]$, so $n \in A_0$, contradicting $A_0 \cap A_1 = \emptyset$. In
+the second case $\mathcal{M} \models \neg\alpha_1[\bar{n}, \bar{z}_0]$, whereas $\mathcal{M} \models \alpha_1[\bar{n}, \bar{z}_0]$ by absoluteness. So $\mathcal{M} \models
+\neg\rho(\underline{n})$ for every model $\mathcal{M}$ of $Q$, and $Q \vdash \neg\rho(\underline{n})$ by the completeness theorem.
+
+\emph{Step 4: undecidability.} Let $C = \{n : T \vdash \rho(\underline{n})\}$. As $T$ proves all theorems of $Q$, Step 2 gives $A_0 \subseteq C$, and Step 3 with the consistency
+of $T$ gives $A_1 \cap C = \emptyset$. So $C$ is not decidable. But $n \in C$ if and only if $\ulcorner\rho(\underline{n})\urcorner$ is the code of a theorem of $T$, and
+$n \mapsto \ulcorner\rho(\underline{n})\urcorner$ is primitive recursive; so the set of theorems of $T$ is not decidable.
+
+\emph{Step 5: incompleteness.} Suppose $T$ is computably axiomatized and complete. Its set of theorems $\Theta$ is c.e.\ (Proposition~\ref{computability-and-complexity:proposition-godel-numbering}).
+A number $s$ lies outside $\Theta$ if and only if $s$ is not the code of a sentence, or $s = \ulcorner\sigma\urcorner$ with $T \vdash \neg\sigma$ (by completeness and consistency);
+so $\NN \setminus \Theta$ is c.e.\ as well, and $\Theta$ is decidable by Post's theorem, contradicting Step 4.
+\end{proof}
+
+This proves the first incompleteness theorem, Theorem~\ref{logic:theorem-first-incompleteness}, in Rosser's form \cite{rosser-1936}: the hypothesis is only consistency, not the
+truth of the axioms. It applies to $\mathrm{PA}$, and to every consistent computably axiomatized extension of it. The undecidability statement is Church's \cite{church-1936}.
+
+\begin{corollary}[Church]\label{computability-and-complexity:corollary-church}
+The set of codes of valid sentences of $\mathcal{L}_A$ (sentences $\sigma$ with $\vdash \sigma$) is not decidable.
+\end{corollary}
+
+\begin{proof}
+Let $q$ be the conjunction of the seven axioms of $Q$. For every sentence $\sigma$, $Q \vdash \sigma$ if and only if $\{q\} \vdash \sigma$, if and only if $\vdash q \to \sigma$ by the
+deduction theorem (Theorem~\ref{logic:theorem-deduction}). The map $\ulcorner\sigma\urcorner \mapsto \ulcorner q \to \sigma\urcorner$ is primitive recursive, so if validity were
+decidable, so would be the set of theorems of $Q$. But $Q$ is consistent, having the model $\mathcal{N}$, so this contradicts
+Theorem~\ref{computability-and-complexity:theorem-rosser}.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-second-incompleteness}
+\begin{enumerate}
+\item By the completeness theorem the valid sentences form a c.e. set; Church's corollary says that its complement is not c.e. This is the negative answer to Hilbert's
+\emph{Entscheidungsproblem} (Remark~\ref{logic:remark-turing}).
+\item The proof above produces the undecidable sentence only indirectly. G\"odel's original proof constructs, by a fixed-point lemma analogous to Kleene's recursion theorem, a
+sentence $\gamma$ with $T \vdash \gamma \leftrightarrow \neg\mathrm{Prov}_T(\underline{\ulcorner\gamma\urcorner})$, where $\mathrm{Prov}_T$ is a $\Sigma_1$ formula defining the set of
+theorems; $\gamma$ ``says'' that it is not provable. The second incompleteness theorem (Theorem~\ref{logic:theorem-second-incompleteness}) follows by formalising the first half of
+that proof inside $T$, which requires checking that $T \supseteq \mathrm{PA}$ proves the Hilbert--Bernays derivability conditions for $\mathrm{Prov}_T$; we do not carry this out, see
+\cite[Chapters 33--36]{smith-godel}.
+\item The same fixed-point argument gives \emph{Tarski's theorem}: the set of codes of true sentences is not definable by any formula of $\mathcal{L}_A$, not only not by a
+$\Sigma_1$ formula.
+\end{enumerate}
+\end{remark}
+
+\section{Finite automata and formal languages}\label{computability-and-complexity:section-automata}
+
+Before measuring the resources of general computations we look at the simplest machines: those with a fixed, finite memory, which read their input once from left to right.
+
+\begin{definition}\label{computability-and-complexity:definition-words}
+An \emph{alphabet} is a finite nonempty set $\Sigma$, whose elements are \emph{letters}. A \emph{word} of length $n$ is a finite sequence $w = a_1 a_2 \cdots a_n$ of letters; the
+\emph{empty word} of length $0$ is $\varepsilon$, and $|w|$ is the length. The set of words is $\Sigma^*$. The \emph{concatenation} of $u$ and $v$ is written $uv$; it is
+associative with unit $\varepsilon$. A \emph{language} is a subset $L \subseteq \Sigma^*$. For languages $L_1$, $L_2$, $L_1L_2 = \{uv : u \in L_1, v \in L_2\}$, and the
+\emph{Kleene star} $L^*$ is the set of concatenations $u_1 \cdots u_m$ ($m \geq 0$) of words of $L$.
+\end{definition}
+
+\begin{definition}\label{computability-and-complexity:definition-dfa}
+A \emph{deterministic finite automaton} (DFA) $M = (Q, \Sigma, \delta, q_0, F)$ consists of a finite set $Q$ of \emph{states}, an alphabet $\Sigma$, a \emph{transition function}
+$\delta \colon Q \times \Sigma \to Q$, an \emph{initial state} $q_0 \in Q$ and a set $F \subseteq Q$ of \emph{accepting states}. Extend $\delta$ to $\delta^* \colon Q \times
+\Sigma^* \to Q$ by $\delta^*(q, \varepsilon) = q$ and $\delta^*(q, wa) = \delta(\delta^*(q, w), a)$. The language \emph{recognised} by $M$ is
+$L(M) = \{w : \delta^*(q_0, w) \in F\}$. A language is \emph{regular} if it is recognised by some DFA.
+\end{definition}
+
+\begin{example}\label{computability-and-complexity:example-dfa}
+\begin{enumerate}
+\item Over $\Sigma = \{a, b\}$, the words with an even number of $a$s are recognised by the automaton with states $q_0$ (``even so far'', initial and accepting) and $q_1$, with
+$\delta(q_i, a) = q_{1-i}$ and $\delta(q_i, b) = q_i$.
+\item Over $\Sigma = \{0, 1\}$, the binary expansions of multiples of $3$ are recognised by the automaton with states $0, 1, 2$, the remainder of the number read so far, and
+$\delta(r, c) = 2r + c \bmod 3$, since appending the digit $c$ to the expansion of $m$ gives $2m + c$.
+\item Every finite language is regular: use as states the prefixes of words of the language together with one ``dead'' state.
+\end{enumerate}
+\end{example}
+
+\begin{definition}\label{computability-and-complexity:definition-nfa}
+A \emph{nondeterministic finite automaton} (NFA) $N = (Q, \Sigma, \delta, q_0, F)$ has instead a transition function $\delta \colon Q \times (\Sigma \cup \{\varepsilon\}) \to
+\mathcal{P}(Q)$. A \emph{path} labelled $w$ from $q$ to $q^{\prime}$ is a sequence of transitions $q = r_0 \to r_1 \to \cdots \to r_m = q^{\prime}$ with $r_{j+1} \in \delta(r_j, c_j)$,
+$c_j \in \Sigma \cup \{\varepsilon\}$, and $c_0 c_1 \cdots c_{m-1} = w$. The NFA \emph{accepts} $w$ if there is a path labelled $w$ from $q_0$ to a state of $F$. The
+\emph{$\varepsilon$-closure} $E(S)$ of $S \subseteq Q$ is the set of states reachable from $S$ by paths labelled $\varepsilon$.
+\end{definition}
+
+\begin{theorem}[Rabin--Scott]\label{computability-and-complexity:theorem-subset-construction}
+The language accepted by an NFA is regular.
+\end{theorem}
+
+\begin{proof}
+Let $D$ be the DFA with states $\mathcal{P}(Q)$, initial state $E(\{q_0\})$, transitions $\delta_D(S, a) = E\bigl(\bigcup_{q \in S}\delta(q, a)\bigr)$, and accepting states the
+$S$ with $S \cap F \neq \emptyset$. Let $R(w)$ be the set of states reachable from $q_0$ by a path labelled $w$. We show $\delta_D^*(E(\{q_0\}), w) = R(w)$ by induction on $|w|$.
+For $w = \varepsilon$ both sides are $E(\{q_0\})$. A path labelled $wa$ consists of a path labelled $w$ to some state $q$, one transition labelled $a$, and then transitions labelled
+$\varepsilon$. As $R(w)$ is closed under $\varepsilon$-transitions, $R(wa) = E\bigl(\bigcup_{q \in R(w)}\delta(q, a)\bigr) = \delta_D(R(w), a)$. Hence $D$ accepts $w$ if and only
+if $R(w)$ meets $F$, if and only if $N$ accepts $w$.
+\end{proof}
+
+This \emph{subset construction} is due to Rabin and Scott \cite{rabin-scott-1959}. The exponential growth of the number of states cannot be avoided in general
+(Example~\ref{computability-and-complexity:example-myhill-nerode}(2)).
+
+\begin{proposition}\label{computability-and-complexity:proposition-regular-closure}
+The regular languages over $\Sigma$ are closed under complement, finite union and intersection, concatenation and Kleene star.
+\end{proposition}
+
+\begin{proof}
+For the complement, replace $F$ by $Q \setminus F$. For $L(M_1) \cap L(M_2)$ use the \emph{product automaton} with states $Q_1 \times Q_2$, transitions
+$(q_1, q_2) \mapsto (\delta_1(q_1, a), \delta_2(q_2, a))$ and accepting states $F_1 \times F_2$; unions follow by complements. For concatenation, take the disjoint union of NFAs
+$N_1$, $N_2$ for the two languages, add $\varepsilon$-transitions from the accepting states of $N_1$ to the initial state of $N_2$, start at the initial state of $N_1$ and accept at
+the accepting states of $N_2$: the accepting paths are exactly an accepting path of $N_1$ followed by one of $N_2$. For the star of $L(N)$, add a new state $s$, initial and the only
+accepting state, with an $\varepsilon$-transition from $s$ to $q_0$ and from every state of $F$ to $s$: a path from $s$ to $s$ is a succession of loops
+$s \to q_0 \to \cdots \to f \to s$, each reading a word of $L(N)$. Theorem~\ref{computability-and-complexity:theorem-subset-construction} turns these NFAs into DFAs.
+\end{proof}
+
+\begin{definition}\label{computability-and-complexity:definition-regular-expression}
+The \emph{regular expressions} over $\Sigma$ and their languages are defined recursively: $\emptyset$, $\varepsilon$ and each letter $a$ are regular expressions, with
+$L(\emptyset) = \emptyset$, $L(\varepsilon) = \{\varepsilon\}$, $L(a) = \{a\}$; and if $r$, $s$ are regular expressions, so are $(r + s)$, $(rs)$ and $r^*$, with
+$L(r + s) = L(r) \cup L(s)$, $L(rs) = L(r)L(s)$ and $L(r^*) = L(r)^*$.
+\end{definition}
+
+For instance $(a + b)^*ab$ describes the words ending in $ab$, and $b^*(ab^*ab^*)^*$ the words with an even number of $a$s.
+
+\begin{theorem}[Kleene]\label{computability-and-complexity:theorem-kleene}
+A language is regular if and only if it is the language of a regular expression.
+\end{theorem}
+
+\begin{proof}
+\emph{From expressions to automata.} By induction on the expression: $\emptyset$, $\{\varepsilon\}$ and $\{a\}$ are finite, hence regular, and the three operations preserve
+regularity by Proposition~\ref{computability-and-complexity:proposition-regular-closure}.
+
+\emph{From automata to expressions.} Let $M$ be a DFA with states $q_1, \ldots, q_k$ and initial state $q_1$. For $0 \leq l \leq k$ let $R^{(l)}_{ij}$ be the set of words $w$ such
+that the run of $M$ from $q_i$ on $w$ ends at $q_j$ and passes, strictly in between, only through states among $q_1, \ldots, q_l$. Then $R^{(0)}_{ij}$ consists of the letters $a$
+with $\delta(q_i, a) = q_j$, together with $\varepsilon$ if $i = j$: it is finite, the language of a regular expression. For $l \geq 1$, cutting a run at its intermediate visits to
+$q_l$ gives
+\[
+R^{(l)}_{ij} = R^{(l-1)}_{ij} \cup R^{(l-1)}_{il}\bigl(R^{(l-1)}_{ll}\bigr)^*R^{(l-1)}_{lj}.
+\]
+By induction on $l$, each $R^{(l)}_{ij}$ is the language of a regular expression, and so is $L(M) = \bigcup_{q_j \in F}R^{(k)}_{1j}$.
+\end{proof}
+
+This is Kleene's theorem \cite{kleene-1956}; the second half of the proof is due to McNaughton and Yamada.
+
+\begin{proposition}[Pumping lemma]\label{computability-and-complexity:proposition-pumping}
+Let $L$ be regular. There is $p \geq 1$ such that every $w \in L$ with $|w| \geq p$ can be written $w = xyz$ with $|xy| \leq p$, $|y| \geq 1$ and $xy^iz \in L$ for all $i \geq 0$.
+\end{proposition}
+
+\begin{proof}
+Let $M$ recognise $L$ and $p = |Q|$. On a word of length at least $p$, the states $\delta^*(q_0, w_1 \cdots w_j)$, $0 \leq j \leq p$, are $p + 1$ states of a set of $p$ elements; by
+the pigeonhole principle two of them coincide, for $j_1 < j_2 \leq p$. Let $x = w_1 \cdots w_{j_1}$, $y = w_{j_1 + 1} \cdots w_{j_2}$ and $z$ the rest. Reading $y$ leads from the state
+$q = \delta^*(q_0, x)$ back to $q$, so the run on $xy^iz$ ends at the same state as the run on $w$.
+\end{proof}
+
+\begin{example}\label{computability-and-complexity:example-not-regular}
+$L = \{a^nb^n : n \geq 0\}$ is not regular. If it were, with $p$ as in the lemma, write $a^pb^p = xyz$; then $|xy| \leq p$ forces $y = a^j$ with $j \geq 1$, and $xy^2z = a^{p+j}b^p
+\notin L$. Finite automata cannot count without bound.
+\end{example}
+
+The pumping lemma gives only a necessary condition. The following theorem characterises regular languages and describes their minimal automata.
+
+\begin{definition}\label{computability-and-complexity:definition-nerode}
+For $L \subseteq \Sigma^*$, words $x, y$ are \emph{$L$-equivalent}, $x \equiv_L y$, if for every $z \in \Sigma^*$: $xz \in L \iff yz \in L$. This is an equivalence relation, and
+$x \equiv_L y$ implies $xa \equiv_L ya$ for every letter $a$.
+\end{definition}
+
+\begin{theorem}[Myhill--Nerode]\label{computability-and-complexity:theorem-myhill-nerode}
+A language $L$ is regular if and only if $\equiv_L$ has finitely many equivalence classes. In that case the number of classes is the smallest number of states of a DFA recognising
+$L$, and any two DFAs with this number of states recognising $L$ differ only by the names of their states.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1.} Let $M$ recognise $L$. If $\delta^*(q_0, x) = \delta^*(q_0, y)$, then $\delta^*(q_0, xz) = \delta^*(q_0, yz)$ for all $z$, so $x \equiv_L y$. Hence the number of classes is
+at most the number of states reachable from $q_0$, at most $|Q|$.
+
+\emph{Step 2.} If there are finitely many classes $[x]$, define the automaton $M_L$ with states the classes, $\delta([x], a) = [xa]$ (well defined by the last remark of
+Definition~\ref{computability-and-complexity:definition-nerode}), initial state $[\varepsilon]$ and accepting states the classes contained in $L$ (if $x \equiv_L y$, then
+$x \in L \iff y \in L$, taking $z = \varepsilon$). By induction, $\delta^*([\varepsilon], w) = [w]$, so $M_L$ recognises $L$.
+
+\emph{Step 3: uniqueness.} Let $M$ recognise $L$ with as many states as there are classes. By Step 1 all its states are reachable and the map sending $q$ to the class of any $x$ with
+$\delta^*(q_0, x) = q$ is well defined; it is surjective, hence bijective. It sends $q_0$ to $[\varepsilon]$, transitions to transitions (if $x$ reaches $q$, then $xa$ reaches
+$\delta(q, a)$) and accepting states to accepting classes. So $M$ is $M_L$ with renamed states.
+\end{proof}
+
+\begin{example}\label{computability-and-complexity:example-myhill-nerode}
+\begin{enumerate}
+\item For $L = \{a^nb^n\}$ the words $a^0, a^1, a^2, \ldots$ are pairwise inequivalent ($a^mb^m \in L$, $a^nb^m \notin L$ for $n \neq m$), which shows again that $L$ is not regular.
+\item Let $L_n \subseteq \{a, b\}^*$ be the set of words whose $n$-th letter from the end is $a$. An NFA with $n + 1$ states recognises $L_n$: it loops at the initial state, guesses
+that the current $a$ is the right one, and then counts $n - 1$ further letters. But the $2^n$ words of length $n$ are pairwise $L_n$-inequivalent: if $u \neq v$ differ at position
+$i$, say $u_i = a$, $v_i = b$, then $ub^{i-1} \in L_n$ and $vb^{i-1} \notin L_n$. So every DFA for $L_n$ has at least $2^n$ states.
+\end{enumerate}
+\end{example}
+
+\subsection{Context-free grammars}\label{computability-and-complexity:subsection-context-free}
+
+\begin{definition}\label{computability-and-complexity:definition-grammar}
+A \emph{context-free grammar} $G = (V, \Sigma, R, S)$ consists of a finite set $V$ of \emph{variables}, an alphabet $\Sigma$ disjoint from $V$, a finite set $R$ of \emph{rules}
+$A \to w$ with $A \in V$ and $w \in (V \cup \Sigma)^*$, and a \emph{start variable} $S \in V$. We write $uAv \Rightarrow uwv$ if $A \to w$ is a rule, and $\Rightarrow^*$ for a
+finite sequence of such steps (a \emph{derivation}). The language of $G$ is $L(G) = \{w \in \Sigma^* : S \Rightarrow^* w\}$; such languages are \emph{context-free}.
+\end{definition}
+
+\begin{example}\label{computability-and-complexity:example-grammars}
+\begin{enumerate}
+\item The rules $S \to aSb$, $S \to \varepsilon$ generate $\{a^nb^n\}$: by induction on the length of a derivation, the words derivable from $S$ are $a^nSb^n$ and $a^nb^n$. So
+context-free languages need not be regular.
+\item $S \to SS \mid (S) \mid \varepsilon$ generates the balanced strings of parentheses, and $S \to aSa \mid bSb \mid a \mid b \mid \varepsilon$ the palindromes over $\{a, b\}$.
+\item The syntax of arithmetic expressions, $E \to E + E \mid E \times E \mid (E) \mid x$, and of most programming languages is described by context-free grammars, which is how
+compilers parse programs.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{computability-and-complexity:proposition-regular-context-free}
+Every regular language is context-free.
+\end{proposition}
+
+\begin{proof}
+Let $M = (Q, \Sigma, \delta, q_0, F)$ recognise $L$. Take $V = Q$, start variable $q_0$, and rules $q \to a\,\delta(q, a)$ for all $q$, $a$, and $q \to \varepsilon$ for $q \in F$. By
+induction on $|w|$, $q_0 \Rightarrow^* wq$ by rules of the first kind if and only if $\delta^*(q_0, w) = q$; a derivation of a word of $\Sigma^*$ ends with a rule $q \to \varepsilon$, so
+$L(G) = L$.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-chomsky-hierarchy}
+Context-free languages satisfy their own pumping lemma (a long word can be written $uvxyz$ with $v$, $y$ pumped simultaneously), which shows that $\{a^nb^nc^n\}$ is not
+context-free; they are exactly the languages recognised by \emph{pushdown automata}, finite automata with a stack; membership in a context-free language is decidable in time
+$O(n^3)$ by the Cocke--Younger--Kasami algorithm \cite[Chapter 2 and Section 7.2]{sipser-computation}. Context-free languages are not closed under intersection:
+$\{a^nb^nc^m\} \cap \{a^mb^nc^n\} = \{a^nb^nc^n\}$. Chomsky's hierarchy \cite{chomsky-1956} places the regular languages inside the context-free ones, these inside the
+\emph{context-sensitive} ones (recognised by machines using linear space), and these inside the languages generated by unrestricted grammars, which are exactly the c.e.
+languages.
+\end{remark}
+
+\section{Computational complexity}\label{computability-and-complexity:section-complexity}
+
+Decidable problems can still be practically unsolvable. Complexity theory classifies decidable problems by the time and memory an algorithm needs, as functions of the size of the
+input, up to polynomial factors.
+
+\subsection{Time and space}\label{computability-and-complexity:subsection-time-space}
+
+\begin{definition}\label{computability-and-complexity:definition-multitape}
+A \emph{$k$-tape Turing machine} over an input alphabet $\Sigma$ has a finite set of states $Q$ with an initial state $q_0$ and two halting states $q_{\mathrm{acc}}$ and
+$q_{\mathrm{rej}}$, a finite tape alphabet $\Gamma \supseteq \Sigma \cup \{\sqcup\}$, and a transition function
+$\delta \colon (Q \setminus \{q_{\mathrm{acc}}, q_{\mathrm{rej}}\}) \times \Gamma^k \to Q \times \Gamma^k \times \{-1, 0, +1\}^k$: according to the state and the $k$ symbols under
+its heads, the machine changes state, writes on each tape and moves each head. The input $w \in \Sigma^*$ is written on tape $1$, the other tapes are blank. The machine
+\emph{decides} $L \subseteq \Sigma^*$ if on every input it halts, in $q_{\mathrm{acc}}$ if and only if $w \in L$. Its \emph{running time} is
+$t_M(n) = \max\{\text{number of steps on } w : |w| = n\}$. It \emph{computes} $f \colon \Sigma^* \to \Sigma^*$ if on every input $w$ it halts with $f(w)$ on its last tape.
+\end{definition}
+
+\begin{definition}\label{computability-and-complexity:definition-p-exp}
+For $t \colon \NN \to \NN$, $\mathrm{DTIME}(t)$ is the class of languages decided by some multitape machine $M$ with $t_M(n) \leq c\,t(n) + c$ for a constant $c$. We put
+\[
+\mathrm{P} = \bigcup_{k \geq 1}\mathrm{DTIME}(n^k), \qquad \mathrm{EXP} = \bigcup_{k \geq 1}\mathrm{DTIME}(2^{n^k}).
+\]
+For space, the machine has a read-only input tape and $k$ work tapes, and the \emph{space} used on $w$ is the number of work-tape cells visited; $\mathrm{DSPACE}(s)$ and
+$\mathrm{PSPACE} = \bigcup_k\mathrm{DSPACE}(n^k)$ are defined accordingly. A function is \emph{polynomial-time computable} if a multitape machine computes it in time bounded by a
+polynomial.
+\end{definition}
+
+\begin{remark}\label{computability-and-complexity:remark-robustness}
+\begin{enumerate}
+\item \emph{Robustness.} A one-tape machine can simulate $t$ steps of a $k$-tape machine in $O(t^2)$ steps, and multitape machines and the word RAM of Chapter~\ref{algorithms}
+simulate each other with polynomial overhead \cite[Section 7.1]{sipser-computation}, \cite[Chapter 1]{arora-barak}. So $\mathrm{P}$, $\mathrm{NP}$, $\mathrm{PSPACE}$ and $\mathrm{EXP}$
+do not depend on the model, whereas $\mathrm{DTIME}(n^2)$, say, does.
+\item \emph{Encodings.} Inputs such as numbers, graphs and formulas are encoded as words, and the size of an input is the length of its encoding. Numbers are written in binary:
+in unary, trial division would factor $N$ in time polynomial in the input length $N$, which says nothing about the difficulty of factoring. Any two reasonable encodings are
+convertible into each other in polynomial time.
+\item The thesis that $\mathrm{P}$ captures the problems solvable efficiently in practice (the \emph{Cobham--Edmonds thesis}) is, like the Church--Turing thesis, a heuristic: an
+algorithm running in time $n^{100}$ is not efficient, but such algorithms rarely arise for natural problems.
+\end{enumerate}
+\end{remark}
+
+\begin{definition}\label{computability-and-complexity:definition-np}
+A language $L \subseteq \Sigma^*$ is in $\mathrm{NP}$ if there are a polynomial $p$ and a language $V \in \mathrm{P}$ of pairs (suitably encoded) such that
+\[
+w \in L \iff \text{there is a word } c \text{ with } |c| \leq p(|w|) \text{ and } (w, c) \in V.
+\]
+The word $c$ is a \emph{certificate} for $w$ and $V$ a \emph{verifier}. A language is in $\mathrm{coNP}$ if its complement is in $\mathrm{NP}$.
+\end{definition}
+
+So $\mathrm{NP}$ consists of the problems whose solutions, once found, can be checked efficiently. The name stands for ``nondeterministic polynomial time''
+(Remark~\ref{computability-and-complexity:remark-nondeterminism}).
+
+\begin{example}\label{computability-and-complexity:example-np-problems}
+The following languages are in $\mathrm{NP}$.
+\begin{enumerate}
+\item $\mathrm{SAT}$. A \emph{literal} is a propositional variable $x$ or its negation $\neg x$; a \emph{clause} is a disjunction of literals; a formula in \emph{conjunctive normal
+form} (CNF) is a conjunction of clauses (Chapter~\ref{logic}). $\mathrm{SAT}$ is the set of satisfiable CNF formulas, and $3\mathrm{SAT}$ the set of satisfiable CNF formulas
+whose clauses have at most $3$ literals. A certificate is a satisfying truth assignment.
+\item $\mathrm{CLIQUE}$: triples $(V, E, k)$ with $V$ a finite set, $E$ a set of two-element subsets of $V$ (a \emph{graph}, Chapter~\ref{graph-theory}) and $k \in \NN$, such that
+some $k$-element $C \subseteq V$ has all its two-element subsets in $E$. $\mathrm{INDEPENDENT\ SET}$: the same with no two-element subset of $C$ in $E$. $\mathrm{VERTEX\ COVER}$:
+some $k$-element $C$ meets every element of $E$. A certificate is $C$.
+\item $\mathrm{SUBSET\ SUM}$: tuples $(a_1, \ldots, a_m, t)$ of natural numbers in binary such that $\sum_{i \in I}a_i = t$ for some $I \subseteq \{1, \ldots, m\}$.
+\item $\mathrm{HAMILTON\ CYCLE}$: graphs with a cycle through every vertex exactly once. $\mathrm{COMPOSITE}$: binary expansions of composite numbers, with a nontrivial factor as
+certificate. The complement $\mathrm{PRIMES}$ is also in $\mathrm{NP}$ \cite{pratt-certificates}, and in fact in $\mathrm{P}$ \cite{agrawal-kayal-saxena}.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{computability-and-complexity:proposition-class-inclusions}
+$\mathrm{P} \subseteq \mathrm{NP} \subseteq \mathrm{PSPACE} \subseteq \mathrm{EXP}$.
+\end{proposition}
+
+\begin{proof}
+If $L \in \mathrm{P}$, take $V = \{(w, c) : w \in L\}$ and $p = 0$. If $L \in \mathrm{NP}$ with verifier $V$ decided in time $q(n)$, run through all words $c$ with
+$|c| \leq p(n)$ one after the other, writing each on a work tape and running the verifier on $(w, c)$, erasing its work between two candidates. The space used is $O(p(n) + q(n))$,
+since a machine running $q$ steps visits at most $q$ cells; so $L \in \mathrm{PSPACE}$. If $M$ decides $L$ in space $s(n) \geq n$ (we may assume this), a configuration on an input of
+length $n$ is given by the state, the input-head position, the work-head positions and the work-tape contents, so there are at most
+$N = |Q|(n + 2)\,s(n)^k|\Gamma|^{k\,s(n)} \leq c^{s(n)}$ of them for a constant $c$. A halting deterministic computation never repeats a configuration (otherwise it would loop), so
+it takes fewer than $N$ steps; for $s(n) = n^j$ this is at most $2^{n^{j+1}}$ for large $n$.
+\end{proof}
+
+\subsection{NP-completeness}\label{computability-and-complexity:subsection-np-completeness}
+
+\begin{definition}\label{computability-and-complexity:definition-poly-reduction}
+A language $A$ is \emph{polynomial-time reducible} to $B$, $A \leq_p B$, if there is a polynomial-time computable $f$ with $w \in A \iff f(w) \in B$. A language $B$ is
+\emph{$\mathrm{NP}$-hard} if $A \leq_p B$ for every $A \in \mathrm{NP}$, and \emph{$\mathrm{NP}$-complete} if moreover $B \in \mathrm{NP}$.
+\end{definition}
+
+\begin{proposition}\label{computability-and-complexity:proposition-poly-reduction}
+The relation $\leq_p$ is transitive; if $A \leq_p B$ and $B \in \mathrm{P}$ (resp.\ $\mathrm{NP}$), then $A \in \mathrm{P}$ (resp.\ $\mathrm{NP}$). If some $\mathrm{NP}$-complete
+language is in $\mathrm{P}$, then $\mathrm{P} = \mathrm{NP}$; and if $B$ is $\mathrm{NP}$-complete, $B \leq_p C$ and $C \in \mathrm{NP}$, then $C$ is $\mathrm{NP}$-complete.
+\end{proposition}
+
+\begin{proof}
+A machine running in time $p(n)$ writes an output of length at most $p(n)$; so composing reductions in times $p$ and $q$ takes time $p(n) + q(p(n))$, a polynomial, and deciding
+$f(w) \in B$ for $B \in \mathrm{DTIME}(q)$ takes time $p(n) + q(p(n))$. For $\mathrm{NP}$, use the certificates of $f(w)$, of length bounded by a polynomial in $p(n)$. The last two
+claims follow from transitivity.
+\end{proof}
+
+\begin{theorem}[Cook, Levin]\label{computability-and-complexity:theorem-cook-levin}
+$\mathrm{SAT}$ is $\mathrm{NP}$-complete.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+$\mathrm{SAT} \in \mathrm{NP}$ by Example~\ref{computability-and-complexity:example-np-problems}. Let $L \in \mathrm{NP}$ with verifier $V$, which we may take to be decided by a
+one-tape machine $M$ in time $T = q(n)$ (Remark~\ref{computability-and-complexity:remark-robustness}). Given $w$ of length $n$, a computation of $M$ on $(w, c)$ is a $T \times T$
+\emph{tableau} whose $i$-th row is the configuration at time $i$, written as a word in which the symbol under the head is replaced by a pair (state, symbol). Introduce a propositional
+variable $x_{i,j,\sigma}$ for each cell $(i, j)$ and each possible entry $\sigma$, meaning ``cell $(i, j)$ contains $\sigma$''. The formula $\varphi_w$ is the conjunction of clauses
+saying: each cell has exactly one entry; the first row is the initial configuration on $(w, c)$, where the cells of $c$ are unconstrained; some row contains $q_{\mathrm{acc}}$; and
+every $2 \times 3$ window of adjacent cells is one of the finitely many windows compatible with $\delta$. Then $\varphi_w$ has $O(T^2)$ clauses of bounded size, can be written in
+time polynomial in $n$, and is satisfiable if and only if some certificate $c$ makes $M$ accept $(w, c)$, that is, if and only if $w \in L$. The verification that legal windows
+force consecutive rows to be consecutive configurations is omitted; see \cite{cook-1971}, \cite{levin-1973} and \cite[Section 7.4]{sipser-computation}.
+\end{proof}
+
+\begin{theorem}\label{computability-and-complexity:theorem-np-complete-problems}
+$\mathrm{SAT} \leq_p 3\mathrm{SAT} \leq_p \mathrm{INDEPENDENT\ SET}$, $\mathrm{INDEPENDENT\ SET} \leq_p \mathrm{CLIQUE}$, $\mathrm{INDEPENDENT\ SET} \leq_p \mathrm{VERTEX\ COVER}$ and
+$3\mathrm{SAT} \leq_p \mathrm{SUBSET\ SUM}$. Consequently all six problems are $\mathrm{NP}$-complete.
+\end{theorem}
+
+\begin{proof}
+\emph{$\mathrm{SAT} \leq_p 3\mathrm{SAT}$.} Replace each clause $(l_1 \vee \cdots \vee l_k)$ with $k > 3$ by the clauses
+\[
+(l_1 \vee l_2 \vee y_1),\ (\neg y_1 \vee l_3 \vee y_2),\ \ldots,\ (\neg y_{k-4} \vee l_{k-2} \vee y_{k-3}),\ (\neg y_{k-3} \vee l_{k-1} \vee l_k)
+\]
+with new variables $y_1, \ldots, y_{k-3}$. If an assignment makes some $l_r$ true, set $y_j$ true for $j \leq r - 2$ and false for $j \geq r - 1$: all new clauses are satisfied.
+Conversely, if all literals $l_r$ are false, the new clauses force $y_1$, then $y_2$, \ldots, then $y_{k-3}$ to be true, and the last clause fails. So the new formula is satisfiable
+if and only if the old one is, and it is computed in linear time.
+
+\emph{$3\mathrm{SAT} \leq_p \mathrm{INDEPENDENT\ SET}$.} Given a formula with clauses $C_1, \ldots, C_m$, let $V$ be the set of pairs $(j, l)$ with $l$ a literal of $C_j$, and join
+two vertices if they belong to the same clause, or if their literals are $x$ and $\neg x$. Output $(V, E, m)$. A satisfying assignment gives an independent set of size $m$ by choosing
+one true literal in each clause: two chosen vertices lie in different clauses, and are not complementary as both are true. Conversely, an independent set of size $m$ contains
+exactly one vertex in each clause (vertices of one clause are pairwise joined), and contains no complementary pair; setting its literals true (and the other variables arbitrarily)
+satisfies every clause.
+
+\emph{$\mathrm{INDEPENDENT\ SET} \leq_p \mathrm{CLIQUE}, \mathrm{VERTEX\ COVER}$.} $C$ is independent in $(V, E)$ if and only if it is a clique in the complementary graph, whose edges
+are the two-element subsets not in $E$; and if and only if $V \setminus C$ meets every edge. So $(V, E, k) \mapsto (V, \bar{E}, k)$ and $(V, E, k) \mapsto (V, E, |V| - k)$ are
+reductions.
+
+\emph{$3\mathrm{SAT} \leq_p \mathrm{SUBSET\ SUM}$.} Let the variables be $x_1, \ldots, x_n$ and the clauses $C_1, \ldots, C_m$. Write numbers in base $10$ with $n + m$ digits, one
+for each variable and each clause. For each variable $x_i$ form two numbers $y_i$, $z_i$: both have digit $1$ at variable $i$ and $0$ at the other variables; at clause $j$, $y_i$
+has as digit the number of occurrences of $x_i$ in $C_j$, and $z_i$ the number of occurrences of $\neg x_i$. For each clause $j$ form two numbers $g_j = h_j$ with digit $1$ at
+clause $j$ and $0$ elsewhere. The target $t$ has digit $1$ at every variable and $3$ at every clause. In every column the digits of all the numbers add up to at most $5$, so no
+carries occur in any subset sum, and a subset sums to $t$ if and only if it does so column by column. A subset with sum $t$ contains exactly one of $y_i$, $z_i$ for each $i$;
+setting $x_i$ true when it contains $y_i$, the literals contribute to column $j$ the number of true literal occurrences in $C_j$, at most $3$, and at least $1$ since the slack
+numbers $g_j$, $h_j$ contribute at most $2$. So every clause has a true literal. Conversely, a satisfying assignment gives the subset of the $y_i$ (for true $x_i$) and $z_i$ (for
+false $x_i$), completed in each clause column by $0$, $1$ or $2$ slack numbers to reach $3$. The numbers have $n + m$ digits, so the reduction is polynomial.
+
+The six problems are in $\mathrm{NP}$ (Example~\ref{computability-and-complexity:example-np-problems}), and $\mathrm{NP}$-complete by
+Theorem~\ref{computability-and-complexity:theorem-cook-levin} and Proposition~\ref{computability-and-complexity:proposition-poly-reduction}.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-karp}
+Karp showed in 1972 that twenty-one classical combinatorial problems are $\mathrm{NP}$-complete \cite{karp-1972}, among them $\mathrm{HAMILTON\ CYCLE}$, $3$-colourability of
+graphs, the decision version of the travelling salesman problem and integer linear programming; thousands more are now known. Their $\mathrm{NP}$-completeness explains why decades
+of effort produced no efficient algorithm for any of them: an efficient algorithm for one would give efficient algorithms for all. By contrast $2\mathrm{SAT}$, perfect matching in
+graphs, linear programming over $\QQ$ and primality are in $\mathrm{P}$ \cite{arora-barak}.
+\end{remark}
+
+\subsection{Nondeterminism, hierarchies and the P versus NP problem}\label{computability-and-complexity:subsection-hierarchies}
+
+\begin{remark}\label{computability-and-complexity:remark-nondeterminism}
+A \emph{nondeterministic} Turing machine has a transition \emph{relation} instead of a function, and accepts $w$ if \emph{some} computation on $w$ reaches $q_{\mathrm{acc}}$.
+$\mathrm{NTIME}(t)$ and $\mathrm{NSPACE}(s)$ are defined as before, requiring the bound for all computations. A language is in $\mathrm{NP}$ if and only if it is in
+$\bigcup_k\mathrm{NTIME}(n^k)$: a certificate is the sequence of choices made by an accepting computation, and conversely a nondeterministic machine can guess a certificate and run
+the verifier \cite[Section 7.3]{sipser-computation}.
+\end{remark}
+
+\begin{theorem}[Time hierarchy theorem]\label{computability-and-complexity:theorem-time-hierarchy}
+Let $f, g \colon \NN \to \NN$, with $g$ computable in time $O(g(n))$ from the unary input $1^n$, and $f(n)\,\ell(f(n))/g(n) \to 0$, where $\ell(m)$ is the number of binary digits of
+$m$. Then $\mathrm{DTIME}(f) \subsetneq \mathrm{DTIME}(g)$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+Let $D$ be the machine that on input $w$, interpreted as the code of a machine $M_w$ followed by padding, simulates $M_w$ on $w$ for $g(|w|)$ steps, using a universal machine whose
+overhead is a factor $O(\ell(t))$ for $t$ simulated steps, and accepts if and only if the simulation ends without $M_w$ accepting. Then $D$ runs in time $O(g)$, and $L(D)$ differs
+from the language of every machine running in time $O(f)$, on inputs coding that machine with enough padding: the diagonal argument of
+Theorem~\ref{computability-and-complexity:theorem-halting}. The construction of the efficient universal machine is omitted; see \cite{hartmanis-stearns-1965} and
+\cite[Section 3.1]{arora-barak}.
+\end{proof}
+
+\begin{corollary}\label{computability-and-complexity:corollary-p-exp}
+$\mathrm{P} \subsetneq \mathrm{EXP}$. Hence at least one of the inclusions $\mathrm{P} \subseteq \mathrm{NP} \subseteq \mathrm{PSPACE} \subseteq \mathrm{EXP}$ is strict.
+\end{corollary}
+
+\begin{proof}
+Every $n^k$ is eventually at most $2^n$, so $\mathrm{P} \subseteq \mathrm{DTIME}(2^n)$, which is strictly contained in $\mathrm{DTIME}(2^{2n}) \subseteq \mathrm{EXP}$ by
+Theorem~\ref{computability-and-complexity:theorem-time-hierarchy} (here $2^n\ell(2^n)/2^{2n} = (n + 1)/2^n \to 0$).
+\end{proof}
+
+\begin{theorem}[Savitch]\label{computability-and-complexity:theorem-savitch}
+If $s(n) \geq n$ is computable in space $O(s(n))$, then $\mathrm{NSPACE}(s) \subseteq \mathrm{DSPACE}(s^2)$. In particular $\mathrm{PSPACE}$ equals its nondeterministic
+analogue $\mathrm{NPSPACE}$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+A nondeterministic machine using space $s(n)$ has at most $2^{c\,s(n)}$ configurations on an input of length $n$, and it accepts if and only if an accepting configuration is
+reachable from the initial one in at most $2^{c\,s(n)}$ steps. Define $\mathrm{Reach}(C_1, C_2, t)$, ``$C_2$ is reachable from $C_1$ in at most $t$ steps'', recursively: for $t = 1$
+check directly; otherwise run through all configurations $C$ and test $\mathrm{Reach}(C_1, C, \lceil t/2\rceil)$ and $\mathrm{Reach}(C, C_2, \lfloor t/2\rfloor)$. The recursion has
+depth $c\,s(n)$, and each level stores a few configurations, of size $O(s(n))$; so the space is $O(s(n)^2)$. The bookkeeping of the recursion on a Turing machine is omitted; see
+\cite{savitch-1970} and \cite[Section 8.1]{sipser-computation}.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-p-np}
+\emph{The P versus NP problem.} Whether $\mathrm{P} = \mathrm{NP}$ is the central open problem of the field, one of the Millennium Prize Problems. Most researchers believe
+$\mathrm{P} \neq \mathrm{NP}$: finding solutions should be harder than checking them. Some known facts frame it.
+\begin{enumerate}
+\item It is not known whether $\mathrm{P} \neq \mathrm{PSPACE}$, nor even whether $\mathrm{P} \neq \mathrm{NP} \cap \mathrm{coNP}$; factoring, in the sense of deciding whether $N$
+has a factor below $M$, is in $\mathrm{NP} \cap \mathrm{coNP}$ and believed not to be in $\mathrm{P}$ (Chapter~\ref{cryptography} relies on this).
+\item Diagonalisation alone cannot settle the question: there are oracles relative to which $\mathrm{P} = \mathrm{NP}$, and others relative to which $\mathrm{P} \neq \mathrm{NP}$
+\cite{baker-gill-solovay-1975}.
+\item If $\mathrm{P} \neq \mathrm{NP}$, there are problems in $\mathrm{NP}$ that are neither in $\mathrm{P}$ nor $\mathrm{NP}$-complete \cite{ladner-1975}; graph isomorphism and
+factoring are natural candidates.
+\end{enumerate}
+\end{remark}
+
+\begin{remark}\label{computability-and-complexity:remark-randomised-interactive}
+\emph{Randomness and interaction.} $\mathrm{BPP}$ is the class of languages decided by polynomial-time machines that may flip coins and must answer correctly with probability at
+least $2/3$ on every input; repeating and taking the majority makes the error exponentially small. Polynomial identity testing is in $\mathrm{BPP}$ (Chapter~\ref{algorithms}) and
+is not known to be in $\mathrm{P}$; it is conjectured that $\mathrm{BPP} = \mathrm{P}$. In an \emph{interactive proof}, a polynomial-time randomised verifier exchanges messages with
+an all-powerful prover; the languages with such proofs form exactly $\mathrm{PSPACE}$ \cite{shamir-1992}. The PCP theorem (Chapter~\ref{algorithms}) describes $\mathrm{NP}$ by
+proofs that can be checked by reading a constant number of bits.
+\end{remark}
+
+\subsection{Boolean circuits}\label{computability-and-complexity:subsection-circuits}
+
+\begin{definition}\label{computability-and-complexity:definition-circuit}
+A \emph{Boolean circuit} with $n$ inputs is a finite sequence of \emph{gates} $g_1, \ldots, g_s$, each of the form $\mathrm{AND}(a, b)$, $\mathrm{OR}(a, b)$ or $\mathrm{NOT}(a)$,
+where $a$, $b$ are inputs $x_1, \ldots, x_n$ or earlier gates. Given values in $\{0, 1\}$ for the inputs, each gate gets a value, and the circuit computes the value of its last gate,
+a function $\{0, 1\}^n \to \{0, 1\}$. Its \emph{size} is $s$.
+\end{definition}
+
+Every function $\{0, 1\}^n \to \{0, 1\}$ is computed by a circuit, for instance by its disjunctive normal form (Chapter~\ref{logic}), of size at most about $n2^{n+1}$. Most functions
+need circuits of nearly this size.
+
+\begin{proposition}[Shannon]\label{computability-and-complexity:proposition-shannon}
+For every $n \geq 1$ some function $\{0, 1\}^n \to \{0, 1\}$ is computed by no circuit of size at most $2^n/(10n)$.
+\end{proposition}
+
+\begin{proof}
+Let $s = \lfloor 2^n/(10n)\rfloor$. If $s = 0$, a circuit of size $0$ does not exist, and the claim is trivial. Otherwise, a function computed by a circuit of size at most $s$ is
+computed by one of size exactly $s$ (repeat the last gate as $\mathrm{AND}(g, g)$). Each of the $s$ gates is described by its type ($3$ choices) and at most two arguments among the
+$n + s$ inputs and gates, so there are at most $(3(n + s)^2)^s$ circuits of size $s$. As $n + s \leq n + 2^n/10 \leq 2^n$, this is at most
+\[
+(3 \cdot 4^n)^s \leq 4^{(n+1)s} \leq 2^{4ns} \leq 2^{4 \cdot 2^n/10} < 2^{2^n},
+\]
+the number of functions $\{0, 1\}^n \to \{0, 1\}$. So some function is not computed by any of these circuits.
+\end{proof}
+
+\begin{remark}\label{computability-and-complexity:remark-circuit-lower-bounds}
+A machine running in time $t(n)$ yields circuits of size polynomial in $t(n)$ for its inputs of length $n$, by the tableau construction of the Cook--Levin theorem. So a
+superpolynomial lower bound on the circuit size of a single problem in $\mathrm{NP}$ would prove $\mathrm{P} \neq \mathrm{NP}$. But although almost all functions need exponential
+circuits, no explicit function in $\mathrm{NP}$ is known to need circuits of size more than a small constant times $n$ \cite{arora-barak}.
+\end{remark}
+
+\section{The lambda calculus}\label{computability-and-complexity:section-lambda}
+
+The $\lambda$-calculus, introduced by Church around 1930, describes computation by substitution alone. It is the third classical model of computation and the core of functional
+programming languages and of proof assistants.
+
+\begin{definition}\label{computability-and-complexity:definition-lambda-terms}
+Fix an infinite set of variables. The \emph{$\lambda$-terms} are defined recursively: every variable is a term; if $M$, $N$ are terms, so is the \emph{application} $(MN)$; if $M$ is
+a term and $x$ a variable, so is the \emph{abstraction} $(\lambda x.M)$, which binds $x$ in $M$. Terms differing only by renaming of bound variables are identified
+(\emph{$\alpha$-equivalence}). Application associates to the left: $MNP = ((MN)P)$. The basic computation step, \emph{$\beta$-reduction}, replaces a subterm $(\lambda x.M)N$ by
+$M[N/x]$, the result of substituting $N$ for the free occurrences of $x$ in $M$ (after renaming bound variables of $M$ so that no free variable of $N$ is captured). We write
+$M \to_\beta^* N$ for a finite sequence of such steps, and $=_\beta$ for the equivalence relation they generate. A term is in \emph{normal form} if no $\beta$-reduction applies.
+\end{definition}
+
+\begin{example}\label{computability-and-complexity:example-lambda}
+\begin{enumerate}
+\item $(\lambda x.x)M \to_\beta M$: the identity function. $(\lambda x.\lambda y.x)MN \to_\beta^* M$.
+\item \emph{Church numerals}: $\bar{n} = \lambda f.\lambda x.f(f(\cdots(fx)\cdots))$ with $n$ applications of $f$. Then $\mathrm{succ} = \lambda n.\lambda f.\lambda x.f(nfx)$,
+$\mathrm{add} = \lambda m.\lambda n.\lambda f.\lambda x.mf(nfx)$ and $\mathrm{mult} = \lambda m.\lambda n.\lambda f.m(nf)$ satisfy $\mathrm{succ}\,\bar{n} \to_\beta^* \overline{n + 1}$,
+$\mathrm{add}\,\bar{m}\,\bar{n} \to_\beta^* \overline{m + n}$ and $\mathrm{mult}\,\bar{m}\,\bar{n} \to_\beta^* \overline{mn}$. For instance $\bar{m}f$ reduces to the $m$-fold composite
+of $f$, and $\bar{m}f(\bar{n}fx)$ applies $f$ first $n$ and then $m$ times.
+\item $\Omega = (\lambda x.xx)(\lambda x.xx)$ reduces in one step to itself, so it has no normal form: the analogue of a non-halting program.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}[Fixed points]\label{computability-and-complexity:proposition-fixed-point-combinator}
+Let $Y = \lambda f.(\lambda x.f(xx))(\lambda x.f(xx))$. For every term $F$, $YF =_\beta F(YF)$.
+\end{proposition}
+
+\begin{proof}
+Let $W = \lambda x.F(xx)$. Then $YF \to_\beta WW \to_\beta F(WW)$, and $F(YF) \to_\beta F(WW)$. So $YF$ and $F(YF)$ have a common reduct.
+\end{proof}
+
+So every term has a fixed point, which allows recursive definitions: to define $g$ with $g = F g$, put $g = YF$. This is the $\lambda$-calculus form of Kleene's recursion theorem.
+
+\begin{theorem}[Church--Rosser]\label{computability-and-complexity:theorem-church-rosser}
+If $M \to_\beta^* N_1$ and $M \to_\beta^* N_2$, there is $P$ with $N_1 \to_\beta^* P$ and $N_2 \to_\beta^* P$.
+\end{theorem}
+
+See \cite{church-rosser-1936} and \cite[Chapter 3]{barendregt-lambda}. Consequently a term has at most one normal form: two normal forms of $M$ have a common reduct, and normal forms
+reduce only to themselves. In particular $\bar{m} \neq_\beta \bar{n}$ for $m \neq n$, so the calculus is consistent.
+
+\begin{remark}\label{computability-and-complexity:remark-lambda-definable}
+A function $f \colon \NN^n \to \NN$ is \emph{$\lambda$-definable} if there is a term $F$ with $F\,\bar{x}_1 \cdots \bar{x}_n =_\beta \overline{f(\vec{x})}$ for all $\vec{x}$. Kleene
+proved that the $\lambda$-definable functions are exactly the recursive functions \cite{kleene-1936-lambda}, and Turing that they are exactly the Turing-computable ones
+\cite{turing-1937-lambda}. This coincidence of three independent definitions is the historical core of the Church--Turing thesis
+(Remark~\ref{computability-and-complexity:remark-church-turing}).
+\end{remark}
+
+\begin{remark}\label{computability-and-complexity:remark-curry-howard}
+\emph{Types and the Curry--Howard correspondence.} In the \emph{simply typed} $\lambda$-calculus, types are built from base types by $\sigma \to \tau$, and $\lambda x{:}\sigma.M$ has type
+$\sigma \to \tau$ when $M$ has type $\tau$ under the hypothesis $x : \sigma$. Typed terms are \emph{strongly normalising}: every reduction sequence terminates
+\cite{girard-lafont-taylor}; so $\Omega$ and $Y$ are not typable, and the typed calculus is not Turing complete. Reading types as propositions and $\to$ as implication, a closed term
+of type $\sigma$ is exactly a natural-deduction proof of $\sigma$ in intuitionistic implicational logic, and $\beta$-reduction is the simplification of proofs. Extending the
+correspondence to quantifiers and inductive types leads to \emph{dependent type theory}, the foundation of proof assistants such as Lean and Coq, in which large parts of
+mathematics have been formally verified.
+\end{remark}
+
+\section{Exercises}\label{computability-and-complexity:section-exercises}
+
+\begin{exercise}\label{computability-and-complexity:exercise-sqrt}
+Show that $x \mapsto \lfloor\sqrt{x}\rfloor$ and the function $\pi(x)$ counting the primes $\leq x$ are primitive recursive.
+\end{exercise}
+
+\begin{solution}
+$\lfloor\sqrt{x}\rfloor = \mu y \leq x\,\bigl(x < (y + 1)(y + 1)\bigr)$, a bounded minimisation (the least such $y$ is $\lfloor\sqrt{x}\rfloor \leq x$); and
+$\pi(x) = \sum_{z \leq x}\chi_{\mathrm{Prime}}(z)$, a bounded sum. Both are primitive recursive by
+Proposition~\ref{computability-and-complexity:proposition-closure-primitive-recursive} and Example~\ref{computability-and-complexity:example-arithmetic-primitive-recursive}.
+\end{solution}
+
+\begin{exercise}\label{computability-and-complexity:exercise-increasing-enumeration}
+Show that an infinite set $A \subseteq \NN$ is decidable if and only if it is the range of a strictly increasing recursive function. Deduce that every infinite c.e. set contains an
+infinite decidable subset.
+\end{exercise}
+
+\begin{solution}
+If $A$ is decidable and infinite, $f(0) = \mu y\, (y \in A)$ and $f(n + 1) = \mu y\,(y > f(n) \wedge y \in A)$ define a strictly increasing recursive enumeration (the searches end
+since $A$ is infinite). Conversely, if $f$ is strictly increasing and recursive, then $f(n) \geq n$, so $x \in A \iff \exists n \leq x\,(f(n) = x)$, which is decidable. If $A$ is
+infinite and c.e., let $g$ be a recursive function with range $A$ (Proposition~\ref{computability-and-complexity:proposition-ce-characterisations}); then $h(0) = g(0)$ and
+$h(n + 1) = g\bigl(\mu k\,(g(k) > h(n))\bigr)$ is strictly increasing and recursive (the search ends since $A$ is infinite), and its range is an infinite decidable subset of $A$.
+\end{solution}
+
+\begin{exercise}\label{computability-and-complexity:exercise-emptiness}
+Show that $E = \{e : W_e = \emptyset\}$ is not decidable, that its complement is c.e., and hence that $E$ is not c.e.
+\end{exercise}
+
+\begin{solution}
+$E$ is the index set of the nowhere defined function, nontrivial, so it is not decidable by Rice's theorem. Its complement is $\{e : \exists z\, T_1(e, (z)_0, (z)_1)\}$, which is
+c.e. If $E$ were c.e. too, it would be decidable by Post's theorem.
+\end{solution}
+
+\begin{exercise}\label{computability-and-complexity:exercise-self-domain}
+Show that there is $e$ with $W_e = \{e\}$.
+\end{exercise}
+
+\begin{solution}
+The partial function $\psi(u, x) \simeq 0$ if $x = u$, undefined otherwise, is partial recursive; let $c$ be an index and $f(u) = s^1_1(c, u)$, so $W_{f(u)} = \{u\}$. By the recursion
+theorem there is $e$ with $\varphi_e = \varphi_{f(e)}$, so $W_e = \{e\}$.
+\end{solution}
+
+\begin{exercise}\label{computability-and-complexity:exercise-busy-beaver}
+For $n \in \NN$ let $\mathrm{BB}(n)$ be the largest output of a register-machine program with at most $n$ instructions that halts when started with all registers zero. Show that
+$\mathrm{BB}$ is not recursive; in fact it is eventually larger than every recursive function.
+\end{exercise}
+
+\begin{solution}
+\emph{$\mathrm{BB}$ is well defined.} Labels $\geq q$ all mean ``halt'', so we may assume they are at most $n$; a program with at most $n$ instructions mentions at most $n$
+registers, and renaming the registers other than $R_0$ does not change the output of a computation started from zero. So up to these changes there are finitely many programs to
+consider, and $\mathrm{BB}(n)$ is a maximum over a finite set. Clearly $\mathrm{BB}(n) \leq \mathrm{BB}(n + 1)$.
+
+\emph{Domination.} Let $f$ be recursive, and $F(x) = 1 + f(2x) + f(2x + 1)$. By Theorem~\ref{computability-and-complexity:theorem-recursive-implies-rm}, $F$ is computed by a
+program with some number $c$ of instructions. The program made of $n$ instructions $\mathtt{inc}(1, \cdot)$, each jumping to the next, followed by that program with its labels
+shifted by $n$, has $n + c$ instructions and, started from zero, outputs $F(n)$. For $n \geq c$ it has at most $2n$ instructions, so
+$\mathrm{BB}(2n + 1) \geq \mathrm{BB}(2n) \geq F(n)$, which exceeds both $f(2n)$ and $f(2n + 1)$. Hence $\mathrm{BB}(k) > f(k)$ for all $k \geq 2c$, and in particular
+$\mathrm{BB} \neq f$.
+\end{solution}
+
+\begin{exercise}\label{computability-and-complexity:exercise-q-model}
+Let $M = \NN \cup \{a, b\}$ with $S(a) = a$, $S(b) = b$, and extend $+$ and $\cdot$ from $\NN$ by: $n + a = b$, $n + b = a$, $a + y = a$ and $b + y = b$ for $n \in \NN$ and $y \in \NN$,
+$a + a = a$, $a + b = b$, $b + a = a$, $b + b = b$; $x \cdot 0 = 0$, $x \cdot (n + 1) = x \cdot n + x$ for $x \in M$, $n \in \NN$; $n \cdot a = a$, $n \cdot b = a$ for $n \in \NN$, and
+$a \cdot a = a$, $a \cdot b = a$, $b \cdot a = b$, $b \cdot b = b$. Show that $M$ is a model of $Q$ in which $0 + a \neq a$. Deduce that $Q \nvdash \forall x\,(0 + x = x)$.
+\end{exercise}
+
+\begin{solution}
+Axioms 1--3: $S$ is injective, never $0$, and every nonzero element is a successor ($a = S(a)$, $b = S(b)$). Axiom 4, $x + 0 = x$, holds for $x \in \NN$ and by $a + 0 = a$,
+$b + 0 = b$. Axiom 5, $x + S(y) = S(x + y)$: for $y \in \NN$ and $x \in \NN$ it is arithmetic, and for $x \in \{a, b\}$ both sides equal $x$; for $y \in \{a, b\}$ we have $S(y) = y$
+and $x + y \in \{a, b\}$, which is fixed by $S$. Axiom 6 holds by definition. Axiom 7, $x \cdot S(y) = x \cdot y + x$: for $y \in \NN$ this is the definition; for $y \in \{a, b\}$ it
+says $x \cdot y + x = x \cdot y$, which holds since $x \cdot y \in \{a, b\}$ and $a + n = a$, $b + n = b$, $a + a = a$, $b + b = b$, and the products $a \cdot b = a$, $b \cdot a = b$
+were chosen so that $a \cdot b + a = a + a = a$ and $b \cdot a + b = b + b = b$; the remaining cases $a \cdot a + a = a$, $b \cdot b + b = b$ and $n \cdot a + n = a + n = a$,
+$n \cdot b + n = a + n = a$ are immediate. Finally $0 + a = b \neq a$. If $Q$ proved $\forall x\,(0 + x = x)$, it would hold in $M$ by soundness.
+\end{solution}
+
+\begin{exercise}\label{computability-and-complexity:exercise-unary-primes}
+Show that $\{a^p : p \text{ prime}\}$ is not regular.
+\end{exercise}
+
+\begin{solution}
+Suppose it is, with pumping length $p_0$, and let $q \geq p_0 + 2$ be prime. Write $a^q = xyz$ with $y = a^j$, $1 \leq j \leq p_0$. Then $xy^iz = a^{q + (i-1)j} \in L$ for all $i$;
+for $i = q + 1$ the length is $q + qj = q(1 + j)$, which is not prime as $q \geq 2$ and $1 + j \geq 2$. Contradiction.
+\end{solution}
+
+\begin{exercise}\label{computability-and-complexity:exercise-mod-three}
+Show that the automaton of Example~\ref{computability-and-complexity:example-dfa}(2) is a minimal DFA for the binary expansions of multiples of $3$ (words over $\{0, 1\}$, the empty
+word counting as $0$).
+\end{exercise}
+
+\begin{solution}
+By the Myhill--Nerode theorem it suffices to find three pairwise inequivalent words. Take $\varepsilon$, $1$, $10$, of values $0$, $1$, $2$. Appending $z$ to a word of value $m$ gives a
+word of value $2^{|z|}m + v(z)$; so $\varepsilon$ and $1$ are separated by $z = \varepsilon$ ($0$ is a multiple of $3$, $1$ is not), $\varepsilon$ and $10$ likewise, and $1$, $10$ by
+$z = 1$: $11$ has value $3$, $101$ value $5$.
+\end{solution}
+
+\begin{exercise}\label{computability-and-complexity:exercise-np-closure}
+Show that $\mathrm{NP}$ is closed under union and intersection, and that if $\mathrm{P} = \mathrm{NP}$ then every language in $\mathrm{P}$ other than $\emptyset$ and $\Sigma^*$ is
+$\mathrm{NP}$-complete.
+\end{exercise}
+
+\begin{solution}
+If $L_1$, $L_2$ have verifiers $V_1$, $V_2$ and polynomial bounds $p_1$, $p_2$, then $L_1 \cap L_2$ has certificates $(c_1, c_2)$ checked by running both verifiers, and $L_1 \cup L_2$
+has certificates $(i, c)$ with $c$ a certificate for $L_i$. Now let $\mathrm{P} = \mathrm{NP}$, $B \in \mathrm{P}$, $y_1 \in B$ and $y_0 \notin B$. For $A \in \mathrm{NP} = \mathrm{P}$, the
+map $f(w) = y_1$ if $w \in A$ and $f(w) = y_0$ otherwise is computable in polynomial time, and reduces $A$ to $B$.
+\end{solution}
+
+\begin{exercise}\label{computability-and-complexity:exercise-church-numerals}
+Show that $\mathrm{exp} = \lambda m.\lambda n.nm$ satisfies $\mathrm{exp}\,\bar{m}\,\bar{n} =_\beta \overline{m^n}$ for all $m$ and all $n \geq 1$. What happens for $n = 0$?
+\end{exercise}
+
+\begin{solution}
+$\mathrm{exp}\,\bar{m}\,\bar{n} \to_\beta^* \bar{n}\,\bar{m} \to_\beta^* \lambda x.B_n$, where $B_n = \bar{m}(\bar{m}(\cdots(\bar{m}x)\cdots))$ has $n$ copies of $\bar{m}$. We show
+$\lambda x.B_n =_\beta \overline{m^n}$ by induction on $n \geq 1$. For $n = 1$, $\lambda x.\bar{m}x \to_\beta \lambda x.\lambda y.x(\cdots(xy)\cdots)$, which is $\bar{m}$ up to renaming of
+bound variables. For $n + 1$: $B_{n+1} = \bar{m}B_n$, and $B_n =_\beta (\lambda x.B_n)x =_\beta \overline{m^n}x$ by the induction hypothesis, as $=_\beta$ is compatible with
+application and abstraction. So $\lambda x.B_{n+1} =_\beta \lambda x.\bar{m}(\overline{m^n}x)$, which is the one-step reduct of $\mathrm{mult}\,\bar{m}\,\overline{m^n}$ and hence
+$=_\beta \overline{m^{n+1}}$ by Example~\ref{computability-and-complexity:example-lambda}(2).
+
+For $n = 0$, $\mathrm{exp}\,\bar{m}\,\bar{0} \to_\beta^* \bar{0}\,\bar{m} \to_\beta^* \lambda x.x$, a normal form different from $\bar{1} = \lambda f.\lambda x.fx$; by the Church--Rosser
+theorem they are not $\beta$-equal. They become equal if one adds the \emph{$\eta$-rule} $\lambda x.Mx = M$ ($x$ not free in $M$), which is why many texts include it.
+\end{solution}
