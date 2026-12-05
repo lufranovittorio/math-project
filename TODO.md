@@ -300,8 +300,11 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   Deligne–Mumford, vector bundles on curves, stacks (survey).
 - `schemes`: derived categories of coherent sheaves, Fourier–Mukai, Bondal–Orlov (or in
   `mirror-symmetry`); tropical geometry (survey) somewhere in this part.
-- `modular-forms` (planned): modular group, Eisenstein series, q-expansions, Hecke operators,
-  L-functions, theta functions and quadratic forms, modular curves.
+- `modular-forms` (draft 2026-12-05): to deepen: modular curves X_0(N) as Riemann surfaces
+  (genus formula, cusps, elliptic points), dimension formulas for Gamma_0(N), newforms
+  (Atkin–Lehner), Petersson inner product with proof of self-adjointness, Rankin–Selberg,
+  theta series of lattices (E_8, Leech), sums of 8 and 24 squares, Eichler–Shimura in detail,
+  half-integral weight (Shimura, Waldspurger), Hardy–Ramanujan–Rademacher.
 - `elliptic-curves-arithmetic` (draft 2026-12-05): to deepen: the reduction homomorphism with
   proof, minimal models and the primes 2, 3, descent via 2-isogeny (one rational 2-torsion
   point), Selmer and Tate–Shafarevich groups, canonical height with proof, Siegel's theorem on
@@ -666,6 +669,19 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-05: `modular-forms` brought to draft: modular group and fundamental domain
+  (generation by S, T, stabilisers), q-expansions, Eisenstein series via the Lipschitz formula,
+  valence formula with full contour proof, dimensions, M = C[E_4, E_6], divisor-sum identities,
+  integrality of tau(n), Ramanujan's congruence mod 691, j-invariant (bijection, modular
+  functions = C(j), uniformisation of elliptic curves over C, e^{pi sqrt 163}, moonshine), E_2
+  with full proof of its transformation law, Jacobi's product formula for Delta, Hecke operators
+  (Hermite normal form, q-expansion, relations, eigenforms, Eisenstein eigenvalues), Hecke's
+  bound, L-functions with Euler product and functional equation, congruence subgroups (indices,
+  surjectivity mod N, generators of Gamma_0(4)), theta^4 in M_2(Gamma_0(4)) and Jacobi's
+  four-square theorem; Langlands survey; 7 exercises. User question (symplectic non-Kähler):
+  Counterexample `kahler:counterexample-kodaira-thurston` with full proof (b_1 = 3, symplectic
+  form, explicit non-integrable compatible J), remark (Kodaira surface, surfaces, McDuff,
+  Gompf, Benson–Gordon), pointer remark in `symplectic-geometry`.
 - [x] 2026-12-05: `elliptic-curves-arithmetic` brought to draft: Weierstrass equations and
   reduction to short form, isomorphisms and the j-invariant (classification over K-bar,
   quadratic twists); points of order 2 and 3 (psi_3, inflection points); Nagell–Lutz with full

@@ -1,16 +1,982 @@
 \chapter{Modular Forms}\label{modular-forms}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Holomorphic functions on the upper half-plane with a symmetry under $\SL_2(\ZZ)$.
+\section{Introduction}\label{modular-forms:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{complex-analysis} (Complex Analysis), Chapter~\ref{number-theory} (Elementary Number Theory) and Chapter~\ref{curves} (Algebraic Curves and Riemann Surfaces).
+A modular form is a holomorphic function $f$ on the upper half-plane $\mathbb{H} = \{\tau \in \CC : \operatorname{Im}\tau > 0\}$ that transforms in a prescribed way under the substitutions
+$\tau \mapsto \frac{a\tau + b}{c\tau + d}$ with integer coefficients and $ad - bc = 1$:
+\[
+f\Bigl(\frac{a\tau + b}{c\tau + d}\Bigr) = (c\tau + d)^kf(\tau).
+\]
+Two such substitutions are $\tau \mapsto \tau + 1$, so that $f$ is a power series in $q = e^{2\pi i\tau}$, and $\tau \mapsto -1/\tau$, which mixes the behaviour near $q = 0$ with that
+near $|q| = 1$. The combination is so restrictive that the spaces of modular forms of a given weight $k$ are finite-dimensional, and this produces identities between arithmetic
+functions that are hard to prove otherwise, for instance
+\[
+\sigma_7(n) = \sigma_3(n) + 120\sum_{m=1}^{n-1}\sigma_3(m)\sigma_3(n - m), \qquad r_4(n) = 8\sum_{d \mid n,\ 4 \nmid d}d,
+\]
+where $\sigma_j(n) = \sum_{d \mid n}d^j$ and $r_4(n)$ is the number of ways to write $n$ as a sum of four squares.
 
-\noindent\textbf{Planned contents.}
+Modular forms have already appeared: the lattice sums $G_{2k}(\Lambda)$ and the Weierstrass function in Section~\ref{special-functions:section-elliptic}, the theta function and its
+transformation formula in Section~\ref{special-functions:section-theta}, which gave Riemann's functional equation of $\zeta$ (Theorem~\ref{analytic-number-theory:theorem-functional-equation}).
+In this chapter:
+\begin{itemize}
+\item the modular group $\SL_2(\ZZ)$, its fundamental domain and its generators (Section~\ref{modular-forms:section-modular-group});
+\item modular forms, $q$-expansions and Eisenstein series (Sections~\ref{modular-forms:section-modular-forms} and~\ref{modular-forms:section-eisenstein});
+\item the valence formula, which counts zeros, and its consequences: the dimension of every space of modular forms, the structure theorem $M = \CC[E_4, E_6]$, the discriminant
+$\Delta$, Ramanujan's congruence $\tau(n) \equiv \sigma_{11}(n) \pmod{691}$ (Section~\ref{modular-forms:section-valence});
+\item the $j$-function, the classification of complex tori, and the uniformisation of elliptic curves over $\CC$ (Section~\ref{modular-forms:section-j});
+\item the quasi-modular series $E_2$ and Jacobi's product formula $\Delta = q\prod(1 - q^n)^{24}$ (Section~\ref{modular-forms:section-product});
+\item Hecke operators and eigenforms (Section~\ref{modular-forms:section-hecke}), $L$-functions with their Euler products and functional equations (Section~\ref{modular-forms:section-l-functions});
+\item congruence subgroups and Jacobi's four-square theorem (Section~\ref{modular-forms:section-congruence});
+\item a survey of the Langlands programme (Section~\ref{modular-forms:section-langlands}).
+\end{itemize}
+We follow \cite[Chapter VII]{serre-arithmetic} for the first sections; \cite{diamond-shurman} and \cite{zagier-123} treat congruence subgroups and much more.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{complex-analysis} (Complex Analysis), Chapter~\ref{special-functions} (Special Functions), Chapter~\ref{number-theory} (Elementary Number Theory), Chapter~\ref{analytic-number-theory} (Analytic Number Theory) and Chapter~\ref{generating-functions} (Generating Functions).
+
+\section{The modular group}\label{modular-forms:section-modular-group}
+
+\begin{definition}\label{modular-forms:definition-modular-group}
+The \emph{modular group} is $\SL_2(\ZZ) = \{\gamma = \bigl(\begin{smallmatrix}a & b\\ c & d\end{smallmatrix}\bigr) : a, b, c, d \in \ZZ,\ ad - bc = 1\}$. It acts on the upper half-plane
+$\mathbb{H} = \{\tau \in \CC : \operatorname{Im}\tau > 0\}$ by
+\[
+\gamma\tau = \frac{a\tau + b}{c\tau + d} .
+\]
+\end{definition}
+
+\begin{notation}\label{modular-forms:notation-modular-group}
+We write $G = \SL_2(\ZZ)$, $S = \bigl(\begin{smallmatrix}0 & -1\\ 1 & 0\end{smallmatrix}\bigr)$, $T = \bigl(\begin{smallmatrix}1 & 1\\ 0 & 1\end{smallmatrix}\bigr)$, so that $S\tau = -1/\tau$,
+$T\tau = \tau + 1$; $\rho = e^{2\pi i/3} = -\frac12 + \frac{\sqrt3}2i$; and $j(\gamma, \tau) = c\tau + d$ for $\gamma$ as above. Throughout the chapter $\tau = x + iy$ denotes a point of
+$\mathbb{H}$ and $q = e^{2\pi i\tau}$; note that Section~\ref{special-functions:section-theta} used $q = e^{\pi i\tau}$ instead.
+\end{notation}
+
+\begin{lemma}\label{modular-forms:lemma-action}
+For $\gamma \in G$ and $\tau \in \mathbb{H}$, $\operatorname{Im}(\gamma\tau) = \operatorname{Im}\tau/|c\tau + d|^2$, so $\gamma\tau \in \mathbb{H}$. The formula defines an action of $G$ on
+$\mathbb{H}$ by biholomorphic maps, $-I$ acts trivially, and $j(\gamma\delta, \tau) = j(\gamma, \delta\tau)j(\delta, \tau)$ and $\frac{d}{d\tau}(\gamma\tau) = j(\gamma, \tau)^{-2}$.
+\end{lemma}
+
+\begin{proof}
+$\gamma\tau = \frac{(a\tau + b)(c\bar\tau + d)}{|c\tau + d|^2}$ has imaginary part $\frac{(ad - bc)\operatorname{Im}\tau}{|c\tau + d|^2}$; note $c\tau + d \neq 0$ since $\tau \notin \RR$ and
+$(c, d) \neq (0, 0)$. The maps are the Möbius transformations of the matrices (Definition~\ref{complex-analysis:definition-mobius}), so composition corresponds to matrix
+multiplication (Proposition~\ref{complex-analysis:proposition-mobius}). The cocycle identity follows by comparing the denominators of $(\gamma\delta)\tau$ and $\gamma(\delta\tau)$:
+writing $\delta\tau = \frac{a^{\prime}\tau + b^{\prime}}{c^{\prime}\tau + d^{\prime}}$, $c\,\delta\tau + d = \frac{(ca^{\prime} + dc^{\prime})\tau + (cb^{\prime} + dd^{\prime})}{c^{\prime}\tau + d^{\prime}}$. The derivative
+is $\frac{a(c\tau + d) - c(a\tau + b)}{(c\tau + d)^2} = (c\tau + d)^{-2}$.
+\end{proof}
+
+\begin{definition}\label{modular-forms:definition-fundamental-domain}
+The \emph{standard fundamental domain} is $D = \{\tau \in \mathbb{H} : |\tau| \geq 1,\ |\operatorname{Re}\tau| \leq \frac12\}$.
+\end{definition}
+
+$D$ is the region above the unit circle between the vertical lines $\operatorname{Re}\tau = \pm\frac12$; its corners are $\rho$ and $\rho + 1 = -\bar\rho$, and $i$ is the midpoint of its
+lower boundary. The translation $T$ identifies the two vertical sides, and $S$, which on the unit circle is the reflection $\tau \mapsto -\bar\tau$, identifies the left and right
+halves of the bottom arc.
+
+\begin{theorem}\label{modular-forms:theorem-fundamental-domain}
 \begin{enumerate}
-\item The modular group, its fundamental domain; modular forms and cusp forms.
-\item Eisenstein series, the discriminant, the $j$-function; dimension formulas.
-\item Hecke operators; $L$-functions of modular forms.
-\item Theta functions and sums of squares revisited.
-\item The Langlands programme (survey): automorphic representations, Galois representations attached to modular forms, reciprocity and functoriality, the Sato--Tate conjecture (Taylor et al., statement).
-\item Exercises with solutions.
+\item Every $\tau \in \mathbb{H}$ is $G$-equivalent to a point of $D$.
+\item If two distinct points $\tau, \tau^{\prime}$ of $D$ are $G$-equivalent, then they lie on the boundary of $D$, and either $\operatorname{Re}\tau = \pm\frac12$ and
+$\tau^{\prime} = \tau \mp 1$, or $|\tau| = 1$ and $\tau^{\prime} = -1/\tau$.
+\item For $\tau \in D$ the stabiliser of $\tau$ in $G$ is $\{\pm I\}$, except: for $\tau = i$ it has order $4$, generated by $S$; for $\tau = \rho$ it has order $6$, generated by $ST$;
+for $\tau = -\bar\rho$ it has order $6$, generated by $TS$.
+\item $G$ is generated by $S$ and $T$.
 \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: (1) for the subgroup $G^{\prime} = \langle S, T\rangle$.} Let $\tau \in \mathbb{H}$. For $\gamma \in G^{\prime}$, $\operatorname{Im}(\gamma\tau) = y/|c\tau + d|^2$, and there are only finitely
+many pairs $(c, d) \in \ZZ^2$ with $|c\tau + d| \leq 1$ (as $|c\tau + d| \geq |c|y$ and $|c\tau + d| \geq |cx + d| - |c||\tau|$). So $\operatorname{Im}(\gamma\tau)$, $\gamma \in G^{\prime}$, takes only
+finitely many values $\geq y$, and has a maximum, attained at some $\gamma_0$. Replacing $\gamma_0$ by $T^n\gamma_0$ does not change the imaginary part and we may assume
+$|\operatorname{Re}\gamma_0\tau| \leq \frac12$. If $|\gamma_0\tau| < 1$, then $\operatorname{Im}(S\gamma_0\tau) = \operatorname{Im}(\gamma_0\tau)/|\gamma_0\tau|^2 > \operatorname{Im}(\gamma_0\tau)$,
+contradicting maximality. So $\gamma_0\tau \in D$.
+
+\emph{Step 2: (2) and (3).} Let $\tau \in D$, $\gamma \in G$ with $\gamma\tau \in D$; replacing $(\tau, \gamma)$ by $(\gamma\tau, \gamma^{-1})$ we may assume
+$\operatorname{Im}\gamma\tau \geq \operatorname{Im}\tau$, i.e.\ $|c\tau + d| \leq 1$. Since $y \geq \frac{\sqrt3}2$ on $D$, $1 \geq |c|y$ forces $|c| \leq 1$; replacing $\gamma$ by $-\gamma$ we may assume
+$c \in \{0, 1\}$.
+\begin{itemize}
+\item $c = 0$: then $d = \pm1$ and $\gamma$ is $\pm T^b$, $\gamma\tau = \tau + b$. Since both points have $|\operatorname{Re}| \leq \frac12$, either $b = 0$ or $b = \pm1$ and
+$\operatorname{Re}\tau = \mp\frac12$.
+\item $c = 1$: then $|\tau + d| \leq 1$. On $D$ this forces $d = 0$, or $d = 1$ and $\tau = \rho$, or $d = -1$ and $\tau = -\bar\rho$. If $d = 0$, then $|\tau| \leq 1$, so $|\tau| = 1$, and
+$b = -1$, $\gamma\tau = a - 1/\tau$; as $-1/\tau = -\bar\tau \in D$, $a = 0$ unless $\operatorname{Re}\tau = \pm\frac12$, that is, $\tau \in \{\rho, -\bar\rho\}$, where also $a = \pm1$ is
+possible. If $d = 1$, $\tau = \rho$, then $a - b = 1$ and $\gamma\rho = a - \frac1{\rho + 1} = a + \rho$, so $a \in \{0, 1\}$; similarly for $d = -1$.
+\end{itemize}
+In all cases $\gamma\tau = \tau$ or $\tau$ is on the boundary and $\gamma\tau$ is as in (2). Reading off the cases with $\gamma\tau = \tau$: for $\tau$ not in $\{i, \rho, -\bar\rho\}$ only
+$\pm I$; for $\tau = i$, $\gamma = \pm S$ besides $\pm I$; for $\tau = \rho$ the matrices $\pm\bigl(\begin{smallmatrix}0 & -1\\ 1 & 1\end{smallmatrix}\bigr) = \pm ST$ and
+$\pm\bigl(\begin{smallmatrix}-1 & -1\\ 1 & 0\end{smallmatrix}\bigr) = \pm(ST)^2$ besides $\pm I$; and $(ST)^3 = -I$, $S^2 = -I$. The case $-\bar\rho = T\rho$ follows by conjugating with $T$.
+
+\emph{Step 3: (4).} Let $\gamma \in G$ and $\tau_0 = 2i$, an interior point of $D$. By Step 1 there is $\gamma^{\prime} \in G^{\prime}$ with $\gamma^{\prime}\gamma\tau_0 \in D$. By Step 2 the only
+point of $D$ equivalent to the interior point $\tau_0$ is $\tau_0$, and its stabiliser is $\{\pm I\}$; so $\gamma^{\prime}\gamma = \pm I$. Since $-I = S^2 \in G^{\prime}$, $\gamma \in G^{\prime}$.
+
+\emph{Step 4: (1).} Follows from Step 1, since $G^{\prime} \subseteq G$.
+\end{proof}
+
+\begin{example}\label{modular-forms:example-reduction}
+To move $\tau = \frac{7 + i}{10}$ into $D$: $|\tau|^2 = \frac12 < 1$, so apply $S$: $-1/\tau = -\frac{10}{7 + i} = -\frac{7 - i}{5}$; translate by $T$: $\frac{-2 + i}{5}$, of absolute value
+$\frac1{\sqrt5} < 1$; apply $S$: $-\frac{5}{-2 + i} = 2 + i$; translate by $T^{-2}$: $i$. So $\tau$ is equivalent to $i$, by $T^{-2}STS$. This is a continued-fraction algorithm, and it is the
+reduction theory of positive definite binary quadratic forms of Chapter~\ref{number-theory} in another guise: $\tau$ corresponds to the form $|x\tau + y|^2$.
+\end{example}
+
+\begin{remark}\label{modular-forms:remark-free-product}
+More precisely, the group $\mathrm{PSL}_2(\ZZ) = G/\{\pm I\}$ is the free product of the subgroups of order $2$ and $3$ generated by the images of $S$ and $ST$:
+$\mathrm{PSL}_2(\ZZ) \cong \ZZ/2 * \ZZ/3$ \cite[Chapter I, \S4.2]{serre-trees}. In particular every element is uniquely a word alternating between $S$ and $(ST)^{\pm1}$.
+\end{remark}
+
+\section{Modular functions and modular forms}\label{modular-forms:section-modular-forms}
+
+\begin{lemma}\label{modular-forms:lemma-q-expansion}
+Let $f$ be meromorphic on $\{\operatorname{Im}\tau > y_0\}$ with $f(\tau + 1) = f(\tau)$, and holomorphic there. Then there is a unique holomorphic function $F$ on the punctured disc
+$0 < |q| < e^{-2\pi y_0}$ with $f(\tau) = F(e^{2\pi i\tau})$, and $f(\tau) = \sum_{n \in \ZZ}c_nq^n$ with $c_n = \int_0^1f(x + iy)e^{-2\pi in(x + iy)}dx$ for every $y > y_0$.
+\end{lemma}
+
+\begin{proof}
+The map $\tau \mapsto e^{2\pi i\tau}$ is surjective from $\{\operatorname{Im}\tau > y_0\}$ onto the punctured disc, and two points have the same image exactly when they differ by an integer.
+So $F(q) = f(\tau)$ for any $\tau$ with $e^{2\pi i\tau} = q$ is well defined, and holomorphic because locally $\tau = \frac{1}{2\pi i}\log q$ for a holomorphic branch of the logarithm. The
+Laurent expansion of $F$ (Theorem~\ref{complex-analysis:theorem-laurent}) on the circle $|q| = e^{-2\pi y}$, parametrised by $x \mapsto e^{2\pi i(x + iy)}$, gives the formula for $c_n$.
+\end{proof}
+
+\begin{definition}\label{modular-forms:definition-modular-form}
+Let $k \in \ZZ$.
+\begin{enumerate}
+\item A \emph{modular function of weight $k$} is a meromorphic function $f$ on $\mathbb{H}$ such that $f(\gamma\tau) = j(\gamma, \tau)^kf(\tau)$ for all $\gamma \in G$, and which is
+\emph{meromorphic at infinity}: it has no poles in some half-plane $\operatorname{Im}\tau > y_0$, and its expansion $\sum c_nq^n$ there has only finitely many $n < 0$ with $c_n \neq 0$.
+\item A \emph{modular form of weight $k$} is a modular function of weight $k$ that is holomorphic on $\mathbb{H}$ and \emph{holomorphic at infinity}: $c_n = 0$ for $n < 0$. We write
+$f(\infty) = c_0$.
+\item A \emph{cusp form} is a modular form with $f(\infty) = 0$.
+\end{enumerate}
+\end{definition}
+
+\begin{notation}\label{modular-forms:notation-spaces}
+$M_k$ is the complex vector space of modular forms of weight $k$ and $S_k \subseteq M_k$ the subspace of cusp forms. For a modular function $f \not\equiv 0$ and $p \in \mathbb{H}$, $v_p(f)$ is the
+order of $f$ at $p$ (negative at a pole), and $v_\infty(f)$ is the smallest $n$ with $c_n \neq 0$. The \emph{$q$-expansion} of $f$ is $\sum_nc_nq^n$, and we often identify $f$ with it.
+\end{notation}
+
+\begin{remark}\label{modular-forms:remark-modular-form-conditions}
+\begin{enumerate}
+\item By Theorem~\ref{modular-forms:theorem-fundamental-domain}(4) and the cocycle identity of Lemma~\ref{modular-forms:lemma-action}, it suffices to check the transformation law for
+$S$ and $T$: $f(\tau + 1) = f(\tau)$ and $f(-1/\tau) = \tau^kf(\tau)$. The first gives the $q$-expansion by Lemma~\ref{modular-forms:lemma-q-expansion}.
+\item For $\gamma = -I$ the law reads $f = (-1)^kf$, so $M_k = 0$ for odd $k$.
+\item Since $j(\gamma, \tau)^{-k}$ is the factor $(\frac{d}{d\tau}\gamma\tau)^{k/2}$, a modular form of weight $2$ is the same as a holomorphic differential $f(\tau)\,d\tau$ invariant
+under $G$, and in general weight $2m$ corresponds to invariant $m$-fold differentials $f(\tau)(d\tau)^m$.
+\item \emph{Lattice functions.} If $F$ is a function on lattices $\Lambda \subset \CC$ with $F(\lambda\Lambda) = \lambda^{-k}F(\Lambda)$, then $f(\tau) = F(\ZZ\tau + \ZZ)$ satisfies the
+transformation law, because $\ZZ(a\tau + b) + \ZZ(c\tau + d) = \ZZ\tau + \ZZ$ and $\ZZ\gamma\tau + \ZZ = (c\tau + d)^{-1}(\ZZ\tau + \ZZ)$ (up to the sign of $c\tau + d$, irrelevant for
+even $k$). Conversely $F(\ZZ\omega_1 + \ZZ\omega_2) = \omega_2^{-k}f(\omega_1/\omega_2)$ for $\operatorname{Im}(\omega_1/\omega_2) > 0$ recovers $F$. So modular forms are
+functions of complex tori with a scaling rule.
+\end{enumerate}
+\end{remark}
+
+\begin{example}\label{modular-forms:example-modular-forms-first}
+Constants are modular forms of weight $0$. Products of modular forms of weights $k$ and $l$ are modular forms of weight $k + l$, so $M = \bigoplus_kM_k$ is a graded ring. Quotients of
+modular forms of the same weight are modular functions of weight $0$. The first nonconstant examples are the Eisenstein series of the next section.
+\end{example}
+
+\section{Eisenstein series}\label{modular-forms:section-eisenstein}
+
+\begin{definition}\label{modular-forms:definition-eisenstein}
+For an even integer $k \geq 4$ the \emph{Eisenstein series} of weight $k$ is
+\[
+G_k(\tau) = \sum_{(m, n) \in \ZZ^2 \setminus \{(0, 0)\}}\frac{1}{(m\tau + n)^k} .
+\]
+\end{definition}
+
+So $G_k(\tau) = G_k(\ZZ\tau + \ZZ)$ in the notation of Definition~\ref{special-functions:definition-lattice}.
+
+\begin{proposition}\label{modular-forms:proposition-eisenstein-modular}
+For even $k \geq 4$, $G_k$ is a modular form of weight $k$ with $G_k(\infty) = 2\zeta(k)$.
+\end{proposition}
+
+\begin{proof}
+\emph{Holomorphy.} For $\tau$ in a compact subset $K$ of $\mathbb{H}$ there is $c > 0$ with $|m\tau + n| \geq c\max(|m|, |n|)$ for all $(m, n)$ and $\tau \in K$ (the minimum of
+$|x\tau + y|$ over $\max(|x|, |y|) = 1$ and $\tau \in K$ is positive by compactness). As in Lemma~\ref{special-functions:lemma-lattice-sums}, the series is dominated by
+$\sum_{N \geq 1}8N(cN)^{-k} < \infty$, so it converges uniformly on $K$ and $G_k$ is holomorphic (Corollary~\ref{complex-analysis:corollary-liouville}(4)).
+
+\emph{Transformation law.} $G_k(\tau + 1)$ is the sum over $(m, m + n)$, a reordering; $G_k(-1/\tau) = \sum(-m/\tau + n)^{-k} = \tau^k\sum(n\tau - m)^{-k} = \tau^kG_k(\tau)$, reordering again
+(the series converges absolutely).
+
+\emph{At infinity.} For $\operatorname{Im}\tau \geq 1$, $|\operatorname{Re}\tau| \leq \frac12$ we may take a single constant $c$ above, so the convergence is uniform there; as
+$\operatorname{Im}\tau \to \infty$, each term with $m \neq 0$ tends to $0$, so $G_k(\tau) \to \sum_{n \neq 0}n^{-k} = 2\zeta(k)$. By periodicity, $G_k$ is bounded on
+$\operatorname{Im}\tau \geq 1$, so its $q$-expansion has no negative terms (by the formula of Lemma~\ref{modular-forms:lemma-q-expansion}, $|c_n| \leq Ce^{2\pi ny} \to 0$ as $y \to \infty$ for
+$n < 0$), and $c_0 = \lim G_k = 2\zeta(k)$.
+\end{proof}
+
+\begin{lemma}[Lipschitz formula]\label{modular-forms:lemma-lipschitz}
+For $\tau \in \mathbb{H}$ and every integer $k \geq 2$,
+\[
+\sum_{n \in \ZZ}\frac{1}{(\tau + n)^k} = \frac{(-2\pi i)^k}{(k - 1)!}\sum_{r \geq 1}r^{k-1}q^r .
+\]
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{special-functions:theorem-cotangent}, $\pi\cot\pi\tau = \frac1\tau + \sum_{n \geq 1}\bigl(\frac{1}{\tau + n} + \frac{1}{\tau - n}\bigr)$, locally uniformly on $\CC \setminus \ZZ$. For
+$\tau \in \mathbb{H}$, $|q| < 1$ and
+\[
+\pi\cot\pi\tau = \pi i\frac{e^{\pi i\tau} + e^{-\pi i\tau}}{e^{\pi i\tau} - e^{-\pi i\tau}} = \pi i\frac{q + 1}{q - 1} = -\pi i\Bigl(1 + 2\sum_{r \geq 1}q^r\Bigr).
+\]
+Differentiate both sides $k - 1$ times, termwise (Corollary~\ref{complex-analysis:corollary-liouville}(4)): the left side gives $(-1)^{k-1}(k - 1)!\sum_n(\tau + n)^{-k}$, the series now converging
+absolutely, and the right side gives $-2\pi i\sum_r(2\pi ir)^{k-1}q^r$. Dividing by $(-1)^{k-1}(k - 1)!$ gives the formula.
+\end{proof}
+
+\begin{theorem}\label{modular-forms:theorem-eisenstein-expansion}
+For even $k \geq 4$,
+\[
+G_k(\tau) = 2\zeta(k) + \frac{2(2\pi i)^k}{(k - 1)!}\sum_{n \geq 1}\sigma_{k-1}(n)q^n, \qquad
+E_k(\tau) := \frac{G_k(\tau)}{2\zeta(k)} = 1 - \frac{2k}{B_k}\sum_{n \geq 1}\sigma_{k-1}(n)q^n,
+\]
+where $\sigma_j(n) = \sum_{d \mid n}d^j$ and $B_k$ is the $k$-th Bernoulli number.
+\end{theorem}
+
+\begin{proof}
+Group the terms by $m$: the terms with $m = 0$ give $2\zeta(k)$, and those with $m$ and $-m$ are equal because $k$ is even. For $m \geq 1$, Lemma~\ref{modular-forms:lemma-lipschitz} with
+$m\tau$ in place of $\tau$ gives $\sum_n(m\tau + n)^{-k} = \frac{(2\pi i)^k}{(k - 1)!}\sum_rr^{k-1}q^{mr}$. Summing over $m \geq 1$ and collecting the terms with $mr = n$ (the double series
+converges absolutely) gives the first formula. For the second use Euler's formula $\zeta(k) = (-1)^{k/2+1}\frac{(2\pi)^kB_k}{2\,k!}$
+(Theorem~\ref{analytic-number-theory:theorem-zeta-even}) and $(2\pi i)^k = (-1)^{k/2}(2\pi)^k$: the coefficient becomes $\frac{2(-1)^{k/2}(2\pi)^k\cdot2\,k!}{2(k - 1)!(-1)^{k/2+1}(2\pi)^kB_k} = -\frac{2k}{B_k}$.
+\end{proof}
+
+\begin{example}\label{modular-forms:example-eisenstein}
+With $B_4 = -\frac1{30}$, $B_6 = \frac1{42}$, $B_8 = -\frac1{30}$, $B_{10} = \frac5{66}$, $B_{12} = -\frac{691}{2730}$:
+\[
+\begin{aligned}
+E_4 &= 1 + 240\sum\sigma_3(n)q^n = 1 + 240q + 2160q^2 + 6720q^3 + \cdots, \\
+E_6 &= 1 - 504\sum\sigma_5(n)q^n = 1 - 504q - 16632q^2 - 122976q^3 - \cdots, \\
+E_8 &= 1 + 480\sum\sigma_7(n)q^n, \qquad E_{10} = 1 - 264\sum\sigma_9(n)q^n, \qquad E_{12} = 1 + \frac{65520}{691}\sum\sigma_{11}(n)q^n .
+\end{aligned}
+\]
+The denominator $691$ of $E_{12}$ is the numerator of $B_{12}$ (Example~\ref{analytic-number-theory:example-zeta-values}); it reappears in
+Proposition~\ref{modular-forms:proposition-ramanujan-congruence}.
+\end{example}
+
+\begin{definition}\label{modular-forms:definition-discriminant}
+Put $g_2 = 60G_4$, $g_3 = 140G_6$ (as in Theorem~\ref{special-functions:theorem-weierstrass-p}), and define the \emph{discriminant}
+\[
+\Delta = \frac{E_4^3 - E_6^2}{1728} \in M_{12} .
+\]
+\end{definition}
+
+Since $2\zeta(4) = \frac{\pi^4}{45}$ and $2\zeta(6) = \frac{2\pi^6}{945}$, $g_2 = \frac{4\pi^4}{3}E_4$ and $g_3 = \frac{8\pi^6}{27}E_6$, so
+$g_2^3 - 27g_3^2 = \frac{64\pi^{12}}{27}(E_4^3 - E_6^2) = (2\pi)^{12}\Delta$. By Theorem~\ref{special-functions:theorem-weierstrass-p}, the torus $\CC/(\ZZ\tau + \ZZ)$ is the curve
+$y^2 = 4x^3 - g_2(\tau)x - g_3(\tau)$, and $\Delta(\tau)$ is, up to a constant, the discriminant of this cubic. From the expansions, $\Delta = q - 24q^2 + 252q^3 - \cdots$; in particular
+$\Delta \in S_{12}$ and $\Delta \neq 0$.
+
+\section{The valence formula and its consequences}\label{modular-forms:section-valence}
+
+\begin{theorem}[Valence formula]\label{modular-forms:theorem-valence}
+Let $f \not\equiv 0$ be a modular function of weight $k$. Then
+\[
+v_\infty(f) + \frac12v_i(f) + \frac13v_\rho(f) + \sum_{p}{}^{*}\,v_p(f) = \frac{k}{12},
+\]
+where $\sum^*$ runs over a set of representatives of the $G$-orbits in $\mathbb{H}$ other than those of $i$ and $\rho$.
+\end{theorem}
+
+The sum is finite and $v_p(f)$ depends only on the orbit of $p$, because $f(\gamma\tau) = j(\gamma, \tau)^kf(\tau)$ with $j(\gamma, \tau) \neq 0$.
+
+\begin{proof}
+\emph{Step 0: finiteness.} Since $f$ is meromorphic at infinity, the function $F$ of Lemma~\ref{modular-forms:lemma-q-expansion} has no zeros or poles in some punctured disc $0 < |q| < r$, so $f$ has
+no zeros or poles with $\operatorname{Im}\tau > T_0$. The compact set $D \cap \{\operatorname{Im}\tau \leq T_0\}$ contains only finitely many, so by
+Theorem~\ref{modular-forms:theorem-fundamental-domain}(1) the sum is finite.
+
+\emph{Step 1: the contour.} Suppose first that $f$ has no zeros or poles on the boundary of $D$ except possibly at $i$, $\rho$ and $-\bar\rho$. Let $T > T_0$, and let $C$ be the boundary of
+$D \cap \{\operatorname{Im}\tau \leq T\}$, traversed counterclockwise, modified by small circular arcs of radius $\varepsilon$ centred at $\rho$, $i$, $-\bar\rho$ that cut these points out of the
+region. By Theorem~\ref{modular-forms:theorem-fundamental-domain}(2), every orbit other than those of $i$, $\rho$ that contains a zero or pole has exactly one point inside $C$ (for $\varepsilon$
+small). The argument principle (Theorem~\ref{complex-analysis:theorem-argument-principle}) gives
+\[
+\frac{1}{2\pi i}\int_C\frac{f^{\prime}(\tau)}{f(\tau)}d\tau = \sum_p{}^{*}\,v_p(f) .
+\]
+We compute the left side piece by piece, letting $\varepsilon \to 0$.
+
+\emph{Step 2: the top.} The segment from $\frac12 + iT$ to $-\frac12 + iT$ is mapped by $q = e^{2\pi i\tau}$ onto the circle $|q| = e^{-2\pi T}$ traversed once clockwise, and
+$\frac{f^{\prime}(\tau)}{f(\tau)}d\tau = \frac{F^{\prime}(q)}{F(q)}dq$. So this piece contributes $-v_0(F) = -v_\infty(f)$.
+
+\emph{Step 3: the vertical sides.} The right side is the image of the left side under $T$, traversed in the opposite direction, and $f^{\prime}/f$ is $1$-periodic: they cancel.
+
+\emph{Step 4: the small arcs.} Near $\rho$, $f^{\prime}/f = v_\rho(f)/(\tau - \rho) + h(\tau)$ with $h$ holomorphic. The arc around $\rho$ is traversed clockwise and its angle tends to the
+angle of $D$ at $\rho$, which is $\frac\pi3$; so its contribution tends to $-\frac{1}{2\pi}\cdot\frac\pi3v_\rho(f) = -\frac16v_\rho(f)$. The same holds at $-\bar\rho = T\rho$, where
+$v_{-\bar\rho}(f) = v_\rho(f)$. At $i$ the angle is $\pi$ and the contribution tends to $-\frac12v_i(f)$.
+
+\emph{Step 5: the unit circle.} Let $A_1$ be the arc of the unit circle from (near) $\rho$ to (near) $i$, and $A_2$ the arc from (near) $i$ to (near) $-\bar\rho$. The map $S$ sends $A_1$ onto $A_2$
+traversed backwards. Differentiating $f(S\tau) = \tau^kf(\tau)$ logarithmically, $\frac{f^{\prime}(S\tau)}{f(S\tau)}\,d(S\tau) = k\frac{d\tau}{\tau} + \frac{f^{\prime}(\tau)}{f(\tau)}d\tau$. Hence
+\[
+\int_{A_2}\frac{f^{\prime}}{f}d\tau = -\int_{A_1}\Bigl(\frac k\tau + \frac{f^{\prime}(\tau)}{f(\tau)}\Bigr)d\tau, \qquad \int_{A_1} + \int_{A_2} = -k\int_{A_1}\frac{d\tau}{\tau} .
+\]
+On $A_1$, $\tau = e^{i\theta}$ with $\theta$ going from $\frac{2\pi}3$ to $\frac\pi2$, so $\int_{A_1}d\tau/\tau \to i(\frac\pi2 - \frac{2\pi}3) = -\frac{\pi i}6$, and the contribution of the two arcs tends to
+$\frac{1}{2\pi i}\cdot\frac{k\pi i}{6} = \frac k{12}$.
+
+\emph{Step 6: conclusion.} Adding, $\sum^*v_p(f) = -v_\infty(f) - \frac13v_\rho(f) - \frac12v_i(f) + \frac k{12}$.
+
+\emph{Step 7: zeros or poles on the boundary.} If $f$ has a zero or pole at a boundary point $p \notin \{i, \rho, -\bar\rho\}$, it also has one at the equivalent boundary point
+$p^{\prime} = Tp$, $T^{-1}p$ or $Sp$. Modify $C$ by a small arc around $p$ that excludes $p$ and the image arc around $p^{\prime}$ that includes $p^{\prime}$; the cancellations of Steps 3
+and 5 still hold, and exactly one point of the orbit is inside $C$. The computation is otherwise unchanged.
+\end{proof}
+
+\begin{corollary}\label{modular-forms:corollary-small-weights}
+\begin{enumerate}
+\item $M_k = 0$ for $k < 0$, for $k$ odd and for $k = 2$; and $M_0 = \CC$.
+\item For $k = 4, 6, 8, 10, 14$, $M_k = \CC E_k$ and $S_k = 0$.
+\item $G_4$ vanishes exactly on the orbit of $\rho$, and $G_6$ exactly on the orbit of $i$, both with order $1$.
+\item $\Delta$ has no zeros in $\mathbb{H}$ and a simple zero at infinity.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For $f \in M_k$ nonzero all orders are $\geq 0$, so we need nonnegative integers $n_\infty, n_i, n_\rho, n$ with $n_\infty + \frac{n_i}2 + \frac{n_\rho}3 + n = \frac k{12}$.
+
+(1) Impossible for $k < 0$, and for $k = 2$, since $\frac16$ is not of the form $a + \frac b2 + \frac c3$ with $a, b, c \geq 0$ integers. Odd $k$: Remark~\ref{modular-forms:remark-modular-form-conditions}(2).
+For $f \in M_0$, $f - f(\tau_0)$ is in $M_0$ and has a zero, so it vanishes identically.
+
+(2) For $\frac k{12} = \frac13, \frac12, \frac23, \frac56, \frac76$ the only solutions are $n_\rho = 1$; $n_i = 1$; $n_\rho = 2$; $n_i = n_\rho = 1$; $n_i = 1, n_\rho = 2$, all with
+$n_\infty = 0$. So a nonzero $f \in M_k$ has $f(\infty) \neq 0$, which shows $S_k = 0$; and for $f \in M_k$, $f - f(\infty)E_k \in S_k = 0$.
+
+(3) The case $k = 4$, resp.\ $k = 6$, of (2).
+
+(4) $\Delta \neq 0$ and $v_\infty(\Delta) \geq 1$; the formula with $k = 12$ forces $v_\infty(\Delta) = 1$ and no other zeros.
+\end{proof}
+
+\begin{theorem}\label{modular-forms:theorem-dimension}
+\begin{enumerate}
+\item For even $k \geq 4$, $M_k = \CC E_k \oplus S_k$.
+\item For every $k$, multiplication by $\Delta$ is an isomorphism $M_{k-12} \to S_k$.
+\item For even $k \geq 0$, $\dim M_k = \lfloor k/12\rfloor$ if $k \equiv 2 \pmod{12}$ and $\lfloor k/12\rfloor + 1$ otherwise.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $E_k(\infty) = 1$, so $f = f(\infty)E_k + (f - f(\infty)E_k)$ with the second term a cusp form, and the sum is direct.
+
+(2) For $g \in M_{k-12}$, $\Delta g \in S_k$. Conversely for $f \in S_k$, $f/\Delta$ is holomorphic on $\mathbb{H}$ since $\Delta$ has no zeros there, satisfies the transformation law of weight
+$k - 12$, and $v_\infty(f/\Delta) = v_\infty(f) - 1 \geq 0$. So $f/\Delta \in M_{k-12}$.
+
+(3) For $0 \leq k \leq 10$ and $k = 14$ this is Corollary~\ref{modular-forms:corollary-small-weights} (with $M_{12} = \CC E_{12} \oplus \CC\Delta$ by (1), (2)). In general (1) and (2) give
+$\dim M_k = 1 + \dim M_{k-12}$ for $k \geq 4$, and the formula follows by induction, since it has the same property.
+\end{proof}
+
+\begin{theorem}\label{modular-forms:theorem-structure}
+For even $k \geq 0$, the monomials $E_4^aE_6^b$ with $a, b \geq 0$ and $4a + 6b = k$ form a basis of $M_k$. Equivalently, the graded ring $M = \bigoplus_kM_k$ is the polynomial ring
+$\CC[E_4, E_6]$, with $E_4$ and $E_6$ algebraically independent.
+\end{theorem}
+
+\begin{proof}
+\emph{Spanning}, by induction on $k$. For $k \leq 6$ use Corollary~\ref{modular-forms:corollary-small-weights}. For $k \geq 8$ choose $a, b$ with $4a + 6b = k$ (possible for every even
+$k \geq 4$); then $E_4^aE_6^b(\infty) = 1$, and $f - f(\infty)E_4^aE_6^b \in S_k = \Delta M_{k-12}$. By induction $M_{k-12}$ is spanned by monomials, and $\Delta = (E_4^3 - E_6^2)/1728$.
+
+\emph{Forms of different weights are independent.} If $\sum_kf_k = 0$ with $f_k \in M_k$ (finitely many $k$), then for $\gamma_n = ST^n$, $j(\gamma_n, \tau) = \tau + n$ and
+$0 = \sum_kf_k(\gamma_n\tau) = \sum_k(\tau + n)^kf_k(\tau)$. For fixed $\tau$ the polynomial $\sum_kf_k(\tau)X^k$ vanishes at the infinitely many points $\tau + n$, so every $f_k(\tau) = 0$.
+
+\emph{Independence in a fixed weight}, by induction on $k$, the cases $k \leq 2$ being trivial. Suppose $\sum_{4a + 6b = k}\lambda_{a,b}E_4^aE_6^b = 0$. At most one monomial has $a = 0$, namely
+$E_6^{k/6}$ if $6 \mid k$. Evaluating at $\rho$, where $E_4(\rho) = 0 \neq E_6(\rho)$ (Corollary~\ref{modular-forms:corollary-small-weights}(3)), gives $\lambda_{0,k/6} = 0$. All remaining
+monomials contain $E_4$; dividing by the nonzero function $E_4$ gives a relation between the monomials of weight $k - 4$, whose coefficients vanish by induction.
+\end{proof}
+
+\begin{proposition}\label{modular-forms:proposition-divisor-identities}
+$E_4^2 = E_8$, $E_4E_6 = E_{10}$, $E_4E_{10} = E_6E_8 = E_{14}$. Consequently, for all $n \geq 1$,
+\[
+\sigma_7(n) = \sigma_3(n) + 120\sum_{m=1}^{n-1}\sigma_3(m)\sigma_3(n - m), \qquad 11\sigma_9(n) = 21\sigma_5(n) - 10\sigma_3(n) + 5040\sum_{m=1}^{n-1}\sigma_3(m)\sigma_5(n - m).
+\]
+\end{proposition}
+
+\begin{proof}
+Both sides of each identity lie in a one-dimensional space $M_8$, $M_{10}$ or $M_{14}$ (Corollary~\ref{modular-forms:corollary-small-weights}) and have constant term $1$. Comparing the
+coefficients of $q^n$ in $E_4^2 = E_8$: $480\sigma_7(n) = 2\cdot240\sigma_3(n) + 240^2\sum_{m=1}^{n-1}\sigma_3(m)\sigma_3(n - m)$; divide by $480$. In $E_4E_6 = E_{10}$:
+$-264\sigma_9(n) = 240\sigma_3(n) - 504\sigma_5(n) - 240\cdot504\sum\sigma_3(m)\sigma_5(n - m)$; divide by $-24$.
+\end{proof}
+
+\begin{proposition}\label{modular-forms:proposition-tau-integral}
+Write $\Delta = \sum_{n \geq 1}\tau(n)q^n$ (\emph{Ramanujan's function} $\tau$). Then every $\tau(n)$ is an integer, and $\tau(1) = 1$, $\tau(2) = -24$, $\tau(3) = 252$, $\tau(4) = -1472$,
+$\tau(5) = 4830$, $\tau(6) = -6048$.
+\end{proposition}
+
+\begin{proof}
+Write $A = \sum\sigma_3(n)q^n$ and $B = \sum\sigma_5(n)q^n$, power series with integer coefficients. Then
+\[
+E_4^3 - E_6^2 = 720A + 172800A^2 + 13824000A^3 + 1008B - 254016B^2 .
+\]
+Here $172800 = 1728\cdot100$, $13824000 = 1728\cdot8000$, $254016 = 1728\cdot147$, and $720A + 1008B = 144\sum(5\sigma_3(n) + 7\sigma_5(n))q^n$. Now $5d^3 + 7d^5 = d^3(5 + 7d^2)$ is
+divisible by $12$ for every integer $d$: modulo $3$ it is $2d^3 + d^5 \equiv 2d + d = 3d \equiv 0$ (as $d^3 \equiv d$, $d^5 \equiv d$), and modulo $4$ either $d$ is even, or $d^2 \equiv 1$ and
+$5 + 7d^2 \equiv 12 \equiv 0$. So $144(5\sigma_3 + 7\sigma_5)$ is divisible by $1728$, and $\Delta$ has integer coefficients. The values come from expanding.
+\end{proof}
+
+\begin{proposition}[Ramanujan's congruence]\label{modular-forms:proposition-ramanujan-congruence}
+For every $n \geq 1$, $\tau(n) \equiv \sigma_{11}(n) \pmod{691}$.
+\end{proposition}
+
+\begin{proof}
+$E_{12}$ and $E_4^3$ lie in $M_{12} = \CC E_{12} \oplus \CC\Delta$ and have constant term $1$, so $E_{12} - E_4^3 = c\Delta$; the coefficient of $q$ gives $c = \frac{65520}{691} - 720 = -\frac{432000}{691}$.
+Multiplying by $691$ and comparing the coefficients of $q^n$,
+\[
+65520\,\sigma_{11}(n) - 691\,e(n) = -432000\,\tau(n),
+\]
+where $e(n) \in \ZZ$ is the coefficient of $q^n$ in $E_4^3$. Modulo the prime $691$: $65520 = 94\cdot691 + 566$ and $-432000 = -626\cdot691 + 566$, so
+$566\,\sigma_{11}(n) \equiv 566\,\tau(n)$, and $566$ is invertible modulo $691$.
+\end{proof}
+
+\begin{remark}\label{modular-forms:remark-ramanujan-congruences}
+Ramanujan found similar congruences for $\tau(n)$ modulo $2^{11}$, $3^6$, $5^3$, $7$ and $23$. Serre and Swinnerton-Dyer explained them through the $\ell$-adic Galois representations
+attached to $\Delta$ (Remark~\ref{modular-forms:remark-galois-representations}): the congruence modulo $691$ says that the representation for $\ell = 691$ becomes, modulo $691$, a sum of two
+characters, and the primes $2, 3, 5, 7, 23, 691$ are the only ones for which the image is not as large as possible \cite{swinnerton-dyer-1973}.
+\end{remark}
+
+\section{The modular invariant}\label{modular-forms:section-j}
+
+\begin{definition}\label{modular-forms:definition-j}
+The \emph{modular invariant} is
+\[
+j(\tau) = \frac{E_4(\tau)^3}{\Delta(\tau)} = 1728\frac{g_2(\tau)^3}{g_2(\tau)^3 - 27g_3(\tau)^2} .
+\]
+\end{definition}
+
+(The letter $j$ is also used for the factor $j(\gamma, \tau)$; the two never occur together.)
+
+\begin{theorem}\label{modular-forms:theorem-j}
+\begin{enumerate}
+\item $j$ is a modular function of weight $0$, holomorphic on $\mathbb{H}$, with a simple pole at infinity: $j = q^{-1} + 744 + 196884q + 21493760q^2 + \cdots$.
+\item $j$ induces a bijection $G\backslash\mathbb{H} \to \CC$. In particular $j(i) = 1728$, $j(\rho) = 0$, and $j$ takes real values exactly on the boundary of $D$ and on the imaginary axis,
+within $D$.
+\item The modular functions of weight $0$ are exactly the rational functions of $j$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $E_4^3$ and $\Delta$ have weight $12$, $\Delta$ has no zeros in $\mathbb{H}$ and a simple zero at infinity (Corollary~\ref{modular-forms:corollary-small-weights}), and
+$E_4^3(\infty) = 1$. The coefficients follow from the expansions of $E_4$ and $\Delta$.
+
+(2) For $\lambda \in \CC$, $f_\lambda = E_4^3 - \lambda\Delta \in M_{12}$ has $f_\lambda(\infty) = 1$, so $v_\infty(f_\lambda) = 0$, and $j(\tau) = \lambda$ exactly where $f_\lambda(\tau) = 0$. By the
+valence formula $\frac12n_i + \frac13n_\rho + n = 1$, whose only solutions are $(n_i, n_\rho, n) = (2, 0, 0)$, $(0, 3, 0)$, $(0, 0, 1)$: in each case $f_\lambda$ vanishes on exactly one orbit. So
+$j$ takes the value $\lambda$ on exactly one orbit. $j(\rho) = 0$ since $E_4(\rho) = 0$, and $j(i) = 1728$ since $E_6(i) = 0$ gives $E_4(i)^3 = 1728\Delta(i)$. The reality statement follows
+from $\overline{j(\tau)} = j(-\bar\tau)$ (the coefficients of $j$ are real): $j(\tau)$ is real if and only if $\tau$ and $-\bar\tau$ are $G$-equivalent, which for $\tau \in D$ happens exactly on the
+imaginary axis and on the boundary, by Theorem~\ref{modular-forms:theorem-fundamental-domain}(2).
+
+(3) Rational functions of $j$ are modular functions of weight $0$. Conversely, let $f$ be one. Multiplying $f$ by $\prod(j - j(p))^{m_p}$ over the finitely many orbits of poles in $\mathbb{H}$
+(Step 0 of the proof of Theorem~\ref{modular-forms:theorem-valence}) we may assume $f$ holomorphic on $\mathbb{H}$. Then $f\Delta^N \in M_{12N}$ for $N \geq -v_\infty(f)$, and by
+Theorem~\ref{modular-forms:theorem-structure} it is a linear combination of $E_4^aE_6^b$ with $4a + 6b = 12N$, so $a = 3\alpha$, $b = 2\beta$ with $\alpha + \beta = N$. Dividing by
+$\Delta^N$: $f = \sum\lambda_{\alpha,\beta}(E_4^3/\Delta)^\alpha(E_6^2/\Delta)^\beta$, and $E_6^2/\Delta = j - 1728$.
+\end{proof}
+
+\begin{theorem}[Uniformisation of elliptic curves over $\CC$]\label{modular-forms:theorem-uniformisation}
+Let $A, B \in \CC$ with $4A^3 + 27B^2 \neq 0$. There is a lattice $\Lambda \subset \CC$ with $g_2(\Lambda) = -4A$ and $g_3(\Lambda) = -4B$, and then
+$z \mapsto (\wp_\Lambda(z), \frac12\wp_\Lambda^{\prime}(z))$ maps $\CC/\Lambda \setminus \{0\}$ onto the curve $y^2 = x^3 + Ax + B$.
+\end{theorem}
+
+\begin{proof}
+\emph{Scaling.} For $\lambda \in \CC^\times$, $G_k(\lambda\Lambda) = \lambda^{-k}G_k(\Lambda)$, so $g_2(\lambda\Lambda) = \lambda^{-4}g_2(\Lambda)$, $g_3(\lambda\Lambda) = \lambda^{-6}g_3(\Lambda)$, and the
+lattice $\ZZ\tau + \ZZ$ has $g_2 = g_2(\tau)$, $g_3 = g_3(\tau)$.
+
+\emph{Choice of $\tau$.} Put $a = -4A$, $b = -4B$; then $a^3 - 27b^2 = -16(4A^3 + 27B^2) \neq 0$. By Theorem~\ref{modular-forms:theorem-j}(2) there is $\tau$ with
+$j(\tau) = 1728a^3/(a^3 - 27b^2)$, that is, $g_2(\tau)^3b^2 = a^3g_3(\tau)^2$ (cross-multiply; $g_2^3 - 27g_3^2 = (2\pi)^{12}\Delta \neq 0$).
+
+\emph{Choice of $\lambda$.} We need $u = \lambda^{-1}$ with $u^4g_2(\tau) = a$ and $u^6g_3(\tau) = b$. If $a = 0$, then $g_2(\tau) = 0$, $b \neq 0$, $g_3(\tau) \neq 0$: take $u^6 = b/g_3(\tau)$.
+If $b = 0$, similarly take $u^4 = a/g_2(\tau)$. Otherwise all four numbers are nonzero; take $u^2 = \frac{g_2(\tau)b}{ag_3(\tau)}$. Then $u^4 = \frac{g_2^2b^2}{a^2g_3^2} = \frac{g_2^2}{a^2}\cdot\frac{a^3}{g_2^3} = \frac{a}{g_2}$
+and $u^6 = u^4u^2 = \frac{b}{g_3}$.
+
+\emph{The map.} By Theorem~\ref{special-functions:theorem-weierstrass-p}, $(\wp^{\prime})^2 = 4\wp^3 + 4A\wp + 4B$, so $(\wp, \frac12\wp^{\prime})$ lies on the curve. Given a point $(x_0, y_0)$
+of the curve, $\wp - x_0$ has a zero: otherwise $1/(\wp - x_0)$ would be an elliptic function without poles, hence constant (Theorem~\ref{special-functions:theorem-weierstrass-p}). If
+$\wp(z_0) = x_0$, then $\frac14\wp^{\prime}(z_0)^2 = y_0^2$, and since $\wp^{\prime}$ is odd, one of $\pm z_0$ maps to $(x_0, y_0)$.
+\end{proof}
+
+In fact the map is a bijection, and with $0 \mapsto O$ it is an isomorphism from the group $\CC/\Lambda$ onto the group of points of the curve
+\cite[Chapter VI]{silverman-aec}. So every elliptic curve over $\CC$ is a complex torus, and two tori $\CC/\Lambda$, $\CC/\Lambda^{\prime}$ are isomorphic (as Riemann surfaces with a base
+point) if and only if $\Lambda^{\prime} = \lambda\Lambda$, if and only if $j(\Lambda) = j(\Lambda^{\prime})$: the space $G\backslash\mathbb{H}$, identified with $\CC$ by $j$, is the moduli space of
+elliptic curves over $\CC$.
+
+\begin{remark}\label{modular-forms:remark-heegner-j}
+\begin{enumerate}
+\item \emph{Singular moduli.} For $\tau$ imaginary quadratic, $j(\tau)$ is an algebraic integer, and $\QQ(\tau, j(\tau))$ is the Hilbert class field of $\QQ(\tau)$ when $\ZZ[\tau]$ is the
+ring of integers; in particular $j(\tau) \in \ZZ$ when the class number is $1$ \cite{cox-primes}. For $\tau = \frac{1 + \sqrt{-163}}2$, $j(\tau) = -640320^3$ and
+$q = e^{2\pi i\tau} = -e^{-\pi\sqrt{163}}$, so the expansion of $j$ gives
+\[
+e^{\pi\sqrt{163}} = 640320^3 + 744 - 196884e^{-\pi\sqrt{163}} + \cdots,
+\]
+with an error of about $7.5\cdot10^{-13}$: this is the near-integer of Remark~\ref{number-theory:remark-heegner}.
+\item \emph{Moonshine.} The coefficient $196884 = 196883 + 1$, and $196883$ is the dimension of the smallest nontrivial irreducible representation of the Monster, the largest sporadic simple
+group; all the coefficients of $j - 744$ are similar combinations of dimensions of representations of the Monster, as conjectured by Conway and Norton and proved by Borcherds
+\cite{borcherds-1992}.
+\end{enumerate}
+\end{remark}
+
+\section{The series $E_2$ and the product formula for $\Delta$}\label{modular-forms:section-product}
+
+For $k = 2$ the series of Definition~\ref{modular-forms:definition-eisenstein} does not converge absolutely, but its $q$-expansion makes sense:
+
+\begin{definition}\label{modular-forms:definition-e2}
+$E_2(\tau) = 1 - 24\sum_{n \geq 1}\sigma_1(n)q^n$.
+\end{definition}
+
+\begin{proposition}\label{modular-forms:proposition-e2}
+$E_2$ is holomorphic on $\mathbb{H}$, and for every $\gamma \in G$,
+\[
+E_2(\gamma\tau) = (c\tau + d)^2E_2(\tau) + \frac{6}{\pi i}c(c\tau + d) .
+\]
+In particular $E_2(-1/\tau) = \tau^2E_2(\tau) + \frac{6\tau}{\pi i}$, and $E_2$ is not a modular form.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: a conditionally convergent Eisenstein series.} Put $G_2(\tau) = \sum_{m \in \ZZ}\sum_{n}^{\prime}(m\tau + n)^{-2}$, where $\sum^{\prime}$ omits $(m, n) = (0, 0)$ and the sum over
+$n$ is taken first. For $m \neq 0$ the inner sum is $\sum_n(|m|\tau + n)^{-2} = -4\pi^2\sum_rrq^{|m|r}$ by Lemma~\ref{modular-forms:lemma-lipschitz}, and summing over $m$ (now absolutely),
+$G_2 = 2\zeta(2) - 8\pi^2\sum_{n \geq 1}\sigma_1(n)q^n = \frac{\pi^2}3E_2$. In particular $E_2$ is holomorphic, as its coefficients grow polynomially.
+
+\emph{Step 2: the other order.} Let $G_2^*(\tau) = \sum_n\sum_m^{\prime}(m\tau + n)^{-2}$, with the sum over $m$ first. Then
+$G_2(-1/\tau) = \sum_m\sum_n^{\prime}(n - m/\tau)^{-2} = \tau^2\sum_m\sum_n^{\prime}(n\tau - m)^{-2} = \tau^2G_2^*(\tau)$, renaming the variables. We show $G_2 - G_2^* = \frac{2\pi i}{\tau}$.
+
+\emph{Step 3: an absolutely convergent correction.} Let $I = \ZZ^2 \setminus \{(0, 0), (0, -1)\}$, $a_{m,n} = \frac{1}{(m\tau + n)(m\tau + n + 1)} = \frac{1}{m\tau + n} - \frac{1}{m\tau + n + 1}$
+and $b_{m,n} = (m\tau + n)^{-2} - a_{m,n} = \frac{1}{(m\tau + n)^2(m\tau + n + 1)}$ for $(m, n) \in I$. Since $|b_{m,n}| = O(\max(|m|, |n|)^{-3})$, $\sum_Ib_{m,n}$ converges absolutely and can be summed
+in either order. The term $(0, -1)$ of $G_2$ and $G_2^*$ equals $1$. So $G_2 - G_2^* = S_A - S_B$, where $S_A = \sum_m\sum_na_{m,n}$ and $S_B = \sum_n\sum_ma_{m,n}$ over $I$, provided these converge.
+
+\emph{Step 4: $S_A = 2$.} For $m \neq 0$ the sum over $n$ telescopes to $0$ (its partial sums from $-N$ to $N$ are $\frac{1}{m\tau - N} - \frac{1}{m\tau + N + 1}$). For $m = 0$,
+$\sum_{n \neq 0, -1}\frac{1}{n(n + 1)} = 1 + 1 = 2$.
+
+\emph{Step 5: $S_B = 2 - \frac{2\pi i}{\tau}$.} Write $C(x) = \frac\pi\tau\cot\frac{\pi x}{\tau}$. By Theorem~\ref{special-functions:theorem-cotangent} (the sums over $m$ converge absolutely, so
+they equal the symmetric limits), for $n \neq 0, -1$, $\sum_ma_{m,n} = \frac1\tau\sum_m\bigl(\frac{1}{m + n/\tau} - \frac{1}{m + (n + 1)/\tau}\bigr) = C(n) - C(n + 1)$; for $n = 0$ and $n = -1$
+one finds in the same way $\sum_{m \neq 0}a_{m,n} = 1 - C(1)$ each. Summing over $-N \leq n \leq N - 1$ and using that $C$ is odd, the sum telescopes to $2 - 2C(N)$. As $N \to \infty$,
+$\operatorname{Im}(N/\tau) = -N\operatorname{Im}\tau/|\tau|^2 \to -\infty$, and $\cot z \to i$ as $\operatorname{Im}z \to -\infty$; so $C(N) \to \frac{\pi i}{\tau}$. (The one-sided partial sums
+converge as well, by the same telescoping.)
+
+\emph{Step 6: conclusion.} $G_2^* = G_2 - \frac{2\pi i}\tau$, so $G_2(-1/\tau) = \tau^2G_2(\tau) - 2\pi i\tau$; dividing by $\frac{\pi^2}3$,
+$E_2(-1/\tau) = \tau^2E_2(\tau) - \frac{6i\tau}{\pi} = \tau^2E_2(\tau) + \frac{6\tau}{\pi i}$. This is the claim for $S$; for $T$ and $-I$ it is clear. Write the claim as
+$j(\gamma, \tau)^{-2}E_2(\gamma\tau) = E_2(\tau) + \kappa\,\ell_\gamma^{\prime}(\tau)$ with $\kappa = \frac{6}{\pi i}$ and $\ell_\gamma(\tau) = \log j(\gamma, \tau)$ (any local branch). If it holds for
+$\gamma$ and $\delta$, then by the cocycle identity and $\frac{d}{d\tau}\delta\tau = j(\delta, \tau)^{-2}$ (Lemma~\ref{modular-forms:lemma-action}),
+\[
+j(\gamma\delta, \tau)^{-2}E_2(\gamma\delta\tau) = j(\delta, \tau)^{-2}\bigl(E_2(\delta\tau) + \kappa\ell_\gamma^{\prime}(\delta\tau)\bigr) = E_2(\tau) + \kappa\bigl(\ell_\delta^{\prime}(\tau) + \ell_\gamma^{\prime}(\delta\tau)\tfrac{d(\delta\tau)}{d\tau}\bigr),
+\]
+and the bracket is $\ell_{\gamma\delta}^{\prime}(\tau)$. So the set of $\gamma$ satisfying the claim is closed under products, and contains $S$, $T$; by Theorem~\ref{modular-forms:theorem-fundamental-domain}(4)
+it is $G$.
+\end{proof}
+
+\begin{theorem}[Jacobi]\label{modular-forms:theorem-jacobi-product}
+$\Delta(\tau) = q\prod_{n \geq 1}(1 - q^n)^{24}$.
+\end{theorem}
+
+\begin{proof}
+Let $P(\tau) = q\prod_{n \geq 1}(1 - q^n)^{24}$. By Lemma~\ref{special-functions:lemma-infinite-products} ($\sum_n\sup|q^n| < \infty$ on $\operatorname{Im}\tau \geq \varepsilon$), $P$ is holomorphic
+and zero-free on $\mathbb{H}$, with
+\[
+\frac{P^{\prime}}{P} = 2\pi i\Bigl(1 - 24\sum_{n \geq 1}\frac{nq^n}{1 - q^n}\Bigr) = 2\pi i\Bigl(1 - 24\sum_{n \geq 1}\sum_{r \geq 1}nq^{nr}\Bigr) = 2\pi iE_2 .
+\]
+Let $h(\tau) = \tau^{-12}P(-1/\tau)$. By Proposition~\ref{modular-forms:proposition-e2},
+$\frac{h^{\prime}}{h} = \tau^{-2}\cdot2\pi iE_2(-1/\tau) - \frac{12}{\tau} = 2\pi i\bigl(E_2(\tau) + \frac{6}{\pi i\tau}\bigr) - \frac{12}\tau = 2\pi iE_2(\tau) = \frac{P^{\prime}}{P}$. So $h/P$ is
+constant on the connected set $\mathbb{H}$, and at $\tau = i$ it equals $i^{-12} = 1$. Hence $P(-1/\tau) = \tau^{12}P(\tau)$; with $P(\tau + 1) = P(\tau)$ and the expansion $P = q + O(q^2)$, $P \in S_{12}$.
+Since $S_{12} = \CC\Delta$ (Theorem~\ref{modular-forms:theorem-dimension}) and both have $q$-coefficient $1$, $P = \Delta$.
+\end{proof}
+
+\begin{remark}\label{modular-forms:remark-eta}
+The \emph{Dedekind eta function} is $\eta(\tau) = q^{1/24}\prod_{n \geq 1}(1 - q^n)$, so $\Delta = \eta^{24}$. By Euler's pentagonal number theorem
+(Theorem~\ref{generating-functions:theorem-pentagonal}), $\eta(\tau) = \sum_{j \in \ZZ}(-1)^jq^{(6j - 1)^2/24}$, and $1/\eta$ is $q^{-1/24}$ times the generating function of partitions
+(Section~\ref{combinatorics:section-partitions}). The transformation $\eta(-1/\tau) = \sqrt{\tau/i}\,\eta(\tau)$, which follows from the theorem by taking a $24$-th root and comparing at
+$\tau = i$, is the starting point of the Hardy--Ramanujan--Rademacher formula for the partition function \cite{hardy-ramanujan-1917}. The theorem also shows directly that $\tau(n) \in \ZZ$.
+\end{remark}
+
+\section{Hecke operators}\label{modular-forms:section-hecke}
+
+Hecke operators are averaging operators on modular forms, indexed by $n \geq 1. $ On lattice functions (Remark~\ref{modular-forms:remark-modular-form-conditions}(4)) $T_n$ averages $F$ over the
+sublattices of index $n$; we work with matrices.
+
+\begin{definition}\label{modular-forms:definition-slash}
+For $\alpha = \bigl(\begin{smallmatrix}a & b\\ c & d\end{smallmatrix}\bigr) \in \GL_2(\QQ)$ with $\det\alpha > 0$ and a function $f$ on $\mathbb{H}$, put
+$(f|_k\alpha)(\tau) = (\det\alpha)^{k-1}(c\tau + d)^{-k}f(\alpha\tau)$.
+\end{definition}
+
+The cocycle identity of Lemma~\ref{modular-forms:lemma-action}, which holds for all real matrices of positive determinant, gives $f|_k(\alpha\beta) = (f|_k\alpha)|_k\beta$; and $f$ satisfies the
+transformation law of weight $k$ if and only if $f|_k\gamma = f$ for $\gamma \in G$.
+
+\begin{lemma}[Hermite normal form]\label{modular-forms:lemma-hermite}
+Let $n \geq 1$ and let $\mathcal{S}_n$ be the set of matrices $\bigl(\begin{smallmatrix}a & b\\ 0 & d\end{smallmatrix}\bigr)$ with $a, d \geq 1$, $ad = n$, $0 \leq b < d$. Every integer matrix $\alpha$
+of determinant $n$ can be written uniquely as $\alpha = \gamma\sigma$ with $\gamma \in G$ and $\sigma \in \mathcal{S}_n$. In particular $|\mathcal{S}_n| = \sigma_1(n)$.
+\end{lemma}
+
+\begin{proof}
+\emph{Existence.} Let $(p, r)$ be the first column of $\alpha$, $g = \gcd(p, r)$, $p = gp^{\prime}$, $r = gr^{\prime}$. Choose $u, v$ with $up^{\prime} + vr^{\prime} = 1$; then
+$\delta = \bigl(\begin{smallmatrix}u & v\\ -r^{\prime} & p^{\prime}\end{smallmatrix}\bigr) \in G$ and $\delta\alpha$ has first column $(g, 0)$. Multiplying by $-I$ if necessary, $\delta\alpha$ is upper
+triangular with positive diagonal entries $a$, $d$, $ad = n$. Finally $T^m\delta\alpha = \bigl(\begin{smallmatrix}a & b + md\\ 0 & d\end{smallmatrix}\bigr)$, and $m$ can be chosen with
+$0 \leq b + md < d$.
+
+\emph{Uniqueness.} If $\gamma\sigma = \gamma^{\prime}\sigma^{\prime}$, then $\sigma^{\prime}\sigma^{-1} = \gamma^{\prime-1}\gamma \in G$ is upper triangular with diagonal $a^{\prime}/a$, $d^{\prime}/d$,
+positive integers with product $1$; so $a = a^{\prime}$, $d = d^{\prime}$, and $\sigma^{\prime}\sigma^{-1} = \bigl(\begin{smallmatrix}1 & (b^{\prime} - b)/d\\ 0 & 1\end{smallmatrix}\bigr)$ has
+integer entries, which forces $b = b^{\prime}$. The count: for each $d \mid n$ there are $d$ choices of $b$.
+\end{proof}
+
+\begin{definition}\label{modular-forms:definition-hecke}
+For $f \in M_k$ and $n \geq 1$, the \emph{Hecke operator} $T_n$ is
+\[
+T_nf = \sum_{\sigma \in \mathcal{S}_n}f|_k\sigma, \qquad (T_nf)(\tau) = n^{k-1}\sum_{ad = n}\ \sum_{0 \leq b < d}d^{-k}f\Bigl(\frac{a\tau + b}{d}\Bigr) .
+\]
+\end{definition}
+
+\begin{proposition}\label{modular-forms:proposition-hecke-expansion}
+For $f = \sum_{m \geq 0}c(m)q^m \in M_k$, $T_nf \in M_k$, and
+\[
+T_nf = \sum_{m \geq 0}\Bigl(\sum_{a \mid \gcd(m, n)}a^{k-1}c\Bigl(\frac{mn}{a^2}\Bigr)\Bigr)q^m .
+\]
+In particular $T_n$ maps $S_k$ to $S_k$, the coefficient of $q^0$ of $T_nf$ is $\sigma_{k-1}(n)c(0)$, and that of $q^1$ is $c(n)$.
+\end{proposition}
+
+\begin{proof}
+\emph{Invariance.} Let $\gamma \in G$. For $\sigma \in \mathcal{S}_n$, write $\sigma\gamma = \gamma_\sigma\sigma^{\prime}$ by Lemma~\ref{modular-forms:lemma-hermite}. The map
+$\sigma \mapsto \sigma^{\prime}$ is injective (if $\sigma_1\gamma = \gamma_1\sigma^{\prime}$ and $\sigma_2\gamma = \gamma_2\sigma^{\prime}$, then $\sigma_1 = \gamma_1\gamma_2^{-1}\sigma_2$, so
+$\sigma_1 = \sigma_2$ by uniqueness), hence bijective on the finite set $\mathcal{S}_n$. So $(T_nf)|_k\gamma = \sum_\sigma f|_k\gamma_\sigma|_k\sigma^{\prime} = \sum_{\sigma^{\prime}}f|_k\sigma^{\prime} = T_nf$.
+
+\emph{Expansion.} Since $\sum_{0 \leq b < d}e^{2\pi imb/d}$ is $d$ if $d \mid m$ and $0$ otherwise,
+\[
+(T_nf)(\tau) = n^{k-1}\sum_{ad = n}d^{-k}\sum_mc(m)e^{2\pi ima\tau/d}\sum_be^{2\pi imb/d} = \sum_{ad = n}a^{k-1}\sum_{m^{\prime} \geq 0}c(dm^{\prime})q^{am^{\prime}},
+\]
+using $n^{k-1}d^{1-k} = a^{k-1}$ and writing $m = dm^{\prime}$. The coefficient of $q^N$ collects the terms with $a \mid N$, $m^{\prime} = N/a$, $dm^{\prime} = nN/a^2$. The series has no negative
+powers of $q$, so $T_nf$ is holomorphic at infinity; it is holomorphic on $\mathbb{H}$ as a finite sum of holomorphic functions.
+\end{proof}
+
+\begin{theorem}\label{modular-forms:theorem-hecke-relations}
+The operators $T_n$ on $M_k$ satisfy $T_1 = \mathrm{id}$,
+\[
+T_mT_n = T_{mn} \text{ if } \gcd(m, n) = 1, \qquad T_pT_{p^r} = T_{p^{r+1}} + p^{k-1}T_{p^{r-1}} \text{ for } p \text{ prime, } r \geq 1 .
+\]
+Consequently all $T_n$ are polynomials in the $T_p$, $p$ prime, and they commute with each other.
+\end{theorem}
+
+\begin{proof}
+Write $c_g(N)$ for the coefficients of $g$, with the convention $c_g(x) = 0$ if $x$ is not a nonnegative integer; by Proposition~\ref{modular-forms:proposition-hecke-expansion},
+$c_{T_nf}(N) = \sum_{a \mid (n, N)}a^{k-1}c_f(nN/a^2)$.
+
+\emph{Coprime indices.} $c_{T_mT_nf}(N) = \sum_{a \mid (m, N)}\sum_{e \mid (n, mN/a^2)}(ae)^{k-1}c_f(mnN/(ae)^2)$. Since $\gcd(e, m) = 1$, $e \mid mN/a^2$ if and only if $e \mid N$; and
+$(a, e) \mapsto ae$ is a bijection from pairs with $a \mid (m, N)$, $e \mid (n, N)$ onto the divisors of $(mn, N)$. So this is $c_{T_{mn}f}(N)$.
+
+\emph{Prime powers.} Let $v = v_p(N)$ and $g = T_{p^r}f$. By the formula for $T_p$, $c_{T_pg}(N) = c_g(pN) + p^{k-1}c_g(N/p)$, and
+\[
+c_g(pN) = \sum_{j=0}^{\min(r, v+1)}p^{j(k-1)}c_f(p^{r+1-2j}N), \qquad c_{T_{p^{r+1}}f}(N) = \sum_{j=0}^{\min(r+1, v)}p^{j(k-1)}c_f(p^{r+1-2j}N),
+\]
+\[
+p^{k-1}c_g(N/p) = \sum_{j=0}^{\min(r, v-1)}p^{(j+1)(k-1)}c_f(p^{r-1-2j}N), \qquad p^{k-1}c_{T_{p^{r-1}}f}(N) = \sum_{j=0}^{\min(r-1, v)}p^{(j+1)(k-1)}c_f(p^{r-1-2j}N) .
+\]
+If $v \geq r + 1$, the first two sums differ by the term $j = r + 1$ of the second, $p^{(r+1)(k-1)}c_f(p^{-r-1}N)$, and the last two by the term $j = r$ of the third, the same number. If
+$v = r$, the first two sums differ by a term $c_f(p^{-r-1}N) = 0$, and the last two agree. If $v < r$, the first sum has the extra term $j = v + 1$, $p^{(v+1)(k-1)}c_f(p^{r-1-2v}N)$, and
+the fourth has the extra term $j = v$, the same number. In all cases $c_{T_pg}(N) = c_{T_{p^{r+1}}f}(N) + p^{k-1}c_{T_{p^{r-1}}f}(N)$.
+
+\emph{Consequences.} By induction on $r$, $T_{p^r}$ is a polynomial in $T_p$, and by the first relation $T_n = \prod T_{p^{v_p(n)}}$; polynomials in commuting operators commute, and $T_p$, $T_{p^{\prime}}$
+commute for distinct primes since both products equal $T_{pp^{\prime}}$.
+\end{proof}
+
+\begin{definition}\label{modular-forms:definition-eigenform}
+An \emph{eigenform} is a nonzero $f \in M_k$ that is an eigenvector of every $T_n$, $n \geq 1$. It is \emph{normalised} if $c(1) = 1$.
+\end{definition}
+
+\begin{proposition}\label{modular-forms:proposition-eigenform}
+Let $f = \sum c(n)q^n \in M_k$, $k > 0$, be an eigenform, $T_nf = \lambda_nf$. Then $c(1) \neq 0$, and after normalising $c(n) = \lambda_n$ for all $n \geq 1$. Hence
+\[
+c(mn) = c(m)c(n) \text{ for } \gcd(m, n) = 1, \qquad c(p^{r+1}) = c(p)c(p^r) - p^{k-1}c(p^{r-1}) .
+\]
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{modular-forms:proposition-hecke-expansion}, the coefficient of $q$ in $T_nf = \lambda_nf$ gives $c(n) = \lambda_nc(1)$. If $c(1) = 0$, then $c(n) = 0$ for all $n \geq 1$ and $f$ is a
+constant, which in weight $k > 0$ forces $f = 0$ ($f(-1/\tau) = \tau^kf(\tau)$). The relations are those of Theorem~\ref{modular-forms:theorem-hecke-relations} applied to the eigenvalues.
+\end{proof}
+
+\begin{example}\label{modular-forms:example-hecke-delta}
+\begin{enumerate}
+\item Since $S_{12} = \CC\Delta$ is preserved by every $T_n$, $\Delta$ is a normalised eigenform, and Ramanujan's function is multiplicative with
+$\tau(p^{r+1}) = \tau(p)\tau(p^r) - p^{11}\tau(p^{r-1})$, as Ramanujan conjectured and Mordell proved in 1917. Check: $\tau(6) = -6048 = (-24)(252)$, $\tau(4) = -1472 = (-24)^2 - 2^{11}$.
+\item Likewise for $k = 16, 18, 20, 22, 26$, $S_k = \CC\Delta E_{k-12}$ is one-dimensional, so $\Delta E_{k-12}$ is a normalised eigenform with multiplicative coefficients.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{modular-forms:proposition-eisenstein-eigen}
+For even $k \geq 4$, $E_k$ is an eigenform, $T_nE_k = \sigma_{k-1}(n)E_k$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{modular-forms:theorem-hecke-relations} it suffices to treat $T_p$, $p$ prime: the eigenvalues are then determined by the relations, and $\sigma_{k-1}$ satisfies the same
+relations (it is multiplicative, and for prime powers the relation is the identity displayed below). Let $c(N) = -\frac{2k}{B_k}\sigma_{k-1}(N)$ for $N \geq 1$, $c(0) = 1$. The constant
+term of $T_pE_k$ is $\sigma_{k-1}(p) = 1 + p^{k-1}$. For $N \geq 1$, write $N = p^vM$ with $p \nmid M$ and $s = k - 1$; since $\sigma_s$ is multiplicative, the coefficient
+$c(pN) + p^sc(N/p)$ is $-\frac{2k}{B_k}\sigma_s(M)\bigl(\sigma_s(p^{v+1}) + p^s\sigma_s(p^{v-1})\bigr)$ (with $\sigma_s(p^{-1}) = 0$), and
+\[
+\sigma_s(p^{v+1}) + p^s\sigma_s(p^{v-1}) = \sum_{i=0}^{v+1}p^{is} + \sum_{i=1}^{v}p^{is} = (1 + p^s)\sum_{i=0}^vp^{is} = (1 + p^s)\sigma_s(p^v) .
+\]
+So $T_pE_k = (1 + p^{k-1})E_k$.
+\end{proof}
+
+\begin{remark}\label{modular-forms:remark-petersson}
+The \emph{Petersson inner product} $\langle f, g\rangle = \int_{G\backslash\mathbb{H}}f(\tau)\overline{g(\tau)}y^k\frac{dx\,dy}{y^2}$ on $S_k$ is well defined (the integrand is $G$-invariant and
+decays at the cusp), and the $T_n$ are self-adjoint for it. Hence $S_k$ has a basis of normalised eigenforms, orthogonal for $\langle\ ,\ \rangle$, and their eigenvalues are real
+\cite[Chapter VII, \S5]{serre-arithmetic}. The first weight with $\dim S_k = 2$ is $k = 24$, where the two eigenforms have coefficients in $\QQ(\sqrt{144169})$.
+\end{remark}
+
+\section{$L$-functions of modular forms}\label{modular-forms:section-l-functions}
+
+\begin{proposition}[Hecke's bound]\label{modular-forms:proposition-hecke-bound}
+If $f = \sum c(n)q^n \in S_k$, then $c(n) = O(n^{k/2})$. If $f \in M_k$, $k \geq 4$, then $c(n) = O(n^{k-1})$.
+\end{proposition}
+
+\begin{proof}
+\emph{Cusp forms.} The function $\phi(\tau) = |f(\tau)|y^{k/2}$ is $G$-invariant, since $|f(\gamma\tau)| = |c\tau + d|^k|f(\tau)|$ and $\operatorname{Im}\gamma\tau = y/|c\tau + d|^2$. On $D$ it is
+continuous and tends to $0$ as $y \to \infty$, since $|f| = O(e^{-2\pi y})$ there ($c(0) = 0$). So $\phi$ is bounded on $D$, hence on $\mathbb{H}$, say by $M$. By Lemma~\ref{modular-forms:lemma-q-expansion}
+with $y = 1/n$, $|c(n)| \leq \int_0^1|f(x + i/n)|e^{2\pi}dx \leq Me^{2\pi}n^{k/2}$.
+
+\emph{Eisenstein series.} $\sigma_{k-1}(n) = n^{k-1}\sum_{d \mid n}d^{-(k-1)} \leq \zeta(k - 1)n^{k-1}$, and $M_k = \CC E_k \oplus S_k$.
+\end{proof}
+
+\begin{definition}\label{modular-forms:definition-l-function}
+The \emph{$L$-function} of $f = \sum c(n)q^n \in S_k$ is $L(f, s) = \sum_{n \geq 1}c(n)n^{-s}$, which by Proposition~\ref{modular-forms:proposition-hecke-bound} converges absolutely for
+$\operatorname{Re}s > \frac k2 + 1$. Its \emph{completed $L$-function} is $\Lambda(f, s) = (2\pi)^{-s}\Gamma(s)L(f, s)$.
+\end{definition}
+
+\begin{theorem}[Hecke]\label{modular-forms:theorem-hecke-l}
+Let $f \in S_k$.
+\begin{enumerate}
+\item $\Lambda(f, s)$ extends to an entire function, bounded on vertical strips, and $\Lambda(f, k - s) = (-1)^{k/2}\Lambda(f, s)$.
+\item If $f$ is a normalised eigenform, then for $\operatorname{Re}s > \frac k2 + 1$
+\[
+L(f, s) = \prod_p\frac{1}{1 - c(p)p^{-s} + p^{k-1-2s}} .
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) \emph{Mellin transform.} For $\sigma = \operatorname{Re}s > \frac k2 + 1$, $\int_0^\infty e^{-2\pi ny}y^{s-1}dy = (2\pi n)^{-s}\Gamma(s)$, and
+$\sum_n|c(n)|(2\pi n)^{-\sigma}\Gamma(\sigma) < \infty$, so by Fubini's theorem (Theorem~\ref{measure-theory:theorem-fubini})
+\[
+\Lambda(f, s) = \int_0^\infty f(iy)y^{s-1}dy .
+\]
+\emph{Folding.} From $f(-1/\tau) = \tau^kf(\tau)$ at $\tau = iy$: $f(i/y) = i^ky^kf(iy)$. Substituting $y \mapsto 1/y$ on $(0, 1)$,
+$\int_0^1f(iy)y^{s-1}dy = \int_1^\infty f(i/y)y^{-s-1}dy = i^k\int_1^\infty f(iy)y^{k-s-1}dy$. Hence
+\[
+\Lambda(f, s) = \int_1^\infty f(iy)\bigl(y^s + i^ky^{k-s}\bigr)\frac{dy}{y} .
+\]
+\emph{Entire.} For $y \geq 1$, $|f(iy)| \leq e^{-2\pi y}\sum_n|c(n)|e^{-2\pi(n-1)} = Ce^{-2\pi y}$, so for $|\operatorname{Re}s| \leq R$ the integrand is bounded by $2Ce^{-2\pi y}y^{R+k}$, integrable;
+by Lemma~\ref{special-functions:lemma-holomorphic-integrals} the integral is entire, and it is bounded on vertical strips. \emph{Functional equation.} Replacing $s$ by $k - s$ exchanges $y^s$ and
+$y^{k-s}$, so $\Lambda(f, k - s) = \int_1^\infty f(iy)(y^{k-s} + i^ky^s)\frac{dy}y = i^k\Lambda(f, s)$, using $i^{2k} = 1$ for even $k$.
+
+(2) By Proposition~\ref{modular-forms:proposition-eigenform}, $c$ is multiplicative, so Theorem~\ref{analytic-number-theory:theorem-euler-product} gives
+$L(f, s) = \prod_p\sum_{r \geq 0}c(p^r)p^{-rs}$. With $X = p^{-s}$, the recursion $c(p^{r+1}) = c(p)c(p^r) - p^{k-1}c(p^{r-1})$ says that
+$(1 - c(p)X + p^{k-1}X^2)\sum_rc(p^r)X^r = 1$ (the coefficients of $X^{r+1}$, $r \geq 1$, vanish by the recursion, and that of $X$ is $c(p) - c(p) = 0$); the series converges absolutely
+for $|X| = p^{-\sigma}$ by Proposition~\ref{modular-forms:proposition-hecke-bound}.
+\end{proof}
+
+\begin{example}\label{modular-forms:example-l-delta}
+$L(\Delta, s) = \sum\tau(n)n^{-s} = \prod_p(1 - \tau(p)p^{-s} + p^{11-2s})^{-1}$, and $\Lambda(\Delta, 12 - s) = \Lambda(\Delta, s)$. For $f = \Delta E_6 \in S_{18}$ the sign is
+$(-1)^9 = -1$, so $\Lambda(f, 9) = -\Lambda(f, 9)$ and $L(f, 9) = 0$: the $L$-function vanishes at the centre of its functional equation for a reason of sign alone, as for the elliptic
+curves of odd analytic rank in Chapter~\ref{elliptic-curves-arithmetic}.
+\end{example}
+
+\begin{remark}\label{modular-forms:remark-ramanujan-petersson}
+Write $1 - c(p)X + p^{k-1}X^2 = (1 - \alpha_pX)(1 - \beta_pX)$. The \emph{Ramanujan--Petersson conjecture} says $|\alpha_p| = |\beta_p| = p^{(k-1)/2}$, i.e.\ $|c(p)| \leq 2p^{(k-1)/2}$ for normalised
+eigenforms; for $\Delta$, $|\tau(p)| \leq 2p^{11/2}$. Deligne proved it by realising $c(p)$ as a trace of Frobenius on the étale cohomology of a power of the universal elliptic curve and proving
+the Weil conjectures \cite{deligne-weil-1}. For eigenforms of weight $2$ with rational coefficients (for congruence subgroups) it is Hasse's theorem for the associated elliptic curves
+(Theorem~\ref{cryptography:theorem-hasse}, Remark~\ref{modular-forms:remark-galois-representations}). Lehmer's question
+whether $\tau(n)$ never vanishes is open.
+\end{remark}
+
+\section{Congruence subgroups and sums of four squares}\label{modular-forms:section-congruence}
+
+\begin{definition}\label{modular-forms:definition-congruence-subgroups}
+For $N \geq 1$ let
+\[
+\Gamma(N) = \{\gamma \in G : \gamma \equiv I \bmod N\}, \quad \Gamma_1(N) = \Bigl\{\gamma \equiv \begin{pmatrix}1 & *\\ 0 & 1\end{pmatrix}\Bigr\}, \quad \Gamma_0(N) = \Bigl\{\gamma \equiv \begin{pmatrix}* & *\\ 0 & *\end{pmatrix}\Bigr\} \pmod N .
+\]
+A \emph{congruence subgroup} is a subgroup of $G$ containing $\Gamma(N)$ for some $N$.
+\end{definition}
+
+So $\Gamma(N) \subseteq \Gamma_1(N) \subseteq \Gamma_0(N)$, and $\Gamma(N)$ is the kernel of reduction $G \to \SL_2(\ZZ/N)$.
+
+\begin{lemma}\label{modular-forms:lemma-reduction-surjective}
+Reduction modulo $N$ is a surjective homomorphism $\SL_2(\ZZ) \to \SL_2(\ZZ/N)$.
+\end{lemma}
+
+\begin{proof}
+Let $a_0, b_0, c, d \in \ZZ$ with $a_0d - b_0c \equiv 1 \pmod N$. \emph{Making $(c, d)$ coprime.} We change $d$ by a multiple of $N$. If $c = 0$, replace $c$ by $N$ first (allowed, since
+$c$ only matters modulo $N$), so $c \neq 0$. For each prime $\ell \mid c$: if $\ell \mid N$, then $\ell \nmid d$ (as $\gcd(c, d, N) = 1$), and $\ell \nmid d + tN$ for every $t$; if $\ell \nmid N$,
+$\ell \nmid d + tN$ for all $t$ outside one residue class modulo $\ell$. By the Chinese remainder theorem there is $t$ with $\gcd(c, d + tN) = 1$; replace $d$ by $d + tN$.
+
+\emph{Lifting.} Choose $a^{\prime}, b^{\prime}$ with $a^{\prime}d - b^{\prime}c = 1$, and $x, y$ with $xc + yd = 1$. Put $\delta_1 = a_0 - a^{\prime}$, $\delta_2 = b_0 - b^{\prime}$, so
+$\delta_1d \equiv \delta_2c \pmod N$, and $t = x\delta_1 + y\delta_2$. Then $tc = xc\delta_1 + yc\delta_2 \equiv xc\delta_1 + yd\delta_1 = \delta_1$ and similarly $td \equiv \delta_2$. The matrix
+$\bigl(\begin{smallmatrix}a^{\prime} + tc & b^{\prime} + td\\ c & d\end{smallmatrix}\bigr)$ has determinant $1$ and reduces to the given one.
+\end{proof}
+
+\begin{proposition}\label{modular-forms:proposition-index}
+$[G : \Gamma(N)] = N^3\prod_{p \mid N}(1 - p^{-2})$ and $[G : \Gamma_0(N)] = N\prod_{p \mid N}(1 + p^{-1})$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{modular-forms:lemma-reduction-surjective}, $[G : \Gamma(N)] = |\SL_2(\ZZ/N)|$ and $[G : \Gamma_0(N)] = [\SL_2(\ZZ/N) : B]$ with $B$ the upper triangular subgroup, of order
+$N\varphi(N)$ (diagonal $(u, u^{-1})$, $u$ a unit, and any upper right entry). By the Chinese remainder theorem it suffices to count $|\SL_2(\ZZ/p^e)|$. A matrix over $\ZZ/p^e$ is invertible
+if and only if its reduction modulo $p$ is; there are $|\GL_2(\mathbb{F}_p)| = (p^2 - 1)(p^2 - p)$ reductions and $p^{4(e-1)}$ lifts of each, and $\det$ maps $\GL_2(\ZZ/p^e)$ onto the units with
+fibres of equal size (multiply the first row by a unit). So $|\SL_2(\ZZ/p^e)| = p^{4(e-1)}(p^2 - 1)(p^2 - p)/(p^{e-1}(p - 1)) = p^{3e}(1 - p^{-2})$. Dividing by $N\varphi(N) = N^2\prod(1 - p^{-1})$
+gives the second formula.
+\end{proof}
+
+\begin{definition}\label{modular-forms:definition-modular-form-gamma}
+Let $\Gamma$ be a congruence subgroup and $k$ even. A \emph{modular form of weight $k$ for $\Gamma$} is a holomorphic $f$ on $\mathbb{H}$ with $f|_k\gamma = f$ for $\gamma \in \Gamma$ such that
+$f|_k\alpha$ is bounded on $\{\operatorname{Im}\tau \geq 1\}$ for every $\alpha \in G$ (\emph{holomorphy at the cusps}). They form a space $M_k(\Gamma)$.
+\end{definition}
+
+If $\Gamma \supseteq \Gamma(N)$, each $f|_k\alpha$ is invariant under $\alpha^{-1}\Gamma\alpha \supseteq \Gamma(N) \ni T^N$, so it has an expansion in powers of $q^{1/N}$, and boundedness means that no
+negative powers occur. The \emph{cusps} are the $\Gamma$-orbits on $\QQ \cup \{\infty\}$, and $f|_k\alpha$ describes $f$ near the cusp $\alpha\infty$. For $\Gamma_0(4)$ there are three cusps,
+$\infty$, $0$, $\frac12$.
+
+\begin{lemma}\label{modular-forms:lemma-growth}
+Let $\Gamma \supseteq \Gamma(N)$ and $f$ holomorphic on $\mathbb{H}$ with $f|_k\gamma = f$ for $\gamma \in \Gamma$, $k \geq 0$ even. If $|f(x + iy)| \leq C(1 + y^{-a})$ for some $C, a \geq 0$ and all
+$x + iy \in \mathbb{H}$, then $f \in M_k(\Gamma)$.
+\end{lemma}
+
+\begin{proof}
+Let $\alpha = \bigl(\begin{smallmatrix}a^{\prime} & b\\ c & d\end{smallmatrix}\bigr) \in G$ and $g = f|_k\alpha$, which is $N$-periodic. If $c = 0$, $g(\tau) = f(\tau \pm b)$ is bounded by $2C$ on
+$y \geq 1$. If $c \neq 0$, for $y \geq 1$ and $|x| \leq N/2$ we have $|c\tau + d|^2 \leq (|c|N/2 + |d|)^2 + c^2y^2 \leq C_1y^2$, so $\operatorname{Im}\alpha\tau \geq y/(C_1y^2) = 1/(C_1y)$, and
+$|c\tau + d|^{-k} \leq (|c|y)^{-k} \leq 1$. Hence $|g(\tau)| \leq C(1 + (C_1y)^a)$ there, and by periodicity on all of $y \geq 1$. The coefficients of the expansion
+$g = \sum_nb_nq^{n/N}$ satisfy $|b_n| \leq C(1 + (C_1y)^a)e^{2\pi ny/N}$ (Lemma~\ref{modular-forms:lemma-q-expansion} applied in the variable $\tau/N$), which tends to $0$ as $y \to \infty$ when
+$n < 0$. So $g = \sum_{n \geq 0}b_nq^{n/N}$, bounded on $y \geq 1$.
+\end{proof}
+
+\begin{proposition}\label{modular-forms:proposition-gamma0-four-generators}
+$\Gamma_0(4)$ is generated by $-I$, $T$ and $U = \bigl(\begin{smallmatrix}1 & 0\\ 4 & 1\end{smallmatrix}\bigr)$.
+\end{proposition}
+
+\begin{proof}
+Let $\gamma = \bigl(\begin{smallmatrix}a & b\\ c & d\end{smallmatrix}\bigr) \in \Gamma_0(4)$; then $4 \mid c$ and $d$ is odd. Right multiplication by $T^n$ replaces $d$ by $d + nc$, and by $U^m$
+replaces $c$ by $c + 4md$, in both cases staying in $\Gamma_0(4)$. We decrease $|c| + |d|$: if $c \neq 0$ and $|d| > |c|/2$, choose $n$ with $|d + nc| \leq |c|/2$; if $c \neq 0$ and
+$|d| \leq |c|/2$, then in fact $|d| < |c|/2$, since $|c|/2$ is even and $d$ is odd, so $2|d| < |c|$ and we can choose $m$ with $|c + 4md| \leq 2|d| < |c|$. The process stops with $c = 0$, when
+$\gamma = \pm T^b$. Undoing the steps writes the original $\gamma$ as a product of $\pm T^b$ and powers of $T$ and $U$.
+\end{proof}
+
+\begin{proposition}\label{modular-forms:proposition-theta-four}
+Let $\theta(\tau) = \sum_{n \in \ZZ}q^{n^2}$. Then $\theta^4 \in M_2(\Gamma_0(4))$, and $\theta(\tau)^4 = \sum_{n \geq 0}r_4(n)q^n$, where $r_4(n) = \#\{x \in \ZZ^4 : x_1^2 + x_2^2 + x_3^2 + x_4^2 = n\}$.
+\end{proposition}
+
+\begin{proof}
+\emph{Transformations.} In the notation of Definition~\ref{special-functions:definition-theta}, $\theta(\tau) = \vartheta(2\tau)$. By Theorem~\ref{special-functions:theorem-theta-transformation}
+with $2\tau$, $\theta(-1/(4\tau)) = \vartheta(-1/(2\tau)) = \sqrt{2\tau/i}\,\vartheta(2\tau)$, so $\theta^4(-1/(4\tau)) = -4\tau^2\theta^4(\tau)$. Let $W = \bigl(\begin{smallmatrix}0 & -1\\ 4 & 0\end{smallmatrix}\bigr)$.
+Then $\theta^4|_2W = 4(4\tau)^{-2}\theta^4(-1/(4\tau)) = -\theta^4$, and $\theta^4|_2T = \theta^4$. Applying $|_2W^{-1}$ to $\theta^4|_2W = -\theta^4$ gives $\theta^4|_2W^{-1} = -\theta^4$.
+A direct multiplication gives $WT^{-1}W^{-1} = U$, so $\theta^4|_2U = ((\theta^4|_2W)|_2T^{-1})|_2W^{-1} = (-\theta^4)|_2W^{-1} = \theta^4$; and $\theta^4|_2(-I) = \theta^4$ as the weight is even.
+By Proposition~\ref{modular-forms:proposition-gamma0-four-generators}, $\theta^4|_2\gamma = \theta^4$ for $\gamma \in \Gamma_0(4)$.
+
+\emph{Growth.} $|\theta(x + iy)| \leq 1 + 2\sum_{n \geq 1}e^{-2\pi n^2y} \leq 1 + 2\int_0^\infty e^{-2\pi t^2y}dt = 1 + (2y)^{-1/2}$, so $|\theta^4| \leq C(1 + y^{-2})$, and
+Lemma~\ref{modular-forms:lemma-growth} applies ($\Gamma_0(4) \supseteq \Gamma(4)$).
+
+\emph{Coefficients.} $\theta^4 = \sum_{x \in \ZZ^4}q^{x_1^2 + \cdots + x_4^2}$, an absolutely convergent rearrangement.
+\end{proof}
+
+\begin{proposition}\label{modular-forms:proposition-e2-level}
+For $N \geq 1$, $E_2(\tau) - NE_2(N\tau) \in M_2(\Gamma_0(N))$.
+\end{proposition}
+
+\begin{proof}
+For $\gamma \in \Gamma_0(N)$, $\bigl(\begin{smallmatrix}N & 0\\ 0 & 1\end{smallmatrix}\bigr)\gamma = \gamma^{\prime}\bigl(\begin{smallmatrix}N & 0\\ 0 & 1\end{smallmatrix}\bigr)$ with
+$\gamma^{\prime} = \bigl(\begin{smallmatrix}a & Nb\\ c/N & d\end{smallmatrix}\bigr) \in G$. By Proposition~\ref{modular-forms:proposition-e2} applied to $\gamma^{\prime}$ at $N\tau$,
+$E_2(N\gamma\tau) = E_2(\gamma^{\prime}N\tau) = (c\tau + d)^2E_2(N\tau) + \frac{6}{\pi i}\frac cN(c\tau + d)$. Subtracting $N$ times this from
+$E_2(\gamma\tau) = (c\tau + d)^2E_2(\tau) + \frac{6}{\pi i}c(c\tau + d)$, the inhomogeneous terms cancel. For growth: $\sigma_1(n) \leq n^2$ and
+$\sum_{n \geq 1}n^2e^{-tn} \leq C(1 + t^{-3})$ for $t > 0$, so $|E_2(x + iy)| \leq C^{\prime}(1 + y^{-3})$; Lemma~\ref{modular-forms:lemma-growth} applies.
+\end{proof}
+
+\begin{proposition}\label{modular-forms:proposition-dimension-gamma0-four}
+The map $M_2(\Gamma_0(4)) \to \CC^2$ sending $f = \sum c_nq^n$ to $(c_0, c_1)$ is injective. Hence $\dim M_2(\Gamma_0(4)) \leq 2$.
+\end{proposition}
+
+\begin{proof}
+Since $T \in \Gamma_0(4)$, $f$ has an expansion in integral powers of $q$. Suppose $c_0 = c_1 = 0$. Let $\alpha_1 = I, \alpha_2, \ldots, \alpha_6$ represent the cosets $\Gamma_0(4)\alpha$ in $G$
+(there are $6 = 4(1 + \frac12)$ by Proposition~\ref{modular-forms:proposition-index}), and $F = \prod_if|_2\alpha_i$. For $\gamma \in G$, $\alpha_i\gamma = \gamma_i\alpha_{\pi(i)}$ with
+$\gamma_i \in \Gamma_0(4)$ and $\pi$ a permutation, so $F|_{12}\gamma = \prod_if|_2\alpha_i\gamma = F$ (for $\det = 1$ the slash operator is multiplicative in $f$). Each factor is holomorphic
+and bounded on $y \geq 1$, and the first is $O(|q|^2)$; so $F \in M_{12}$ with $v_\infty(F) \geq 2$. But $M_{12} = \CC E_{12} \oplus \CC\Delta$ and a nonzero combination has
+$v_\infty \leq 1$; so $F = 0$. As $\mathbb{H}$ is connected, some factor $f|_2\alpha_i$ vanishes identically, hence $f = 0$.
+\end{proof}
+
+\begin{theorem}[Jacobi's four-square theorem]\label{modular-forms:theorem-four-squares}
+For every $n \geq 1$, $r_4(n) = 8\sum_{d \mid n,\ 4 \nmid d}d$. In particular $r_4(n) \geq 8$, and every positive integer is a sum of four squares.
+\end{theorem}
+
+\begin{proof}
+Let $g = \frac13\bigl(4E_2(4\tau) - E_2(\tau)\bigr) = -\frac13\bigl(E_2(\tau) - 4E_2(4\tau)\bigr)$, in $M_2(\Gamma_0(4))$ by Proposition~\ref{modular-forms:proposition-e2-level}. Its expansion is
+\[
+g = \frac13\Bigl(4 - 96\sum_m\sigma_1(m)q^{4m} - 1 + 24\sum_n\sigma_1(n)q^n\Bigr) = 1 + \sum_{n \geq 1}\bigl(8\sigma_1(n) - 32\sigma_1(n/4)\bigr)q^n,
+\]
+with $\sigma_1(n/4) = 0$ unless $4 \mid n$. Both $g$ and $\theta^4$ (Proposition~\ref{modular-forms:proposition-theta-four}) have expansion $1 + 8q + \cdots$ ($r_4(1) = 8$), so $g = \theta^4$ by
+Proposition~\ref{modular-forms:proposition-dimension-gamma0-four}. Finally $\sum_{d \mid n,\ 4 \mid d}d = 4\sigma_1(n/4)$, so $8\sigma_1(n) - 32\sigma_1(n/4) = 8\sum_{d \mid n,\ 4 \nmid d}d \geq 8$.
+\end{proof}
+
+This reproves Lagrange's theorem (Theorem~\ref{number-theory:theorem-four-squares}) and refines it to an exact count; for instance $r_4(2) = 24$ (the vectors with two entries $\pm1$) and
+$r_4(4) = 8(1 + 2) = 24$ (the vectors $\pm2e_i$ and those with four entries $\pm1$). The two-square analogue, $r_2(n) = 4\sum_{d \mid n}\chi(d)$, was proved elementarily in
+Theorem~\ref{number-theory:theorem-jacobi-two-squares}; it is the statement that $\theta^2$ is an Eisenstein series of weight $1$ for $\Gamma_1(4)$. For eight squares the same method gives
+$r_8(n) = 16\sum_{d \mid n}(-1)^{n+d}d^3$, while for $24$ squares the relevant space contains cusp forms, and $r_{24}(n)$ is a divisor sum corrected by cusp form coefficients
+\cite{zagier-123}.
+
+\section{The Langlands programme}\label{modular-forms:section-langlands}
+
+This section is a survey; nothing in it is proved.
+
+\begin{remark}\label{modular-forms:remark-galois-representations}
+\emph{Galois representations.} For a normalised eigenform $f$ of weight $k \geq 2$ and level $N$ (a modular form for $\Gamma_1(N)$) with coefficients in a number field $K_f$, and a prime $\ell$,
+Eichler and Shimura ($k = 2$) and Deligne ($k > 2$) constructed a continuous representation $\rho_{f,\ell} \colon \operatorname{Gal}(\bar{\QQ}/\QQ) \to \GL_2(K_{f,\lambda})$, unramified outside
+$N\ell$, such that the Frobenius element at every prime $p \nmid N\ell$ has trace $c(p)$ and determinant $\chi(p)p^{k-1}$ \cite[Chapter 9]{diamond-shurman}. For weight $2$ and rational
+coefficients, $\rho_{f,\ell}$ is the representation on the $\ell$-adic Tate module of an elliptic curve $E_f$ over $\QQ$ with $a_p(E_f) = c(p)$; the modularity theorem
+of Wiles, Taylor--Wiles and Breuil--Conrad--Diamond--Taylor, stated in Chapter~\ref{elliptic-curves-arithmetic}, says that every elliptic curve over $\QQ$ arises in this way.
+\end{remark}
+
+\begin{remark}\label{modular-forms:remark-langlands}
+\emph{Reciprocity and functoriality.} Langlands' reciprocity conjecture predicts a correspondence between irreducible $n$-dimensional $\ell$-adic Galois representations of a number field that are
+``geometric'' (unramified almost everywhere and de Rham at $\ell$, Chapter~\ref{p-adic-hodge-theory}) and certain automorphic representations of $\GL_n$ over the adeles, matching Frobenius
+eigenvalues with Hecke eigenvalues; for $n = 1$ this is class field theory, and for $n = 2$ over $\QQ$ the direction from modular forms to Galois representations is the construction
+above. The functoriality conjecture predicts that natural operations on Galois representations (tensor products, symmetric powers) have
+automorphic counterparts. Its consequences include the Sato--Tate law: for a non-CM normalised eigenform of weight $k \geq 2$, the numbers $c(p)/(2p^{(k-1)/2}) = \cos\theta_p$ are equidistributed
+for the measure $\frac2\pi\sin^2\theta\,d\theta$ on $[0, \pi]$, proved by Barnet-Lamb, Geraghty, Harris and Taylor \cite{barnet-lamb-geraghty-harris-taylor-2011}; for $\Delta$ the first values
+$\tau(2)/(2\cdot2^{11/2}) \approx -0.265$, $\tau(3)/(2\cdot3^{11/2}) \approx 0.299$ already look random.
+\end{remark}
+
+\section{Exercises}\label{modular-forms:section-exercises}
+
+\begin{exercise}\label{modular-forms:exercise-zeros-g4-g6}
+Show directly from the transformation law that $G_6(i) = 0$ and $G_4(\rho) = 0$, without the valence formula.
+\end{exercise}
+
+\begin{solution}
+$S$ fixes $i$, so $G_6(i) = G_6(-1/i) = i^6G_6(i) = -G_6(i)$. The matrix $ST$ fixes $\rho$ (Theorem~\ref{modular-forms:theorem-fundamental-domain}(3)) and $j(ST, \tau) = \tau + 1$, so
+$G_4(\rho) = (\rho + 1)^4G_4(\rho)$. Since $\rho + 1 = e^{\pi i/3}$, $(\rho + 1)^4 = e^{4\pi i/3} \neq 1$, so $G_4(\rho) = 0$.
+\end{solution}
+
+\begin{exercise}\label{modular-forms:exercise-hecke-two}
+Compute $T_2\Delta$ from Proposition~\ref{modular-forms:proposition-hecke-expansion} up to the coefficient of $q^2$, and check that it is $-24\Delta$.
+\end{exercise}
+
+\begin{solution}
+With $k = 12$, $c_{T_2\Delta}(1) = \tau(2) = -24$ and $c_{T_2\Delta}(2) = \tau(4) + 2^{11}\tau(1) = -1472 + 2048 = 576 = (-24)(-24)$; the constant term is $0$. These agree with $-24\Delta$, as they
+must since $S_{12} = \CC\Delta$.
+\end{solution}
+
+\begin{exercise}\label{modular-forms:exercise-weight-24}
+Show that $S_{24}$ has dimension $2$ with basis $\Delta^2$, $\Delta E_{12}$, and that $S_k = 0$ for $k < 12$ and $k = 14$. Find the smallest $k$ with $\dim M_k = 3$.
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{modular-forms:theorem-dimension}, $S_{24} = \Delta M_{12} = \Delta(\CC E_{12} \oplus \CC\Delta)$. $S_k = \Delta M_{k-12} = 0$ for $k < 12$ and $k = 14$, as $M_{-2} = M_2 = 0$
+and $M_k = 0$ for $k < 0$. The dimension formula gives $\dim M_k = 3$ first for $k = 24$.
+\end{solution}
+
+\begin{exercise}\label{modular-forms:exercise-sigma-identity}
+Using $E_4E_{10} = E_{14} = E_6E_8$, derive an identity expressing $\sigma_{13}(n)$ through $\sigma_3$, $\sigma_9$ and a convolution sum.
+\end{exercise}
+
+\begin{solution}
+Since $B_{14} = \frac76$, $-2k/B_{14} = -28\cdot\frac67 = -24$ and $E_{14} = 1 - 24\sum\sigma_{13}(n)q^n$. Comparing the coefficients of $q^n$ in $E_4E_{10} = E_{14}$:
+$-24\sigma_{13}(n) = 240\sigma_3(n) - 264\sigma_9(n) - 240\cdot264\sum_{m=1}^{n-1}\sigma_3(m)\sigma_9(n - m)$, that is,
+\[
+\sigma_{13}(n) = 11\sigma_9(n) - 10\sigma_3(n) + 2640\sum_{m=1}^{n-1}\sigma_3(m)\sigma_9(n - m) .
+\]
+For $n = 1$ this reads $1 = 11 - 10$, and for $n = 2$, $8193 = 11\cdot513 - 10\cdot9 + 2640 = 5643 - 90 + 2640$.
+\end{solution}
+
+\begin{exercise}\label{modular-forms:exercise-index-gamma0-p}
+For a prime $p$, show that $[G : \Gamma_0(p)] = p + 1$ and that the matrices $I$ and $ST^j$, $0 \leq j < p$, represent the cosets $\Gamma_0(p)\alpha$.
+\end{exercise}
+
+\begin{solution}
+The formula of Proposition~\ref{modular-forms:proposition-index} gives $p(1 + 1/p) = p + 1$. The coset $\Gamma_0(p)\alpha$ is determined by the bottom row $(c, d)$ of $\alpha$ up to multiplication
+by a unit modulo $p$, i.e.\ by the point $(c : d)$ of $\mathbb{P}^1(\mathbb{F}_p)$: indeed $\gamma\alpha$ has bottom row $(\gamma_{21}, \gamma_{22})\alpha \equiv \gamma_{22}(c, d)$ for
+$\gamma \in \Gamma_0(p)$, and conversely two matrices with proportional bottom rows modulo $p$ differ by an element of $\Gamma_0(p)$. The bottom rows of $I$ and $ST^j$ are $(0, 1)$ and
+$(1, j)$, giving the $p + 1$ points of $\mathbb{P}^1(\mathbb{F}_p)$.
+\end{solution}
+
+\begin{exercise}\label{modular-forms:exercise-j-real}
+Show that $j(iy)$ is real for $y > 0$, that $j(iy) \to +\infty$ as $y \to \infty$, and deduce that $j$ maps the imaginary half-axis $\{iy : y \geq 1\}$ onto $[1728, \infty)$.
+\end{exercise}
+
+\begin{solution}
+For $\tau = iy$, $q = e^{-2\pi y}$ is real and the coefficients of $j$ are real, so $j(iy) \in \RR$; and $j(iy) = e^{2\pi y} + 744 + O(e^{-2\pi y}) \to +\infty$. The map $y \mapsto j(iy)$ on
+$[1, \infty)$ is continuous, starts at $j(i) = 1728$ and is injective, since distinct points of the half-axis are inequivalent (Theorem~\ref{modular-forms:theorem-fundamental-domain}(2)) and $j$ is
+injective on orbits; so it is a homeomorphism onto $[1728, \infty)$.
+\end{solution}
+
+\begin{exercise}\label{modular-forms:exercise-l-sign}
+Show that every $f \in S_k$ with $k \equiv 2 \pmod 4$ satisfies $L(f, k/2) = 0$, and give the smallest $k$ for which this is not vacuous.
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{modular-forms:theorem-hecke-l}, $\Lambda(f, k/2) = (-1)^{k/2}\Lambda(f, k/2) = -\Lambda(f, k/2)$, so $\Lambda(f, k/2) = 0$; and $(2\pi)^{-k/2}\Gamma(k/2) \neq 0$. The first
+$k \equiv 2 \pmod 4$ with $S_k \neq 0$ is $k = 18$ ($S_{18} = \CC\Delta E_6$).
+\end{solution}
