@@ -13,7 +13,7 @@ theorem for measures (Dynkin's $\pi$-$\lambda$ lemma) and the Carath\'eodory--Ha
 distribution functions (the Lebesgue--Stieltjes measures, Theorem~\ref{measure-theory:theorem-lebesgue-stieltjes}). It then defines the integral and
 proves the convergence theorems, Jensen's inequality and the comparison with the Riemann integral; it studies the spaces $L^p$, the modes of convergence and Egorov's theorem, independence and the two
 Borel--Cantelli lemmas with Borel's normal number theorem (Theorem~\ref{measure-theory:theorem-borel-normal}), Littlewood's principles and Lusin's theorem, product measures and the theorems of Tonelli and
-Fubini with the layer cake formula, and the change of variables formula with Cavalieri's principle, volumes of solids of revolution and the theorems of Pappus--Guldin.
+Fubini with the layer cake formula, and the change of variables formula with Cavalieri's principle, volumes of solids of revolution and the theorems of Pappus--Guldin; and convolution and mollifiers, with Young's inequality, Steinhaus' theorem, the density of smooth functions with compact support in $L^p$ and the smooth Urysohn lemma.
 
 The next chapters continue the theory: Chapter~\ref{lebesgue-differentiation} differentiates integrals (Lebesgue's differentiation theorem, the Radon--Nikodym theorem, absolutely continuous
 functions), Chapter~\ref{signed-measures} treats signed and complex measures, the duality of the spaces $L^p$ and uniform integrability, Chapter~\ref{radon-measures} studies measures on locally compact spaces (the Riesz--Markov theorem, weak convergence, differentiation of measures), and
@@ -2048,6 +2048,264 @@ centroid of a half-disc lies at distance $\bar r = \frac{4a}{3\pi}$ from its dia
 \end{enumerate}
 \end{example}
 
+\section{Convolution and mollifiers}\label{measure-theory:section-convolution}
+
+Averaging a function against a smooth bump makes it smooth, and if the bump is concentrated near the origin the average is close to the function. This is the most useful
+approximation procedure of analysis: it shows that smooth functions with compact support are dense in $L^p$, it produces smooth cut-off functions, and it lets one prove a statement
+for smooth functions and pass to the limit. The averaging operation is the convolution. Throughout, $\lambda$ is Lebesgue measure on $\RR^n$, and integrals without a domain are
+over $\RR^n$.
+
+\begin{definition}\label{measure-theory:definition-convolution}
+Let $f$, $g$ be Lebesgue measurable functions on $\RR^n$. Their \emph{convolution} is
+\[
+(f * g)(x) = \int f(x - y)\,g(y)\,dy,
+\]
+defined at every $x$ for which $\int|f(x - y)g(y)|\,dy < \infty$.
+\end{definition}
+
+\begin{notation}\label{measure-theory:notation-convolution}
+The operation is written $*$ and read ``convolved with''. We write $\tau_hf(x) = f(x - h)$ for the translate of $f$ by $h \in \RR^n$, $\check f(x) = f(-x)$ for its reflection,
+$p^{\prime} = p/(p - 1)$ for the conjugate exponent of $p$ (with $1^{\prime} = \infty$, $\infty^{\prime} = 1$), and $L^1_{\mathrm{loc}}(\RR^n)$ for the measurable functions that
+are integrable on every compact set. The \emph{support} $\operatorname{supp}f$ of a continuous $f$ is the closure of $\{f \neq 0\}$.
+\end{notation}
+
+For fixed $x$ the function $y \mapsto f(x - y)$ is measurable, since $y \mapsto x - y$ is an affine bijection, which maps Lebesgue measurable sets to Lebesgue measurable sets
+(Lemma~\ref{measure-theory:lemma-linear-change} and Proposition~\ref{measure-theory:proposition-lebesgue-completion}); so the integral makes sense. Two facts about Lebesgue measure are
+used repeatedly: it is invariant under translations and under $y \mapsto -y$ (Theorem~\ref{measure-theory:theorem-lebesgue-measure}, Lemma~\ref{measure-theory:lemma-linear-change}), so
+that $\int F(x - y)\,dy = \int F(y)\,dy$ for every integrable or nonnegative measurable $F$ (Theorem~\ref{measure-theory:theorem-change-of-variables}); and measurability in $x$ of
+integrals in $y$ is provided by Tonelli's theorem, for which we need the function $(x, y) \mapsto f(x - y)g(y)$ to be measurable on $\RR^{2n}$. This is arranged by the following lemma.
+
+\begin{lemma}\label{measure-theory:lemma-borel-representative}
+Every Lebesgue measurable $f \colon \RR^n \to [-\infty, \infty]$ agrees outside a Borel null set with a Borel measurable function $\tilde f$. For Borel functions $f$, $g$ on
+$\RR^n$ the function $(x, y) \mapsto f(x - y)g(y)$ is Borel on $\RR^{2n}$, and $(f * g)(x) = (\tilde f * \tilde g)(x)$ for every $x$ at which either side is defined.
+\end{lemma}
+
+\begin{proof}
+\emph{Representatives.} By Proposition~\ref{measure-theory:proposition-measurable-functions}(4), applied to $f^+$ and $f^-$, $f$ is a pointwise limit of simple functions $s_k = \sum_ia_{ik}\mathbf{1}_{E_{ik}}$ with
+$E_{ik}$ Lebesgue measurable. By Proposition~\ref{measure-theory:proposition-lebesgue-completion} each $E_{ik}$ contains a Borel set $A_{ik}$ with $E_{ik} \setminus A_{ik}$ contained
+in a Borel null set $N_{ik}$. Let $N$ be the union of the countably many $N_{ik}$, a Borel null set, and $\tilde f = \lim_k\sum_ia_{ik}\mathbf{1}_{A_{ik} \setminus N}$, which is
+Borel and equals $f$ outside $N$.
+
+\emph{Measurability.} $(x, y) \mapsto x - y$ is continuous, so $(x, y) \mapsto f(x - y)$ is Borel when $f$ is, and products of Borel functions are Borel.
+
+\emph{Same convolution.} Let $f = \tilde f$ outside the null set $N$ and $g = \tilde g$ outside the null set $N^{\prime}$. For fixed $x$, $f(x - y)g(y) = \tilde f(x - y)\tilde g(y)$
+unless $y \in (x - N) \cup N^{\prime}$, a null set by the invariance of $\lambda$. So the two integrals defining the convolutions at $x$ agree, and either converges absolutely
+exactly when the other does.
+\end{proof}
+
+\begin{proposition}\label{measure-theory:proposition-convolution-properties}
+Let $f$, $g$, $h$ be measurable functions on $\RR^n$.
+\begin{enumerate}
+\item $(f * g)(x)$ is defined if and only if $(g * f)(x)$ is, and then they are equal.
+\item If $f, g \in L^1$, then $f * g$ is defined almost everywhere, $f * g \in L^1$, $\|f * g\|_1 \leq \|f\|_1\|g\|_1$, and $\int f * g = \int f\int g$.
+\item If $f, g, h \in L^1$, then $(f * g) * h = f * (g * h)$ almost everywhere. So $L^1(\RR^n)$, with $*$, is a commutative associative algebra.
+\item If $f$ and $g$ are continuous with compact support, $f * g$ is defined everywhere and $\operatorname{supp}(f * g) \subseteq \operatorname{supp}f + \operatorname{supp}g$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Substitute $y = x - z$, which preserves Lebesgue measure: $\int f(x - y)g(y)\,dy = \int f(z)g(x - z)\,dz$, for the absolute values as well.
+
+(2) By Lemma~\ref{measure-theory:lemma-borel-representative} we may take $f$, $g$ Borel. By Tonelli's theorem (Theorem~\ref{measure-theory:theorem-fubini}) and invariance,
+\[
+\int\!\!\int|f(x - y)g(y)|\,dy\,dx = \int|g(y)|\Bigl(\int|f(x - y)|\,dx\Bigr)dy = \|f\|_1\|g\|_1 < \infty .
+\]
+So $\int|f(x - y)g(y)|\,dy < \infty$ for almost every $x$, the function $f * g$ is measurable (Fubini), $\|f * g\|_1 \leq \|f\|_1\|g\|_1$, and Fubini's theorem applied to
+$f(x - y)g(y)$ itself gives $\int f * g = \int g(y)\int f(x - y)\,dx\,dy = \int f\int g$.
+
+(3) With Borel representatives, $\int\!\!\int\!\!\int|f(x - y - z)g(y)h(z)|\,dy\,dz\,dx = \|f\|_1\|g\|_1\|h\|_1$ as in (2), so Fubini's theorem allows any order of
+integration. For almost every $x$, integrating first in $y$ gives $\int(f * g)(x - z)h(z)\,dz = ((f * g) * h)(x)$, while the substitution $y = w - z$ and integration first in $z$ give
+$\int f(x - w)\int g(w - z)h(z)\,dz\,dw = (f * (g * h))(x)$. Commutativity is (1).
+
+(4) The integrand is bounded and vanishes outside a compact set, so $f * g$ is defined everywhere. If $(f * g)(x) \neq 0$, then $f(x - y)g(y) \neq 0$ for some $y$, so
+$x = (x - y) + y \in \operatorname{supp}f + \operatorname{supp}g$. The latter set is compact (the image of a compact set under addition), hence closed, so it contains the closure
+of $\{f * g \neq 0\}$.
+\end{proof}
+
+\begin{example}\label{measure-theory:example-convolution-tent}
+Let $f = \mathbf{1}_{[-1, 1]}$ on $\RR$. Then $(f * f)(x) = \lambda([-1, 1] \cap [x - 1, x + 1]) = \max(2 - |x|, 0)$, the \emph{tent function}: the convolution of two discontinuous
+functions is continuous, and it is supported in $[-2, 2] = [-1, 1] + [-1, 1]$. Convolving once more gives a piecewise quadratic $C^1$ function supported in $[-3, 3]$: each
+convolution with $f$ is an average over an interval of length $2$ and gains one derivative. This is the first instance of the smoothing effect of convolution.
+\end{example}
+
+\begin{theorem}[Young's inequality]\label{measure-theory:theorem-young}
+Let $1 \leq p \leq \infty$, $f \in L^1(\RR^n)$ and $g \in L^p(\RR^n)$. Then $f * g$ is defined almost everywhere, and $\|f * g\|_p \leq \|f\|_1\|g\|_p$.
+\end{theorem}
+
+\begin{proof}
+For $p = \infty$, $\int|f(x - y)g(y)|\,dy \leq \|g\|_\infty\|f\|_1$ for every $x$. Let $p < \infty$, take Borel representatives, and assume $\|f\|_1 > 0$. For each $x$, write
+$|f(x - y)g(y)| = |f(x - y)|^{1/p^{\prime}}\cdot|f(x - y)|^{1/p}|g(y)|$ and apply H\"older's inequality (Proposition~\ref{measure-theory:proposition-holder}) with the exponents
+$p^{\prime}$ and $p$:
+\[
+\int|f(x - y)g(y)|\,dy \leq \|f\|_1^{1/p^{\prime}}\Bigl(\int|f(x - y)||g(y)|^p\,dy\Bigr)^{1/p} .
+\]
+Raise this to the power $p$ and integrate in $x$; by Tonelli's theorem, $\int\!\!\int|f(x - y)||g(y)|^p\,dy\,dx = \|f\|_1\|g\|_p^p$. Hence
+$\int\bigl(\int|f(x - y)g(y)|\,dy\bigr)^pdx \leq \|f\|_1^{p/p^{\prime} + 1}\|g\|_p^p = \|f\|_1^p\|g\|_p^p$. The inner integral is therefore finite almost everywhere, and
+$|f * g|$ is bounded by it.
+\end{proof}
+
+\begin{proposition}[Continuity of translation]\label{measure-theory:proposition-translation-continuous}
+Let $1 \leq p < \infty$ and $f \in L^p(\RR^n)$. Then $\|\tau_hf - f\|_p \to 0$ as $h \to 0$. This fails for $p = \infty$.
+\end{proposition}
+
+\begin{proof}
+Let $\varepsilon > 0$ and choose $g \in C_c(\RR^n)$ with $\|f - g\|_p < \varepsilon$ (Proposition~\ref{measure-theory:proposition-density}). Since $\lambda$ is translation invariant,
+$\|\tau_hf - \tau_hg\|_p = \|f - g\|_p < \varepsilon$. The function $g$ is uniformly continuous and vanishes outside a ball $B(0, R)$; for $|h| \leq 1$, $\tau_hg - g$ vanishes outside
+$B(0, R + 1)$ and $\|\tau_hg - g\|_p \leq \sup|\tau_hg - g|\,\lambda(B(0, R + 1))^{1/p} \to 0$. So $\limsup_{h \to 0}\|\tau_hf - f\|_p \leq 2\varepsilon$. For $p = \infty$ and
+$f = \mathbf{1}_{[0, \infty)}$ on $\RR$, $\|\tau_hf - f\|_\infty = 1$ for every $h \neq 0$.
+\end{proof}
+
+\begin{proposition}\label{measure-theory:proposition-convolution-continuous}
+Let $1 \leq p \leq \infty$, $f \in L^p(\RR^n)$ and $g \in L^{p^{\prime}}(\RR^n)$. Then $f * g$ is defined everywhere, $|f * g| \leq \|f\|_p\|g\|_{p^{\prime}}$, and $f * g$ is
+uniformly continuous. If $1 < p < \infty$, then moreover $(f * g)(x) \to 0$ as $|x| \to \infty$.
+\end{proposition}
+
+\begin{proof}
+The bound is H\"older's inequality applied to $y \mapsto f(x - y)$ and $g$, using $\|\tau_x\check f\|_p = \|f\|_p$. By (1) of Proposition~\ref{measure-theory:proposition-convolution-properties}
+we may exchange $f$ and $g$, and so assume $p < \infty$. Then
+\[\begin{aligned}
+|(f * g)(x + h) - (f * g)(x)| &\leq \int|f(x + h - y) - f(x - y)||g(y)|\,dy\\
+&\leq \|\tau_{-h}f - f\|_p\|g\|_{p^{\prime}},
+\end{aligned}\]
+which tends to $0$ uniformly in $x$ by
+Proposition~\ref{measure-theory:proposition-translation-continuous}. If $1 < p < \infty$, also $p^{\prime} < \infty$; choose $f_k, g_k \in C_c(\RR^n)$ converging to $f$ in $L^p$ and to
+$g$ in $L^{p^{\prime}}$. Each $f_k * g_k$ has compact support by Proposition~\ref{measure-theory:proposition-convolution-properties}(4), and by the bound,
+$|f * g - f_k * g_k| \leq \|f - f_k\|_p\|g\|_{p^{\prime}} + \|f_k\|_p\|g - g_k\|_{p^{\prime}} \to 0$ uniformly. A uniform limit of functions vanishing at infinity vanishes at infinity.
+\end{proof}
+
+\begin{corollary}[Steinhaus]\label{measure-theory:corollary-steinhaus}
+If $A \subseteq \RR^n$ is Lebesgue measurable with $\lambda(A) > 0$, then $A - A = \{a - b : a, b \in A\}$ contains a ball around $0$.
+\end{corollary}
+
+\begin{proof}
+Replacing $A$ by its intersection with a large ball, assume $0 < \lambda(A) < \infty$. Then $h = \mathbf{1}_A * \mathbf{1}_{-A}$ is continuous by
+Proposition~\ref{measure-theory:proposition-convolution-continuous} with $p = 2$, and $h(x) = \int\mathbf{1}_A(x - y)\mathbf{1}_A(-y)\,dy = \lambda((x + A) \cap A)$ after
+substituting $y \mapsto -y$. Since $h(0) = \lambda(A) > 0$, $h > 0$ on a ball around $0$; and $h(x) > 0$ implies $(x + A) \cap A \neq \emptyset$, that is, $x \in A - A$.
+\end{proof}
+
+Steinhaus' theorem is extended to Haar measures on locally compact groups, with a proof by regularity, in Chapter~\ref{radon-measures}.
+
+\begin{proposition}[Convolution with a smooth function]\label{measure-theory:proposition-convolution-smooth}
+Let $f \in L^1_{\mathrm{loc}}(\RR^n)$ and $\varphi \in C_c^k(\RR^n)$, $0 \leq k \leq \infty$. Then $f * \varphi$ is defined everywhere and is of class $C^k$, with
+$\partial^\alpha(f * \varphi) = f * \partial^\alpha\varphi$ for $|\alpha| \leq k$.
+\end{proposition}
+
+\begin{proof}
+Write $(f * \varphi)(x) = \int f(y)\varphi(x - y)\,dy$ (Proposition~\ref{measure-theory:proposition-convolution-properties}(1)) and let $\operatorname{supp}\varphi \subseteq B(0, R)$.
+For $|x| < r$ the integrand vanishes unless $|y| < r + R$, and it is bounded by $\sup|\varphi|\,|f(y)|\mathbf{1}_{B(0, r + R)}(y)$, an integrable function; so $f * \varphi$ is defined.
+
+\emph{Continuity ($k = 0$).} If $x_m \to x$ with $|x_m| < r$, then $\varphi(x_m - y) \to \varphi(x - y)$ for every $y$, and dominated convergence (with the bound above) gives
+$(f * \varphi)(x_m) \to (f * \varphi)(x)$.
+
+\emph{One derivative.} Let $k \geq 1$. For fixed $x$ and $j$, consider $t \mapsto (f * \varphi)(x + te_j)$ for $|t| < 1$. The $t$-derivative of the integrand is
+$f(y)\partial_j\varphi(x + te_j - y)$, bounded by $\sup|\partial_j\varphi|\,|f(y)|\mathbf{1}_{B(0, |x| + 1 + R)}(y)$, which is integrable and independent of $t$. By differentiation
+under the integral sign (Proposition~\ref{measure-theory:proposition-differentiation-integral}), $\partial_j(f * \varphi) = f * \partial_j\varphi$, which is continuous by the case
+$k = 0$ applied to $\partial_j\varphi \in C_c^{k-1}$. A function with continuous partial derivatives is $C^1$ (Proposition~\ref{real-analysis:proposition-derivative-basic}(3)).
+
+\emph{Induction.} Apply the previous step to $\partial_j\varphi \in C_c^{k-1}$.
+\end{proof}
+
+\begin{definition}\label{measure-theory:definition-mollifier}
+Let $\beta(t) = e^{-1/t}$ for $t > 0$ and $\beta(t) = 0$ for $t \leq 0$, a smooth function (Lemma~\ref{real-analysis:lemma-bump}). The \emph{standard mollifier} is
+\[
+\eta(x) = c\,\beta(1 - |x|^2), \qquad c = \Bigl(\int\beta(1 - |x|^2)\,dx\Bigr)^{-1},
+\]
+and for $\varepsilon > 0$, $\eta_\varepsilon(x) = \varepsilon^{-n}\eta(x/\varepsilon)$. For $f \in L^1_{\mathrm{loc}}(\RR^n)$ the function $f_\varepsilon = \eta_\varepsilon * f$ is the
+\emph{mollification} (or \emph{regularisation}) of $f$ at scale $\varepsilon$.
+\end{definition}
+
+The function $\eta_\varepsilon$ is smooth (a composition of smooth maps), nonnegative, radial, positive exactly on the open ball $B(0, \varepsilon)$, and $\int\eta_\varepsilon = 1$ by the
+substitution $x = \varepsilon z$. So $f_\varepsilon(x) = \int f(x - y)\eta_\varepsilon(y)\,dy$ is a weighted average of the values of $f$ on $B(x, \varepsilon)$. Any family
+$\varphi_\varepsilon(x) = \varepsilon^{-n}\varphi(x/\varepsilon)$ with $\varphi \in C_c^\infty$, $\varphi \geq 0$, $\int\varphi = 1$ would do as well; such a family is a
+\emph{smooth approximate identity}.
+
+\begin{theorem}[Mollification]\label{measure-theory:theorem-mollification}
+Let $f \in L^1_{\mathrm{loc}}(\RR^n)$.
+\begin{enumerate}
+\item $f_\varepsilon$ is smooth, with $\partial^\alpha f_\varepsilon = (\partial^\alpha\eta_\varepsilon) * f$, and $f_\varepsilon(x)$ only depends on $f$ on $B(x, \varepsilon)$. If $f$
+vanishes outside a closed set $F$, then $f_\varepsilon$ vanishes outside $F + \bar B(0, \varepsilon)$.
+\item If $f$ is continuous, $f_\varepsilon \to f$ uniformly on compact sets as $\varepsilon \to 0$; if $f$ is uniformly continuous, $f_\varepsilon \to f$ uniformly on $\RR^n$.
+\item If $f \in L^p(\RR^n)$, $1 \leq p < \infty$, then $\|f_\varepsilon\|_p \leq \|f\|_p$ and $\|f_\varepsilon - f\|_p \to 0$.
+\item If $f$ is convex and continuous, $f_\varepsilon$ is convex and $f_\varepsilon \geq f$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Smoothness and the formula are Proposition~\ref{measure-theory:proposition-convolution-smooth}. The integrand $f(x - y)\eta_\varepsilon(y)$ vanishes unless $|y| < \varepsilon$,
+which gives the locality; and if $f_\varepsilon(x) \neq 0$, then $x - y \in F$ for some $|y| < \varepsilon$.
+
+(2) Since $\int\eta_\varepsilon = 1$,
+\[
+|f_\varepsilon(x) - f(x)| = \Bigl|\int\bigl(f(x - y) - f(x)\bigr)\eta_\varepsilon(y)\,dy\Bigr| \leq \sup_{|y| < \varepsilon}|f(x - y) - f(x)| .
+\]
+On a compact set $K$, $f$ is uniformly continuous on the compact set $K + \bar B(0, 1)$, so the right side tends to $0$ uniformly for $x \in K$; if $f$ is uniformly continuous on
+$\RR^n$, uniformly for all $x$.
+
+(3) The bound is Young's inequality (Theorem~\ref{measure-theory:theorem-young}). For the convergence, H\"older's inequality for the probability measure $\eta_\varepsilon(y)\,dy$
+(with exponents $p$ and $p^{\prime}$, the second factor being the constant $1$) gives
+$|f_\varepsilon(x) - f(x)|^p \leq \int|f(x - y) - f(x)|^p\eta_\varepsilon(y)\,dy$. Integrate in $x$ and use Tonelli's theorem:
+\[
+\|f_\varepsilon - f\|_p^p \leq \int\|\tau_yf - f\|_p^p\,\eta_\varepsilon(y)\,dy \leq \sup_{|y| < \varepsilon}\|\tau_yf - f\|_p^p ,
+\]
+which tends to $0$ by Proposition~\ref{measure-theory:proposition-translation-continuous}.
+
+(4) For each $y$, $x \mapsto f(x - y)$ is convex, and a combination of convex functions with nonnegative weights is convex: for $0 \leq t \leq 1$,
+\[\begin{aligned}
+f_\varepsilon(tx + (1 - t)x^{\prime}) &= \int f\bigl(t(x - y) + (1 - t)(x^{\prime} - y)\bigr)\eta_\varepsilon(y)\,dy\\
+&\leq tf_\varepsilon(x) + (1 - t)f_\varepsilon(x^{\prime}) .
+\end{aligned}\]
+For the inequality, $\eta_\varepsilon$ is even, so $f_\varepsilon(x) = \int\frac12\bigl(f(x - y) + f(x + y)\bigr)\eta_\varepsilon(y)\,dy \geq \int f(x)\eta_\varepsilon(y)\,dy = f(x)$,
+by convexity at the midpoint $x$ of $x - y$ and $x + y$.
+\end{proof}
+
+\begin{counterexample}\label{measure-theory:counterexample-mollifier-sup}
+The hypotheses of (2) and (3) are needed. For $f = \mathbf{1}_{[0, \infty)}$ on $\RR$, each $f_\varepsilon$ is continuous and $f_\varepsilon(0) = \frac12$ by symmetry, so
+$\sup|f_\varepsilon - f| \geq \frac12$ for all $\varepsilon$: mollification converges uniformly only for (uniformly) continuous functions, and in $L^\infty$ it converges only
+if $f$ agrees almost everywhere with a uniformly continuous function, since a uniform limit of the continuous $f_\varepsilon$ is continuous. In $L^p$ with $p < \infty$ the same
+$f$, restricted to $[-1, 1]$, is approximated, since $f_\varepsilon = f$ outside $[-\varepsilon, \varepsilon]$.
+\end{counterexample}
+
+\begin{corollary}\label{measure-theory:corollary-mollification-consequences}
+Let $\Omega \subseteq \RR^n$ be open.
+\begin{enumerate}
+\item (\emph{Density}) For $1 \leq p < \infty$, $C_c^\infty(\Omega)$ is dense in $L^p(\Omega)$.
+\item (\emph{Smooth Urysohn lemma}) If $K \subseteq \Omega$ is compact, there is $\psi \in C_c^\infty(\Omega)$ with $0 \leq \psi \leq 1$ and $\psi = 1$ on a neighbourhood of $K$.
+\item (\emph{Fundamental lemma of the calculus of variations}) If $f \in L^1_{\mathrm{loc}}(\Omega)$ and $\int_\Omega f\varphi\,dx = 0$ for every $\varphi \in C_c^\infty(\Omega)$, then
+$f = 0$ almost everywhere.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Let $K_m = \{x \in \Omega : |x| \leq m,\ \operatorname{dist}(x, \RR^n \setminus \Omega) \geq 1/m\}$, compact sets increasing to $\Omega$ with $K_m$ contained in the interior of
+$K_{m+1}$ and at positive distance from $\RR^n \setminus \Omega$ (if $\Omega = \RR^n$, read the distance as $\infty$).
+
+(1) For $f \in L^p(\Omega)$, $f\mathbf{1}_{K_m} \to f$ in $L^p$ by dominated convergence. Extend $f\mathbf{1}_{K_m}$ by $0$ to $\RR^n$; for $\varepsilon < \frac{1}{2m}$ its
+mollification is smooth with compact support in $K_m + \bar B(0, \varepsilon) \subseteq \Omega$, by Theorem~\ref{measure-theory:theorem-mollification}(1), and it converges to
+$f\mathbf{1}_{K_m}$ in $L^p$ by (3).
+
+(2) Let $\delta = \operatorname{dist}(K, \RR^n \setminus \Omega) > 0$ (or $\delta = 1$ if $\Omega = \RR^n$), $\varepsilon = \delta/4$, and $L = K + \bar B(0, 2\varepsilon)$, a
+compact subset of $\Omega$. Put $\psi = \eta_\varepsilon * \mathbf{1}_L$. It is smooth, $0 \leq \psi \leq 1$ since $\eta_\varepsilon \geq 0$ and $\int\eta_\varepsilon = 1$, it
+vanishes outside $K + \bar B(0, 3\varepsilon) \subseteq \Omega$, and for $x \in K + B(0, \varepsilon)$ the ball $B(x, \varepsilon)$ lies in $L$, so $\psi(x) = \int\eta_\varepsilon = 1$.
+
+(3) Fix $m$ and let $g = f\mathbf{1}_{K_{m+1}}$, extended by $0$, which is in $L^1(\RR^n)$. Let $\delta > 0$ be smaller than the distance from $K_m$ to the complement of $K_{m+1}$
+(positive, by compactness). For $x \in K_m$ and $\varepsilon < \delta$, $y \mapsto \eta_\varepsilon(x - y)$ belongs to $C_c^\infty(\Omega)$ with support in $K_{m+1}$, so
+$g_\varepsilon(x) = \int_\Omega f(y)\eta_\varepsilon(x - y)\,dy = 0$. As $g_\varepsilon \to g$ in $L^1$, $g = 0$ almost everywhere on $K_m$. Let $m \to \infty$.
+\end{proof}
+
+\begin{remark}\label{measure-theory:remark-mollification}
+\begin{enumerate}
+\item \emph{Pointwise convergence.} For $f \in L^1_{\mathrm{loc}}$, $f_\varepsilon(x) \to f(x)$ at almost every $x$; this needs the Lebesgue differentiation theorem and is proved in
+Chapter~\ref{lebesgue-differentiation}.
+\item \emph{Smoothing and analysis.} Mollification commutes with derivatives (by (1), $\partial_j(f_\varepsilon) = (\partial_jf)_\varepsilon$ for $f \in C^1$), and it preserves
+every property defined by inequalities that are stable under averaging of translates: convexity, as in (4), subharmonicity, monotonicity in a direction, Lipschitz bounds. This is
+why a statement about, say, convex or subharmonic functions can often be proved first for smooth ones. On a Riemannian manifold there are no translations, and averaging over
+geodesic balls preserves such properties only up to an error caused by curvature; controlling that error is the content of the Greene--Wu approximation theorem in
+Chapter~\ref{riemannian-geometry}.
+\item \emph{No unit.} The algebra $L^1(\RR^n)$ has no unit for convolution (Exercise~\ref{measure-theory:exercise-no-unit}); the approximate identities $\eta_\varepsilon$ replace it, and
+in the theory of distributions the unit is the Dirac measure $\delta_0$.
+\end{enumerate}
+\end{remark}
+
 \section{Exercises}\label{measure-theory:section-exercises}
 
 \begin{exercise}\label{measure-theory:exercise-cantor}
@@ -2075,9 +2333,47 @@ Show that $L^q(\mu) \subseteq L^p(\mu)$ for $p \leq q$ if $\mu(X) < \infty$, and
 By H\"older with exponents $q/p$ and its conjugate, $\int|f|^p \leq (\int|f|^q)^{p/q}\mu(X)^{1 - p/q}$. On $\RR$, $|x|^{-1/2}\mathbf{1}_{[-1,1]}$ is in $L^1$ but not $L^2$, and $(1 + |x|)^{-1}$ is in $L^2$ but not $L^1$.
 \end{solution}
 
-\begin{exercise}\label{measure-theory:exercise-convolution}
-For $f \in L^1(\RR^n)$ and $g \in L^p(\RR^n)$, show using Fubini's theorem that $(f * g)(x) = \int f(x - y)g(y)\,dy$ is defined a.e. and $\|f * g\|_p \leq \|f\|_1\|g\|_p$.
+\begin{exercise}[Young's inequality, general form]\label{measure-theory:exercise-convolution}
+Let $1 \leq p, q, r \leq \infty$ with $\frac1p + \frac1q = 1 + \frac1r$, and $f \in L^p(\RR^n)$, $g \in L^q(\RR^n)$. Show that $f * g$ is defined almost everywhere and
+$\|f * g\|_r \leq \|f\|_p\|g\|_q$. (The case $p = 1$ is Theorem~\ref{measure-theory:theorem-young}, the case $r = \infty$ is Proposition~\ref{measure-theory:proposition-convolution-continuous}.)
 \end{exercise}
+
+\begin{solution}
+Assume $r < \infty$ (otherwise $q = p^{\prime}$ and the claim is Proposition~\ref{measure-theory:proposition-convolution-continuous}), and define $s, t \in [1, \infty]$ by
+$\frac1s = \frac1p - \frac1r$ and $\frac1t = \frac1q - \frac1r$; these are $\geq 0$ because $\frac1p + \frac1q - 1 = \frac1r$ forces $\frac1p, \frac1q \geq \frac1r$, and
+$\frac1r + \frac1s + \frac1t = 1$. H\"older's inequality for three functions (apply Proposition~\ref{measure-theory:proposition-holder} twice) and the factorisation
+\[
+|f(y)g(x - y)| = \bigl(|f(y)|^p|g(x - y)|^q\bigr)^{1/r}\cdot|f(y)|^{1 - p/r}\cdot|g(x - y)|^{1 - q/r}
+\]
+give, since $(1 - \frac pr)s = p$ and $(1 - \frac qr)t = q$,
+\[
+\int|f(y)g(x - y)|\,dy \leq \Bigl(\int|f(y)|^p|g(x - y)|^q\,dy\Bigr)^{1/r}\|f\|_p^{p/s}\|g\|_q^{q/t} .
+\]
+Raise to the power $r$ and integrate in $x$ with Tonelli's theorem: the right side becomes $\|f\|_p^{p + pr/s}\|g\|_q^{q + qr/t} = \|f\|_p^r\|g\|_q^r$, because
+$p + \frac{pr}{s} = p + r - p = r$ and likewise for $q$. So the integral defining $f * g$ converges absolutely almost everywhere, and $\|f * g\|_r \leq \|f\|_p\|g\|_q$.
+\end{solution}
+
+\begin{exercise}\label{measure-theory:exercise-no-unit}
+Show that there is no $u \in L^1(\RR^n)$ with $u * f = f$ almost everywhere for every $f \in L^1(\RR^n)$.
+\end{exercise}
+
+\begin{solution}
+Take $f = \mathbf{1}_B$ for the unit ball $B$. By Proposition~\ref{measure-theory:proposition-convolution-continuous} with $p = 1$, $u * \mathbf{1}_B$ is continuous
+($\mathbf{1}_B \in L^\infty$). If it equalled $\mathbf{1}_B$ almost everywhere, a continuous function would equal $1$ almost everywhere on $B$ and $0$ almost everywhere outside $\bar B$;
+by continuity it would be $1$ on $\bar B$ (every point of $\bar B$ is a limit of points of $B$ outside a null set) and $0$ on $\RR^n \setminus B$, which is impossible on the
+sphere $\partial B$.
+\end{solution}
+
+\begin{exercise}\label{measure-theory:exercise-mollify-abs}
+Let $\varphi \in C_c^\infty(\RR)$ be even, $\varphi \geq 0$, $\int\varphi = 1$, supported in $[-1, 1]$, and $\varphi_\varepsilon(x) = \varepsilon^{-1}\varphi(x/\varepsilon)$. For
+$f(x) = |x|$ show that $f_\varepsilon = \varphi_\varepsilon * f$ is smooth, convex, equal to $|x|$ for $|x| \geq \varepsilon$, and that $0 \leq f_\varepsilon - f \leq \varepsilon$.
+\end{exercise}
+
+\begin{solution}
+Smoothness and convexity, and $f_\varepsilon \geq f$, are Theorem~\ref{measure-theory:theorem-mollification}(1) and (4). For $x \geq \varepsilon$ and $|y| \leq \varepsilon$,
+$|x - y| = x - y$, so $f_\varepsilon(x) = x - \int y\varphi_\varepsilon(y)\,dy = x$, since $\varphi_\varepsilon$ is even; similarly for $x \leq -\varepsilon$. Finally
+$f_\varepsilon(x) - f(x) = \int(|x - y| - |x|)\varphi_\varepsilon(y)\,dy \leq \int|y|\varphi_\varepsilon(y)\,dy \leq \varepsilon$.
+\end{solution}
 
 \begin{exercise}\label{measure-theory:exercise-ball-volume}
 Show that the volume of the unit ball in $\RR^n$ is $\omega_n = \pi^{n/2}/\Gamma(\frac n2 + 1)$, where $\Gamma(s) = \int_0^\infty t^{s-1}e^{-t}\,dt$, by computing $\int_{\RR^n}e^{-\|x\|^2}$ in two ways.

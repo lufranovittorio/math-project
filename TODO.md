@@ -663,6 +663,19 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-05 (second batch, user questions): `riemannian-geometry`: section on the Hessian
+  operator (orthonormal and geodesic frames, Hessians of linear functions on spheres), Newton
+  operators (eigenvalues, traces, T_{n-1} = cofactor matrix, adj(I+sA), derivative of sigma_k,
+  positivity), Reilly's identity div T_k(D^2u) = 0 and sigma_{k+1} in divergence form,
+  div Hess u = grad Lap u + Ric(grad u), Reilly's formula with boundary terms, Reilly's sharp
+  Dirichlet eigenvalue bound (hemisphere); subsection on lambda-convex functions, Riemannian
+  convolution (smoothness and convergence proved), Greene–Wu theorem (quoted). `measure-theory`:
+  new section on convolution and mollifiers (Borel representatives, algebra L^1, Young,
+  continuity of translation, L^p * L^p' uniformly continuous and C_0, Steinhaus, derivatives
+  of convolutions, mollification theorem, convexity preserved, density of C_c^infty in L^p(Omega),
+  smooth Urysohn, fundamental lemma of the calculus of variations; general Young as exercise).
+  `lebesgue-differentiation`: pointwise convergence of mollifications at Lebesgue points.
+  New planned chapter `algorithms`.
 - [x] 2026-12-05: user questions, batch. `geometric-measure-theory`: tangent and paratingent
   cones, approximate tangent planes (uniqueness, null sets, density 1, inclusion in the cone),
   both equal T_xS for C^1 submanifolds, approximate tangent planes a.e. on rectifiable sets and
