@@ -1,27 +1,819 @@
 \chapter{Algorithms and Data Structures}\label{algorithms}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-An algorithm is a finite procedure that solves every instance of a problem; this chapter studies how to
-design algorithms, how to prove them correct, and how to measure their cost. Chapter~\ref{computability-and-complexity}
-asks which problems can be solved at all and classifies them by difficulty; here the point of view is
-constructive: for concrete problems from combinatorics, graph theory, algebra and number theory we give
-algorithms, prove invariants that make them correct, and prove matching upper and lower bounds on their
-running time.
+\section{Introduction}\label{algorithms:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{computability-and-complexity} (Computability and Complexity), Chapter~\ref{combinatorics} (Combinatorics), Chapter~\ref{generating-functions} (Generating Functions) and Chapter~\ref{graph-theory} (Graph Theory). Randomised algorithms use only finite probability spaces, introduced where they are needed.
+An algorithm is a finite procedure that solves every instance of a problem. Chapter~\ref{computability-and-complexity} asks which problems can be solved at all and classifies them by
+difficulty; here the point of view is constructive. For concrete problems from combinatorics, graph theory, algebra and number theory we give algorithms, prove invariants that make them
+correct, and prove upper and lower bounds on their cost. The chapter is organised as follows:
+\begin{itemize}
+\item the model of computation, asymptotic notation, correctness by invariants and amortised analysis (Section~\ref{algorithms:section-analysis});
+\item divide and conquer and the master theorem (Section~\ref{algorithms:section-recurrences});
+\item sorting and selection, with the $\Omega(n\log n)$ lower bound (Section~\ref{algorithms:section-sorting});
+\item data structures: heaps, balanced search trees, hashing, union--find (Section~\ref{algorithms:section-data-structures});
+\item graph algorithms: depth-first search, shortest paths with negative weights, the Edmonds--Karp algorithm (Section~\ref{algorithms:section-graphs});
+\item greedy algorithms and matroids, and dynamic programming (Section~\ref{algorithms:section-paradigms});
+\item algebraic algorithms: Euclid and Lamé, fast multiplication, the fast Fourier transform (Section~\ref{algorithms:section-algebraic});
+\item string matching (Section~\ref{algorithms:section-strings});
+\item randomised algorithms (Section~\ref{algorithms:section-randomised});
+\item approximation algorithms for hard problems (Section~\ref{algorithms:section-approximation}).
+\end{itemize}
+The standard reference is \cite{cormen-clrs}. Logarithms and real powers appear in running times; their properties are proved in Chapter~\ref{real-analysis}, and only monotonicity and the
+rules $\log(xy) = \log x + \log y$, $x^{r+s} = x^rx^s$ are used. A few results about finite probability spaces are proved where needed; the general theory is in Chapter~\ref{probability}.
 
-\noindent\textbf{Planned contents.}
+\noindent\textbf{Prerequisites.} Chapter~\ref{number-systems} (Number Systems), Chapter~\ref{rings} (Rings), Chapter~\ref{number-theory} (Elementary Number Theory),
+Chapter~\ref{combinatorics} (Combinatorics), Chapter~\ref{generating-functions} (Generating Functions) and Chapter~\ref{graph-theory} (Graph Theory).
+
+\section{Analysis of algorithms}\label{algorithms:section-analysis}
+
+\subsection{The model of computation}\label{algorithms:subsection-model}
+
+To compare algorithms we must say what a step costs. We use the \emph{word RAM}: the memory is an array of cells $M[0], M[1], \ldots$, each holding an integer of $w$ bits, and in one step
+a program can read or write a cell, compare two cells, add, subtract, multiply or divide (with remainder) two cells, and jump depending on a comparison. For an input of size $n$ one assumes
+$w \geq \log_2n$, so that a cell can hold an index into the input. This model reflects actual computers well. Two variants are also used:
 \begin{enumerate}
-\item Models of computation (the word RAM, bit complexity versus arithmetic complexity); asymptotic notation $O$, $\Omega$, $\Theta$, $o$; worst-case, average-case and amortised analysis (aggregate, accounting and potential methods); correctness proofs by loop invariants and induction.
-\item Recurrences: divide and conquer, the master theorem with proof, the Akra--Bazzi theorem (statement), recurrences solved with generating functions.
-\item Sorting and selection: insertion sort, merge sort, heapsort, quicksort with the expected $2n\log n$ comparisons; the $\Omega(n\log n)$ lower bound for comparison sorting via decision trees and its average-case version; counting and radix sort; linear-time selection (median of medians) and randomised selection.
-\item Data structures: arrays, lists, stacks and queues; binary heaps; binary search trees, balanced trees (AVL or red--black) with height bounds; hashing (universal families of hash functions, expected cost of chaining, perfect hashing); union--find with union by rank and path compression, and the inverse Ackermann bound (statement, with the $O(\log^* n)$ proof).
-\item Graph algorithms: breadth- and depth-first search, topological sorting, strongly connected components; shortest paths (Dijkstra, Bellman--Ford, Floyd--Warshall) with correctness proofs; minimum spanning trees (the cut property, Kruskal, Prim, Bor\r{u}vka); maximum flows (Ford--Fulkerson, Edmonds--Karp and its $O(VE^2)$ bound), bipartite matching, Hopcroft--Karp (statement).
-\item Design paradigms: greedy algorithms and matroids (Rado--Edmonds: the greedy algorithm is optimal exactly on matroids); dynamic programming (longest common subsequence, knapsack, optimal binary search trees, edit distance); backtracking and branch and bound.
-\item Algebraic and numerical algorithms: Karatsuba multiplication, Strassen's matrix multiplication and the exponent $\omega$, the fast Fourier transform and polynomial multiplication in $O(n\log n)$ operations, fast exponentiation, the Euclidean algorithm and its complexity (Lam\'e), modular arithmetic, Chinese remaindering; linking to the primality tests and factoring methods of Chapter~\ref{cryptography}.
-\item String algorithms: Knuth--Morris--Pratt, Rabin--Karp fingerprints, suffix arrays (overview).
-\item Randomised algorithms: Las Vegas and Monte Carlo, Karger's minimum cut, polynomial identity testing via Schwartz--Zippel, randomised rounding, fingerprinting.
-\item Hard problems in practice: approximation algorithms (vertex cover, metric TSP and Christofides, set cover and the $\ln n$ greedy bound), inapproximability (statement of the PCP theorem), fixed-parameter tractability, exponential algorithms.
-\item Linear programming as an algorithmic tool (the simplex method and the ellipsoid method are treated in the optimisation chapters; here: LP relaxations and duality in combinatorial algorithms).
-\item Exercises with solutions.
+\item the \emph{comparison model}, which counts only comparisons between input elements (used for sorting lower bounds, Section~\ref{algorithms:section-sorting});
+\item the \emph{arithmetic model}, which counts operations in a ring or field regardless of the size of the elements (used for matrix multiplication and the Fourier transform,
+Section~\ref{algorithms:section-algebraic}); the \emph{bit complexity} counts bit operations instead.
 \end{enumerate}
+The formal models of computation (Turing machines, register machines) are equivalent to the word RAM up to polynomial factors (Chapter~\ref{computability-and-complexity}); polynomial time is
+therefore a robust notion, while exact running times depend on the model.
+
+\begin{definition}\label{algorithms:definition-running-time}
+The \emph{(worst-case) running time} of an algorithm is the function $T(n)$ giving the maximum number of steps over all inputs of size $n$. If the inputs of size $n$ carry a probability
+distribution, the \emph{average-case running time} is the expected number of steps. For a randomised algorithm, the \emph{expected running time} is the maximum over inputs of the expectation
+over the random choices.
+\end{definition}
+
+\begin{definition}\label{algorithms:definition-asymptotic}
+For functions $f, g \colon \NN \to \RR_{\geq 0}$:
+\begin{enumerate}
+\item $f = O(g)$ if there are $C > 0$ and $n_0$ with $f(n) \leq Cg(n)$ for all $n \geq n_0$;
+\item $f = \Omega(g)$ if $g = O(f)$, and $f = \Theta(g)$ if both $f = O(g)$ and $f = \Omega(g)$;
+\item $f = o(g)$ if for every $\varepsilon > 0$ there is $n_0$ with $f(n) \leq \varepsilon g(n)$ for $n \geq n_0$, and $f = \omega(g)$ if $g = o(f)$.
+\end{enumerate}
+\end{definition}
+
+\begin{notation}\label{algorithms:notation-asymptotic}
+The equality sign in $f = O(g)$ is a convention: $O(g)$ is a set of functions and $f = O(g)$ means $f \in O(g)$. Expressions like $T(n) = 2T(n/2) + O(n)$ mean that the difference
+$T(n) - 2T(n/2)$ belongs to $O(n)$. We write $\log$ for $\log_2$ in this chapter when the base does not matter (bases change by a constant factor), $\lg n = \log_2n$, and $\lceil x\rceil$,
+$\lfloor x\rfloor$ for rounding up and down.
+\end{notation}
+
+\begin{example}\label{algorithms:example-asymptotic}
+$3n^2 + 10n\log n = \Theta(n^2)$; $n^{100} = o(2^n)$; $\log(n!) = \Theta(n\log n)$, since $(n/2)^{n/2} \leq n! \leq n^n$; and $H_n = \sum_{k \leq n}\frac1k = \Theta(\log n)$, since
+$\lfloor\lg n\rfloor/2 \leq H_n - 1 \leq \lg n$ (group the terms in blocks $2^j \leq k < 2^{j+1}$, each contributing between $\frac12$ and $1$).
+\end{example}
+
+\subsection{Correctness and invariants}\label{algorithms:subsection-invariants}
+
+An algorithm is proved correct by an \emph{invariant}: a statement that holds before the first iteration of a loop, is preserved by each iteration, and at termination implies the
+desired result. Termination itself is proved by a quantity that decreases in a well-ordered set.
+
+\begin{proposition}[Binary search]\label{algorithms:proposition-binary-search}
+Let $a_1 \leq a_2 \leq \cdots \leq a_n$ and $x$ be given. The following procedure decides whether $x = a_i$ for some $i$ using at most $\lfloor\lg n\rfloor + 1$ comparisons of the form
+``$x < a_i$, $x = a_i$ or $x > a_i$'': keep an interval $[l, r]$, initially $[1, n]$; while $l \leq r$, compare $x$ with $a_m$, $m = \lfloor(l + r)/2\rfloor$, stop if equal, and replace
+$[l, r]$ by $[l, m - 1]$ or $[m + 1, r]$ according as $x < a_m$ or $x > a_m$.
+\end{proposition}
+
+\begin{proof}
+\emph{Invariant:} if $x = a_i$ for some $i$, then such an $i$ lies in $[l, r]$. It holds initially, and is preserved since the elements outside the new interval are, by sortedness, all
+$> x$ or all $< x$. When $l > r$ the interval is empty, so $x$ is absent. \emph{Cost:} an interval of length $k \geq 1$ is replaced by one of length at most $\lfloor k/2\rfloor$; after $j$ comparisons
+the length is at most $\lfloor n/2^j\rfloor$, which is $0$ for $j = \lfloor\lg n\rfloor + 1$.
+\end{proof}
+
+\subsection{Amortised analysis}\label{algorithms:subsection-amortised}
+
+Sometimes an operation is expensive only rarely. \emph{Amortised analysis} bounds the total cost of any sequence of operations, rather than the worst cost of each.
+
+\begin{definition}\label{algorithms:definition-potential}
+Let a data structure go through states $D_0, D_1, \ldots, D_k$, the $i$-th operation costing $c_i$. A \emph{potential} is a function $\Phi$ on states with $\Phi(D_i) \geq \Phi(D_0)$ for all
+$i$. The \emph{amortised cost} of the $i$-th operation is $\hat c_i = c_i + \Phi(D_i) - \Phi(D_{i-1})$.
+\end{definition}
+
+Summing, $\sum_ic_i = \sum_i\hat c_i - \Phi(D_k) + \Phi(D_0) \leq \sum_i\hat c_i$: the amortised costs bound the actual total cost.
+
+\begin{example}\label{algorithms:example-dynamic-array}
+A \emph{dynamic array} stores a list in an array of capacity $c$; appending to a full array allocates an array of capacity $2c$ and copies the $c$ elements. With the potential
+$\Phi = 2(\text{size}) - (\text{capacity})$ (nonnegative after the first append, starting from capacity $1$), an append without copying costs $1$ and raises $\Phi$ by $2$; an append with
+copying costs $c + 1$ and changes $\Phi$ from $2c - c = c$ to $2(c + 1) - 2c = 2$. Both have amortised cost $3$, so $k$ appends cost at most $3k + O(1)$, although single appends can cost
+$\Theta(k)$.
+\end{example}
+
+\begin{example}\label{algorithms:example-binary-counter}
+Incrementing a binary counter flips the trailing $1$s to $0$ and one $0$ to $1$. With $\Phi$ the number of $1$s, an increment flipping $t$ ones has cost $t + 1$ and changes $\Phi$ by $1 - t$:
+amortised cost $2$. So $k$ increments starting from $0$ flip at most $2k$ bits.
+\end{example}
+
+\section{Divide and conquer}\label{algorithms:section-recurrences}
+
+A divide-and-conquer algorithm splits an instance of size $n$ into $a$ instances of size $n/b$, solves them recursively and combines the results at cost $f(n)$. Its running time satisfies
+$T(n) = aT(n/b) + f(n)$.
+
+\begin{theorem}[Master theorem]\label{algorithms:theorem-master}
+Let $a \geq 1$, $b > 1$, $f \geq 0$, and let $T$ be defined on the powers of $b$ by $T(1) = d > 0$ and $T(n) = aT(n/b) + f(n)$. Let $\kappa = \log_ba$.
+\begin{enumerate}
+\item If $f(n) = O(n^{\kappa - \varepsilon})$ for some $\varepsilon > 0$, then $T(n) = \Theta(n^\kappa)$.
+\item If $f(n) = \Theta(n^\kappa)$, then $T(n) = \Theta(n^\kappa\log n)$.
+\item If $f(n) = \Omega(n^{\kappa + \varepsilon})$ for some $\varepsilon > 0$ and $af(n/b) \leq cf(n)$ for some $c < 1$ and all large $n$, then $T(n) = \Theta(f(n))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Unrolling.} For $n = b^L$, induction gives $T(n) = a^Ld + \sum_{j=0}^{L-1}a^jf(n/b^j)$, and $a^L = b^{L\kappa} = n^\kappa$. So $T(n) = dn^\kappa + S(n)$ with
+$S(n) = \sum_{j=0}^{L-1}a^jf(n/b^j)$, and it suffices to estimate $S$. Changing $f$ on finitely many values changes $S(n)$ by $O(n^\kappa)$ (the term $a^jf(n/b^j)$ with $n/b^j = m$ fixed is
+$a^Lf(m)/a^{\log_bm} = O(n^\kappa)$), so we may assume the hypotheses on $f$ hold for all $n \geq 1$.
+
+\emph{Case 1.} If $f(m) \leq Cm^{\kappa - \varepsilon}$, then, using $a/b^\kappa = 1$,
+\[
+S(n) \leq Cn^{\kappa - \varepsilon}\sum_{j=0}^{L-1}\Bigl(\frac{a}{b^{\kappa - \varepsilon}}\Bigr)^j = Cn^{\kappa - \varepsilon}\sum_{j=0}^{L-1}b^{\varepsilon j}
+\leq Cn^{\kappa - \varepsilon}\frac{b^{\varepsilon L}}{b^\varepsilon - 1} = \frac{C}{b^\varepsilon - 1}n^\kappa.
+\]
+So $dn^\kappa \leq T(n) \leq (d + \frac{C}{b^\varepsilon - 1})n^\kappa$.
+
+\emph{Case 2.} If $c_1m^\kappa \leq f(m) \leq c_2m^\kappa$, then $a^jf(n/b^j)$ lies between $c_1n^\kappa$ and $c_2n^\kappa$ for each $j$, so $S(n)$ lies between $c_1Ln^\kappa$ and $c_2Ln^\kappa$, with
+$L = \log_bn$.
+
+\emph{Case 3.} By the regularity condition, $a^jf(n/b^j) \leq c^jf(n)$, so $f(n) \leq S(n) \leq f(n)/(1 - c)$. Since $f(n) = \Omega(n^{\kappa + \varepsilon})$, the term $dn^\kappa$ is $O(f(n))$.
+\end{proof}
+
+For $n$ not a power of $b$, recurrences with $\lfloor n/b\rfloor$ or $\lceil n/b\rceil$ have the same solutions when $T$ is nondecreasing (compare with the neighbouring powers of $b$); the
+Akra--Bazzi theorem treats unequal subproblem sizes \cite[Section 4.7]{cormen-clrs}.
+
+\begin{example}\label{algorithms:example-master}
+Merge sort: $T(n) = 2T(n/2) + \Theta(n)$, $\kappa = 1$, case 2: $\Theta(n\log n)$. Binary search: $T(n) = T(n/2) + \Theta(1)$, $\kappa = 0$, case 2: $\Theta(\log n)$. Karatsuba
+(Section~\ref{algorithms:section-algebraic}): $T(n) = 3T(n/2) + \Theta(n)$, case 1: $\Theta(n^{\lg 3}) = \Theta(n^{1.585\ldots})$. Strassen: $T(n) = 7T(n/2) + \Theta(n^2)$:
+$\Theta(n^{\lg 7})$. $T(n) = 2T(n/2) + n^2$: case 3, $\Theta(n^2)$.
+\end{example}
+
+\begin{counterexample}\label{algorithms:counterexample-master}
+The three cases do not cover everything: for $T(n) = 2T(n/2) + n\lg n$, $f$ is larger than $n^\kappa = n$ but not by a power. Unrolling directly gives
+$S(n) = \sum_{j<L}n(\lg n - j) = n\frac{L(L + 1)}{2}$ with $L = \lg n$, so $T(n) = \Theta(n\log^2n)$.
+\end{counterexample}
+
+\section{Sorting and selection}\label{algorithms:section-sorting}
+
+The \emph{sorting problem}: given $a_1, \ldots, a_n$ from a totally ordered set, output them in nondecreasing order.
+
+\subsection{Merge sort and heapsort}\label{algorithms:subsection-merge-heap}
+
+\begin{proposition}[Merge sort]\label{algorithms:proposition-merge-sort}
+Sorting each half recursively and merging the two sorted halves (repeatedly moving the smaller of the two first elements to the output) sorts $n$ elements with at most $n\lceil\lg n\rceil$
+comparisons.
+\end{proposition}
+
+\begin{proof}
+Merging lists of lengths $p$ and $q$ is correct (invariant: the output is sorted and consists of the smallest elements seen) and uses at most $p + q - 1$ comparisons, one per output element
+except the last. If $C(n)$ is the maximal number of comparisons, $C(1) = 0$ and $C(n) \leq C(\lceil n/2\rceil) + C(\lfloor n/2\rfloor) + n - 1$; by induction $C(n) \leq n\lceil\lg n\rceil$, since
+$\lceil\lg\lceil n/2\rceil\rceil = \lceil\lg n\rceil - 1$ for $n \geq 2$.
+\end{proof}
+
+\begin{definition}\label{algorithms:definition-heap}
+A \emph{binary heap} stores elements $A[1], \ldots, A[n]$ in an array viewed as a binary tree, the children of position $i$ being $2i$ and $2i + 1$ (when $\leq n$), with the \emph{heap
+property} $A[\lfloor i/2\rfloor] \geq A[i]$ for $2 \leq i \leq n$. The root $A[1]$ is then a maximum, and the tree has height $\lfloor\lg n\rfloor$.
+\end{definition}
+
+\begin{proposition}\label{algorithms:proposition-heap}
+\begin{enumerate}
+\item (Sift-down) If the subtrees of the children of $i$ are heaps, exchanging $A[i]$ repeatedly with its larger child while it is smaller than that child makes the subtree of $i$ a heap, in
+$O(h)$ steps, $h$ the height of the subtree.
+\item (Build-heap) Applying sift-down to $i = \lfloor n/2\rfloor, \ldots, 1$ turns any array into a heap in $O(n)$ steps.
+\item (Heapsort) Building a heap and then repeatedly exchanging $A[1]$ with the last element, shrinking the heap by one and sifting down the root sorts $n$ elements in $O(n\log n)$ steps,
+in place.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Invariant: the subtree of $i$ satisfies the heap property except possibly between the current position of the moving element and its children; each exchange moves the defect one level
+down. (2) Positions $> \lfloor n/2\rfloor$ are leaves. At most $\lceil n/2^{h+1}\rceil$ nodes have height $h$, so the cost is
+$O\bigl(\sum_{h \geq 0}\frac{n}{2^{h+1}}(h + 1)\bigr) = O(n)$, since $\sum_{h \geq 0}(h + 1)2^{-h} = 4$. (3) After $k$ extractions the last $k$ positions hold the $k$ largest elements in order,
+and the first $n - k$ form a heap; each extraction costs $O(\log n)$.
+\end{proof}
+
+Heaps implement \emph{priority queues}: insert an element (sift up from a new leaf) and extract a maximum, each in $O(\log n)$. They are used in Dijkstra's and Prim's algorithms.
+
+\subsection{Quicksort}\label{algorithms:subsection-quicksort}
+
+Quicksort chooses a \emph{pivot} $p$ among the elements, partitions the others into those $< p$ and those $> p$ (assume the elements distinct) with $n - 1$ comparisons, and sorts the two parts
+recursively. Its worst case is $\Theta(n^2)$ (if the pivot is always the minimum), but with random pivots it is fast.
+
+\begin{theorem}\label{algorithms:theorem-quicksort}
+If each pivot is chosen uniformly at random among the elements of the current subarray, the expected number of comparisons of quicksort on $n$ distinct elements is $2(n + 1)H_n - 4n$, where
+$H_n = \sum_{k=1}^n\frac1k$.
+\end{theorem}
+
+\begin{proof}
+Let $z_1 < \cdots < z_n$ be the elements in sorted order. Two elements are compared at most once (only with a pivot, which is then excluded). For $i < j$, consider $Z_{ij} = \{z_i, \ldots, z_j\}$.
+As long as no element of $Z_{ij}$ has been a pivot, all of $Z_{ij}$ lies in one subarray; the first pivot chosen from $Z_{ij}$ is uniform on $Z_{ij}$, since the pivot is uniform on the subarray
+containing it. $z_i$ and $z_j$ are compared if and only if this first pivot is $z_i$ or $z_j$ (otherwise they are separated without comparison). So the probability is $\frac{2}{j - i + 1}$,
+and by linearity of expectation the expected number of comparisons is
+\[\begin{aligned}
+\sum_{1 \leq i < j \leq n}\frac{2}{j - i + 1} &= \sum_{k=2}^{n}\frac{2(n - k + 1)}{k} = 2(n + 1)(H_n - 1) - 2(n - 1)\\
+&= 2(n + 1)H_n - 4n. \qedhere
+\end{aligned}\]
+\end{proof}
+
+Since $H_n \sim \log_en$, this is about $2n\log_en \approx 1.39n\lg n$, within $39\%$ of the lower bound of Theorem~\ref{algorithms:theorem-sorting-lower-bound}. Quicksort is in practice the
+fastest general sorting method; its average over random inputs with a fixed pivot rule obeys the same formula (Exercise~\ref{algorithms:exercise-quicksort-recurrence}).
+
+\subsection{The lower bound for comparison sorting}\label{algorithms:subsection-lower-bound}
+
+\begin{theorem}\label{algorithms:theorem-sorting-lower-bound}
+Every comparison-based sorting algorithm uses at least $\lceil\lg(n!)\rceil \geq \frac n2\lg\frac n2$ comparisons on some input of size $n$, and at least $\lg(n!)$ comparisons on average over
+the $n!$ orderings of $n$ distinct elements.
+\end{theorem}
+
+\begin{proof}
+\emph{Decision trees.} Fix $n$. The run of the algorithm on an input of distinct elements is determined by the outcomes of the comparisons; draw the binary tree whose internal nodes are the
+comparisons made and whose leaves are the outcomes. Different orderings must reach different leaves, since the output permutation differs. So the tree has at least $n!$ leaves, and its height
+$h$ satisfies $2^h \geq n!$. Also $n! \geq (n/2)^{n/2}$.
+
+\emph{Average.} We show that a binary tree with $N$ leaves has total leaf depth $D \geq N\lg N$; then the average depth over the $n!$ leaves reached is at least $\lg(n!)$. By induction: a tree
+with $N \geq 2$ leaves has subtrees with $k$ and $N - k$ leaves, and $D \geq k\lg k + (N - k)\lg(N - k) + N$. The function $x\lg x$ is convex, so $k\lg k + (N - k)\lg(N - k) \geq N\lg\frac N2$,
+and $D \geq N\lg N$.
+\end{proof}
+
+The bound concerns comparisons only. Integers in a small range can be sorted faster: \emph{counting sort} sorts $n$ integers in $\{0, \ldots, k\}$ in $O(n + k)$ steps by counting occurrences,
+and \emph{radix sort} sorts $n$ integers of $d$ digits in base $k$ in $O(d(n + k))$ steps by $d$ stable counting sorts, from the least significant digit.
+
+\subsection{Selection in linear time}\label{algorithms:subsection-selection}
+
+\begin{theorem}[Blum--Floyd--Pratt--Rivest--Tarjan]\label{algorithms:theorem-median-of-medians}
+The $k$-th smallest of $n$ elements can be found in $O(n)$ comparisons.
+\end{theorem}
+
+\begin{proof}
+\emph{Algorithm.} If $n < 140$, sort. Otherwise divide the elements into $\lceil n/5\rceil$ groups of at most $5$, find the median of each group, find recursively the median $p$ of these medians,
+partition around $p$, and recurse into the part containing the $k$-th element.
+
+\emph{Size of the parts.} At least half of the $\lceil n/5\rceil$ medians are $\geq p$, and each such median, from a full group other than the group of $p$, has two more elements of its group
+$\geq p$. So at least $3(\lceil\frac12\lceil n/5\rceil\rceil - 2) \geq \frac{3n}{10} - 6$ elements are $\geq p$, and likewise $\leq p$; each recursive call on a part has at most
+$\frac{7n}{10} + 6$ elements.
+
+\emph{Recurrence.} With $an$ comparisons for grouping and partitioning, $T(n) \leq T(\lceil n/5\rceil) + T(\frac{7n}{10} + 6) + an$ for $n \geq 140$. Choose $c \geq 20a$ with
+$T(n) \leq cn$ for $n < 140$. By induction, $T(n) \leq c(\frac n5 + 1) + c(\frac{7n}{10} + 6) + an = cn - (\frac{cn}{10} - 7c - an) \leq cn$, since $\frac{cn}{10} - 7c \geq \frac{cn}{20} \geq an$
+for $n \geq 140$.
+\end{proof}
+
+Choosing the pivot at random instead gives an algorithm with expected $O(n)$ comparisons, simpler and faster in practice (Exercise~\ref{algorithms:exercise-quickselect}).
+
+\section{Data structures}\label{algorithms:section-data-structures}
+
+A data structure stores a dynamic set and supports operations on it. Its analysis consists of an invariant (what the structure looks like) and the cost of each operation.
+
+\subsection{Balanced search trees}\label{algorithms:subsection-search-trees}
+
+\begin{definition}\label{algorithms:definition-search-tree}
+A \emph{binary search tree} is a rooted binary tree with keys at the nodes such that the keys in the left subtree of a node are smaller and those in the right subtree larger than its key. Its
+\emph{height} is the largest number of edges on a path from the root to a leaf (the empty tree has height $-1$). It is an \emph{AVL tree} if at every node the heights of the two subtrees differ
+by at most $1$.
+\end{definition}
+
+Searching, inserting and deleting in a binary search tree take time proportional to its height, which can be $n - 1$ (insert keys in increasing order). Balanced trees keep the height
+logarithmic: AVL trees restore the balance condition after each insertion or deletion by $O(\log n)$ \emph{rotations}, local restructurings that preserve the search-tree order
+\cite[Chapter 13]{cormen-clrs}.
+
+\begin{proposition}\label{algorithms:proposition-avl-height}
+An AVL tree with $n$ nodes has height $h \leq \log_\varphi(n + 1) - 1 < 1.4405\lg(n + 1)$, where $\varphi = \frac{1 + \sqrt5}{2}$.
+\end{proposition}
+
+\begin{proof}
+Let $N(h)$ be the least number of nodes of an AVL tree of height $h$. A minimal tree of height $h \geq 2$ has a subtree of height $h - 1$ and, minimally, one of height $h - 2$, both minimal; so
+$N(h) = 1 + N(h - 1) + N(h - 2)$, with $N(0) = 1$, $N(1) = 2$. Hence $N(h) + 1$ satisfies the Fibonacci recurrence with $N(0) + 1 = 2 = F_3$, $N(1) + 1 = 3 = F_4$, so $N(h) = F_{h+3} - 1$. By
+Proposition~\ref{generating-functions:proposition-fibonacci-bounds}, $n + 1 \geq F_{h+3} \geq \varphi^{h+1}$.
+\end{proof}
+
+\subsection{Hashing}\label{algorithms:subsection-hashing}
+
+To store $n$ keys from a large universe $U = \{0, \ldots, p - 1\}$ in a table of $m$ slots, a \emph{hash function} $h \colon U \to \{0, \ldots, m - 1\}$ assigns slots, and keys with the same slot are
+kept in a list (\emph{chaining}). The time of a search is proportional to the length of the list. For any fixed $h$ an adversary can choose keys that all collide; the remedy is to choose $h$ at
+random from a suitable family.
+
+\begin{definition}\label{algorithms:definition-universal}
+A family $\mathcal{H}$ of functions $U \to \{0, \ldots, m - 1\}$ is \emph{universal} if for all $x \neq y$ in $U$, at most $|\mathcal{H}|/m$ functions $h \in \mathcal{H}$ have $h(x) = h(y)$.
+\end{definition}
+
+\begin{theorem}[Carter--Wegman]\label{algorithms:theorem-universal-hashing}
+Let $p$ be a prime and $m \geq 1$. The functions $h_{a,b}(x) = ((ax + b) \bmod p) \bmod m$, for $a \in \{1, \ldots, p - 1\}$ and $b \in \{0, \ldots, p - 1\}$, form a universal family on
+$U = \{0, \ldots, p - 1\}$. If $h$ is chosen uniformly from a universal family and $n$ keys are stored, the expected number of other keys in the slot of a given key is at most $(n - 1)/m$.
+\end{theorem}
+
+\begin{proof}
+Fix $x \neq y$ in $\ZZ/p\ZZ$. The map $(a, b) \mapsto (r, s) = (ax + b, ay + b)$ is a bijection from $(\ZZ/p\ZZ)^\times \times \ZZ/p\ZZ$ onto the pairs $(r, s)$ with $r \neq s$: given $r \neq s$,
+$a = (r - s)(x - y)^{-1} \neq 0$ and $b = r - ax$ are determined. So as $(a, b)$ ranges over the family, $(r, s)$ ranges over the $p(p - 1)$ pairs with $r \neq s$, each once. A collision means
+$r \equiv s \pmod m$ (with $r, s \in \{0, \ldots, p - 1\}$); for each $r$ there are at most $\lceil p/m\rceil - 1 \leq (p - 1)/m$ such $s \neq r$. So at most $p(p - 1)/m$ of the $p(p - 1)$ functions
+collide on $x, y$. For the second claim, sum the collision probabilities $\leq 1/m$ over the $n - 1$ other keys (linearity of expectation).
+\end{proof}
+
+With $m = \Theta(n)$ slots, every operation takes expected $O(1)$ time. Fredman, Komlós and Szemerédi showed that a static set of $n$ keys can be stored in $O(n)$ space with worst-case
+$O(1)$ lookups (\emph{perfect hashing}), by a second level of universal hashing \cite{fredman-komlos-szemeredi-1984}.
+
+\subsection{Union--find}\label{algorithms:subsection-union-find}
+
+The \emph{union--find} problem maintains a partition of $\{1, \ldots, n\}$ under the operations $\mathrm{find}(x)$ (return a representative of the class of $x$) and $\mathrm{union}(x, y)$ (merge
+the classes of $x$ and $y$). It is the data structure behind Kruskal's algorithm (Proposition~\ref{graph-theory:proposition-kruskal}): an edge closes a cycle if and only if its ends have the same
+representative.
+
+\begin{proposition}\label{algorithms:proposition-union-by-rank}
+Represent each class by a rooted tree (each element points to its parent, the root is the representative), and keep a \emph{rank} at each root, initially $0$. For a union, make the root of
+smaller rank a child of the other, increasing the rank of the new root by $1$ if the ranks were equal. Then a root of rank $r$ has at least $2^r$ elements in its tree, every tree has height at
+most its rank, and every find takes $O(\log n)$ steps.
+\end{proposition}
+
+\begin{proof}
+Induction on the number of unions. Linking a tree of rank $r_1$ below a root of rank $r_2 > r_1$ leaves rank and height bound of the larger tree valid (the height becomes at most
+$\max(r_2, r_1 + 1) = r_2$). Linking two trees of equal rank $r$ gives rank $r + 1$, height at most $r + 1$, and at least $2^r + 2^r = 2^{r+1}$ elements. So ranks are at most $\lg n$.
+\end{proof}
+
+Adding \emph{path compression} (during a find, make every visited node a child of the root) makes any sequence of $m \geq n$ operations cost $O(m\alpha(m, n))$, where $\alpha$ is an inverse of
+Ackermann's function, at most $4$ for all practical sizes; Tarjan proved this, and that it is optimal for this kind of structure \cite{tarjan-1975}. The weaker bound $O(m\log^*n)$ is
+Exercise~\ref{algorithms:exercise-log-star}.
+
+\section{Graph algorithms}\label{algorithms:section-graphs}
+
+Graphs are given by \emph{adjacency lists}: for each vertex the list of its neighbours (or out-neighbours, for digraphs), using $O(n + m)$ space. Breadth-first search and Dijkstra's algorithm
+were proved correct in Section~\ref{graph-theory:section-algorithms}; with a queue, breadth-first search runs in $O(n + m)$ time, and with a binary heap
+(Proposition~\ref{algorithms:proposition-heap}) Dijkstra's algorithm runs in $O((n + m)\log n)$ time.
+
+\subsection{Depth-first search}\label{algorithms:subsection-dfs}
+
+\begin{definition}\label{algorithms:definition-dfs}
+\emph{Depth-first search} on a digraph visits vertices as follows. Each vertex is initially unvisited. $\mathrm{visit}(u)$ marks $u$, records its \emph{discovery time} $d(u)$ from a global
+clock, calls $\mathrm{visit}(v)$ for each unvisited out-neighbour $v$ of $u$ in turn, and finally records the \emph{finishing time} $f(u)$. The search calls $\mathrm{visit}$ on each vertex still
+unvisited, in some order. The calls form a forest, the \emph{depth-first forest}.
+\end{definition}
+
+\begin{proposition}\label{algorithms:proposition-dfs}
+Depth-first search runs in $O(n + m)$ time, and:
+\begin{enumerate}
+\item (Parenthesis theorem) for any $u \neq v$, the intervals $[d(u), f(u)]$ and $[d(v), f(v)]$ are disjoint or nested, and $[d(v), f(v)] \subset [d(u), f(u)]$ if and only if $v$ is a
+descendant of $u$ in the depth-first forest;
+\item (White path theorem) $v$ is a descendant of $u$ if and only if at time $d(u)$ there is a path from $u$ to $v$ through unvisited vertices only;
+\item for every arc $(u, v)$, either $f(v) < f(u)$, or $v$ is an ancestor of $u$ (then $(u, v)$ is a \emph{back arc}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each vertex is visited once and each list scanned once. (1) The recursion is a stack: $\mathrm{visit}(v)$ called during $\mathrm{visit}(u)$ finishes before it. (2) If $v$ is a descendant,
+the tree path consists of vertices discovered after $u$. Conversely, suppose there is such a white path but $v$ is not a descendant; take the first vertex $w$ on the path that is not a
+descendant, with predecessor $x$ a descendant (or $x = u$). Then $w$ is unvisited at $d(u)$, and $\mathrm{visit}(x)$ scans the arc $(x, w)$ before finishing, so $w$ is discovered before
+$f(x) \leq f(u)$, after $d(u)$, hence during $\mathrm{visit}(u)$: it is a descendant by (1), a contradiction. (3) When $(u, v)$ is scanned, $v$ is either unvisited (then it becomes a descendant
+and $f(v) < f(u)$), finished ($f(v) < f(u)$), or discovered but not finished, i.e.\ on the current recursion stack, an ancestor of $u$.
+\end{proof}
+
+\begin{corollary}[Topological sorting]\label{algorithms:corollary-topological}
+A digraph has no directed cycle if and only if depth-first search finds no back arc. In that case, listing the vertices by decreasing finishing time gives a \emph{topological order}: every
+arc goes from an earlier to a later vertex. This takes $O(n + m)$ time.
+\end{corollary}
+
+\begin{proof}
+A back arc $(u, v)$ with the tree path from $v$ to $u$ is a cycle. Conversely, if $C$ is a cycle and $v$ its first discovered vertex, then by the white path theorem the predecessor $u$ of $v$ on
+$C$ is a descendant of $v$, and $(u, v)$ is a back arc. Without back arcs, every arc $(u, v)$ has $f(v) < f(u)$ by Proposition~\ref{algorithms:proposition-dfs}(3).
+\end{proof}
+
+Topological sorting schedules tasks with precedence constraints. Two depth-first searches also find the \emph{strongly connected components} of a digraph (the classes of the relation ``$u$ and
+$v$ are reachable from each other'') in $O(n + m)$ time: run one search, then a second one on the reversed digraph, taking the roots in order of decreasing finishing time; the trees of the
+second search are the components (Kosaraju--Sharir; \cite[Section 20.5]{cormen-clrs}).
+
+\subsection{Shortest paths with negative weights}\label{algorithms:subsection-bellman-ford}
+
+Let $D$ be a digraph with arc weights $w(u, v) \in \RR$, possibly negative, and $s$ a vertex. The \emph{distance} $\delta(s, v)$ is the infimum of the weights of walks from $s$ to $v$; it is
+$-\infty$ if some walk from $s$ to $v$ passes through a \emph{negative cycle} (a closed walk of negative weight). Dijkstra's algorithm fails with negative weights.
+
+\begin{theorem}[Bellman--Ford]\label{algorithms:theorem-bellman-ford}
+Set $d(s) = 0$ and $d(v) = \infty$ for $v \neq s$, and perform $n - 1$ rounds, each \emph{relaxing} every arc $(u, v)$: $d(v) \leftarrow \min(d(v), d(u) + w(u, v))$. If no negative cycle is reachable
+from $s$, then $d(v) = \delta(s, v)$ for all $v$ at the end. A negative cycle is reachable from $s$ if and only if one further round changes some $d(v)$. The time is $O(nm)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Invariant.} At all times $d(v)$ is $\infty$ or the weight of some walk from $s$ to $v$, so $d(v) \geq \delta(s, v)$; and after $i$ rounds, $d(v)$ is at most the weight of every walk from $s$
+to $v$ with at most $i$ arcs (induction on $i$: relax the last arc of the walk in round $i$). Without reachable negative cycles, removing closed subwalks from a walk does not increase its weight, so
+$\delta(s, v)$ is attained by a path, which has at most $n - 1$ arcs; hence $d(v) = \delta(s, v)$ after $n - 1$ rounds, and no further round changes anything. Conversely, if a negative cycle
+$v_0, \ldots, v_k = v_0$ is reachable, all $d(v_i)$ are finite, and if no relaxation changed anything then $d(v_i) \leq d(v_{i-1}) + w(v_{i-1}, v_i)$ for all $i$; summing over the cycle,
+$0 \leq \sum_iw(v_{i-1}, v_i) < 0$, a contradiction.
+\end{proof}
+
+\begin{proposition}[Floyd--Warshall]\label{algorithms:proposition-floyd-warshall}
+Let the vertices be $1, \ldots, n$, without negative cycles, and let $d_k(i, j)$ be the least weight of a path from $i$ to $j$ whose interior vertices lie in $\{1, \ldots, k\}$. Then
+$d_0(i, j) = w(i, j)$ (or $\infty$, or $0$ for $i = j$) and $d_k(i, j) = \min\bigl(d_{k-1}(i, j), d_{k-1}(i, k) + d_{k-1}(k, j)\bigr)$. So all distances are computed in $O(n^3)$ time.
+\end{proposition}
+
+\begin{proof}
+A shortest path with interior in $\{1, \ldots, k\}$ either avoids $k$, or passes through $k$ once and splits there into two paths with interior in $\{1, \ldots, k - 1\}$. Conversely, the
+concatenation of two such paths through $k$ is a walk of the stated weight, which contains a path with interior in $\{1, \ldots, k\}$ of no larger weight, since there are no negative cycles.
+\end{proof}
+
+\subsection{Maximum flows: the Edmonds--Karp algorithm}\label{algorithms:subsection-edmonds-karp}
+
+Let a network with source $s$, sink $t$ and capacities $c$ be given (Definition~\ref{graph-theory:definition-network}). For a flow $f$, the \emph{residual network} $D_f$ has an arc $(u, v)$
+whenever $f(u, v) < c(u, v)$ or $f(v, u) > 0$; these are the pairs along which the flow can be augmented, as in the proof of Theorem~\ref{graph-theory:theorem-max-flow}. Ford and Fulkerson's
+method augments along any path from $s$ to $t$ in $D_f$; with irrational capacities it may not terminate, and with integer capacities it may take time proportional to the value of the flow.
+
+\begin{theorem}[Edmonds--Karp]\label{algorithms:theorem-edmonds-karp}
+If each augmentation uses a shortest path from $s$ to $t$ in $D_f$ (found by breadth-first search) and augments by the largest possible amount, the method stops after at most $nm$
+augmentations, for arbitrary real capacities, in total time $O(nm^2)$, with a maximum flow.
+\end{theorem}
+
+\begin{proof}
+Let $\delta_f(v)$ be the distance from $s$ to $v$ in $D_f$ (number of arcs).
+
+\emph{Distances do not decrease.} Let $f^{\prime}$ arise from $f$ by one augmentation, and suppose $\delta_{f^{\prime}}(v) < \delta_f(v)$ for some $v$; choose such $v$ with $\delta_{f^{\prime}}(v)$
+minimal, and let $u$ be the vertex before $v$ on a shortest path in $D_{f^{\prime}}$. Then $\delta_{f^{\prime}}(u) = \delta_{f^{\prime}}(v) - 1$ and, by minimality, $\delta_f(u) \leq \delta_{f^{\prime}}(u)$.
+If $(u, v)$ is an arc of $D_f$, then $\delta_f(v) \leq \delta_f(u) + 1 \leq \delta_{f^{\prime}}(v)$, a contradiction. Otherwise the augmentation created $(u, v)$, so it pushed flow along $(v, u)$, which
+then lies on a shortest path of $D_f$: $\delta_f(v) = \delta_f(u) - 1 \leq \delta_{f^{\prime}}(v) - 2$, again a contradiction.
+
+\emph{Critical arcs.} In each augmentation some arc $(u, v)$ of the path has the minimal residual amount and disappears from the residual network; then $\delta_f(v) = \delta_f(u) + 1$. Before
+$(u, v)$ can be critical again, it must reappear, which requires a later augmentation, at a flow $g$, pushing along $(v, u)$, so $\delta_g(u) = \delta_g(v) + 1 \geq \delta_f(v) + 1 = \delta_f(u) + 2$.
+Distances of reachable vertices are at most $n - 1$, so each of the at most $2m$ possible residual arcs is critical at most $n/2$ times, and there are at most $nm$ augmentations, each costing $O(m)$.
+
+\emph{Maximality.} When no path from $s$ to $t$ exists in $D_f$, the flow is maximum and the vertices reachable from $s$ form a minimum cut, by the first step of the proof of
+Theorem~\ref{graph-theory:theorem-max-flow}.
+\end{proof}
+
+In particular the max-flow min-cut theorem holds for real capacities, without the compactness argument mentioned after Theorem~\ref{graph-theory:theorem-max-flow}. Maximum bipartite matching
+is the special case of unit capacities on the network $s \to A \to B \to t$; Hopcroft and Karp's algorithm solves it in $O(m\sqrt n)$ time \cite[Chapter 25]{cormen-clrs}, and the best
+known max-flow algorithms run in almost linear time.
+
+\section{Algorithm design paradigms}\label{algorithms:section-paradigms}
+
+\subsection{Greedy algorithms and matroids}\label{algorithms:subsection-matroids}
+
+A greedy algorithm builds a solution by repeatedly making the choice that looks best at the moment, never undoing it. Kruskal's algorithm is greedy; for most problems greedy algorithms are
+not optimal. Matroids characterise exactly when they are.
+
+\begin{definition}\label{algorithms:definition-matroid}
+A \emph{matroid} is a finite set $E$ with a family $\mathcal{I}$ of subsets, the \emph{independent sets}, such that:
+\begin{enumerate}
+\item $\emptyset \in \mathcal{I}$, and every subset of an independent set is independent (\emph{hereditary});
+\item if $A, B \in \mathcal{I}$ and $|A| < |B|$, there is $b \in B \setminus A$ with $A \cup \{b\} \in \mathcal{I}$ (\emph{exchange}).
+\end{enumerate}
+\end{definition}
+
+\begin{example}\label{algorithms:example-matroids}
+\begin{enumerate}
+\item (Linear matroids) The linearly independent subsets of a finite set of vectors in a vector space; the exchange property is the Steinitz exchange lemma of linear algebra.
+\item (Graphic matroids) The edge sets of forests in a graph $G$. If $A$ and $B$ are forests with $|A| < |B|$, then $(V, A)$ has $n - |A|$ components and $(V, B)$ fewer, so some edge of $B$ joins
+two components of $(V, A)$, and adding it to $A$ creates no cycle.
+\item (Uniform matroids) The subsets of size at most $k$ of an $n$-set.
+\item Matchings of a graph do not form a matroid: in the path $a - b - c - d$, $\{bc\}$ and $\{ab, cd\}$ are matchings, but neither $ab$ nor $cd$ can be added to $\{bc\}$.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}[Rado, Edmonds]\label{algorithms:theorem-rado-edmonds}
+Let $\mathcal{I}$ be a hereditary family of subsets of a finite set $E$. For $w \colon E \to \RR_{\geq 0}$, the \emph{greedy algorithm} scans $E$ in order of decreasing weight and adds each element
+that keeps the chosen set independent. The greedy algorithm returns an independent set of maximum weight for every $w$ if and only if $(E, \mathcal{I})$ is a matroid.
+\end{theorem}
+
+\begin{proof}
+\emph{Matroid implies optimal.} By exchange, all maximal independent sets have the same size $r$ (a smaller one could be extended), and the greedy set $G = \{g_1, \ldots, g_r\}$, listed in order
+of choice, is maximal. Let $B = \{b_1, \ldots, b_r\}$ be a maximal independent set of maximum weight, with $w(b_1) \geq \cdots \geq w(b_r)$; a maximum-weight independent set may be taken
+maximal, since $w \geq 0$. We show $w(g_i) \geq w(b_i)$ for all $i$. Otherwise take the least $i$ with $w(g_i) < w(b_i)$; by exchange applied to $\{g_1, \ldots, g_{i-1}\}$ and
+$\{b_1, \ldots, b_i\}$, some $b_j$, $j \leq i$, not among $g_1, \ldots, g_{i-1}$, has $\{g_1, \ldots, g_{i-1}, b_j\}$ independent. Since $w(b_j) \geq w(b_i) > w(g_i)$, the greedy algorithm
+scanned $b_j$ before $g_i$, when its chosen set was a subset of $\{g_1, \ldots, g_{i-1}\}$; by heredity $b_j$ could be added and would have been chosen, so $b_j \in \{g_1, \ldots, g_{i-1}\}$, a
+contradiction. Summing, $w(G) \geq w(B)$.
+
+\emph{Optimal implies matroid.} Suppose exchange fails for $A, B \in \mathcal{I}$ with $|A| = k < |B|$. Put $w = k + 2$ on $A$, $w = k + 1$ on $B \setminus A$ and $w = 0$ elsewhere. The greedy
+algorithm first takes all of $A$ (heredity), then no element of $B \setminus A$, and ends with weight $k(k + 2)$; but $w(B) \geq (k + 1)^2 > k(k + 2)$.
+\end{proof}
+
+The theorem is due to Rado and to Edmonds \cite{edmonds-1971}. For the graphic matroid of a connected graph it contains the correctness of Kruskal's algorithm: with weights
+$C - w(e) \geq 0$, $C = \max w$, the greedy algorithm scans the edges by increasing $w$ and returns a basis, a spanning tree, of maximum weight $\sum(C - w)$, that is of minimum weight $\sum w$.
+
+\subsection{Dynamic programming}\label{algorithms:subsection-dynamic-programming}
+
+Dynamic programming solves a problem by solving a polynomial number of overlapping subproblems in a suitable order, storing their solutions in a table. It applies when an optimal solution is
+composed of optimal solutions of subproblems.
+
+\begin{definition}\label{algorithms:definition-edit-distance}
+The \emph{edit distance} $\operatorname{ed}(x, y)$ between words $x = x_1\cdots x_m$ and $y = y_1\cdots y_n$ over an alphabet is the least number of insertions, deletions and substitutions of
+single letters transforming $x$ into $y$.
+\end{definition}
+
+\begin{proposition}\label{algorithms:proposition-edit-distance}
+Let $E(i, j) = \operatorname{ed}(x_1\cdots x_i, y_1\cdots y_j)$. Then $E(i, 0) = i$, $E(0, j) = j$ and, for $i, j \geq 1$,
+\[
+E(i, j) = \min\bigl(E(i - 1, j) + 1,\ E(i, j - 1) + 1,\ E(i - 1, j - 1) + [x_i \neq y_j]\bigr),
+\]
+where $[x_i \neq y_j]$ is $1$ if $x_i \neq y_j$ and $0$ otherwise. Hence $\operatorname{ed}(x, y)$ is computed in $O(mn)$ time.
+\end{proposition}
+
+\begin{proof}
+The right side is achievable: delete $x_i$, insert $y_j$, or substitute (or keep) the last letter after transforming the prefixes. Conversely, an optimal sequence of operations can be
+represented as an \emph{alignment}: a sequence of columns, each pairing $x_k$ with $y_l$, $x_k$ with nothing, or nothing with $y_l$, in order, of cost the number of non-identical columns. The last
+column of an optimal alignment of $x_1\cdots x_i$ with $y_1\cdots y_j$ is one of the three types, and removing it leaves an alignment of the corresponding prefixes, of cost at least their edit
+distance.
+\end{proof}
+
+The same scheme computes a longest common subsequence (Exercise~\ref{algorithms:exercise-lcs}), aligns DNA sequences, and solves the \emph{knapsack problem}: with integer weights
+$w_1, \ldots, w_n$, values $v_1, \ldots, v_n$ and capacity $W$, the best value $V(i, c)$ using items $1, \ldots, i$ and capacity $c$ satisfies
+$V(i, c) = \max(V(i - 1, c), V(i - 1, c - w_i) + v_i)$ (the second term only if $w_i \leq c$), giving an $O(nW)$ algorithm. This is \emph{pseudo-polynomial}: polynomial in $W$, not in its
+number of digits; the knapsack problem is NP-hard (Chapter~\ref{computability-and-complexity}).
+
+\section{Algebraic algorithms}\label{algorithms:section-algebraic}
+
+\subsection{Euclid's algorithm and fast exponentiation}\label{algorithms:subsection-euclid}
+
+The Euclidean algorithm computes $\gcd(a, b)$ by repeated division with remainder, $\gcd(a, b) = \gcd(b, a \bmod b)$, and the extended version finds the coefficients of Bézout's identity
+(Theorem~\ref{number-systems:theorem-bezout}).
+
+\begin{theorem}[Lamé]\label{algorithms:theorem-lame}
+If the Euclidean algorithm on $a > b \geq 1$ performs $k$ divisions, then $b \geq F_{k+1}$ and $a \geq F_{k+2}$, where $F_j$ are the Fibonacci numbers. Hence $k \leq 1 + \log_\varphi b$, fewer
+than five times the number of decimal digits of $b$, plus one.
+\end{theorem}
+
+\begin{proof}
+Let $r_0 = a$, $r_1 = b$, $r_{i+1} = r_{i-1} \bmod r_i$, with $r_k \neq 0 = r_{k+1}$. Then $r_k \geq 1 = F_2$, $r_{k-1} > r_k$ so $r_{k-1} \geq 2 = F_3$, and $r_{i-1} = q_ir_i + r_{i+1} \geq r_i + r_{i+1}$;
+by descending induction $r_i \geq F_{k-i+2}$. For $i = 1, 0$ this is the claim. With $F_{k+1} \geq \varphi^{k-1}$ (Proposition~\ref{generating-functions:proposition-fibonacci-bounds}) we get
+$k - 1 \leq \log_\varphi b$, and $\log_\varphi10 < 4.79$.
+\end{proof}
+
+Consecutive Fibonacci numbers show that the bound is sharp: $\gcd(F_{k+2}, F_{k+1})$ takes exactly $k$ divisions. In bit complexity, the Euclidean algorithm on $n$-bit numbers takes $O(n^2)$
+bit operations.
+
+\begin{proposition}[Fast exponentiation]\label{algorithms:proposition-fast-exponentiation}
+In any monoid, $x^e$ can be computed with at most $2\lfloor\lg e\rfloor$ multiplications, using $x^{2k} = (x^k)^2$ and $x^{2k+1} = (x^k)^2x$.
+\end{proposition}
+
+\begin{proof}
+Induction on $e$: each halving of the exponent costs at most $2$ multiplications, and $\lfloor\lg e\rfloor$ halvings reach $1$.
+\end{proof}
+
+Modular exponentiation $a^e \bmod N$ thus takes $O(\log e)$ multiplications of numbers below $N$; it is the basic operation of the primality tests and the RSA cryptosystem of
+Chapter~\ref{cryptography}.
+
+\subsection{Fast multiplication}\label{algorithms:subsection-fast-multiplication}
+
+\begin{proposition}[Karatsuba]\label{algorithms:proposition-karatsuba}
+Two polynomials of degree $< n$ over a ring (or two $n$-digit integers) can be multiplied with $O(n^{\lg 3})$ ring operations (digit operations).
+\end{proposition}
+
+\begin{proof}
+Write $f = f_0 + f_1X^k$, $g = g_0 + g_1X^k$ with $k = \lceil n/2\rceil$ and $f_i$, $g_i$ of degree $< k$. Then
+$fg = f_0g_0 + \bigl((f_0 + f_1)(g_0 + g_1) - f_0g_0 - f_1g_1\bigr)X^k + f_1g_1X^{2k}$ needs three products of half size and $O(n)$ additions; apply Theorem~\ref{algorithms:theorem-master}(1).
+For integers, take $X = 10$ (or $2$) and propagate carries, in $O(n)$.
+\end{proof}
+
+\begin{proposition}[Strassen]\label{algorithms:proposition-strassen}
+Two $n \times n$ matrices over a ring can be multiplied with $O(n^{\lg 7}) = O(n^{2.81})$ ring operations.
+\end{proposition}
+
+\begin{proof}
+Pad to $n = 2^k$ and split into $2 \times 2$ block matrices $A = (A_{ij})$, $B = (B_{ij})$. With the seven products
+\[\begin{aligned}
+M_1 &= (A_{11} + A_{22})(B_{11} + B_{22}), & M_2 &= (A_{21} + A_{22})B_{11}, \\
+M_3 &= A_{11}(B_{12} - B_{22}), & M_4 &= A_{22}(B_{21} - B_{11}), \\
+M_5 &= (A_{11} + A_{12})B_{22}, & M_6 &= (A_{21} - A_{11})(B_{11} + B_{12}), \\
+M_7 &= (A_{12} - A_{22})(B_{21} + B_{22}),
+\end{aligned}\]
+one checks by expanding (no commutativity of the blocks is used) that $AB$ has blocks $C_{11} = M_1 + M_4 - M_5 + M_7$, $C_{12} = M_3 + M_5$, $C_{21} = M_2 + M_4$ and
+$C_{22} = M_1 - M_2 + M_3 + M_6$. So $T(n) = 7T(n/2) + O(n^2)$, and Theorem~\ref{algorithms:theorem-master}(1) applies.
+\end{proof}
+
+Strassen's algorithm \cite{strassen-1969} was the first to beat $n^3$. The \emph{exponent of matrix multiplication} $\omega$ is the infimum of the $\tau$ such that $n \times n$ matrices over a field can be multiplied with $O(n^\tau)$
+operations. So $2 \leq \omega \leq \lg 7$; Coppersmith and Winograd proved $\omega < 2.376$ \cite{coppersmith-winograd-1990}, and later small improvements have been made. Whether $\omega = 2$ is
+open. Inverting a matrix is neither harder nor easier than multiplying, up to a constant factor \cite{cormen-clrs}, so inversion and solving linear systems have the same exponent.
+
+\subsection{The fast Fourier transform}\label{algorithms:subsection-fft}
+
+\begin{definition}\label{algorithms:definition-dft}
+Let $K$ be a field, $n \geq 1$, and $\omega \in K$ a \emph{primitive $n$-th root of unity}: $\omega^n = 1$ and $\omega^j \neq 1$ for $0 < j < n$. The \emph{discrete Fourier transform} of
+$a = (a_0, \ldots, a_{n-1}) \in K^n$ is $\hat a = (\hat a_0, \ldots, \hat a_{n-1})$ with $\hat a_k = \sum_{j=0}^{n-1}a_j\omega^{jk}$, that is, the values of $A(X) = \sum_ja_jX^j$ at
+$1, \omega, \ldots, \omega^{n-1}$.
+\end{definition}
+
+\begin{example}\label{algorithms:example-roots-of-unity}
+In $\CC$, $e^{2\pi i/n}$ is a primitive $n$-th root of unity. In $\mathbb{F}_{17}$, $3$ has order $16$ (it is a primitive root, Theorem~\ref{number-theory:theorem-primitive-root-prime}), so $3$
+is a primitive $16$-th root of unity and $3^2 = 9$ a primitive $8$-th root. More generally $\mathbb{F}_p$ contains a primitive $n$-th root of unity if and only if $n \mid p - 1$; primes such as
+$p = 119 \cdot 2^{23} + 1$ are used to compute exact transforms of length up to $2^{23}$.
+\end{example}
+
+\begin{lemma}\label{algorithms:lemma-dft-inverse}
+If $n \cdot 1 \neq 0$ in $K$, then $a_j = \frac1n\sum_{k=0}^{n-1}\hat a_k\omega^{-jk}$: the inverse transform is the transform with $\omega^{-1}$, divided by $n$.
+\end{lemma}
+
+\begin{proof}
+$\sum_k\hat a_k\omega^{-jk} = \sum_la_l\sum_k\omega^{(l-j)k}$. For $l = j$ the inner sum is $n$. For $l \neq j$, $\zeta = \omega^{l-j} \neq 1$ satisfies $\zeta^n = 1$, so
+$\sum_{k<n}\zeta^k = (\zeta^n - 1)/(\zeta - 1) = 0$.
+\end{proof}
+
+\begin{theorem}[Cooley--Tukey]\label{algorithms:theorem-fft}
+If $n = 2^k$, the discrete Fourier transform can be computed with $O(n\log n)$ operations in $K$. Consequently, if $K$ contains a primitive $2^k$-th root of unity for $2^k \geq 2n$ and
+$2 \neq 0$ in $K$, two polynomials of degree $< n$ can be multiplied with $O(n\log n)$ operations.
+\end{theorem}
+
+\begin{proof}
+Write $A(X) = A_0(X^2) + XA_1(X^2)$, with $A_0$, $A_1$ formed by the even and odd coefficients. Then $\omega^2$ is a primitive $(n/2)$-th root of unity, $\omega^{n/2} = -1$ (it is a root of
+$X^2 - 1$ different from $1$), and for $0 \leq k < n/2$,
+\[
+A(\omega^k) = A_0(\omega^{2k}) + \omega^kA_1(\omega^{2k}), \qquad A(\omega^{k + n/2}) = A_0(\omega^{2k}) - \omega^kA_1(\omega^{2k}).
+\]
+So the transform of length $n$ is obtained from two transforms of length $n/2$ with $O(n)$ operations: $T(n) = 2T(n/2) + O(n) = O(n\log n)$ by Theorem~\ref{algorithms:theorem-master}(2). For the
+product $C = AB$, of degree $< 2n \leq 2^k$, evaluate $A$ and $B$ at the $2^k$-th roots of unity, multiply the values pointwise, and interpolate with Lemma~\ref{algorithms:lemma-dft-inverse}; a
+polynomial of degree $< 2^k$ is determined by these values.
+\end{proof}
+
+The algorithm was published by Cooley and Tukey \cite{cooley-tukey-1965}. The fast Fourier transform is one of the most important algorithms of the twentieth century, in signal processing as well as in computer algebra. Over rings without
+roots of unity one adjoins them formally; in this way Schönhage and Strassen multiplied $n$-bit integers in $O(n\log n\log\log n)$ bit operations, and Harvey and van der Hoeven reached
+$O(n\log n)$.
+
+\section{String matching}\label{algorithms:section-strings}
+
+Given a \emph{text} $t = t_1\cdots t_n$ and a \emph{pattern} $P = P_1\cdots P_m$, find all \emph{occurrences}: shifts $s$ with $t_{s+1}\cdots t_{s+m} = P$. Comparing at every shift costs
+$O(nm)$.
+
+\begin{definition}\label{algorithms:definition-prefix-function}
+A \emph{border} of a word $u$ is a word that is both a proper prefix and a proper suffix of $u$. The \emph{prefix function} of $P$ is $\pi(q)$, the length of the longest border of
+$P_1\cdots P_q$, for $1 \leq q \leq m$.
+\end{definition}
+
+\begin{lemma}\label{algorithms:lemma-borders}
+The borders of $P_1\cdots P_q$ have lengths $\pi(q), \pi(\pi(q)), \pi^{(3)}(q), \ldots$ (until $0$). Consequently $\pi(q + 1) = k + 1$, where $k$ is the largest length among
+$\pi(q), \pi^{(2)}(q), \ldots, 0$ with $P_{k+1} = P_{q+1}$ (and $\pi(q + 1) = 0$ if there is none).
+\end{lemma}
+
+\begin{proof}
+A border of $u$ shorter than the longest border $v$ is a border of $v$ (both are prefixes and suffixes of $u$, and the shorter one lies inside $v$ at both ends); induct. A border of
+$P_1\cdots P_{q+1}$ of length $k + 1 \geq 1$ is a border of $P_1\cdots P_q$ of length $k$ extended by the letter $P_{k+1} = P_{q+1}$.
+\end{proof}
+
+\begin{theorem}[Knuth--Morris--Pratt]\label{algorithms:theorem-kmp}
+The prefix function can be computed in $O(m)$ time, and all occurrences of $P$ in $t$ found in $O(n + m)$ time.
+\end{theorem}
+
+\begin{proof}
+\emph{Prefix function.} Compute $\pi(1) = 0, \pi(2), \ldots$ by Lemma~\ref{algorithms:lemma-borders}, keeping $k = \pi(q)$ and replacing $k$ by $\pi(k)$ while $k > 0$ and $P_{k+1} \neq P_{q+1}$.
+Each replacement decreases $k$, which increases by at most $1$ per step of $q$; so the total number of replacements is at most $m$ (the potential $k$ of
+Definition~\ref{algorithms:definition-potential}).
+
+\emph{Matching.} Scan the text keeping $q$, the length of the longest prefix of $P$ that is a suffix of $t_1\cdots t_i$. When reading $t_{i+1}$, replace $q$ by $\pi(q)$ while $q > 0$ and
+$P_{q+1} \neq t_{i+1}$ (also when $q = m$), then increase $q$ if $P_{q+1} = t_{i+1}$; by the same argument as in Lemma~\ref{algorithms:lemma-borders}, this maintains the invariant, and $q = m$
+signals an occurrence. The same potential argument bounds the work by $O(n)$.
+\end{proof}
+
+Rabin and Karp's method compares a \emph{fingerprint} $\sum_jt_{s+j}B^{m-j} \bmod p$ of each window with that of the pattern, updating it in $O(1)$ per shift; with a random prime $p$, false
+matches are rare. \emph{Suffix arrays} and \emph{suffix trees} preprocess the text in linear time so that each pattern can be found in time depending essentially only on $m$.
+
+\section{Randomised algorithms}\label{algorithms:section-randomised}
+
+A \emph{Las Vegas} algorithm always answers correctly and has a random running time (randomised quicksort); a \emph{Monte Carlo} algorithm runs in bounded time and may err with small
+probability. Repeating a Monte Carlo algorithm with one-sided error $\leq \frac12$ independently $k$ times reduces the error to $2^{-k}$.
+
+\begin{lemma}[Schwartz--Zippel]\label{algorithms:lemma-schwartz-zippel}
+Let $f \in K[X_1, \ldots, X_n]$ be a nonzero polynomial of total degree $d$ over a field $K$, and $S \subseteq K$ finite. If $r_1, \ldots, r_n$ are chosen independently and uniformly from $S$,
+then $P(f(r_1, \ldots, r_n) = 0) \leq d/|S|$.
+\end{lemma}
+
+\begin{proof}
+Induction on $n$. For $n = 1$, $f$ has at most $d$ roots (Corollary~\ref{rings:corollary-roots}). For $n > 1$, write $f = \sum_{i=0}^kX_1^if_i(X_2, \ldots, X_n)$ with $f_k \neq 0$; $f_k$ has total
+degree $\leq d - k$. By induction, $P(f_k(r_2, \ldots, r_n) = 0) \leq (d - k)/|S|$. If $f_k(r_2, \ldots, r_n) \neq 0$, then $f(X_1, r_2, \ldots, r_n)$ is a nonzero polynomial of degree $k$ in
+$X_1$, which vanishes at the independent uniform $r_1$ with probability $\leq k/|S|$. Adding, $P(f(r) = 0) \leq (d - k)/|S| + k/|S|$.
+\end{proof}
+
+The lemma is due to Schwartz \cite{schwartz-1980} and Zippel. So one can test whether a polynomial given by a formula or a circuit is identically zero by evaluating it at a random point, without expanding it; no deterministic
+polynomial-time algorithm for this \emph{polynomial identity testing} is known. For example, a bipartite graph with parts $\{u_i\}$, $\{v_j\}$ of size $n$ has a perfect matching if and only if
+the determinant of the matrix with entries $X_{ij}$ (for $u_iv_j \in E$) and $0$ is a nonzero polynomial, since its expansion has one monomial per perfect matching (Edmonds).
+
+\begin{proposition}[Freivalds]\label{algorithms:proposition-freivalds}
+Let $A, B, C$ be $n \times n$ matrices over a field. Choose $r \in \{0, 1\}^n$ uniformly and test whether $A(Br) = Cr$, in $O(n^2)$ operations. If $AB = C$ the test succeeds; if $AB \neq C$, it
+fails with probability at least $\frac12$.
+\end{proposition}
+
+\begin{proof}
+Let $D = AB - C \neq 0$, with $d_{ij} \neq 0$. Then $(Dr)_i = d_{ij}r_j + y$, where $y$ depends only on the other coordinates. For each value of $y$, at most one of the two values of $r_j$ makes
+$(Dr)_i = 0$; so $P(Dr = 0) \leq \frac12$.
+\end{proof}
+
+\begin{theorem}[Karger]\label{algorithms:theorem-karger}
+Let $G$ be a connected multigraph with $n \geq 2$ vertices. Repeatedly choose a uniformly random edge and \emph{contract} it (identify its ends, delete the loops created) until two vertices
+remain, and output the set of edges between them. For each minimum cut $C$ (a set of edges of minimum size whose removal disconnects $G$, of the form $E(X, V \setminus X)$), the output is $C$
+with probability at least $\binom n2^{-1}$. In particular $G$ has at most $\binom n2$ minimum cuts.
+\end{theorem}
+
+\begin{proof}
+Contractions do not decrease the minimum cut size: a cut of the contracted multigraph is a cut of $G$. Let $k = |C|$. As long as no edge of $C$ has been contracted, $C$ is a minimum cut of the
+current multigraph with $j$ vertices, every vertex has degree $\geq k$ (its edges form a cut), so there are at least $jk/2$ edges, and the next contraction hits $C$ with probability at most
+$k/(jk/2) = 2/j$. The output is $C$ if no edge of $C$ is ever contracted, which has probability at least
+\[
+\prod_{j=3}^{n}\Bigl(1 - \frac2j\Bigr) = \prod_{j=3}^n\frac{j - 2}{j} = \frac{2}{n(n - 1)}.
+\]
+The events ``the output is $C$'' are disjoint for different minimum cuts $C$, so their number is at most $\binom n2$.
+\end{proof}
+
+Repeating the algorithm $\binom n2\lceil\log_e n\rceil$ times and keeping the smallest cut found fails with probability at most $(1 - \binom n2^{-1})^{\binom n2\log_e n} \leq 1/n$. The bound on the
+number of minimum cuts is a purely combinatorial statement proved by probability, and it is sharp for the cycle $C_n$.
+
+\section{Approximation algorithms}\label{algorithms:section-approximation}
+
+For NP-hard optimisation problems (Chapter~\ref{computability-and-complexity}), no polynomial algorithm is expected to find optimal solutions. An \emph{$\alpha$-approximation algorithm} for a
+minimisation problem runs in polynomial time and returns a solution of cost at most $\alpha$ times the optimum.
+
+\begin{proposition}\label{algorithms:proposition-vertex-cover}
+Taking both ends of every edge of a maximal matching gives a vertex cover of size at most twice the minimum.
+\end{proposition}
+
+\begin{proof}
+By maximality every edge meets an edge of the matching $M$, so the $2|M|$ ends form a vertex cover. Every vertex cover contains an end of each edge of $M$, and these ends are distinct, so the
+minimum is at least $|M|$.
+\end{proof}
+
+\begin{theorem}[Greedy set cover]\label{algorithms:theorem-set-cover}
+Let $S_1, \ldots, S_k$ be subsets of a finite set $U$ with union $U$, each of size at most $d$. Repeatedly choosing a set covering the largest number of still uncovered elements gives a cover
+with at most $H_d$ times the minimum number of sets.
+\end{theorem}
+
+\begin{proof}
+When a set covering $j$ new elements is chosen, charge each of these elements $\frac1j$; the number of sets chosen equals the total charge. Let $S$ be a set of an optimal cover, and list its
+elements in the order in which they are covered, $e_1, \ldots, e_s$, $s \leq d$. When $e_i$ is covered, $S$ still has at least $s - i + 1$ uncovered elements, so the chosen set covers at least that
+many new elements, and $e_i$ is charged at most $\frac{1}{s - i + 1}$. So the elements of $S$ carry total charge at most $H_s \leq H_d$; summing over the optimal cover (which covers every element),
+the total charge is at most $H_d$ times the optimum.
+\end{proof}
+
+\begin{proposition}\label{algorithms:proposition-metric-tsp}
+Let $d$ be a metric on a finite set $V$. Visiting the vertices in the order of a depth-first traversal of a minimum spanning tree (of the complete graph with weights $d$) gives a Hamiltonian
+cycle of length at most twice the shortest one.
+\end{proposition}
+
+\begin{proof}
+Deleting an edge from an optimal tour gives a spanning tree, so the minimum spanning tree $T$ has weight $w(T) \leq \mathrm{OPT}$. The closed walk around $T$ in depth-first order uses each edge
+twice, with length $2w(T)$; skipping vertices already visited does not increase the length, by the triangle inequality. So the tour has length $\leq 2\mathrm{OPT}$.
+\end{proof}
+
+Christofides and Serdyukov improved the factor to $\frac32$ by adding a minimum-weight perfect matching on the odd-degree vertices of $T$ \cite[Chapter 21]{korte-vygen}. Limits come from the
+PCP theorem \cite{alms-1998}: for some $\varepsilon > 0$, approximating maximum $3$-SAT within $1 + \varepsilon$ is NP-hard, and many inapproximability results follow by reduction. Without a
+metric, no constant-factor approximation of the travelling salesman problem exists unless $\mathrm{P} = \mathrm{NP}$ (Exercise~\ref{algorithms:exercise-tsp-inapproximable}).
+
+\section{Exercises}\label{algorithms:section-exercises}
+
+\begin{exercise}\label{algorithms:exercise-quicksort-recurrence}
+Let $C_n$ be the average number of comparisons of quicksort with the first element as pivot, over the $n!$ orderings of $n$ distinct elements. Show that $C_n = n - 1 + \frac2n\sum_{k=0}^{n-1}C_k$,
+and deduce $C_n = 2(n + 1)H_n - 4n$.
+\end{exercise}
+
+\begin{solution}
+The pivot is the $k$-th smallest with probability $\frac1n$, and the two parts are then random orderings of sizes $k - 1$ and $n - k$; so $C_n = n - 1 + \frac1n\sum_k(C_{k-1} + C_{n-k})$. Then
+$nC_n - (n - 1)C_{n-1} = 2(n - 1) + 2C_{n-1}$, i.e.\ $\frac{C_n}{n + 1} = \frac{C_{n-1}}{n} + \frac{2(n - 1)}{n(n + 1)}$. Since $\frac{2(n - 1)}{n(n + 1)} = \frac{4}{n + 1} - \frac2n$, summing from
+$C_0 = 0$ gives $\frac{C_n}{n + 1} = 4(H_{n+1} - 1) - 2H_n = 2H_n - 4 + \frac{4}{n + 1}$, so $C_n = 2(n + 1)H_n - 4n$.
+\end{solution}
+
+\begin{exercise}\label{algorithms:exercise-quickselect}
+Show that selecting the $k$-th smallest element with a uniformly random pivot (recursing only into the part containing it) uses an expected number of at most $8n$ comparisons.
+\end{exercise}
+
+\begin{solution}
+Call a pivot \emph{good} if it lies between the $n/4$-th and $3n/4$-th smallest of the current set; it is good with probability at least $\frac12$, and then the size drops to at most $\frac34$ of
+the current size. Group the recursion into phases during which the size lies in $((\frac34)^{j+1}n, (\frac34)^jn]$; a phase lasts an expected at most $2$ steps, each costing at most
+$(\frac34)^jn$ comparisons. So the expected total is at most $\sum_j2(\frac34)^jn = 8n$.
+\end{solution}
+
+\begin{exercise}\label{algorithms:exercise-log-star}
+Let $\lg^*n$ be the number of times $\lg$ must be applied to $n$ to reach a number $\leq 1$. Show that $\lg^*(2^{65536}) = 5$, and explain why a bound $O(m\lg^*n)$ for union--find is, in
+practice, linear.
+\end{exercise}
+
+\begin{solution}
+$2^{65536} \to 65536 = 2^{16} \to 16 \to 4 \to 2 \to 1$: five applications. Numbers above $2^{65536}$ exceed the number of atoms in the observable universe by far, so $\lg^*n \leq 5$ for every
+input that can be stored.
+\end{solution}
+
+\begin{exercise}\label{algorithms:exercise-lcs}
+Let $L(i, j)$ be the length of a longest common subsequence of $x_1\cdots x_i$ and $y_1\cdots y_j$. Show that $L(i, j) = L(i - 1, j - 1) + 1$ if $x_i = y_j$, and
+$L(i, j) = \max(L(i - 1, j), L(i, j - 1))$ otherwise.
+\end{exercise}
+
+\begin{solution}
+Let $z$ be a common subsequence of $x_1\cdots x_i$ and $y_1\cdots y_j$, its last letter occurring at positions $p \leq i$ in $x$ and $q \leq j$ in $y$. If $x_i = y_j$: appending this letter
+to a common subsequence of $x_1\cdots x_{i-1}$ and $y_1\cdots y_{j-1}$ gives $L(i, j) \geq L(i - 1, j - 1) + 1$; and removing the last letter of $z$ leaves a common subsequence of
+$x_1\cdots x_{p-1}$ and $y_1\cdots y_{q-1}$, so $L(i, j) \leq L(i - 1, j - 1) + 1$. If $x_i \neq y_j$, then $p < i$ or $q < j$, so $z$ is a common subsequence of $x_1\cdots x_{i-1}$ and
+$y_1\cdots y_j$ or of $x_1\cdots x_i$ and $y_1\cdots y_{j-1}$; the reverse inequality is clear.
+\end{solution}
+
+\begin{exercise}\label{algorithms:exercise-tsp-inapproximable}
+Show that if a polynomial-time algorithm approximated the travelling salesman problem on complete graphs with arbitrary positive weights within a factor $\alpha$, then the Hamiltonian cycle
+problem could be solved in polynomial time.
+\end{exercise}
+
+\begin{solution}
+Given a graph $G$ on $n$ vertices, give the edges of $G$ weight $1$ and the non-edges weight $\alpha n + 1$. If $G$ is Hamiltonian the optimum is $n$ and the algorithm returns a tour of length
+$\leq \alpha n$, which can use only edges of $G$; otherwise every tour has length $> \alpha n$. So comparing the returned length with $\alpha n$ decides Hamiltonicity.
+\end{solution}
+
+\begin{exercise}\label{algorithms:exercise-fft-example}
+Compute the discrete Fourier transform of $(1, 2, 0, 0)$ over $\mathbb{F}_{17}$ with $\omega = 4$, a primitive $4$-th root of unity, and use it to square $1 + 2X$.
+\end{exercise}
+
+\begin{solution}
+$4^2 = 16 = -1$, so $4$ has order $4$. The transform is $\hat a_k = 1 + 2\cdot4^k$: $(3, 9, -1, -7) = (3, 9, 16, 10)$. Squaring pointwise: $(9, 81, 256, 100) \equiv (9, 13, 1, 15)$. The inverse
+transform with $\omega^{-1} = 13$ and $\frac14 = 13$ (since $4 \cdot 13 = 52 \equiv 1$) gives $(1, 4, 4, 0)$, i.e.\ $(1 + 2X)^2 = 1 + 4X + 4X^2$; for instance the constant term is
+$13(9 + 13 + 1 + 15) = 13 \cdot 38 \equiv 13 \cdot 4 = 52 \equiv 1$.
+\end{solution}
+
+\begin{exercise}\label{algorithms:exercise-matroid-bases}
+Show that the family of independent sets of a matroid is determined by its \emph{bases} (maximal independent sets), and that all bases have the same size. Deduce that the spanning trees of a
+connected graph are the bases of its graphic matroid.
+\end{exercise}
+
+\begin{solution}
+A set is independent if and only if it is contained in a basis (extend it greedily). If two bases had sizes $|A| < |B|$, the exchange property would give $b \in B \setminus A$ with $A + b$
+independent, contradicting maximality of $A$. In a connected graph the maximal forests are the spanning trees: a forest with several components can be enlarged by an edge of the graph joining two of
+them, which exists by connectivity, and a spanning tree cannot be enlarged without creating a cycle.
+\end{solution}

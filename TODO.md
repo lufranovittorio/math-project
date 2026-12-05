@@ -81,12 +81,10 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 - `probabilistic-method`: moved on 2026-12-05 to Part Probability, after `martingales`, since it
   needs the exponential function, Hoeffding and Azuma; see the entry there. Was planned as: first and second moment, Lovász local lemma, martingale
   concentration, random graphs (thresholds), entropy methods.
-- `algorithms` (planned, added 2026-12-05 at the user's request: "there is no chapter on
-  algorithms"): models of computation, asymptotics and amortised analysis, master theorem,
-  sorting and its lower bound, data structures (heaps, balanced trees, hashing, union-find),
-  graph algorithms (search, shortest paths, MST, flows), greedy/matroids, dynamic programming,
-  FFT/Karatsuba/Strassen, string algorithms, randomised and approximation algorithms.
-  Graph algorithms move here from `graph-theory` (which keeps only an outline).
+- `algorithms` (draft 2026-12-05, see Done). To deepen: red-black trees and B-trees,
+  Fibonacci heaps, the inverse-Ackermann bound for union-find, push-relabel and min-cost
+  flows, linear programming and the simplex method, suffix arrays, Aho–Corasick, primality
+  testing (Miller–Rabin, AKS), LLL, streaming algorithms, Christofides.
 
 ### III bis. Classical and Discrete Geometry (new part, 2026-11-08)
 - `classical-geometry` (planned, new): axiomatics, Euclidean isometries and Platonic solids,
@@ -668,6 +666,15 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-05: `algorithms` brought to draft: word RAM, asymptotic notation, potential
+  method (dynamic arrays, binary counter), master theorem; merge sort, heapsort, quicksort
+  with exact expected comparisons 2(n+1)H_n - 4n, comparison lower bound, median of medians;
+  AVL heights via Fibonacci, universal hashing (Carter–Wegman), union by rank; DFS
+  (parenthesis and white-path theorems), topological sort, Bellman–Ford, Floyd–Warshall,
+  Edmonds–Karp O(nm^2) (which also proves max-flow min-cut for real capacities); matroids and
+  Rado–Edmonds, edit distance; Lamé, fast exponentiation, Karatsuba, Strassen, FFT; KMP;
+  Schwartz–Zippel, Freivalds, Karger; 2-approximation of vertex cover, greedy set cover H_d,
+  metric TSP; 8 exercises. `graph-theory` gained a standalone cut-property lemma for MSTs.
 - [x] 2026-12-05: `probabilistic-method` moved after `martingales` (it needs exp, Hoeffding,
   Azuma; the planned `algorithms` no longer lists it as a prerequisite) and brought to draft:
   finite spaces and G(n,p), Erdős' Ramsey bound, tournaments with property S_k, property B,
