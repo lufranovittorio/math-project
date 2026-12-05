@@ -78,7 +78,8 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   direction of Cheeger, Hoffman's ratio bound and the Hoffman–Singleton theorem, interlacing,
   tree-width and minors (survey), matroids; perhaps split off `planar-graphs`,
   `extremal-graph-theory`, `spectral-graph-theory` when they grow.
-- `probabilistic-method` (planned): first and second moment, Lovász local lemma, martingale
+- `probabilistic-method`: moved on 2026-12-05 to Part Probability, after `martingales`, since it
+  needs the exponential function, Hoeffding and Azuma; see the entry there. Was planned as: first and second moment, Lovász local lemma, martingale
   concentration, random graphs (thresholds), entropy methods.
 - `algorithms` (planned, added 2026-12-05 at the user's request: "there is no chapter on
   algorithms"): models of computation, asymptotics and amortised analysis, master theorem,
@@ -376,7 +377,8 @@ counterexamples, exercises with solutions, citations for quoted results.
 
 - [ ] **Discrete mathematics** (after Algebra): ~~`combinatorics`~~ (done),
   ~~`generating-functions`~~ (done),
-  ~~`graph-theory`~~ (draft 2026-12-05), later `probabilistic-method`.
+  ~~`graph-theory`~~ (draft 2026-12-05), ~~`probabilistic-method`~~ (draft 2026-12-05, now
+  in Part Probability).
 - [ ] **Probability and statistics** (after Analysis; builds on
   `measure-theory`): `probability` (probability spaces, random variables,
   independence, Borel–Cantelli, laws of large numbers, characteristic
@@ -665,6 +667,16 @@ spectral-sequences 300 (then everything below about 800 lines).
   parts).
 
 ## Done
+
+- [x] 2026-12-05: `probabilistic-method` moved after `martingales` (it needs exp, Hoeffding,
+  Azuma; the planned `algorithms` no longer lists it as a prerequisite) and brought to draft:
+  finite spaces and G(n,p), Erdős' Ramsey bound, tournaments with property S_k, property B,
+  max cut, Szele, sum-free sets (continuous proof), Caro–Wei and Turán, crossing lemma and
+  Szemerédi–Trotter, alteration bound for R(k,k), Erdős' girth/chromatic theorem, second moment,
+  triangle threshold, isolated vertices at log n/n, general and symmetric Lovász local lemma
+  with property B, k-SAT and Ramsey applications, discrepancy, Shamir–Spencer; 8 exercises.
+  To deepen: Janson's inequality, the Poisson paradigm, Talagrand's inequality, the giant
+  component, entropy methods, the container method, explicit Ramsey graphs.
 
 - [x] 2026-12-05: `graph-theory` brought to draft (merging the slow first part of
   `drafts/graph-theory-part1.tex`: graphs, isomorphism, Havel–Hakimi, connectivity, bridges,

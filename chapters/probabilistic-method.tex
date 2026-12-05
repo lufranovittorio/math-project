@@ -1,18 +1,604 @@
 \chapter{The Probabilistic Method}\label{probabilistic-method}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-To prove that an object with some property exists, show that a random object has the property with
-positive probability. This chapter introduces finite probability spaces and develops the method of
-Erd\H{o}s.
+\section{Introduction}\label{probabilistic-method:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{combinatorics} (Combinatorics) and Chapter~\ref{graph-theory} (Graph Theory).
+To show that a finite structure with some property exists, it is often hopeless to construct one. The \emph{probabilistic method}, introduced systematically by Erdős, proceeds
+differently: choose the structure at random, from a suitable probability space, and show that it has the property with positive probability. Then some outcome has the property. The
+method gives no explicit example, and for many of its results no explicit construction of comparable quality is known even today: the best explicit $2$-colourings of $K_n$ without large
+monochromatic complete subgraphs are far worse than random ones (Section~\ref{probabilistic-method:section-basic}).
 
-\noindent\textbf{Planned contents.}
+The chapter is organised by technique:
+\begin{itemize}
+\item the basic method and the union bound: Ramsey numbers, tournaments, hypergraph colourings (Section~\ref{probabilistic-method:section-basic});
+\item linearity of expectation: large cuts, Hamiltonian paths in tournaments, sum-free sets, independent sets and Turán's theorem, the crossing lemma and the Szemerédi--Trotter theorem
+(Section~\ref{probabilistic-method:section-expectation});
+\item alterations: deleting the few bad parts of a random object, and Erdős' graphs of large girth and large chromatic number (Section~\ref{probabilistic-method:section-alterations});
+\item the second moment method and thresholds in random graphs (Section~\ref{probabilistic-method:section-second-moment});
+\item the Lovász local lemma (Section~\ref{probabilistic-method:section-local-lemma});
+\item concentration inequalities: discrepancy and the chromatic number of random graphs (Section~\ref{probabilistic-method:section-concentration}).
+\end{itemize}
+The standard reference is \cite{alon-spencer}. Graph-theoretic notions are those of Chapter~\ref{graph-theory}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{combinatorics} (Combinatorics), Chapter~\ref{graph-theory} (Graph Theory), Chapter~\ref{probability} (Probability Theory) and
+Chapter~\ref{martingales} (Martingales).
+
+\section{The basic method}\label{probabilistic-method:section-basic}
+
+\subsection{Finite probability spaces and random graphs}\label{probabilistic-method:subsection-spaces}
+
+Almost all probability spaces in this chapter are finite: a finite set $\Omega$ with weights $p(\omega) \geq 0$ summing to $1$, and $P(A) = \sum_{\omega \in A}p(\omega)$ for every
+$A \subseteq \Omega$. Every subset is an event and every function $X \colon \Omega \to \RR$ is a random variable, with $E[X] = \sum_\omega X(\omega)p(\omega)$. Two facts are used constantly.
+
+\begin{lemma}\label{probabilistic-method:lemma-basic}
+Let $(\Omega, P)$ be a finite probability space.
 \begin{enumerate}
-\item Finite probability spaces, expectation, linearity of expectation.
-\item First applications: lower bounds for Ramsey numbers, tournaments, sum-free sets.
-\item Alterations, the second moment method, threshold functions in random graphs.
-\item The Lov\'asz local lemma and its applications.
-\item Concentration: Chernoff bounds, martingales on finite spaces and Azuma's inequality.
-\item Exercises with solutions.
+\item (Union bound) $P(A_1 \cup \cdots \cup A_m) \leq \sum_iP(A_i)$. In particular, if $\sum_iP(A_i) < 1$, some $\omega$ lies in none of the $A_i$.
+\item (First moment) If $X$ is a random variable, then $X(\omega) \geq E[X]$ for some $\omega$ and $X(\omega) \leq E[X]$ for some $\omega$ with $p(\omega) > 0$. If $X$ takes values in
+$\{0, 1, 2, \ldots\}$, then $P(X \geq 1) \leq E[X]$.
 \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Each $\omega$ in the union contributes $p(\omega)$ to the left side and at least $p(\omega)$ to the right side. (2) If $X(\omega) < E[X]$ for all $\omega$ with $p(\omega) > 0$, then
+$E[X] = \sum X(\omega)p(\omega) < E[X]\sum p(\omega) = E[X]$; similarly for the other inequality. For integer values, $P(X \geq 1) = \sum_{X(\omega) \geq 1}p(\omega) \leq \sum X(\omega)p(\omega)$.
+\end{proof}
+
+\begin{notation}\label{probabilistic-method:notation-conventions}
+We use the notation of Chapter~\ref{probability}: $P$ for probability, $E$ for expectation, $\operatorname{Var}$ for variance, $\mathbf{1}_A$ for the indicator of an event $A$. For
+sequences, $f(n) = o(g(n))$ means $f(n)/g(n) \to 0$; a sequence of events $A_n$ holds \emph{with high probability} (w.h.p.) if $P(A_n) \to 1$. Logarithms are natural, $\log_2$ is the
+logarithm to base $2$, and $[n] = \{1, \ldots, n\}$.
+\end{notation}
+
+\begin{definition}\label{probabilistic-method:definition-random-graph}
+For $n \geq 1$ and $0 \leq p \leq 1$, the \emph{random graph} $G(n, p)$ is the random graph on the vertex set $[n]$ in which each of the $\binom n2$ possible edges is present independently
+with probability $p$. That is, the probability space is the set of all graphs on $[n]$, and a graph with $m$ edges has probability $p^m(1 - p)^{\binom n2 - m}$. For $p = \frac12$ all
+$2^{\binom n2}$ graphs are equally likely.
+\end{definition}
+
+A $2$-colouring of the edges of $K_n$, red and blue, is the same as a graph on $[n]$ (the red edges), so a uniformly random colouring is $G(n, \frac12)$. In the study of $G(n, p)$ one usually
+lets $p = p(n)$ depend on $n$ and asks which properties hold with high probability.
+
+We shall use the following elementary inequalities.
+
+\begin{lemma}\label{probabilistic-method:lemma-inequalities}
+\begin{enumerate}
+\item $1 + x \leq e^x$ for all real $x$; hence $(1 - p)^m \leq e^{-pm}$ for $0 \leq p \leq 1$, $m \geq 0$.
+\item $k! \geq (k/e)^k$ for $k \geq 1$, and $\binom nk \leq \frac{n^k}{k!} \leq \bigl(\frac{en}{k}\bigr)^k$.
+\item $1 - p \geq e^{-p - p^2}$ for $0 \leq p \leq \frac12$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The function $e^x - 1 - x$ has derivative $e^x - 1$, negative for $x < 0$ and positive for $x > 0$, so its minimum is its value $0$ at $x = 0$. (2) $e^k = \sum_jk^j/j! \geq k^k/k!$, and
+$\binom nk = n(n - 1)\cdots(n - k + 1)/k! \leq n^k/k!$. (3) $g(p) = \log(1 - p) + p + p^2$ has $g(0) = 0$ and $g^{\prime}(p) = -\frac{1}{1 - p} + 1 + 2p = \frac{p(1 - 2p)}{1 - p} \geq 0$ on
+$[0, \frac12]$.
+\end{proof}
+
+\subsection{Ramsey numbers}\label{probabilistic-method:subsection-ramsey}
+
+The diagonal Ramsey number $R(k, k)$ is the least $n$ such that every red-blue colouring of the edges of $K_n$ has a monochromatic $K_k$ (Theorem~\ref{graph-theory:theorem-ramsey}); there we
+proved $R(k, k) < 4^{k-1}$.
+
+\begin{theorem}[Erdős, 1947]\label{probabilistic-method:theorem-erdos-ramsey}
+If $\binom nk2^{1 - \binom k2} < 1$, then $R(k, k) > n$. Consequently $R(k, k) > 2^{k/2}$ for every $k \geq 3$.
+\end{theorem}
+
+\begin{proof}
+Colour the edges of $K_n$ independently and uniformly. For a fixed set $S$ of $k$ vertices, let $A_S$ be the event that all $\binom k2$ edges inside $S$ have the same colour; then
+$P(A_S) = 2 \cdot 2^{-\binom k2}$. By the union bound (Lemma~\ref{probabilistic-method:lemma-basic}), the probability that some $A_S$ occurs is at most $\binom nk2^{1 - \binom k2} < 1$, so some
+colouring has no monochromatic $K_k$, and $R(k, k) > n$.
+
+For the consequence let $n = \lfloor2^{k/2}\rfloor$. Then, by Lemma~\ref{probabilistic-method:lemma-inequalities}(2),
+\[
+\binom nk2^{1 - \binom k2} \leq \frac{n^k}{k!}2^{1 - \frac{k(k-1)}{2}} \leq \frac{2^{k^2/2}}{k!}2^{1 - \frac{k^2}{2} + \frac k2} = \frac{2^{1 + k/2}}{k!},
+\]
+which is $< 1$ for $k \geq 3$ (for $k = 3$: $2^{2.5} < 6$; and passing from $k$ to $k + 1$ multiplies the right side by $\sqrt2/(k + 1) < 1$).
+\end{proof}
+
+The theorem is from \cite{erdos-1947}. So $\sqrt2^{\,k} < R(k, k) < 4^k$. Whether $\lim R(k, k)^{1/k}$ exists, and what it is, is one of the main open problems of combinatorics. No explicit colouring of $K_n$ without
+monochromatic $K_k$ with $n$ exponential in $k$ is known; despite much recent progress, explicit constructions remain far from the random bound. This is the first and most famous instance of the phenomenon
+described in the introduction.
+
+\subsection{Tournaments}\label{probabilistic-method:subsection-tournaments}
+
+\begin{definition}\label{probabilistic-method:definition-tournament}
+A \emph{tournament} on a set $V$ is an orientation of the complete graph: for each pair $u \neq v$ exactly one of the arcs $(u, v)$, $(v, u)$ is present; if $(u, v)$ is present we say
+$u$ \emph{beats} $v$ and write $u \to v$. A tournament has \emph{property $S_k$} if for every set $K$ of $k$ vertices some vertex beats every member of $K$.
+\end{definition}
+
+Can every $k$ players be beaten by a single other player? For $k = 1$ this needs only that nobody is unbeaten. Schütte asked whether tournaments with property $S_k$ exist for all $k$.
+
+\begin{theorem}[Erdős, 1963]\label{probabilistic-method:theorem-tournaments}
+If $\binom nk(1 - 2^{-k})^{n - k} < 1$, there is a tournament on $n$ vertices with property $S_k$. In particular, such tournaments exist for every $k$.
+\end{theorem}
+
+\begin{proof}
+Orient every edge of $K_n$ independently, each direction with probability $\frac12$. For a $k$-set $K$ and a vertex $v \notin K$, the probability that $v$ beats all of $K$ is $2^{-k}$, and these
+events are independent for different $v$ (they involve disjoint sets of edges). So the probability $A_K$ that no vertex beats all of $K$ is $(1 - 2^{-k})^{n-k}$, and the union bound over the
+$\binom nk$ sets $K$ concludes. Since $\binom nk \leq n^k$ grows polynomially and $(1 - 2^{-k})^{n-k}$ decreases exponentially in $n$, the hypothesis holds for $n$ large.
+\end{proof}
+
+With Lemma~\ref{probabilistic-method:lemma-inequalities} one finds that $n = (1 + o(1))k^22^k\log 2$ suffices. For $k = 2$ the theorem gives $n = 21$, while the smallest tournament with
+property $S_2$ has $7$ vertices (Exercise~\ref{probabilistic-method:exercise-paley}).
+
+\subsection{Two-colouring hypergraphs}\label{probabilistic-method:subsection-property-b}
+
+\begin{definition}\label{probabilistic-method:definition-hypergraph}
+A \emph{$k$-uniform hypergraph} $H = (V, \mathcal{E})$ is a finite set $V$ with a family $\mathcal{E}$ of $k$-element subsets of $V$, the \emph{edges}; for $k = 2$ it is a graph. $H$ is
+\emph{$2$-colourable}, or has \emph{property B}, if there is a colouring $V \to \{\text{red}, \text{blue}\}$ under which no edge is monochromatic. Let $m(k)$ be the least number of edges of a
+$k$-uniform hypergraph without property B.
+\end{definition}
+
+\begin{example}\label{probabilistic-method:example-fano}
+$m(2) = 3$: a triangle is not $2$-colourable, while graphs with two edges are. The seven lines of the Fano plane, the $3$-subsets $\{1,2,4\}$, $\{2,3,5\}$, $\{3,4,6\}$,
+$\{4,5,7\}$, $\{5,6,1\}$, $\{6,7,2\}$, $\{7,1,3\}$ of $[7]$ (any two points lie on exactly one line), form a $3$-uniform hypergraph without property B, so $m(3) \leq 7$. Indeed, in a
+$2$-colouring one class $C$ has at least $4$ points. If $|C| \geq 5$, the two points outside $C$ lie on $5$ of the lines (three through each, one through both), so $2$ lines lie inside $C$.
+If $|C| = 4$, the three points outside $C$ must meet every line (otherwise a line lies in $C$); a direct check shows that the only such $3$-sets are the lines, so the other class is a line.
+
+\end{example}
+
+\begin{theorem}[Erdős]\label{probabilistic-method:theorem-property-b}
+Every $k$-uniform hypergraph with fewer than $2^{k-1}$ edges is $2$-colourable; that is, $m(k) \geq 2^{k-1}$.
+\end{theorem}
+
+\begin{proof}
+Colour the vertices independently and uniformly. An edge is monochromatic with probability $2 \cdot 2^{-k}$, so the expected number of monochromatic edges is $|\mathcal{E}|2^{1-k} < 1$, and
+by Lemma~\ref{probabilistic-method:lemma-basic}(2) some colouring has no monochromatic edge.
+\end{proof}
+
+Erdős also showed with a random hypergraph that $m(k) = O(k^22^k)$, and Radhakrishnan and Srinivasan improved the lower bound to order $2^k\sqrt{k/\log k}$ \cite[Chapters 1 and 3]{alon-spencer}. The local lemma of
+Section~\ref{probabilistic-method:section-local-lemma} gives a $2$-colouring of hypergraphs with many edges, provided the edges do not overlap too much.
+
+\section{Linearity of expectation}\label{probabilistic-method:section-expectation}
+
+Expectation is linear whether or not the variables are independent. Writing a random quantity as a sum of indicators $X = \sum_i\mathbf{1}_{A_i}$ gives $E[X] = \sum_iP(A_i)$, which is often
+easy to compute although the distribution of $X$ is complicated.
+
+\subsection{Cuts and Hamiltonian paths}\label{probabilistic-method:subsection-cuts}
+
+\begin{proposition}\label{probabilistic-method:proposition-cut}
+Every graph with $m$ edges has a bipartite subgraph with at least $m/2$ edges.
+\end{proposition}
+
+\begin{proof}
+Put each vertex in $A$ or $B$ independently with probability $\frac12$. An edge has its ends on different sides with probability $\frac12$, so the expected number of edges between $A$ and $B$
+is $m/2$; some partition does at least as well (Lemma~\ref{probabilistic-method:lemma-basic}).
+\end{proof}
+
+This is Proposition~\ref{graph-theory:proposition-bipartite-subgraph} again, now with a one-line proof. The probabilistic proof also shows that a random partition is good on average, a fact used
+in approximation algorithms for the maximum cut problem.
+
+\begin{theorem}[Szele, 1943]\label{probabilistic-method:theorem-szele}
+For every $n$ there is a tournament on $n$ vertices with at least $n!/2^{n-1}$ Hamiltonian paths (orderings $v_1, \ldots, v_n$ of the vertices with $v_i \to v_{i+1}$ for all $i$).
+\end{theorem}
+
+\begin{proof}
+In a random tournament, each of the $n!$ orderings is a Hamiltonian path with probability $2^{-(n-1)}$, since its $n - 1$ consecutive pairs involve distinct edges. By linearity the expected
+number of Hamiltonian paths is $n!2^{1-n}$.
+\end{proof}
+
+This is the first known application of the probabilistic method. Every tournament has at least one Hamiltonian path (Exercise~\ref{probabilistic-method:exercise-redei}), and Alon proved that
+the maximum number is at most $n!/(2 - o(1))^n$, so Szele's bound is nearly sharp \cite[Chapter 2]{alon-spencer}.
+
+\subsection{Sum-free sets}\label{probabilistic-method:subsection-sum-free}
+
+\begin{definition}\label{probabilistic-method:definition-sum-free}
+A set $A$ of integers (or of elements of an abelian group) is \emph{sum-free} if there are no $a_1, a_2, a_3 \in A$ with $a_1 + a_2 = a_3$ ($a_1 = a_2$ allowed).
+\end{definition}
+
+The odd numbers are sum-free, and so is $\{\lceil n/2\rceil + 1, \ldots, n\}$; in $\RR/\ZZ$ the open middle third $(\frac13, \frac23)$ is sum-free, since the sum of two of its elements lies in
+$(\frac23, \frac43)$, which modulo $1$ is disjoint from $(\frac13, \frac23)$.
+
+\begin{theorem}[Erdős, 1965]\label{probabilistic-method:theorem-sum-free}
+Every set $B$ of $n$ nonzero integers contains a sum-free subset of at least $n/3$ elements.
+\end{theorem}
+
+\begin{proof}
+Let $x$ be uniformly distributed in $[0, 1)$ (Lebesgue measure) and, for $b \in B$, let $\{bx\}$ be the fractional part of $bx$. For an integer $b \neq 0$, the map $x \mapsto \{bx\}$ maps each of
+the $|b|$ intervals $[\frac{j}{|b|}, \frac{j + 1}{|b|})$ affinely onto $[0, 1)$, multiplying lengths by $|b|$; so $\{bx\}$ is again uniform on $[0, 1)$ and
+$P(\{bx\} \in (\frac13, \frac23)) = \frac13$. The random set $A_x = \{b \in B : \{bx\} \in (\frac13, \frac23)\}$ therefore has $E|A_x| = n/3$, and $|A_x| \geq n/3$ for some $x$ (the
+first moment argument of Lemma~\ref{probabilistic-method:lemma-basic}(2) holds on any probability space: if $|A_x| < n/3$ for all $x$, the expectation would be $< n/3$). Finally $A_x$ is
+sum-free: if $a_1 + a_2 = a_3$ in $A_x$, then $\{a_1x\} + \{a_2x\} \equiv \{a_3x\} \pmod 1$, which is impossible since the middle third is sum-free in $\RR/\ZZ$.
+\end{proof}
+
+Erdős' original proof used a prime $p \equiv 2 \pmod 3$ and gave $|A| > n/3$. The constant $\frac13$ cannot be improved: Eberhard, Green and Manners showed that for every $\varepsilon > 0$ there
+are sets with no sum-free subset of size $(\frac13 + \varepsilon)n$ \cite{eberhard-green-manners-2014}.
+
+\subsection{Independent sets and Turán's theorem}\label{probabilistic-method:subsection-independent}
+
+\begin{theorem}[Caro, Wei]\label{probabilistic-method:theorem-caro-wei}
+Every graph $G$ has an independent set of size at least $\sum_{v \in V}\frac{1}{\deg v + 1}$. Consequently $\alpha(G) \geq \frac{n}{\bar{d} + 1}$, where $\bar{d} = 2m/n$ is the average degree.
+\end{theorem}
+
+\begin{proof}
+Order the vertices by a uniformly random permutation and let $I$ be the set of vertices that come before all of their neighbours. Two adjacent vertices cannot both precede each other, so $I$ is
+independent. A vertex $v$ is in $I$ if and only if it is the first among the $\deg v + 1$ vertices $\{v\} \cup N(v)$, which happens with probability $\frac{1}{\deg v + 1}$ (all orders of these
+vertices are equally likely). So $E|I| = \sum_v\frac{1}{\deg v + 1}$. For the consequence, by the Cauchy--Schwarz inequality
+$n^2 = \bigl(\sum_v\sqrt{a_v}\cdot\frac{1}{\sqrt{a_v}}\bigr)^2 \leq \sum_va_v\sum_v\frac1{a_v}$ with $a_v = \deg v + 1$, and $\sum_va_v = n(\bar{d} + 1)$.
+\end{proof}
+
+\begin{corollary}[Turán]\label{probabilistic-method:corollary-turan}
+A graph on $n$ vertices without $K_{r+1}$ has at most $\bigl(1 - \frac1r\bigr)\frac{n^2}{2}$ edges.
+\end{corollary}
+
+\begin{proof}
+The complement $\overline{G}$ has independence number $\alpha(\overline{G}) = \omega(G) \leq r$ and average degree $n - 1 - \bar{d}$. By Theorem~\ref{probabilistic-method:theorem-caro-wei},
+$r \geq \frac{n}{n - \bar{d}}$, so $\bar{d} \leq n\bigl(1 - \frac1r\bigr)$ and $m = n\bar{d}/2 \leq \bigl(1 - \frac1r\bigr)\frac{n^2}{2}$.
+\end{proof}
+
+This is the bound of Theorem~\ref{graph-theory:theorem-turan}, obtained here without the analysis of extremal graphs.
+
+\subsection{The crossing lemma}\label{probabilistic-method:subsection-crossing}
+
+\begin{definition}\label{probabilistic-method:definition-crossing-number}
+A \emph{drawing} of a graph $G$ places its vertices at distinct points of $\RR^2$ and its edges as polygonal arcs joining their ends (as in Definition~\ref{graph-theory:definition-plane-graph}),
+such that the interior of an edge contains no vertex. The drawing is \emph{good} if the interiors of two edges with a common end are disjoint and the interiors of any two edges meet in at
+most one point. A pair of edges whose interiors meet is a \emph{crossing}. The \emph{crossing number} $\operatorname{cr}(G)$ is the least number of crossings of a good drawing of $G$.
+\end{definition}
+
+Good drawings exist: put the vertices in general position (no three on a line) and draw the edges as segments. So $\operatorname{cr}(G)$ is defined, and it is $0$ exactly for planar graphs.
+Restricting a good drawing of $G$ to a subgraph gives a good drawing of the subgraph.
+
+\begin{theorem}[Crossing lemma]\label{probabilistic-method:theorem-crossing-lemma}
+If $G$ has $n$ vertices and $m \geq 4n$ edges, then $\operatorname{cr}(G) \geq \dfrac{m^3}{64n^2}$.
+\end{theorem}
+
+\begin{proof}
+\emph{A linear bound.} For every graph $H$, $\operatorname{cr}(H) \geq m(H) - 3n(H)$. Indeed, in a good drawing with $\operatorname{cr}(H)$ crossings, delete one edge of some crossing as long as
+crossings remain; after at most $\operatorname{cr}(H)$ deletions the drawing of the remaining graph is a plane graph, which has at most $3n(H) - 6$ edges if $n(H) \geq 3$
+(Corollary~\ref{graph-theory:corollary-planar-edges}) and at most $1 \leq 3n(H)$ edges otherwise.
+
+\emph{Random sampling.} Fix a good drawing of $G$ with $\operatorname{cr}(G)$ crossings and $0 < p \leq 1$. Choose a random set $S$ of vertices, each vertex independently with probability $p$,
+and consider the induced drawing of $G[S]$, with $n_S$ vertices, $m_S$ edges and $X_S$ crossings. Then $E[n_S] = pn$ and $E[m_S] = p^2m$; and since the two edges of a crossing have no
+common end, a crossing involves four distinct vertices and survives with probability $p^4$, so $E[X_S] = p^4\operatorname{cr}(G)$. By the linear bound, $X_S \geq m_S - 3n_S$ for every $S$;
+taking expectations, $p^4\operatorname{cr}(G) \geq p^2m - 3pn$. With $p = 4n/m \leq 1$,
+\[
+\operatorname{cr}(G) \geq \frac{m}{p^2} - \frac{3n}{p^3} = \frac{m^3}{16n^2} - \frac{3m^3}{64n^2} = \frac{m^3}{64n^2}. \qedhere
+\]
+\end{proof}
+
+The lemma is due to Ajtai, Chvátal, Newborn, Szemerédi and, independently, Leighton; the probabilistic proof is due to Chazelle, Sharir and Welzl. It is sharp up to the constant: place the
+vertices in clusters. Székely observed that it gives a short proof of a basic theorem of combinatorial geometry \cite{szemeredi-trotter-1983}.
+
+\begin{theorem}[Szemerédi--Trotter]\label{probabilistic-method:theorem-szemeredi-trotter}
+Let $\mathcal{P}$ be a set of $N$ points and $\mathcal{L}$ a set of $L$ lines in the plane, and let $I$ be the number of \emph{incidences}, pairs $(x, \ell)$ with $x \in \mathcal{P}$ on
+$\ell \in \mathcal{L}$. Then $I \leq 4(NL)^{2/3} + 4N + L$.
+\end{theorem}
+
+\begin{proof}
+Form a graph $G$ on $\mathcal{P}$: on each line $\ell$ containing $k_\ell \geq 1$ points of $\mathcal{P}$, join consecutive points by an edge. Then $G$ has $m = \sum_\ell(k_\ell - 1) \geq I - L$
+edges. Drawing the edges as segments gives a good drawing: a segment contains no point of $\mathcal{P}$ in its interior, two segments on the same line meet at most in a common end, and two
+segments on different lines meet in at most one point, which is their common end if they have one. Two edges can cross only if they lie on different lines, and two lines meet at most once,
+so $\operatorname{cr}(G) \leq \binom L2 < L^2$. If $m < 4N$, then $I \leq m + L < 4N + L$. Otherwise Theorem~\ref{probabilistic-method:theorem-crossing-lemma} gives
+$L^2 > m^3/(64N^2)$, that is $m < 4(NL)^{2/3}$, and $I \leq m + L$.
+\end{proof}
+
+The exponent $\frac23$ is sharp: the points of a $k \times 2k^2$ grid and suitable lines with small integer slopes have $N \approx L$ and $I \approx cN^{4/3}$.
+
+\section{Alterations}\label{probabilistic-method:section-alterations}
+
+Sometimes a random object is not good, but it is good after a small modification. One computes the expected number of defects and removes them.
+
+\begin{theorem}\label{probabilistic-method:theorem-ramsey-alteration}
+For every $n$, $R(k, k) > n - \binom nk2^{1 - \binom k2}$.
+\end{theorem}
+
+\begin{proof}
+In a random colouring of $K_n$ the expected number $Y$ of monochromatic $K_k$'s is $\binom nk2^{1 - \binom k2}$; fix a colouring with $Y \leq E[Y]$ (Lemma~\ref{probabilistic-method:lemma-basic}(2)).
+Delete one vertex from each monochromatic $K_k$. At least $n - E[Y]$ vertices remain, and the colouring of the complete graph on them has no monochromatic $K_k$.
+\end{proof}
+
+Optimising $n$ (with Stirling's formula) gives $R(k, k) > (\frac1e + o(1))k2^{k/2}$, an improvement by a factor $\sqrt2$ over Theorem~\ref{probabilistic-method:theorem-erdos-ramsey}; the
+local lemma will give another factor $2$ (Remark~\ref{probabilistic-method:remark-ramsey-constants}).
+
+\begin{theorem}[Erdős, 1959]\label{probabilistic-method:theorem-girth-chromatic}
+For all integers $g, k \geq 3$ there is a graph with girth greater than $g$ and chromatic number greater than $k$.
+\end{theorem}
+
+\begin{proof}
+\emph{Setup.} Let $0 < \theta < \frac1g$, $n$ large, $p = n^{\theta - 1}$, and $G = G(n, p)$. Let $X$ be the number of cycles of length at most $g$ in $G$.
+
+\emph{Few short cycles.} The number of possible cycles of length $i$ in $K_n$ is $n(n - 1)\cdots(n - i + 1)/(2i) \leq n^i$, and each is present with probability $p^i$. So
+$E[X] \leq \sum_{i=3}^gn^ip^i = \sum_{i=3}^gn^{\theta i} \leq gn^{\theta g}$. Since $\theta g < 1$, $E[X] = o(n)$, and by Markov's inequality
+$P(X \geq n/2) \leq 2E[X]/n \to 0$.
+
+\emph{No large independent sets.} Let $x = \lceil\frac3p\log n\rceil$. By the union bound and Lemma~\ref{probabilistic-method:lemma-inequalities},
+\[
+\begin{aligned}
+P(\alpha(G) \geq x) &\leq \binom nx(1 - p)^{\binom x2} \leq \bigl(ne^{-p(x - 1)/2}\bigr)^x \\
+&\leq \bigl(ne^{-\frac32\log n + p/2}\bigr)^x = \bigl(n^{-1/2}e^{p/2}\bigr)^x \to 0.
+\end{aligned}
+\]
+
+\emph{Alteration.} For $n$ large both probabilities are $< \frac12$, so there is a graph $G$ on $n$ vertices with fewer than $n/2$ cycles of length $\leq g$ and $\alpha(G) < x$. Delete one vertex
+from each short cycle. The resulting graph $G^*$ has more than $n/2$ vertices, girth $> g$ and $\alpha(G^*) \leq \alpha(G) < x$. Each colour class of a colouring is independent, so
+\[
+\chi(G^*) \geq \frac{|V(G^*)|}{\alpha(G^*)} > \frac{n/2}{x} \geq \frac{n/2}{\frac3p\log n + 1} \sim \frac{n^\theta}{6\log n},
+\]
+which exceeds $k$ for $n$ large.
+\end{proof}
+
+The theorem is from \cite{erdos-1959}. It shows that a large chromatic number can be caused by no local structure at all: around every vertex, up to distance $g/2$, the graph looks like a tree. Explicit
+constructions of such graphs (Lovász 1968; Lubotzky--Phillips--Sarnak's Ramanujan graphs) came much later and are much harder. Compare Mycielski's construction
+(Proposition~\ref{graph-theory:proposition-mycielski}), which only avoids triangles.
+
+\section{The second moment method}\label{probabilistic-method:section-second-moment}
+
+The first moment shows that $X = 0$ is likely when $E[X]$ is small. To show that $X > 0$ is likely, a large expectation is not enough ($X$ could be huge with small probability); one also needs
+$X$ to be concentrated, which the variance controls.
+
+\begin{lemma}\label{probabilistic-method:lemma-second-moment}
+Let $X$ be a random variable with $E[X] > 0$ and finite variance. Then $P(X = 0) \leq \frac{\operatorname{Var}X}{(E[X])^2}$. If $X = \sum_i\mathbf{1}_{A_i}$ is a finite sum of indicators, then
+\[
+\operatorname{Var}X \leq E[X] + \Delta, \qquad \Delta = \sum_{i \neq j,\ i \sim j}P(A_i \cap A_j),
+\]
+where $i \sim j$ means that $A_i$ and $A_j$ are not independent (the sum is over ordered pairs).
+\end{lemma}
+
+\begin{proof}
+If $X = 0$ then $|X - E[X]| \geq E[X]$, and Chebyshev's inequality (Remark~\ref{measure-theory:remark-markov-chebyshev}) gives the first claim. For the second,
+$\operatorname{Var}X = \sum_{i,j}\operatorname{Cov}(\mathbf{1}_{A_i}, \mathbf{1}_{A_j})$. The terms with $i = j$ are $P(A_i) - P(A_i)^2 \leq P(A_i)$, summing to at most $E[X]$; the terms with $A_i$,
+$A_j$ independent vanish; and the remaining ones are $P(A_i \cap A_j) - P(A_i)P(A_j) \leq P(A_i \cap A_j)$.
+\end{proof}
+
+\begin{definition}\label{probabilistic-method:definition-threshold}
+A function $t(n)$ is a \emph{threshold} for a property $\mathcal{A}$ of graphs if $P(G(n, p) \in \mathcal{A}) \to 0$ when $p/t \to 0$ and $P(G(n, p) \in \mathcal{A}) \to 1$ when $p/t \to \infty$.
+\end{definition}
+
+\begin{theorem}\label{probabilistic-method:theorem-triangle-threshold}
+$t(n) = 1/n$ is a threshold for containing a triangle.
+\end{theorem}
+
+\begin{proof}
+Let $X$ be the number of triangles of $G(n, p)$, a sum of $\binom n3$ indicators $\mathbf{1}_{A_T}$ with $P(A_T) = p^3$. So $E[X] = \binom n3p^3 \leq (np)^3/6$, and if $np \to 0$, then
+$P(X \geq 1) \leq E[X] \to 0$.
+
+Suppose $np \to \infty$; we may assume $p \leq 1$ and $n \geq 6$, so that $\binom n3 \geq n^3/12$ and $E[X] \geq (np)^3/12 \to \infty$. Two triangles $T \neq T^{\prime}$ give dependent
+events only if they share an edge, hence exactly two vertices; there are at most $n^4$ such ordered pairs, and both are present with probability $p^5$. So $\Delta \leq n^4p^5$, and by
+Lemma~\ref{probabilistic-method:lemma-second-moment},
+\[
+P(X = 0) \leq \frac{1}{E[X]} + \frac{n^4p^5}{(np)^6/144} = \frac{1}{E[X]} + \frac{144}{n^2p} \to 0. \qedhere
+\]
+\end{proof}
+
+The same argument shows that the threshold for containing a copy of a fixed graph $H$ is $n^{-1/\rho}$, where $\rho$ is the maximum of $m(H^{\prime})/n(H^{\prime})$ over the subgraphs
+$H^{\prime}$ of $H$ (Bollobás \cite[Chapter 4]{alon-spencer}; the maximum density is needed, not the density of $H$ itself: Exercise~\ref{probabilistic-method:exercise-k4-plus-edge}).
+
+\begin{theorem}[Erdős--Rényi]\label{probabilistic-method:theorem-isolated}
+Let $p = c\log n/n$ with a constant $c > 0$. If $c > 1$, then $G(n, p)$ has no isolated vertex w.h.p.; if $c < 1$, it has an isolated vertex w.h.p.
+\end{theorem}
+
+\begin{proof}
+Let $X$ be the number of isolated vertices; $E[X] = n(1 - p)^{n-1}$. If $c > 1$, by Lemma~\ref{probabilistic-method:lemma-inequalities}(1),
+$E[X] \leq ne^{-p(n-1)} = n^{1 - c(n-1)/n} \to 0$. If $c < 1$, by Lemma~\ref{probabilistic-method:lemma-inequalities}(3), for $n$ large,
+$E[X] \geq n(1 - p)^n \geq ne^{-pn - p^2n} = n^{1-c}e^{-p^2n} \to \infty$, since $p^2n \to 0$. For the variance, $E[X(X - 1)]$ counts ordered pairs of distinct isolated vertices, so
+$E[X^2] = E[X] + n(n - 1)(1 - p)^{2n-3}$ (the two vertices must miss $2(n - 2) + 1$ edges). Hence
+\[
+\frac{\operatorname{Var}X}{(E[X])^2} = \frac{1}{E[X]} + \frac{n(n - 1)(1 - p)^{2n-3}}{n^2(1 - p)^{2n-2}} - 1 \leq \frac{1}{E[X]} + \frac{1}{1 - p} - 1 \to 0,
+\]
+and $P(X = 0) \to 0$ by Lemma~\ref{probabilistic-method:lemma-second-moment}.
+\end{proof}
+
+A graph with an isolated vertex is disconnected, so for $c < 1$, $G(n, p)$ is disconnected w.h.p. Erdős and Rényi proved that for $c > 1$ it is connected w.h.p. \cite{erdos-renyi-1959}: the main
+obstruction to connectivity is the existence of isolated vertices. Their 1960 paper \cite{erdos-renyi-1960} discovered the \emph{phase transition} at $p = 1/n$: for $p = c/n$ with $c < 1$ all
+components have $O(\log n)$ vertices, while for $c > 1$ a unique \emph{giant component} with a positive fraction of the vertices appears.
+
+\section{The Lovász local lemma}\label{probabilistic-method:section-local-lemma}
+
+If $A_1, \ldots, A_n$ are independent events with $P(A_i) < 1$, then $P(\bigcap_i\overline{A_i}) = \prod_i(1 - P(A_i)) > 0$, however many there are. The union bound gives positivity for
+arbitrary events, but only when $\sum_iP(A_i) < 1$. The local lemma interpolates: if each event depends on few others, positivity holds even though the sum is large.
+
+\begin{definition}\label{probabilistic-method:definition-dependency-graph}
+A \emph{dependency graph} for events $A_1, \ldots, A_n$ is a graph $D$ on $[n]$ such that for each $i$, the event $A_i$ is independent of the family $\{A_j : j \neq i, ij \notin E(D)\}$,
+that is, of the $\sigma$-algebra generated by these events.
+\end{definition}
+
+The typical case: the probability space is a product, each $A_i$ is determined by a set $F_i$ of coordinates, and $ij$ is an edge whenever $F_i \cap F_j \neq \emptyset$. Then $A_i$ and the
+events $A_j$ with $F_j \cap F_i = \emptyset$ are determined by disjoint sets of independent coordinates, hence independent (Corollary~\ref{probability:corollary-independence-products}(1)).
+
+\begin{theorem}[Lovász local lemma, general form]\label{probabilistic-method:theorem-local-lemma}
+Let $D$ be a dependency graph for $A_1, \ldots, A_n$ and suppose that there are $x_1, \ldots, x_n \in [0, 1)$ with
+\[
+P(A_i) \leq x_i\prod_{j : ij \in E(D)}(1 - x_j) \qquad \text{for all } i.
+\]
+Then $P\bigl(\bigcap_{i=1}^n\overline{A_i}\bigr) \geq \prod_{i=1}^n(1 - x_i) > 0$.
+\end{theorem}
+
+\begin{proof}
+For $S \subseteq [n]$ write $B_S = \bigcap_{j \in S}\overline{A_j}$ (so $B_\emptyset = \Omega$). We prove by induction on $|S|$: $P(B_S) > 0$, and $P(A_i \mid B_S) \leq x_i$ for every $i \notin S$.
+
+\emph{Positivity.} If $S = \{j_1, \ldots, j_s\}$, then $P(B_S) = \prod_{r=1}^{s}\bigl(1 - P(A_{j_r} \mid B_{\{j_1, \ldots, j_{r-1}\}})\bigr) \geq \prod_r(1 - x_{j_r}) > 0$, using the claim for the
+smaller sets $\{j_1, \ldots, j_{r-1}\}$.
+
+\emph{The conditional bound.} Let $i \notin S$, $S_1 = \{j \in S : ij \in E(D)\}$ and $S_2 = S \setminus S_1$. If $S_1 = \emptyset$, then $P(A_i \mid B_S) = P(A_i) \leq x_i$ by independence. Otherwise
+\[
+P(A_i \mid B_S) = \frac{P(A_i \cap B_{S_1} \cap B_{S_2})}{P(B_{S_1} \cap B_{S_2})} \leq \frac{P(A_i \cap B_{S_2})/P(B_{S_2})}{P(B_{S_1} \mid B_{S_2})} = \frac{P(A_i)}{P(B_{S_1} \mid B_{S_2})},
+\]
+by independence of $A_i$ from the events indexed by $S_2$. Writing $S_1 = \{j_1, \ldots, j_r\}$, the denominator is
+$\prod_{q=1}^{r}\bigl(1 - P(A_{j_q} \mid B_{S_2 \cup \{j_1, \ldots, j_{q-1}\}})\bigr) \geq \prod_{j \in S_1}(1 - x_j)$, by the claim for sets smaller than $S$. Hence
+$P(A_i \mid B_S) \leq x_i\prod_{ij \in E(D)}(1 - x_j)/\prod_{j \in S_1}(1 - x_j) \leq x_i$.
+
+\emph{Conclusion.} $P(B_{[n]}) = \prod_{i=1}^n\bigl(1 - P(A_i \mid B_{[i-1]})\bigr) \geq \prod_i(1 - x_i)$.
+\end{proof}
+
+\begin{corollary}[Symmetric local lemma]\label{probabilistic-method:corollary-symmetric}
+Suppose each $A_i$ has probability at most $p$ and is independent of the family of all but at most $d$ of the other events (a dependency graph of maximum degree $\leq d$). If $ep(d + 1) \leq 1$,
+then $P\bigl(\bigcap_i\overline{A_i}\bigr) > 0$.
+\end{corollary}
+
+\begin{proof}
+For $d = 0$ the events are independent with $P(A_i) \leq 1/e < 1$. For $d \geq 1$ take $x_i = \frac{1}{d + 1}$. Since $(1 + \frac1d)^d \leq e$ (Lemma~\ref{probabilistic-method:lemma-inequalities}(1)
+with $x = \frac1d$), $x_i(1 - x_i)^d = \frac{1}{d + 1}\bigl(\frac{d}{d + 1}\bigr)^d \geq \frac{1}{e(d + 1)} \geq p$, and Theorem~\ref{probabilistic-method:theorem-local-lemma} applies.
+\end{proof}
+
+The lemma is due to Erdős and Lovász \cite{erdos-lovasz-1975}. For a long time the lemma was a pure existence statement, since the good event may
+have exponentially small probability; Moser and Tardos found an efficient algorithm: resample the variables of a violated event until none is violated \cite{moser-tardos-2010}.
+
+\begin{theorem}\label{probabilistic-method:theorem-property-b-local}
+Let $H$ be a $k$-uniform hypergraph in which every edge meets at most $d$ other edges. If $e(d + 1) \leq 2^{k-1}$, then $H$ is $2$-colourable.
+\end{theorem}
+
+\begin{proof}
+Colour the vertices independently and uniformly and let $A_F$ be the event that the edge $F$ is monochromatic, $P(A_F) = 2^{1-k}$. $A_F$ is determined by the colours of the vertices in $F$, so it
+is independent of the family of events $A_{F^{\prime}}$ with $F^{\prime} \cap F = \emptyset$; there are at most $d$ other edges. Apply Corollary~\ref{probabilistic-method:corollary-symmetric}.
+\end{proof}
+
+\begin{corollary}\label{probabilistic-method:corollary-sat}
+A formula in conjunctive normal form in which every clause has exactly $k$ literals (from distinct variables) and every clause shares variables with at most $2^k/e - 1$ other clauses is satisfiable.
+\end{corollary}
+
+\begin{proof}
+Assign truth values independently and uniformly. A clause is false with probability $2^{-k}$, and the event is independent of the clauses sharing no variable with it. With $p = 2^{-k}$ and
+$d \leq 2^k/e - 1$, $ep(d + 1) \leq 1$.
+\end{proof}
+
+For instance, a $k$-CNF formula in which every variable occurs in at most $2^k/(ek)$ clauses is satisfiable. Without such a restriction, deciding satisfiability of $3$-CNF formulas is
+NP-complete (Chapter~\ref{computability-and-complexity}).
+
+\begin{theorem}\label{probabilistic-method:theorem-ramsey-local}
+If $e\bigl(\binom k2\binom{n}{k-2} + 1\bigr)2^{1 - \binom k2} \leq 1$, then $R(k, k) > n$.
+\end{theorem}
+
+\begin{proof}
+In a random colouring of $K_n$, let $A_S$ be the event that the $k$-set $S$ is monochromatic, $P(A_S) = 2^{1 - \binom k2}$. $A_S$ is determined by the edges inside $S$, so it is independent of
+the family of $A_T$ with $|S \cap T| \leq 1$ (no common edge). The number of $k$-sets $T \neq S$ with $|S \cap T| \geq 2$ is at most $\binom k2\binom{n}{k-2}$ (choose two common vertices and
+$k - 2$ further ones). Apply Corollary~\ref{probabilistic-method:corollary-symmetric}.
+\end{proof}
+
+\begin{remark}\label{probabilistic-method:remark-ramsey-constants}
+With Stirling's formula the three methods give $R(k, k) > c(1 + o(1))k2^{k/2}$ with $c = \frac{1}{e\sqrt2}$ (union bound, Theorem~\ref{probabilistic-method:theorem-erdos-ramsey}), $c = \frac1e$
+(alterations, Theorem~\ref{probabilistic-method:theorem-ramsey-alteration}) and $c = \frac{\sqrt2}{e}$ (local lemma, Theorem~\ref{probabilistic-method:theorem-ramsey-local}). The last bound
+dates from 1975 \cite[Chapter 5]{alon-spencer} and has not been improved by more than lower order terms; the progress since then concerns the upper bound.
+\end{remark}
+
+\section{Concentration}\label{probabilistic-method:section-concentration}
+
+Sums of many independent bounded variables, and more generally functions of many independent variables that do not depend much on any one of them, are concentrated near their mean. The
+tools are Hoeffding's inequality (Theorem~\ref{probability:theorem-hoeffding}) and the bounded differences inequality (Corollary~\ref{martingales:corollary-bounded-differences}).
+
+\begin{lemma}\label{probabilistic-method:lemma-chernoff-signs}
+Let $\varepsilon_1, \ldots, \varepsilon_k$ be independent with $P(\varepsilon_i = 1) = P(\varepsilon_i = -1) = \frac12$, and $S = \sum_i\varepsilon_i$. Then $P(S \geq t) \leq e^{-t^2/2k}$ and
+$P(|S| \geq t) \leq 2e^{-t^2/2k}$ for $t > 0$.
+\end{lemma}
+
+\begin{proof}
+Hoeffding's inequality with $a_i = -1$, $b_i = 1$ and $E[S] = 0$ gives $P(S \geq t) \leq e^{-2t^2/4k}$; apply it also to $-S$.
+\end{proof}
+
+\subsection{Discrepancy}\label{probabilistic-method:subsection-discrepancy}
+
+\begin{definition}\label{probabilistic-method:definition-discrepancy}
+For sets $A_1, \ldots, A_m \subseteq [n]$ and a colouring $\chi \colon [n] \to \{-1, 1\}$, let $\chi(A_i) = \sum_{j \in A_i}\chi(j)$. The \emph{discrepancy} of the family is
+$\min_\chi\max_i|\chi(A_i)|$: how evenly can all the sets be split simultaneously?
+\end{definition}
+
+\begin{theorem}\label{probabilistic-method:theorem-discrepancy}
+Every family of $m$ subsets of $[n]$ has discrepancy at most $\sqrt{2n\log(4m)}$.
+\end{theorem}
+
+\begin{proof}
+Choose $\chi$ uniformly at random and let $t = \sqrt{2n\log(4m)}$. For each $i$, $\chi(A_i)$ is a sum of $|A_i| \leq n$ independent signs, so by
+Lemma~\ref{probabilistic-method:lemma-chernoff-signs} $P(|\chi(A_i)| \geq t) \leq 2e^{-t^2/2n} = \frac{1}{2m}$ (and the probability is $0$ if $A_i = \emptyset$). By the union bound, with probability at
+least $\frac12$ all $|\chi(A_i)| < t$.
+\end{proof}
+
+For $m = n$ this gives $O(\sqrt{n\log n})$. Spencer's theorem, ``six standard deviations suffice'', removes the logarithm: the discrepancy of $n$ sets on $n$ points is at most $6\sqrt n$
+\cite{spencer-1985}. The order $\sqrt n$ is sharp, as the rows of a Hadamard matrix show (Exercise~\ref{probabilistic-method:exercise-hadamard}).
+
+\subsection{The chromatic number of a random graph}\label{probabilistic-method:subsection-chromatic}
+
+\begin{theorem}[Shamir--Spencer]\label{probabilistic-method:theorem-chromatic-concentration}
+For every $n$, $p$ and $\lambda > 0$, the chromatic number $Z = \chi(G(n, p))$ satisfies $P\bigl(|Z - E[Z]| \geq \lambda\sqrt{n - 1}\bigr) \leq 2e^{-\lambda^2/2}$.
+\end{theorem}
+
+\begin{proof}
+For $2 \leq i \leq n$ let $\xi_i$ be the set of edges $ji$ of $G(n, p)$ with $j < i$ (the \emph{vertex exposure}). The $\xi_i$ are independent, since they involve disjoint sets of edges, and
+$Z = f(\xi_2, \ldots, \xi_n)$. Changing $\xi_i$ changes $Z$ by at most $1$: from a proper colouring of one graph, recolouring the vertex $i$ with a new colour gives a proper colouring of the
+other. By the bounded differences inequality (Corollary~\ref{martingales:corollary-bounded-differences}) with $c_i = 1$, $P(Z - E[Z] \geq \lambda\sqrt{n - 1}) \leq e^{-\lambda^2/2}$, and the same
+holds for $-Z$.
+\end{proof}
+
+The theorem is from \cite{shamir-spencer-1987}. The remarkable point is that the theorem says nothing about the value of $E[Z]$, which is hard to compute. Bollobás determined it for $p = \frac12$:
+$\chi(G(n, \frac12)) = (1 + o(1))\frac{n}{2\log_2n}$ w.h.p. \cite{bollobas-1988}, using a concentration inequality for the independence number. The lower bound $\chi \geq n/\alpha$ and
+$\alpha(G(n, \frac12)) < 2\log_2n$ w.h.p. (Exercise~\ref{probabilistic-method:exercise-clique-number}, applied to the complement) give half of this.
+
+\section{Exercises}\label{probabilistic-method:section-exercises}
+
+\begin{exercise}\label{probabilistic-method:exercise-clique-number}
+Show that $\omega(G(n, \frac12)) < 2\log_2n$ w.h.p.
+\end{exercise}
+
+\begin{solution}
+Let $k = \lceil2\log_2n\rceil$. The expected number of $k$-cliques is $\binom nk2^{-\binom k2} \leq \frac{1}{k!}\bigl(n2^{-(k-1)/2}\bigr)^k$. Since $2^{(k-1)/2} \geq n/\sqrt2$, the bracket is at most
+$\sqrt2$, so the expectation is at most $2^{k/2}/k! \to 0$, and $P(\omega \geq k) \to 0$ by Lemma~\ref{probabilistic-method:lemma-basic}(2).
+\end{solution}
+
+\begin{exercise}\label{probabilistic-method:exercise-paley}
+Let $Q = \{1, 2, 4\}$, the nonzero squares modulo $7$, and let $i \to j$ in $\ZZ/7\ZZ$ if $i - j \in Q$. Show that this is a tournament with property $S_2$.
+\end{exercise}
+
+\begin{solution}
+It is a tournament because $-1 \notin Q$, so exactly one of $i - j$, $j - i$ lies in $Q$ for $i \neq j$. The maps $x \mapsto ax + b$ with $a \in Q$ are automorphisms, and they act transitively on
+pairs $\{i, j\}$: translating, the pair is $\{0, d\}$ with $d \neq 0$; multiplying by $a \in Q$ and swapping the two elements (replacing $\{0, d\}$ by $\{0, -d\}$ via $x \mapsto x - d$)
+reaches $d = 1$, since $Q \cup (-Q)$ is the set of all nonzero residues. So it suffices to treat the pair $\{0, 1\}$, and the vertex $2$ beats both: $2 - 0 = 2 \in Q$ and
+$2 - 1 = 1 \in Q$. (No tournament on fewer than $7$ vertices has property $S_2$, a fact we do not prove.)
+\end{solution}
+
+\begin{exercise}\label{probabilistic-method:exercise-redei}
+Show that every tournament has a Hamiltonian path (Rédei).
+\end{exercise}
+
+\begin{solution}
+Induction on $n$. Take a Hamiltonian path $v_1 \to \cdots \to v_{n-1}$ of the tournament minus a vertex $w$. If $w \to v_1$ or $v_{n-1} \to w$, put $w$ at the start or end. Otherwise $v_1 \to w$ and
+$w \to v_{n-1}$, so there is a least $i$ with $w \to v_{i+1}$, and then $v_i \to w$; insert $w$ between $v_i$ and $v_{i+1}$.
+\end{solution}
+
+\begin{exercise}\label{probabilistic-method:exercise-dominating}
+A \emph{dominating set} of a graph is a set $S$ of vertices such that every vertex is in $S$ or has a neighbour in $S$. Show that a graph with minimum degree $\delta$ has a dominating set of at
+most $n\frac{1 + \log(\delta + 1)}{\delta + 1}$ vertices.
+\end{exercise}
+
+\begin{solution}
+Choose each vertex independently with probability $p$ into $S$, and let $T$ be the set of vertices neither in $S$ nor adjacent to $S$. Then $S \cup T$ is dominating, and
+$E|S \cup T| \leq np + n(1 - p)^{\delta + 1} \leq np + ne^{-p(\delta + 1)}$. With $p = \frac{\log(\delta + 1)}{\delta + 1}$ this is $n\frac{1 + \log(\delta + 1)}{\delta + 1}$ (an alteration).
+\end{solution}
+
+\begin{exercise}\label{probabilistic-method:exercise-independent-alteration}
+Prove $\alpha(G) \geq n/(2\bar{d})$ for $\bar{d} \geq 1$ by an alteration: choose a random set and delete one end of each edge inside it.
+\end{exercise}
+
+\begin{solution}
+Choose each vertex with probability $p$; the set $S$ has $E|S| = np$ and contains on average $mp^2 = n\bar{d}p^2/2$ edges. Deleting one end of each leaves an independent set of expected size at
+least $np - n\bar{d}p^2/2$, which for $p = 1/\bar{d}$ equals $n/(2\bar{d})$.
+\end{solution}
+
+\begin{exercise}\label{probabilistic-method:exercise-property-b-regular}
+Show that a $k$-uniform hypergraph in which every vertex lies in exactly $k$ edges is $2$-colourable when $k \geq 9$.
+\end{exercise}
+
+\begin{solution}
+An edge has $k$ vertices, each in $k - 1$ other edges, so it meets at most $d = k(k - 1)$ others. For $k = 9$, $e(d + 1) = 73e < 199 < 256 = 2^8$, and passing from $k$ to $k + 1$ multiplies
+$2^{k-1}$ by $2$ and $k^2 - k + 1$ by less than $2$. Apply Theorem~\ref{probabilistic-method:theorem-property-b-local}.
+\end{solution}
+
+\begin{exercise}\label{probabilistic-method:exercise-k4-plus-edge}
+Let $H$ be $K_4$ with a pendant edge attached (five vertices, seven edges). Show that for $p = n^{-0.68}$ the expected number of copies of $H$ in $G(n, p)$ tends to infinity, but
+$G(n, p)$ contains no copy of $H$ w.h.p.
+\end{exercise}
+
+\begin{solution}
+The number of possible copies of $H$ in $K_n$ is between $cn^5$ and $n^5$ for a constant $c > 0$, and each is present with probability $p^7$; so the expectation is of order
+$n^5p^7 = n^{5 - 4.76} = n^{0.24} \to \infty$. But a copy of $H$ contains a copy of $K_4$, and the expected number of $K_4$'s is at most $n^4p^6 = n^{4 - 4.08} = n^{-0.08} \to 0$. So w.h.p. there is
+no $K_4$, hence no $H$. The relevant density is that of the densest subgraph $K_4$, namely $\frac64$, which gives the threshold $n^{-2/3}$ rather than $n^{-5/7}$.
+\end{solution}
+
+\begin{exercise}\label{probabilistic-method:exercise-hadamard}
+Let $M$ be an $n \times n$ Hadamard matrix (entries $\pm1$, $MM^T = nI$). Show that for every $x \in \{\pm1\}^n$, $\max_i|(Mx)_i| \geq \sqrt n$. Deduce that the family of the $n + 1$ sets
+$A_i = \{j : M_{ij} = 1\}$ and $[n]$ has discrepancy at least $\frac{\sqrt n}{3}$.
+\end{exercise}
+
+\begin{solution}
+$|Mx|^2 = x^TM^TMx = n|x|^2 = n^2$ (since $M^TM = nI$ too), so some coordinate has $(Mx)_i^2 \geq n$. For a colouring $x$, $(Mx)_i = 2x(A_i) - x([n])$, so
+$\sqrt n \leq 2|x(A_i)| + |x([n])|$, and one of $|x(A_i)|$, $|x([n])|$ is at least $\frac{\sqrt n}{3}$.
+\end{solution}
