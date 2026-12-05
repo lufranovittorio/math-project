@@ -302,8 +302,11 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   `mirror-symmetry`); tropical geometry (survey) somewhere in this part.
 - `modular-forms` (planned): modular group, Eisenstein series, q-expansions, Hecke operators,
   L-functions, theta functions and quadratic forms, modular curves.
-- `elliptic-curves-arithmetic` (planned): Mordell–Weil, heights, torsion (Nagell–Lutz, Mazur
-  statement), reduction, Hasse, BSD (statement), modularity (statement).
+- `elliptic-curves-arithmetic` (draft 2026-12-05): to deepen: the reduction homomorphism with
+  proof, minimal models and the primes 2, 3, descent via 2-isogeny (one rational 2-torsion
+  point), Selmer and Tate–Shafarevich groups, canonical height with proof, Siegel's theorem on
+  integral points, Lutz–Nagell sharpened (y^2 | D), Frobenius and #E(F_{p^k}), elliptic
+  curves over C (Weierstrass p-function) once modular-forms is written.
 
 ### XIV. Hodge Theory
 - All complete but thin (363–1016): computed examples, counterexamples, exercises (Phase 2).
@@ -663,6 +666,17 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-05: `elliptic-curves-arithmetic` brought to draft: Weierstrass equations and
+  reduction to short form, isomorphisms and the j-invariant (classification over K-bar,
+  quadratic twists); points of order 2 and 3 (psi_3, inflection points); Nagell–Lutz with full
+  proof through the filtration E(p^nu) and the coordinates t = x/y, s = 1/y (t additive mod
+  p^{5nu}); Mazur (quoted); reduction mod p and injectivity on torsion; weak Mordell–Weil by
+  2-descent with full 2-torsion (2-divisibility lemma, descent map), naive heights, the descent
+  theorem, Mordell's theorem in that case; congruent number curves: torsion (Z/2)^2, n congruent
+  iff rank >= 1, Tunnell (quoted); CM, supersingular primes, Gauss's count for y^2 = x^3 - x;
+  L-function (convergence for Re s > 3/2), modularity, BSD and what is known; 6 exercises.
+  Bibliography: silverman-tate, mazur-1977, tunnell-1983, gross-zagier-1986,
+  breuil-conrad-diamond-taylor-2001.
 - [x] 2026-12-05 (second batch, user questions): `riemannian-geometry`: section on the Hessian
   operator (orthonormal and geodesic frames, Hessians of linear functions on spheres), Newton
   operators (eigenvalues, traces, T_{n-1} = cofactor matrix, adj(I+sA), derivative of sigma_k,

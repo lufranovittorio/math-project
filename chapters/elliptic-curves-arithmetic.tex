@@ -1,15 +1,797 @@
 \chapter{Arithmetic of Elliptic Curves}\label{elliptic-curves-arithmetic}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Rational points on elliptic curves over $\QQ$ and over finite fields.
+\section{Introduction}\label{elliptic-curves-arithmetic:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{curves} (Algebraic Curves and Riemann Surfaces), Chapter~\ref{algebraic-number-theory} (Algebraic Number Theory) and Chapter~\ref{p-adic-numbers} (p-adic Numbers).
+An elliptic curve over $\QQ$ is a cubic equation $y^2 = x^3 + Ax + B$ without repeated roots on the right. Its rational points form an abelian group under the chord-and-tangent law
+(Theorem~\ref{cryptography:theorem-group-law}), and the central questions of the subject are about this group: which finite subgroups occur, whether the group is finitely
+generated, how large its rank is, and how the rank is reflected in the numbers of points of the curve modulo primes. This chapter answers the first two questions completely for the
+curves we can treat with elementary means, and states what is known and conjectured about the others.
 
-\noindent\textbf{Planned contents.}
+The geometry has been done elsewhere. A curve of genus one with a point is a plane cubic in Weierstrass form, and its points form a group isomorphic to its degree-zero Picard group
+(Example~\ref{curves:example-elliptic}); the explicit group law, Hasse's bound for the number of points over a finite field, and the uses in cryptography and factoring are in
+Section~\ref{cryptography:section-elliptic}; congruent numbers, Fermat's right triangle theorem and Mordell's equation $y^2 = x^3 + k$ are in Chapter~\ref{diophantine-equations}.
+Here we add:
+\begin{itemize}
+\item Weierstrass equations in general, their changes of variables and the $j$-invariant (Section~\ref{elliptic-curves-arithmetic:section-weierstrass});
+\item points of finite order: the points of order $2$ and $3$, the Nagell--Lutz theorem that rational torsion points have integer coordinates, proved through the filtration of
+$E(\QQ)$ by the powers of $p$ in the denominators, and Mazur's classification (Section~\ref{elliptic-curves-arithmetic:section-torsion});
+\item reduction modulo $p$, which bounds the torsion by the numbers of points over finite fields (Section~\ref{elliptic-curves-arithmetic:section-reduction});
+\item the Mordell--Weil theorem: the group $E(\QQ)$ is finitely generated, proved completely when the three roots of the cubic are rational, by $2$-descent and heights
+(Section~\ref{elliptic-curves-arithmetic:section-mordell-weil});
+\item the congruent number curves $y^2 = x^3 - n^2x$, whose torsion we determine, so that $n$ is congruent exactly when the rank is positive, and Tunnell's criterion
+(Section~\ref{elliptic-curves-arithmetic:section-congruent});
+\item complex multiplication and the curves with many points of a given form, supersingular primes (Section~\ref{elliptic-curves-arithmetic:section-cm});
+\item the $L$-function, the modularity theorem and the conjecture of Birch and Swinnerton-Dyer (Section~\ref{elliptic-curves-arithmetic:section-l-functions}).
+\end{itemize}
+The modular forms that enter through modularity are the subject of Chapter~\ref{modular-forms}. Standard references are \cite{silverman-tate}, which we follow for Nagell--Lutz and the
+height estimates, \cite{silverman-aec}, \cite{washington-elliptic} and \cite{koblitz-elliptic}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{number-theory} (Elementary Number Theory), Chapter~\ref{analytic-number-theory} (Analytic Number Theory), Chapter~\ref{p-adic-numbers} ($p$-adic Numbers), Chapter~\ref{diophantine-equations} (Diophantine Equations), Chapter~\ref{cryptography} (Cryptography) and Chapter~\ref{curves} (Algebraic Curves and Riemann Surfaces).
+
+\section{Weierstrass equations}\label{elliptic-curves-arithmetic:section-weierstrass}
+
+\begin{definition}\label{elliptic-curves-arithmetic:definition-weierstrass}
+Let $K$ be a field. A \emph{Weierstrass equation} over $K$ is an equation
+\[
+y^2 + a_1xy + a_3y = x^3 + a_2x^2 + a_4x + a_6, \qquad a_i \in K .
+\]
+Write $F(x, y)$ for the left side minus the right side. A \emph{singular point} is a point of $\bar{K}^2$ at which $F$, $\partial_xF$ and $\partial_yF$ vanish. The equation is
+\emph{nonsingular} if it has no singular point.
+\end{definition}
+
+The indices of the $a_i$ are weights: giving $x$ weight $2$ and $y$ weight $3$, every term has weight $6$. Example~\ref{curves:example-elliptic} shows that every curve of genus
+one with a chosen point has such an equation, the point becoming the point at infinity. In characteristic different from $2$ and $3$ the equation can be simplified.
+
+\begin{lemma}\label{elliptic-curves-arithmetic:lemma-short-form}
+Let $\operatorname{char}K \neq 2, 3$. A change of variables $x = X + r$, $y = Y + sX + t$ with $r, s, t \in K$ transforms every Weierstrass equation into a \emph{short Weierstrass
+equation} $Y^2 = X^3 + AX + B$, and it maps singular points to singular points. So a nonsingular Weierstrass equation becomes an elliptic curve in the sense of
+Definition~\ref{cryptography:definition-elliptic-curve}.
+\end{lemma}
+
+\begin{proof}
+\emph{Completing the square.} Put $y = y_1 - \frac12(a_1x + a_3)$. Then $y^2 + (a_1x + a_3)y = y_1^2 - \frac14(a_1x + a_3)^2$, and the equation becomes
+$y_1^2 = x^3 + \frac{b_2}4x^2 + \frac{b_4}2x + \frac{b_6}4$ with $b_2 = a_1^2 + 4a_2$, $b_4 = 2a_4 + a_1a_3$, $b_6 = a_3^2 + 4a_6$.
+
+\emph{Completing the cube.} For a monic cubic $x^3 + cx^2 + dx + e$, the substitution $x = X - \frac c3$ removes the term in $X^2$: the coefficient of $X^2$ becomes
+$-3\cdot\frac c3 + c = 0$. This gives $Y^2 = X^3 + AX + B$ with $Y = y_1$.
+
+\emph{Singular points.} The change of variables is an invertible affine map $\Phi$ of $\bar{K}^2$, and the new polynomial is $F \circ \Phi$ (up to the factor $1$). By the chain rule
+$F \circ \Phi$ and its partial derivatives vanish at a point exactly when $F$ and its partial derivatives vanish at its image. Finally $Y^2 = X^3 + AX + B$ is nonsingular if and only
+if $4A^3 + 27B^2 \neq 0$ (Lemma~\ref{cryptography:lemma-discriminant}).
+\end{proof}
+
+From now on $K$ has characteristic different from $2$ and $3$, and an \emph{elliptic curve} $E$ over $K$ is given by a short Weierstrass equation $y^2 = x^3 + Ax + B$ with
+$4A^3 + 27B^2 \neq 0$, with the group $E(K)$ of Definition~\ref{cryptography:definition-elliptic-curve} and Theorem~\ref{cryptography:theorem-group-law}.
+
+\begin{notation}\label{elliptic-curves-arithmetic:notation-elliptic}
+As in Notation~\ref{cryptography:notation-elliptic}, the group law is written additively, with neutral element $O$ (the point at infinity), $-P = (x, -y)$ for $P = (x, y)$, and
+$mP$ for multiples. For a field $L \supseteq K$, $E(L)$ is the group of points with coordinates in $L$, and $E(L)[m] = \{P \in E(L) : mP = O\}$. The \emph{discriminant} is
+$\Delta = -16(4A^3 + 27B^2)$, and $x(P)$, $y(P)$ are the coordinates of an affine point $P$.
+\end{notation}
+
+\begin{definition}\label{elliptic-curves-arithmetic:definition-j-invariant}
+The \emph{$j$-invariant} of $E : y^2 = x^3 + Ax + B$ is
+\[
+j(E) = -1728\,\frac{(4A)^3}{\Delta} = 1728\,\frac{4A^3}{4A^3 + 27B^2} .
+\]
+\end{definition}
+
+\begin{proposition}\label{elliptic-curves-arithmetic:proposition-isomorphism}
+Let $E : y^2 = x^3 + Ax + B$ be an elliptic curve over $K$ and $u \in K^\times$.
 \begin{enumerate}
-\item Weierstrass equations, the group law, torsion points; the Nagell--Lutz theorem.
-\item Elliptic curves over finite fields: Hasse's bound; elliptic curve cryptography and Lenstra's factoring method.
-\item The Mordell--Weil theorem: weak Mordell--Weil and heights.
-\item The congruent number problem; the conjecture of Birch and Swinnerton-Dyer (statement); modularity (statement).
-\item Exercises with solutions.
+\item The map $(x, y) \mapsto (u^2x, u^3y)$, $O \mapsto O$, is a group isomorphism from $E(L)$ onto $E^{\prime}(L)$ for every $L \supseteq K$, where
+$E^{\prime} : y^2 = x^3 + u^4Ax + u^6B$; and $j(E^{\prime}) = j(E)$.
+\item If $K$ is algebraically closed, two elliptic curves over $K$ are related in this way if and only if they have the same $j$-invariant, and every $j \in K$ is the $j$-invariant of
+an elliptic curve over $K$.
 \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $y^2 = x^3 + Ax + B$, then $(u^3y)^2 = (u^2x)^3 + u^4A(u^2x) + u^6B$, so the map is a bijection between the point sets, with inverse given by $u^{-1}$. In the formulas of
+Definition~\ref{cryptography:definition-group-law} the slope becomes $u\lambda$: for a chord $\frac{u^3(y_2 - y_1)}{u^2(x_2 - x_1)} = u\lambda$, for a tangent
+$\frac{3u^4x_1^2 + u^4A}{2u^3y_1} = u\lambda$. Then $(u\lambda)^2 - u^2x_1 - u^2x_2 = u^2x_3$ and $u\lambda(u^2x_1 - u^2x_3) - u^3y_1 = u^3y_3$; inverses and $O$ are clearly
+preserved. So the map is a homomorphism. Finally $\frac{4(u^4A)^3}{4(u^4A)^3 + 27(u^6B)^2} = \frac{4A^3}{4A^3 + 27B^2}$.
+
+(2) \emph{Same $j$.} Let $j(E) = j(E^{\prime})$ for $E^{\prime} : y^2 = x^3 + A^{\prime}x + B^{\prime}$. Since $j = 1728\cdot4A^3/(4A^3 + 27B^2)$, the equality of $j$-invariants is
+equivalent to $A^3B^{\prime2} = A^{\prime3}B^2$. If $A = 0$, then $B \neq 0$ and $A^{\prime} = 0$, $B^{\prime} \neq 0$; take $u$ with $u^6 = B^{\prime}/B$. If $B = 0$, similarly
+$B^{\prime} = 0$, and take $u^4 = A^{\prime}/A$. Otherwise $A, B, A^{\prime}, B^{\prime}$ are all nonzero; choose $u$ with $u^2 = \frac{AB^{\prime}}{A^{\prime}B}$. Then
+$u^4 = \frac{A^2B^{\prime2}}{A^{\prime2}B^2} = \frac{A^2}{A^{\prime2}}\cdot\frac{A^{\prime3}}{A^3} = \frac{A^{\prime}}{A}$ and $u^6 = u^4u^2 = \frac{A^{\prime}}{A}\cdot\frac{AB^{\prime}}{A^{\prime}B} = \frac{B^{\prime}}{B}$.
+
+\emph{Every $j$.} For $j = 0$ take $y^2 = x^3 + 1$, for $j = 1728$ take $y^2 = x^3 + x$. For $j \neq 0, 1728$ take $A = 3j(1728 - j)$, $B = 2j(1728 - j)^2$: then
+$4A^3 = 108j^3(1728 - j)^3$ and $27B^2 = 108j^2(1728 - j)^4$, so $4A^3 + 27B^2 = 108\cdot1728\,j^2(1728 - j)^3 \neq 0$ and the $j$-invariant is
+$1728\cdot108j^3(1728 - j)^3/(108\cdot1728\,j^2(1728 - j)^3) = j$.
+\end{proof}
+
+These changes of variables are all the isomorphisms between short Weierstrass equations that send $O$ to $O$ \cite[Chapter III]{silverman-aec}; over $\bar{K}$ the $j$-invariant
+therefore classifies elliptic curves up to isomorphism. Over $\CC$ every elliptic curve is a complex torus $\CC/\Lambda$, and $j$ becomes a modular function on the upper half-plane, invariant under
+$\SL_2(\ZZ)$ (Chapter~\ref{modular-forms}); the value $j(\CC/\ZZ[\frac{1 + \sqrt{-163}}{2}]) = -640320^3$ is behind the near-integer $e^{\pi\sqrt{163}}$ of
+Remark~\ref{number-theory:remark-heegner}.
+
+\begin{example}\label{elliptic-curves-arithmetic:example-twist}
+Over a field that is not algebraically closed, $j$ does not determine the curve. For a squarefree integer $n \geq 1$ the curves $E_1 : y^2 = x^3 - x$ and $E_n : y^2 = x^3 - n^2x$
+have $j = 1728$, and they become isomorphic over $\QQ(\sqrt n)$ by Proposition~\ref{elliptic-curves-arithmetic:proposition-isomorphism}(1) with $u = \sqrt n$ ($u^4 = n^2$, and
+$B = 0$). Over $\QQ$ they are very different: $E_1(\QQ)$ has four points (Corollary~\ref{diophantine-equations:corollary-y2-x3-x}), while $E_5(\QQ)$ and $E_6(\QQ)$ are infinite
+(Section~\ref{elliptic-curves-arithmetic:section-congruent}). The curve $E_n$ is the \emph{quadratic twist} of $E_1$ by $n$.
+\end{example}
+
+\section{Points of finite order}\label{elliptic-curves-arithmetic:section-torsion}
+
+\subsection{Points of order two and three}\label{elliptic-curves-arithmetic:subsection-small-torsion}
+
+\begin{proposition}\label{elliptic-curves-arithmetic:proposition-two-torsion}
+An affine point $P = (x, y) \in E(K)$ satisfies $2P = O$ if and only if $y = 0$. Hence $E(K)[2]$ consists of $O$ and the points $(e, 0)$ with $e$ a root of $x^3 + Ax + B$ in
+$K$; it is $0$, $\ZZ/2$ or $\ZZ/2 \times \ZZ/2$ according as the cubic has $0$, $1$ or $3$ roots in $K$. In particular $E(\bar{K})[2] \cong (\ZZ/2)^2$.
+\end{proposition}
+
+\begin{proof}
+$2P = O$ means $P = -P = (x, -y)$, that is, $y = -y$, and $2 \neq 0$ in $K$. The cubic has distinct roots (Lemma~\ref{cryptography:lemma-discriminant}), and it cannot have exactly
+two roots in $K$, since the sum of the three roots is $0 \in K$. A group of order $4$ in which every element has order dividing $2$ is $(\ZZ/2)^2$.
+\end{proof}
+
+\begin{proposition}\label{elliptic-curves-arithmetic:proposition-three-torsion}
+An affine point $P = (x, y) \in E(K)$ has order $3$ if and only if
+\[
+\psi_3(x) = 3x^4 + 6Ax^2 + 12Bx - A^2 = 0 .
+\]
+Hence $E(K)$ has at most $8$ points of order $3$, and $|E(K)[3]| \leq 9$. Geometrically, the points of order $3$ are the inflection points of the cubic.
+\end{proposition}
+
+\begin{proof}
+Write $f(x) = x^3 + Ax + B$. Expanding shows the identity $\psi_3(x) = 12xf(x) - f^{\prime}(x)^2$, with $f^{\prime}(x) = 3x^2 + A$. If $y = 0$, then $P$ has order $2$, and
+$x$ is a root of $f$, so $\psi_3(x) = -f^{\prime}(x)^2 \neq 0$ because $f$ has simple roots. So let $y \neq 0$. Then $3P = O$ if and only if
+$2P = -P$; since $x(2P) = x(P)$ forces $2P = \pm P$, and $2P = P$ would give $P = O$, this happens if and only if $x(2P) = x$. With $\lambda = (3x^2 + A)/(2y)$,
+$x(2P) = \lambda^2 - 2x$, so the condition is $\lambda^2 = 3x$, that is $f^{\prime}(x)^2 = 12xy^2 = 12xf(x)$, that is $\psi_3(x) = 0$. The polynomial $\psi_3$ has at most $4$ roots, each giving at most two points $(x, \pm y)$. The tangent at $P$ meets the
+curve at $P$ with multiplicity $3$ exactly when the third intersection point $-2P$ equals $P$, which is the definition of an inflection point.
+\end{proof}
+
+\begin{example}\label{elliptic-curves-arithmetic:example-x3-plus-1}
+On $E : y^2 = x^3 + 1$ over $\QQ$: $(-1, 0)$ has order $2$; $\psi_3(x) = 3x^4 + 12x = 3x(x^3 + 4)$ has the rational root $x = 0$, giving the points $(0, \pm1)$ of order $3$; and
+for $P = (2, 3)$ the tangent slope is $\lambda = 12/6 = 2$, so $x(2P) = 4 - 4 = 0$ and $y(2P) = 2(2 - 0) - 3 = 1$: $2P = (0, 1)$ has order $3$, and $P$ has order $6$. So
+$E(\QQ) \supseteq \{O, (-1, 0), (0, \pm1), (2, \pm3)\} \cong \ZZ/6$. Example~\ref{elliptic-curves-arithmetic:example-nagell-lutz} shows that there are no other torsion points.
+\end{example}
+
+\subsection{The Nagell--Lutz theorem}\label{elliptic-curves-arithmetic:subsection-nagell-lutz}
+
+From now on in this section, $E : y^2 = x^3 + Ax + B$ has \emph{integer} coefficients $A$, $B$, which can always be arranged by Proposition~\ref{elliptic-curves-arithmetic:proposition-isomorphism}(1)
+with $u$ a common denominator. For a prime $p$ we use the $p$-adic valuation $v = v_p$ on $\QQ$ (Chapter~\ref{p-adic-numbers}) and the ring $\ZZ_{(p)} = \{r \in \QQ : v(r) \geq 0\}$
+of rationals whose denominator is prime to $p$. The theorem says that a rational point of finite order has integer coordinates; the proof shows, for each prime $p$, that points with
+$p$ in the denominator have infinite order.
+
+\begin{lemma}\label{elliptic-curves-arithmetic:lemma-denominators}
+Let $(x, y) \in E(\QQ)$. If $v(x) < 0$ or $v(y) < 0$, then there is an integer $\nu \geq 1$ with $v(x) = -2\nu$ and $v(y) = -3\nu$. Consequently every affine rational point can be
+written $(x, y) = (m/e^2, n/e^3)$ with integers $m, n, e$, $e \geq 1$, $\gcd(m, e) = \gcd(n, e) = 1$.
+\end{lemma}
+
+\begin{proof}
+If $v(x) < 0$, then $3v(x) < v(x) \leq v(Ax)$ and $3v(x) < 0 \leq v(B)$, so $v(x^3 + Ax + B) = 3v(x)$ by the strict ultrametric inequality; as this equals $v(y^2) = 2v(y)$, $v(x)$ is
+even, $v(x) = -2\nu$ and $v(y) = -3\nu$. If $v(x) \geq 0$ then $2v(y) = v(x^3 + Ax + B) \geq 0$, so $v(y) \geq 0$. For the second statement take $e = \prod_pp^{\nu_p}$ over the
+primes dividing the denominator of $x$.
+\end{proof}
+
+\begin{definition}\label{elliptic-curves-arithmetic:definition-filtration}
+For $\nu \geq 1$ let $E(p^\nu) = \{O\} \cup \{(x, y) \in E(\QQ) : v(x) \leq -2\nu\}$. For $P = (x, y) \in E(p) \setminus \{O\}$ put $t(P) = x/y$ and $s(P) = 1/y$, and $t(O) = s(O) = 0$.
+\end{definition}
+
+So $E(\QQ) \supseteq E(p) \supseteq E(p^2) \supseteq \cdots$, and by Lemma~\ref{elliptic-curves-arithmetic:lemma-denominators} a point $P \neq O$ lies in
+$E(p^\nu) \setminus E(p^{\nu+1})$ exactly when $v(t(P)) = -2\nu + 3\nu = \nu$; then $v(s(P)) = 3\nu$. So $P \in E(p)$ lies in $E(p^\nu)$ if and only if $v(t(P)) \geq \nu$.
+The coordinates $(t, s)$ are the affine coordinates of the projective plane centred at $O$: they come from $[X : Y : Z] \mapsto (X/Y, Z/Y)$, in which $O = [0 : 1 : 0]$ becomes the
+origin.
+
+\begin{lemma}\label{elliptic-curves-arithmetic:lemma-ts-coordinates}
+\begin{enumerate}
+\item For $P \in E(p)$, $s = t^3 + Ats^2 + Bs^3$, where $t = t(P)$, $s = s(P)$.
+\item If $P_1, P_2 \in E(p)$ and $t(P_1) = t(P_2)$, then $P_1 = P_2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Multiply $y^2 = x^3 + Ax + B$ by $s^3 = y^{-3}$: $y^2s^3 = s$, $x^3s^3 = t^3$, $Axs^3 = Ats^2$, $Bs^3 = Bs^3$. For $O$ both sides vanish.
+
+(2) Let $t = t(P_1) = t(P_2)$ and $s_i = s(P_i)$. Subtracting the equations of (1),
+$(s_1 - s_2)\bigl(1 - At(s_1 + s_2) - B(s_1^2 + s_1s_2 + s_2^2)\bigr) = 0$. The bracket is $1$ plus an element of positive valuation, hence nonzero, so $s_1 = s_2$. If $s_1 \neq 0$ the
+points are $(t/s_1, 1/s_1)$, equal; if $s_1 = 0$, then $t^3 = 0$ by (1), and both points are $O$ (an affine point of $E(p)$ has $v(s) \geq 3 > 0$ but $s \neq 0$).
+\end{proof}
+
+\begin{proposition}\label{elliptic-curves-arithmetic:proposition-filtration}
+For every $\nu \geq 1$, $E(p^\nu)$ is a subgroup of $E(\QQ)$, and for $P_1, P_2 \in E(p^\nu)$
+\[
+t(P_1 + P_2) \equiv t(P_1) + t(P_2) \pmod{p^{5\nu}\ZZ_{(p)}}, \qquad t(-P_1) = -t(P_1) .
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{Step 0: trivial cases.} $-(x, y) = (x, -y)$ has the same $x$ and opposite $t$, so $E(p^\nu)$ is closed under negation. If $P_1$ or $P_2$ is $O$, or $P_2 = -P_1$, the claims are
+clear (in the last case $t(P_1 + P_2) = 0 = t(P_1) + t(P_2)$). So let $P_1$, $P_2$ be affine with $P_2 \neq -P_1$, write $t_i = t(P_i)$, $s_i = s(P_i)$, so $v(t_i) \geq \nu$ and
+$v(s_i) \geq 3\nu$, and let $y = \lambda x + \mu$ be the line of Definition~\ref{cryptography:definition-group-law} through $P_1$ and $P_2$ (the tangent if $P_1 = P_2$).
+
+\emph{Step 1: the line in $(t, s)$-coordinates.} First, $\mu \neq 0$: otherwise $y_i = \lambda x_i$ gives $t_1 = t_2 = 1/\lambda$, so $P_1 = P_2$ by
+Lemma~\ref{elliptic-curves-arithmetic:lemma-ts-coordinates}(2), and the tangent through the origin satisfies $y_1 = \lambda x_1$ with $\lambda = (3x_1^2 + A)/(2y_1)$, so
+$2y_1^2 = (3x_1^2 + A)x_1$, that is, $x_1^3 - Ax_1 - 2B = 0$; but $v(x_1^3) = 3v(x_1) < v(Ax_1), v(2B)$, a contradiction. Dividing $y_i = \lambda x_i + \mu$ by $\mu y_i$ gives
+$s_i = \alpha t_i + \beta$ with $\alpha = -\lambda/\mu$, $\beta = 1/\mu$.
+
+\emph{Step 2: size of $\alpha$ and $\beta$.} If $P_1 \neq P_2$, then $t_1 \neq t_2$ by Lemma~\ref{elliptic-curves-arithmetic:lemma-ts-coordinates}(2), and $\alpha = (s_2 - s_1)/(t_2 - t_1)$.
+Subtracting the equations of Lemma~\ref{elliptic-curves-arithmetic:lemma-ts-coordinates}(1) and writing $t_2s_2^2 - t_1s_1^2 = (t_2 - t_1)s_2^2 + t_1(s_2 - s_1)(s_2 + s_1)$,
+\[
+\alpha = \frac{t_1^2 + t_1t_2 + t_2^2 + As_2^2}{1 - At_1(s_1 + s_2) - B(s_1^2 + s_1s_2 + s_2^2)} .
+\]
+If $P_1 = P_2$, a direct computation gives
+$\alpha = -\lambda/(y_1 - \lambda x_1) = (3x_1^2 + A)/(x_1^3 - Ax_1 - 2B)$; substituting $x_1 = t_1/s_1$ and replacing $t_1^3$ by $s_1 - At_1s_1^2 - Bs_1^3$
+(Lemma~\ref{elliptic-curves-arithmetic:lemma-ts-coordinates}(1)) in the denominator,
+\[
+\alpha = \frac{3t_1^2 + As_1^2}{1 - 2At_1s_1 - 3Bs_1^2} .
+\]
+In both cases the denominator is $1$ plus an element of positive valuation, and the numerator has valuation $\geq 2\nu$; so $v(\alpha) \geq 2\nu$, and $\beta = s_1 - \alpha t_1$ has
+$v(\beta) \geq 3\nu$.
+
+\emph{Step 3: the third point.} By the proof of Proposition~\ref{cryptography:proposition-group-law}, $x^3 + Ax + B - (\lambda x + \mu)^2 = (x - x_1)(x - x_2)(x - x_3)$, where
+$x_3 = x(P_1 + P_2)$ and $P_3 = (x_3, \lambda x_3 + \mu) = -(P_1 + P_2)$. Put $h(t) = t^3 + At(\alpha t + \beta)^2 + B(\alpha t + \beta)^3 - (\alpha t + \beta)$. Since
+$\lambda t + \mu(\alpha t + \beta) = 1$, substituting $x = t/(\alpha t + \beta)$ gives $\lambda x + \mu = 1/(\alpha t + \beta)$ and
+\[\begin{aligned}
+h(t) &= (\alpha t + \beta)^3\Bigl(x^3 + Ax + B - (\lambda x + \mu)^2\Bigr) \\
+&= \prod_{i=1}^3\bigl(t - x_i(\alpha t + \beta)\bigr) = \prod_{i=1}^3\bigl((1 - \alpha x_i)t - \beta x_i\bigr),
+\end{aligned}\]
+an identity of polynomials in $t$. The leading coefficient $\prod_i(1 - \alpha x_i) = 1 + A\alpha^2 + B\alpha^3$ is $1$ plus an element of positive valuation, so no factor
+$1 - \alpha x_i$ vanishes, and the roots of $h$ are $\tau_i = \beta x_i/(1 - \alpha x_i)$. Now $y(P_3) = \lambda x_3 + \mu = \mu(1 - \alpha x_3) \neq 0$, so $P_3$ has
+$t(P_3) = x_3/(\mu(1 - \alpha x_3)) = \tau_3$, and similarly $\tau_i = t_i$ for $i = 1, 2$.
+
+\emph{Step 4: conclusion.} Comparing the coefficients of $t^3$ and $t^2$ in $h$,
+\[
+t_1 + t_2 + t(P_3) = -\frac{2A\alpha\beta + 3B\alpha^2\beta}{1 + A\alpha^2 + B\alpha^3},
+\]
+which has valuation $\geq 5\nu$. Hence $t(P_1 + P_2) = -t(P_3) \equiv t_1 + t_2 \pmod{p^{5\nu}}$. Moreover $s(P_3) = \alpha t(P_3) + \beta$ has valuation $\geq 3\nu > 0$, so
+$v(y(P_3)) \leq -3\nu$, hence $P_3 \in E(p^\nu)$ by Lemma~\ref{elliptic-curves-arithmetic:lemma-denominators}, and so is $P_1 + P_2 = -P_3$.
+\end{proof}
+
+So $t$ induces a homomorphism $E(p^\nu) \to p^\nu\ZZ_{(p)}/p^{5\nu}\ZZ_{(p)}$, injective modulo $E(p^{5\nu})$; this is the elementary form of the formal group of $E$
+\cite[Chapter IV]{silverman-aec}.
+
+\begin{theorem}\label{elliptic-curves-arithmetic:theorem-torsion-integral}
+Let $E : y^2 = x^3 + Ax + B$ with $A, B \in \ZZ$. For every prime $p$, $E(p)$ contains no point of finite order other than $O$. Consequently every point $P \neq O$ of finite order in
+$E(\QQ)$ has integer coordinates.
+\end{theorem}
+
+\begin{proof}
+Let $P \in E(p)$, $P \neq O$, have order $n$, and let $\nu \geq 1$ be maximal with $P \in E(p^\nu)$, so $v(t(P)) = \nu$. By Proposition~\ref{elliptic-curves-arithmetic:proposition-filtration}
+and induction, $t(mP) \equiv m\,t(P) \pmod{p^{5\nu}}$ for all $m \geq 1$.
+
+\emph{Case $p \nmid n$.} Then $0 = t(nP) \equiv n\,t(P)$, but $v(n\,t(P)) = \nu < 5\nu$, a contradiction.
+
+\emph{Case $p \mid n$.} Then $Q = (n/p)P$ has order $p$ and lies in the subgroup $E(p^\nu)$. Let $\mu \geq \nu$ be maximal with $Q \in E(p^\mu)$. As before
+$0 = t(pQ) \equiv p\,t(Q) \pmod{p^{5\mu}}$, while $v(p\,t(Q)) = 1 + \mu < 5\mu$, a contradiction.
+
+So a torsion point $P \neq O$ lies in no $E(p)$: $v_p(x(P)) \geq 0$ for every $p$, and then $v_p(y(P)) \geq 0$ by Lemma~\ref{elliptic-curves-arithmetic:lemma-denominators}.
+\end{proof}
+
+\begin{theorem}[Nagell--Lutz]\label{elliptic-curves-arithmetic:theorem-nagell-lutz}
+Let $E : y^2 = x^3 + Ax + B$ with $A, B \in \ZZ$, and $D = 4A^3 + 27B^2$. If $P = (x, y) \in E(\QQ)$ has finite order, then $x, y \in \ZZ$, and either $y = 0$ or $y \mid D$.
+\end{theorem}
+
+\begin{proof}
+Integrality is Theorem~\ref{elliptic-curves-arithmetic:theorem-torsion-integral}. Let $y \neq 0$. Then $2P$ is an affine torsion point, so $x(2P) = \lambda^2 - 2x \in \ZZ$ with
+$\lambda = (3x^2 + A)/(2y)$. A rational number whose square is an integer is an integer, so $\lambda \in \ZZ$ and $y \mid 2y\lambda = f^{\prime}(x)$, where $f = x^3 + Ax + B$. Also
+$y \mid y^2 = f(x)$. The polynomial identity
+\[
+(27B - 18Ax)\,f(x) + (6Ax^2 - 9Bx + 4A^2)\,f^{\prime}(x) = 4A^3 + 27B^2,
+\]
+checked by expanding, then shows $y \mid D$.
+\end{proof}
+
+The theorem turns the determination of $E(\QQ)_{\mathrm{tors}}$ into a finite computation: list the divisors $y$ of $D$, find the integer roots $x$ of $x^3 + Ax + B = y^2$, and test
+the finitely many candidates, for instance by checking whether their multiples stay integral. A sharper form, $y^2 \mid D$, also holds \cite[Chapter II]{silverman-tate}. The
+converse fails: integral points need not have finite order (Exercise~\ref{elliptic-curves-arithmetic:exercise-mordell-curve}).
+
+\begin{example}\label{elliptic-curves-arithmetic:example-nagell-lutz}
+\begin{enumerate}
+\item $y^2 = x^3 + 1$: $D = 27$, so a torsion point has $y \in \{0, \pm1, \pm3, \pm9, \pm27\}$; the integer solutions are $(-1, 0)$, $(0, \pm1)$, $(2, \pm3)$ ($y = \pm9$ would need
+$x^3 = 80$, $y = \pm27$ would need $x^3 = 728$). With Example~\ref{elliptic-curves-arithmetic:example-x3-plus-1}, $E(\QQ)_{\mathrm{tors}} \cong \ZZ/6$.
+\item $y^2 = x^3 - 43x + 166$: $P = (3, 8)$ has multiples $2P = (-5, -16)$, $3P = (11, -32)$, $4P = (11, 32)$, $5P = (-5, 16)$, $6P = (3, -8)$, $7P = O$, a point of order $7$;
+here $D = 425984 = 2^{15}\cdot13$.
+\item $y^2 = x^3 - x$: $D = -4$, so a torsion point with $y \neq 0$ would have $y^2 \in \{1, 4, 16\}$; but $x^3 - x = (x - 1)x(x + 1)$ is divisible by $6$ for every integer $x$. The
+torsion points are $O$ and the three points with $y = 0$.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}[Mazur]\label{elliptic-curves-arithmetic:theorem-mazur}
+For an elliptic curve $E$ over $\QQ$, $E(\QQ)_{\mathrm{tors}}$ is isomorphic to one of the fifteen groups
+\[
+\ZZ/n \ (1 \leq n \leq 10 \text{ or } n = 12), \qquad \ZZ/2 \times \ZZ/2n \ (1 \leq n \leq 4),
+\]
+and each of them occurs.
+\end{theorem}
+
+The theorem is quoted from \cite{mazur-1977}; its proof studies the rational points of the modular curves $X_1(N)$, which parametrise elliptic curves with a point of order $N$.
+Examples~\ref{elliptic-curves-arithmetic:example-nagell-lutz} show $\ZZ/6$, $\ZZ/7$ and $\ZZ/2 \times \ZZ/2$.
+
+\section{Reduction modulo a prime}\label{elliptic-curves-arithmetic:section-reduction}
+
+\begin{definition}\label{elliptic-curves-arithmetic:definition-good-reduction}
+Let $E : y^2 = x^3 + Ax + B$ with $A, B \in \ZZ$. A prime $p \geq 5$ is a prime of \emph{good reduction} for this equation if $p \nmid 4A^3 + 27B^2$. Then the reduced equation
+$\tilde E : y^2 = x^3 + \bar Ax + \bar B$ over $\mathbb{F}_p$ is an elliptic curve, and the \emph{reduction map} $E(\QQ) \to \tilde E(\mathbb{F}_p)$ sends $O$ and the points of $E(p)$
+to $\tilde O$, and an affine point $(x, y)$ with $v_p(x) \geq 0$ (hence $v_p(y) \geq 0$) to $(\bar x, \bar y)$, the reductions modulo $p$ of $x, y \in \ZZ_{(p)}$.
+\end{definition}
+
+The restriction $p \geq 5$ keeps us within Definition~\ref{cryptography:definition-elliptic-curve}; the primes $2$ and $3$, and the notion of good reduction independent of the chosen
+equation (via minimal models), are treated in \cite[Chapter VII]{silverman-aec}.
+
+\begin{proposition}\label{elliptic-curves-arithmetic:proposition-reduction-homomorphism}
+For a prime $p \geq 5$ of good reduction, the reduction map $E(\QQ) \to \tilde E(\mathbb{F}_p)$ is a group homomorphism with kernel $E(p)$.
+\end{proposition}
+
+The kernel is $E(p)$ by definition; that the map is a homomorphism is quoted from \cite[Chapter VII]{silverman-aec}. The idea is that three points of $E(\QQ)$ adding up to $O$ lie
+on a line, and the reduction of that line, after clearing denominators in homogeneous coordinates, is a line through the three reduced points with the right multiplicities.
+
+\begin{corollary}\label{elliptic-curves-arithmetic:corollary-torsion-injects}
+For every prime $p \geq 5$ of good reduction, reduction is injective on $E(\QQ)_{\mathrm{tors}}$; so $|E(\QQ)_{\mathrm{tors}}|$ divides $\#\tilde E(\mathbb{F}_p)$, which lies in
+$[p + 1 - 2\sqrt p, p + 1 + 2\sqrt p]$.
+\end{corollary}
+
+\begin{proof}
+The kernel $E(p)$ of the restriction contains no torsion point other than $O$ (Theorem~\ref{elliptic-curves-arithmetic:theorem-torsion-integral}). So
+$E(\QQ)_{\mathrm{tors}}$ is isomorphic to a subgroup of $\tilde E(\mathbb{F}_p)$, and Lagrange's theorem gives the divisibility. The bounds are Hasse's theorem
+(Theorem~\ref{cryptography:theorem-hasse}).
+\end{proof}
+
+\begin{example}\label{elliptic-curves-arithmetic:example-reduction}
+\begin{enumerate}
+\item $y^2 = x^3 - 2$: $D = 108$, and the numbers of points modulo $5$ and $7$ are $6$ and $7$ (counted with Proposition~\ref{cryptography:proposition-point-count}), with
+$\gcd(6, 7) = 1$. So $E(\QQ)_{\mathrm{tors}} = \{O\}$, and the point $(3, 5)$ of Proposition~\ref{diophantine-equations:proposition-mordell-two} has infinite order.
+\item $y^2 = x^3 + 1$ has $6, 12, 12, 12$ points modulo $5, 7, 11, 13$; the greatest common divisor is $6$, consistent with $\ZZ/6$.
+\item $y^2 = x^3 - 43x + 166$ has $7, 7, 14$ points modulo $5, 7, 11$ ($13$ divides $D$): the point of order $7$ survives each reduction.
+\end{enumerate}
+\end{example}
+
+\section{The Mordell--Weil theorem}\label{elliptic-curves-arithmetic:section-mordell-weil}
+
+\begin{theorem}[Mordell--Weil]\label{elliptic-curves-arithmetic:theorem-mordell-weil-general}
+For every elliptic curve $E$ over a number field $K$, the group $E(K)$ is finitely generated. Hence $E(K) \cong \ZZ^r \oplus E(K)_{\mathrm{tors}}$, with a finite group
+$E(K)_{\mathrm{tors}}$ and an integer $r \geq 0$, the \emph{rank} of $E(K)$.
+\end{theorem}
+
+Mordell proved this for $K = \QQ$ in 1922 and Weil for number fields (and abelian varieties) in 1928; the general proof is in \cite[Chapter VIII]{silverman-aec}. We prove the case
+$K = \QQ$ when the cubic has three rational roots (Theorem~\ref{elliptic-curves-arithmetic:theorem-mordell-weil}), which contains all the ideas: a \emph{weak Mordell--Weil theorem},
+$E(\QQ)/2E(\QQ)$ finite, proved by a descent map into a finite group, and a \emph{height} that decreases under halving. The second statement of the theorem follows from the
+first by the structure theorem for finitely generated abelian groups.
+
+Throughout the section $E : y^2 = (x - e_1)(x - e_2)(x - e_3)$ with distinct integers $e_1, e_2, e_3$ and $e_1 + e_2 + e_3 = 0$; so $E$ is a short Weierstrass equation with
+$A = e_1e_2 + e_1e_3 + e_2e_3$, $B = -e_1e_2e_3$, and $E(\QQ)[2] = \{O, T_1, T_2, T_3\}$ with $T_i = (e_i, 0)$. Every elliptic curve over $\QQ$ whose cubic has three rational roots
+has such an equation after a change of variables of Proposition~\ref{elliptic-curves-arithmetic:proposition-isomorphism}(1).
+
+\subsection{Two-descent}\label{elliptic-curves-arithmetic:subsection-two-descent}
+
+\begin{lemma}\label{elliptic-curves-arithmetic:lemma-two-divisibility}
+Let $K$ be a field of characteristic $0$ and $E : y^2 = (x - e_1)(x - e_2)(x - e_3)$ with distinct $e_i \in K$, $\sum e_i = 0$. An affine point $P = (x, y) \in E(K)$ lies in
+$2E(K)$ if and only if $x - e_1$, $x - e_2$, $x - e_3$ are all squares in $K$.
+\end{lemma}
+
+\begin{proof}
+\emph{Necessity.} Let $P = 2Q$ with $Q = (x_0, y_0)$; then $y_0 \neq 0$, since otherwise $2Q = O$. Let $y = \lambda X + \mu$ be the tangent at $Q$. By the proof of
+Proposition~\ref{cryptography:proposition-group-law}, $f(X) - (\lambda X + \mu)^2 = (X - x_0)^2(X - x)$, where $f(X) = \prod_i(X - e_i)$ and $x = x(2Q)$. Evaluating at $X = e_i$,
+where $f(e_i) = 0$: $-(\lambda e_i + \mu)^2 = (e_i - x_0)^2(e_i - x)$. Here $e_i \neq x_0$, as $y_0 \neq 0$, so
+$x - e_i = \bigl((\lambda e_i + \mu)/(e_i - x_0)\bigr)^2$.
+
+\emph{Sufficiency.} Let $x - e_i = r_i^2$ with $r_i \in K$. The $r_i^2$ are distinct, hence so are the $r_i$. Consider the linear system
+$\lambda e_i + \mu - x_0r_i = -e_ir_i$ ($i = 1, 2, 3$) in the unknowns $\lambda, \mu, x_0$. Its determinant is
+$-\bigl(r_1(e_2 - e_3) + r_2(e_3 - e_1) + r_3(e_1 - e_2)\bigr)$, and substituting $e_i = x - r_i^2$ this becomes $(r_1 - r_2)(r_2 - r_3)(r_3 - r_1)$ up to sign, which is nonzero.
+So there is a solution, and then $\lambda e_i + \mu = (x_0 - e_i)r_i$. The polynomial
+\[
+G(X) = f(X) - (\lambda X + \mu)^2 - (X - x_0)^2(X - x)
+\]
+has degree at most $2$ (the terms $X^3$ cancel) and vanishes at $e_1, e_2, e_3$: $G(e_i) = -(x_0 - e_i)^2r_i^2 + (e_i - x_0)^2r_i^2 = 0$. So $G = 0$, that is,
+$f(X) - (\lambda X + \mu)^2 = (X - x_0)^2(X - x)$. Let $Q = (x_0, \lambda x_0 + \mu)$, a point of $E(K)$ since $X = x_0$ is a root. Its $y$-coordinate is nonzero: otherwise $x_0 = e_j$
+for some $j$ and the double root $e_j$ of $f - (\lambda X + \mu)^2 = f - \lambda^2(X - e_j)^2$ would be a double root of $f$. The line has a double intersection at $Q$, so its slope
+is $\lambda = f^{\prime}(x_0)/(2y_0)$ (differentiate at $x_0$), the slope of the tangent; and by Definition~\ref{cryptography:definition-group-law}
+$2Q = (x, -(\lambda x + \mu))$. Since $(\lambda x + \mu)^2 = f(x) = y^2$, $2Q = (x, \pm y)$, so $P = 2Q$ or $P = 2(-Q)$.
+\end{proof}
+
+\begin{definition}\label{elliptic-curves-arithmetic:definition-descent-map}
+For $i = 1, 2, 3$ define $\varphi_i \colon E(\QQ) \to \QQ^\times/\QQ^{\times2}$ by $\varphi_i(O) = 1$, $\varphi_i(P) = x(P) - e_i$ (modulo squares) if $P \neq T_i$ is affine, and
+$\varphi_i(T_i) = (e_i - e_j)(e_i - e_k)$, where $\{i, j, k\} = \{1, 2, 3\}$. The \emph{descent map} is $\varphi = (\varphi_1, \varphi_2, \varphi_3)$.
+\end{definition}
+
+The value at $T_i$ is the one forced by continuity: for $P$ near $T_i$, $x - e_i = y^2/((x - e_j)(x - e_k))$ is a square times $1/((x - e_j)(x - e_k))$, and
+$(e_i - e_j)(e_i - e_k)$ is the same class.
+
+\begin{proposition}\label{elliptic-curves-arithmetic:proposition-descent-map}
+The descent map $\varphi$ is a group homomorphism with kernel $2E(\QQ)$, and $\varphi_1(P)\varphi_2(P)\varphi_3(P) = 1$ for every $P$.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: collinear points.} It suffices to show $\varphi_i(P_1)\varphi_i(P_2)\varphi_i(P_3) = 1$ whenever $P_1 + P_2 + P_3 = O$, because $\varphi_i(-P) = \varphi_i(P)$ (same
+$x$) and the values are of order dividing $2$. If some $P_j = O$, the other two are opposite and the product is a square. Otherwise $P_1$, $P_2$ are affine, $P_2 \neq -P_1$, and by the
+proof of Proposition~\ref{cryptography:proposition-group-law} the line $y = \lambda x + \mu$ through them satisfies
+$f(X) - (\lambda X + \mu)^2 = (X - x_1)(X - x_2)(X - x_3)$ with $x_j = x(P_j)$, $P_3 = (x_3, \lambda x_3 + \mu)$. Evaluating at $e_i$,
+\[
+(x_1 - e_i)(x_2 - e_i)(x_3 - e_i) = (\lambda e_i + \mu)^2 .
+\]
+If no $P_j$ equals $T_i$, the left side is nonzero and is the product of the three values: a square.
+
+\emph{Step 2: a point $T_i$.} Say $P_1 = T_i$. Then $\lambda e_i + \mu = 0$, so $\lambda X + \mu = \lambda(X - e_i)$, and dividing by $X - e_i$,
+$(X - e_j)(X - e_k) - \lambda^2(X - e_i) = (X - x_2)(X - x_3)$. At $X = e_i$ this gives $(e_i - e_j)(e_i - e_k) = (x_2 - e_i)(x_3 - e_i)$. Neither $P_2$ nor $P_3$ equals $T_i$: $P_2 = T_i$
+would mean $P_2 = -P_1$, and $P_3 = T_i$ would give $P_2 = -2T_i = O$. So $\varphi_i(P_2)\varphi_i(P_3) = \varphi_i(T_i)$, and the product of the three values is a square.
+
+\emph{Step 3: the kernel.} If $P = 2Q$, then $\varphi(P) = \varphi(Q)^2 = 1$. Conversely let $\varphi(P) = 1$, $P \neq O$. If $P \neq T_1, T_2, T_3$, each $x - e_i$ is a square, so
+$P \in 2E(\QQ)$ by Lemma~\ref{elliptic-curves-arithmetic:lemma-two-divisibility}. If $P = T_1$, then $(e_1 - e_2)(e_1 - e_3)$, $e_1 - e_2$ and $e_1 - e_3$ are squares, so
+$x - e_1 = 0$, $x - e_2$, $x - e_3$ are squares and the lemma applies again; similarly for $T_2$, $T_3$.
+
+\emph{Step 4: the product.} For affine $P \neq T_i$, $\prod_i(x - e_i) = y^2$. For $P = T_1$, the product is $(e_1 - e_2)(e_1 - e_3)\cdot(e_1 - e_2)\cdot(e_1 - e_3)$, a square.
+\end{proof}
+
+\begin{theorem}[Weak Mordell--Weil]\label{elliptic-curves-arithmetic:theorem-weak-mordell-weil}
+Let $S$ be the set of primes dividing $(e_1 - e_2)(e_1 - e_3)(e_2 - e_3)$ and $s = |S|$. Every value $\varphi_i(P)$ is represented by $\pm\prod_{p \in S}p^{\epsilon_p}$,
+$\epsilon_p \in \{0, 1\}$. Consequently $E(\QQ)/2E(\QQ)$ is finite, of order at most $2^{2(s+1)}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: affine points.} Let $P \neq T_1, T_2, T_3$ be affine, with $x = m/e^2$, $y = n/e^3$ as in Lemma~\ref{elliptic-curves-arithmetic:lemma-denominators}, and
+$m_i = m - e_ie^2$. Then $x - e_i = m_i/e^2$ represents the same class as $m_i \neq 0$, and $m_1m_2m_3 = e^6y^2 = n^2$. Let $q \notin S$ be prime. If $q$ divided two of the $m_i$,
+say $m_i$ and $m_j$, it would divide $(e_j - e_i)e^2$; it does not divide $e$, since then it would divide $m = m_i + e_ie^2$, against $\gcd(m, e) = 1$; so it would divide
+$e_j - e_i$, against $q \notin S$. So $q$ divides at most one $m_i$, and $v_q(m_i) = v_q(n^2)$ is even. Hence the squarefree part of $m_i$ involves only $-1$ and the primes of $S$.
+
+\emph{Step 2: the points $T_i$.} The values at $T_i$ are $(e_i - e_j)(e_i - e_k)$ and $e_i - e_j$, $e_i - e_k$, whose prime factors lie in $S$.
+
+\emph{Step 3: counting.} So $\varphi$ takes values in the group of triples $(d_1, d_2, d_3)$ of classes $\pm\prod_{p \in S}p^{\epsilon_p}$ with $d_1d_2d_3 = 1$ (by
+Proposition~\ref{elliptic-curves-arithmetic:proposition-descent-map}), a group of order $(2^{s+1})^2$. Since $\ker\varphi = 2E(\QQ)$, $\varphi$ induces an injection of
+$E(\QQ)/2E(\QQ)$ into it.
+\end{proof}
+
+\begin{example}\label{elliptic-curves-arithmetic:example-descent-x3-x}
+For $y^2 = x^3 - x$ take $e_1 = 0$, $e_2 = 1$, $e_3 = -1$; $S = \{2\}$. The images of the $2$-torsion points are $\varphi(T_1) = (-1, -1, 1)$, $\varphi(T_2) = (1, 2, 2)$,
+$\varphi(T_3) = (-1, -2, 2)$, and $\varphi(O) = (1, 1, 1)$: four distinct classes, so $E(\QQ)/2E(\QQ)$ has at least $4$ elements, and by
+Corollary~\ref{diophantine-equations:corollary-y2-x3-x} exactly these. For a curve with $E(\QQ) \cong \ZZ^r \oplus T$ and $T[2] \cong (\ZZ/2)^2$,
+$|E(\QQ)/2E(\QQ)| = 2^r|T/2T| = 2^{r+2}$ (for a finite abelian group $|T/2T| = |T[2]|$, by counting the kernel and image of multiplication by $2$); so the image of $\varphi$ determines
+the rank. Here $r = 0$.
+\end{example}
+
+\subsection{Heights}\label{elliptic-curves-arithmetic:subsection-heights}
+
+\begin{definition}\label{elliptic-curves-arithmetic:definition-height}
+The \emph{height} of a rational number $a/b$ in lowest terms is $H(a/b) = \max(|a|, |b|)$. For an elliptic curve $E : y^2 = x^3 + Ax + B$ with $A, B \in \ZZ$, the \emph{(naive
+logarithmic) height} of $P \in E(\QQ)$ is $h(P) = \log H(x(P))$ for affine $P$, and $h(O) = 0$.
+\end{definition}
+
+So $h(P) = \log\max(|m|, e^2)$ for $x(P) = m/e^2$ in lowest terms. The height measures arithmetic complexity: there are only finitely many rational numbers of height at most
+$M$, and the height of $x(2P)$ is roughly the fourth power of that of $x(P)$, because $x(2P)$ is a rational function of degree $4$ in $x(P)$. For instance on $y^2 = x^3 - 36x$,
+$P = (-3, 9)$ has $H(x(P)) = 3$, $2P = (\frac{25}{4}, -\frac{35}{8})$ has $H = 25$, and $4P$ has $x = \frac{1442401}{19600}$, of height $1442401$.
+
+\begin{lemma}\label{elliptic-curves-arithmetic:lemma-height-rational-map}
+Let $\phi, \psi \in \ZZ[X]$ have no common complex root, with $\deg\phi = d \geq \deg\psi$. There is $c > 0$ such that $H(\phi(x)/\psi(x)) \geq c\,H(x)^d$ for every $x \in \QQ$ with
+$\psi(x) \neq 0$.
+\end{lemma}
+
+\begin{proof}
+\emph{Homogenising.} For $x = a/b$ in lowest terms put $\Phi(a, b) = b^d\phi(a/b)$ and $\Psi(a, b) = b^d\psi(a/b)$, integers, homogeneous of degree $d$ in $(a, b)$, with
+$\phi(x)/\psi(x) = \Phi(a, b)/\Psi(a, b)$.
+
+\emph{Two identities.} Since $\phi$ and $\psi$ are coprime in $\QQ[X]$, there are $F, G \in \QQ[X]$ of degree $\leq d - 1$ with $F\phi + G\psi = 1$ (the Euclidean algorithm, reducing
+$G$ modulo $\phi$ and then comparing degrees). Multiplying by $b^{2d-1}$ and by a common denominator $R \geq 1$: $F_1(a, b)\Phi(a, b) + G_1(a, b)\Psi(a, b) = Rb^{2d-1}$ with
+$F_1, G_1$ homogeneous of degree $d - 1$ with integer coefficients. The reversed polynomials $\phi^*(Y) = Y^d\phi(1/Y)$ and $\psi^*(Y) = Y^d\psi(1/Y)$ are coprime too:
+$\phi^*(0)$ is the leading coefficient of $\phi$, and a common root $Y_0 \neq 0$ would give the common root $1/Y_0$ of $\phi$ and $\psi$. The same argument gives
+$F_2(a, b)\Phi(a, b) + G_2(a, b)\Psi(a, b) = R^{\prime}a^{2d-1}$.
+
+\emph{Bounded cancellation.} A common divisor $g$ of $\Phi(a, b)$ and $\Psi(a, b)$ divides $RR^{\prime}b^{2d-1}$ and $RR^{\prime}a^{2d-1}$, and $\gcd(a, b) = 1$, so $g \mid RR^{\prime}$.
+Hence $H(\phi(x)/\psi(x)) \geq \max(|\Phi|, |\Psi|)/(RR^{\prime})$.
+
+\emph{Size.} From the identities, $\min(R, R^{\prime})\max(|a|, |b|)^{2d-1} \leq 2C\max(|a|, |b|)^{d-1}\max(|\Phi|, |\Psi|)$, where $C$ bounds the sums of the absolute values of the
+coefficients of $F_1, G_1, F_2, G_2$. So $\max(|\Phi|, |\Psi|) \geq c^{\prime}H(x)^d$ with $c^{\prime} = 1/(2C)$, and the lemma holds with $c = c^{\prime}/(RR^{\prime})$.
+\end{proof}
+
+\begin{lemma}\label{elliptic-curves-arithmetic:lemma-height-properties}
+Let $E : y^2 = x^3 + Ax + B$ with $A, B \in \ZZ$.
+\begin{enumerate}
+\item For every $M$, $\{P \in E(\QQ) : h(P) \leq M\}$ is finite.
+\item For every $P_0 \in E(\QQ)$ there is $\kappa_0$ with $h(P + P_0) \leq 2h(P) + \kappa_0$ for all $P \in E(\QQ)$.
+\item There is $\kappa$ with $h(2P) \geq 4h(P) - \kappa$ for all $P \in E(\QQ)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) There are at most $(2e^{M} + 1)^2$ rational numbers of height $\leq e^M$, and each is the $x$-coordinate of at most two points.
+
+(2) \emph{A bound for $y$.} For affine $P = (m/e^2, n/e^3)$ and $H = H(x(P)) = \max(|m|, e^2)$, multiplying the equation by $e^6$ gives $n^2 = m^3 + Ame^4 + Be^6$, so
+$|n| \leq KH^{3/2}$ with $K = (1 + |A| + |B|)^{1/2}$.
+
+\emph{The addition formula.} Let $P_0 = (x_0, y_0)$ be affine (for $P_0 = O$ there is nothing to prove) and $P \neq O, \pm P_0$. From the chord formula, using
+$y^2 = x^3 + Ax + B$ and $y_0^2 = x_0^3 + Ax_0 + B$ to remove $y^2$ and $y_0^2$,
+\[
+x(P + P_0) = \frac{(y - y_0)^2}{(x - x_0)^2} - x - x_0 = \frac{x_0x^2 + (x_0^2 + A)x + (Ax_0 + 2B) - 2y_0y}{(x - x_0)^2} .
+\]
+Substituting $x = m/e^2$, $y = n/e^3$, multiplying numerator and denominator by $e^4$ and by a common denominator $N$ of $x_0$ and $y_0$, $x(P + P_0)$ becomes a quotient of the two
+integers
+\[
+N\bigl(x_0m^2 + (x_0^2 + A)me^2 + (Ax_0 + 2B)e^4 - 2y_0ne\bigr), \qquad N(m - x_0e^2)^2 .
+\]
+Since $|m|, e^2 \leq H$ and $|ne| \leq KH^2$, both are at most $CH^2$ in absolute value, with $C$ depending only on $E$ and $P_0$; cancelling common factors only lowers the
+height, so $H(x(P + P_0)) \leq CH^2$. The finitely many excluded $P$ are absorbed by enlarging the constant.
+
+(3) For $P$ with $y(P) \neq 0$, $x(2P) = \phi(x)/\psi(x)$ with $\phi(x) = x^4 - 2Ax^2 - 8Bx + A^2$ and $\psi(x) = 4(x^3 + Ax + B)$; this is $\lambda^2 - 2x$ with
+$\lambda = (3x^2 + A)/(2y)$, as $\phi = (3x^2 + A)^2 - 8x(x^3 + Ax + B)$. The polynomials $\phi$ and $\psi$ have no common complex root: at a root $x_0$ of $\psi$,
+$\phi(x_0) = (3x_0^2 + A)^2 = f^{\prime}(x_0)^2 \neq 0$, as $f = x^3 + Ax + B$ has simple roots. Lemma~\ref{elliptic-curves-arithmetic:lemma-height-rational-map} gives $c > 0$ with
+$H(x(2P)) \geq cH(x(P))^4$, that is $h(2P) \geq 4h(P) + \log c$. The points with $y = 0$ are finitely many.
+\end{proof}
+
+\begin{theorem}[Descent]\label{elliptic-curves-arithmetic:theorem-descent}
+Let $\Gamma$ be an abelian group with a function $h \colon \Gamma \to [0, \infty)$ such that $\Gamma/2\Gamma$ is finite and
+\begin{enumerate}
+\item $\{P : h(P) \leq M\}$ is finite for every $M$;
+\item for every $Q \in \Gamma$ there is $\kappa_Q$ with $h(P + Q) \leq 2h(P) + \kappa_Q$ for all $P$;
+\item there is $\kappa$ with $h(2P) \geq 4h(P) - \kappa$ for all $P$.
+\end{enumerate}
+Then $\Gamma$ is finitely generated.
+\end{theorem}
+
+\begin{proof}
+Let $Q_1, \ldots, Q_k$ represent the cosets of $2\Gamma$, and $\kappa^{\prime} = \max_i\kappa_{-Q_i}$. Given $P \in \Gamma$, write $P = Q_{i_1} + 2P_1$, then
+$P_1 = Q_{i_2} + 2P_2$, and so on. By (3) and (2),
+\[
+4h(P_j) \leq h(2P_j) + \kappa = h(P_{j-1} - Q_{i_j}) + \kappa \leq 2h(P_{j-1}) + \kappa^{\prime} + \kappa,
+\]
+so $h(P_j) \leq \frac12h(P_{j-1}) + \frac{\kappa + \kappa^{\prime}}{4}$, and by induction $h(P_j) \leq 2^{-j}h(P) + \frac{\kappa + \kappa^{\prime}}{2}$. For $j$ large,
+$h(P_j) \leq 1 + \frac{\kappa + \kappa^{\prime}}{2}$. Since $P = Q_{i_1} + 2Q_{i_2} + \cdots + 2^{j-1}Q_{i_j} + 2^jP_j$, $\Gamma$ is generated by $Q_1, \ldots, Q_k$ and the finitely
+many $P$ with $h(P) \leq 1 + \frac{\kappa + \kappa^{\prime}}{2}$, by (1).
+\end{proof}
+
+\begin{theorem}[Mordell]\label{elliptic-curves-arithmetic:theorem-mordell-weil}
+If $E : y^2 = (x - e_1)(x - e_2)(x - e_3)$ with distinct rational $e_i$, then $E(\QQ)$ is finitely generated.
+\end{theorem}
+
+\begin{proof}
+The translation $x \mapsto x - \frac{e_1 + e_2 + e_3}{3}$ maps lines to lines and the point at infinity to itself, hence preserves the chord-and-tangent construction and induces
+an isomorphism of the groups of rational points; after it, and a scaling by Proposition~\ref{elliptic-curves-arithmetic:proposition-isomorphism}(1), we may assume the $e_i$ are integers with sum $0$. Then $E(\QQ)/2E(\QQ)$ is finite
+(Theorem~\ref{elliptic-curves-arithmetic:theorem-weak-mordell-weil}), and the height satisfies the hypotheses of Theorem~\ref{elliptic-curves-arithmetic:theorem-descent} by
+Lemma~\ref{elliptic-curves-arithmetic:lemma-height-properties}.
+\end{proof}
+
+\begin{remark}\label{elliptic-curves-arithmetic:remark-mordell-weil}
+\begin{enumerate}
+\item \emph{The general case.} When the cubic has fewer rational roots, one either works over the splitting field $L$, where the descent map takes values in $L^\times/L^{\times2}$ and
+the finiteness of its image uses the finiteness of the class group and the finite generation of the unit group of $L$ (Chapter~\ref{algebraic-number-theory}), and then descends
+from $E(L)$ to $E(\QQ)$; or, if there is one rational point of order $2$, one uses a descent via an isogeny of degree $2$ \cite[Chapter III]{silverman-tate}.
+\item \emph{The rank is not effectively computable in general.} The descent gives an upper bound for $|E(\QQ)/2E(\QQ)|$ through the \emph{Selmer group}, the classes that are
+locally in the image at every place; whether the bound is attained is governed by the Tate--Shafarevich group, which is conjecturally finite, and there is no known algorithm that
+always determines the rank \cite[Chapter X]{silverman-aec}.
+\item \emph{The canonical height.} The limit $\hat h(P) = \lim_n h(2^nP)/4^n$ exists, differs from $h$ by a bounded amount, and is a positive definite quadratic form on
+$E(\QQ) \otimes \RR$; its determinant on a basis, the \emph{regulator}, enters the conjecture of Birch and Swinnerton-Dyer \cite[Chapter VIII]{silverman-aec}.
+\end{enumerate}
+\end{remark}
+
+\section{The congruent number curves}\label{elliptic-curves-arithmetic:section-congruent}
+
+For a positive integer $n$ let $E_n : y^2 = x^3 - n^2x = x(x - n)(x + n)$. By Proposition~\ref{diophantine-equations:proposition-congruent-curve}, $n$ is a congruent number if and
+only if $E_n(\QQ)$ has a point with $y \neq 0$. We now show that such a point always has infinite order.
+
+\begin{proposition}\label{elliptic-curves-arithmetic:proposition-congruent-count}
+Let $p$ be a prime with $p \equiv 3 \pmod 4$ and $p \nmid 2n$. Then $\#\tilde E_n(\mathbb{F}_p) = p + 1$.
+\end{proposition}
+
+\begin{proof}
+Let $f(x) = x^3 - n^2x$, an odd function: $f(-x) = -f(x)$. Since $p \equiv 3 \pmod 4$, $-1$ is not a square modulo $p$ (Corollary~\ref{number-theory:corollary-minus-one}). The three
+values $x = 0, \pm n$ give one point each. The remaining $p - 3$ values of $x$ fall into $(p - 3)/2$ pairs $\{x, -x\}$ with $f(x) \neq 0$; in each pair exactly one of $f(x)$ and
+$f(-x) = -f(x)$ is a nonzero square, giving two points. With $O$, the total is $3 + (p - 3) + 1 = p + 1$.
+\end{proof}
+
+\begin{theorem}\label{elliptic-curves-arithmetic:theorem-congruent-torsion}
+For every positive integer $n$, $E_n(\QQ)_{\mathrm{tors}} = \{O, (0, 0), (n, 0), (-n, 0)\} \cong (\ZZ/2)^2$. Consequently $n$ is a congruent number if and only if $E_n(\QQ)$ has
+positive rank.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: no point of order $4$.} If $Q$ had order $4$, then $2Q$ would be a point of order $2$ in $2E_n(\QQ)$. Apply Lemma~\ref{elliptic-curves-arithmetic:lemma-two-divisibility}
+with $e_1 = 0$, $e_2 = n$, $e_3 = -n$. For $(0, 0)$ the numbers $0$, $-n$, $n$ would be squares, impossible as $-n < 0$. For $(n, 0)$ the numbers $n$, $0$, $2n$ would be squares,
+so $2 = 2n/n$ would be the square of a rational number. For $(-n, 0)$, $-n$ would be a square.
+
+\emph{Step 2: no point of odd prime order.} Let $\ell$ be an odd prime and suppose $E_n(\QQ)$ has a point of order $\ell$. The primes $p \geq 5$ with $p \nmid 2n$ are of good
+reduction, since $4(-n^2)^3 = -4n^6$. By the Chinese remainder theorem there is a residue class modulo $4\ell$, prime to $4\ell$, consisting of numbers $\equiv 3 \pmod 4$ and
+$\equiv 1 \pmod \ell$, and by Dirichlet's theorem (Theorem~\ref{analytic-number-theory:theorem-dirichlet}, whose sum diverges) it contains infinitely many primes; take one with
+$p \geq 5$, $p \nmid n$. By Corollary~\ref{elliptic-curves-arithmetic:corollary-torsion-injects} and Proposition~\ref{elliptic-curves-arithmetic:proposition-congruent-count},
+$\ell$ divides $p + 1 \equiv 2 \pmod \ell$, a contradiction.
+
+\emph{Step 3: conclusion.} The torsion subgroup is finite and abelian, has no elements of odd prime order, hence is a $2$-group, and has no element of order $4$, hence has exponent $2$.
+So it equals $E_n(\QQ)[2]$, the four points listed (Proposition~\ref{elliptic-curves-arithmetic:proposition-two-torsion}). A point with $y \neq 0$ is therefore of infinite order,
+and conversely a point of infinite order has $y \neq 0$; Proposition~\ref{diophantine-equations:proposition-congruent-curve} finishes the proof.
+\end{proof}
+
+\begin{example}\label{elliptic-curves-arithmetic:example-congruent-six}
+On $E_6 : y^2 = x^3 - 36x$, the point $P = (-3, 9)$ has $2P = (\frac{25}{4}, -\frac{35}{8})$, which is the point attached by Proposition~\ref{diophantine-equations:proposition-congruent-curve}
+to the triangle $(3, 4, 5)$: $x = c^2/4$, $y = c(a^2 - b^2)/8$. Its coordinates are not integers, so by Nagell--Lutz $P$ has infinite order, as it must by
+Theorem~\ref{elliptic-curves-arithmetic:theorem-congruent-torsion}. The multiples of $P$ give infinitely many rational right triangles of area $6$; $3P$ already has
+$x = -\frac{1587}{1369}$.
+\end{example}
+
+The problem of deciding which $n$ are congruent is thus the problem of deciding whether a rank is positive. Fermat's theorem (Theorem~\ref{diophantine-equations:theorem-right-triangle})
+says that $E_1$ has rank $0$; the descent of Example~\ref{elliptic-curves-arithmetic:example-descent-x3-x} confirms it.
+
+\begin{theorem}[Tunnell]\label{elliptic-curves-arithmetic:theorem-tunnell}
+Let $n$ be a squarefree positive integer. For $n$ odd let $a(n) = \#\{(x, y, z) \in \ZZ^3 : x^2 + 2y^2 + 8z^2 = n\}$ and $b(n) = \#\{(x, y, z) \in \ZZ^3 : x^2 + 2y^2 + 32z^2 = n\}$;
+for $n$ even let $a(n) = \#\{x^2 + 4y^2 + 8z^2 = n/2\}$ and $b(n) = \#\{x^2 + 4y^2 + 32z^2 = n/2\}$. If $n$ is congruent, then $a(n) = 2b(n)$. If the conjecture of Birch and
+Swinnerton-Dyer (Conjecture~\ref{elliptic-curves-arithmetic:conjecture-bsd}) holds for $E_n$, the converse holds.
+\end{theorem}
+
+The theorem is quoted from \cite{tunnell-1983}; see also \cite[Chapter IV]{koblitz-elliptic}. Its proof relates $L(E_n, 1)$ to the coefficients of a modular form of weight $\frac32$
+(Waldspurger's theorem) and uses the theorem of Coates and Wiles that $L(E, 1) \neq 0$ implies finiteness of $E(\QQ)$ for curves with complex multiplication. For $n = 1, 2, 3$ one
+finds $(a, b) = (2, 2), (2, 2), (4, 4)$, so these are not congruent; for $n = 5, 6, 7$, $a = b = 0$, compatible with $5$, $6$, $7$ being congruent
+(Example~\ref{diophantine-equations:example-congruent}).
+
+\section{Complex multiplication and supersingular primes}\label{elliptic-curves-arithmetic:section-cm}
+
+Every elliptic curve has the endomorphisms $P \mapsto mP$, $m \in \ZZ$. Some have more.
+
+\begin{definition}\label{elliptic-curves-arithmetic:definition-cm}
+An elliptic curve $E$ over a field of characteristic $0$ has \emph{complex multiplication} (CM) if its ring of endomorphisms over $\bar{K}$ (the morphisms $E \to E$ fixing $O$, which
+are automatically group homomorphisms \cite[Chapter III]{silverman-aec}) is larger than $\ZZ$.
+\end{definition}
+
+\begin{example}\label{elliptic-curves-arithmetic:example-cm}
+\begin{enumerate}
+\item On $y^2 = x^3 + Ax$ ($j = 1728$) the map $[i](x, y) = (-x, iy)$ is an automorphism: it is the isomorphism of
+Proposition~\ref{elliptic-curves-arithmetic:proposition-isomorphism}(1) with $u^2 = -1$, which maps the curve to $y^2 = x^3 + u^4Ax = x^3 + Ax$. It satisfies $[i]^2 = -1$, so
+$\ZZ[i]$ acts on $E(\bar{\QQ})$. Over $\CC$ the curve is $\CC/\Lambda$ with $\Lambda$ homothetic to $\ZZ[i]$, and $[i]$ is multiplication by $i$, whence the name.
+\item On $y^2 = x^3 + B$ ($j = 0$), $[\omega](x, y) = (\omega x, y)$ with $\omega^3 = 1$, $\omega \neq 1$, is an automorphism of order $3$ (take $u$ with $u^2 = \omega$,
+$u^3 = 1$, i.e.\ $u = \omega^2$), and $\ZZ[\omega]$ acts.
+\end{enumerate}
+\end{example}
+
+For CM curves the numbers $\#\tilde E(\mathbb{F}_p)$ follow simple rules, in contrast with the generic case, where the normalised errors $(p + 1 - \#\tilde E(\mathbb{F}_p))/(2\sqrt p)$
+are distributed according to the Sato--Tate law, with density $\frac2\pi\sqrt{1 - t^2}$ on $[-1, 1]$, as proved by Clozel, Harris, Shepherd-Barron and Taylor and by
+Barnet-Lamb, Geraghty, Harris and Taylor.
+
+\begin{definition}\label{elliptic-curves-arithmetic:definition-supersingular}
+For a prime $p \geq 5$ of good reduction let $a_p = p + 1 - \#\tilde E(\mathbb{F}_p)$. The prime $p$ is \emph{supersingular} for $E$ if $a_p \equiv 0 \pmod p$, equivalently (by
+Hasse's bound $|a_p| \leq 2\sqrt p < p$) if $a_p = 0$, and \emph{ordinary} otherwise.
+\end{definition}
+
+\begin{proposition}\label{elliptic-curves-arithmetic:proposition-supersingular}
+\begin{enumerate}
+\item For $y^2 = x^3 + Ax$, $A \in \ZZ$ nonzero, every prime $p \equiv 3 \pmod 4$ of good reduction is supersingular.
+\item For $y^2 = x^3 + B$, $B \in \ZZ$ nonzero, every prime $p \equiv 2 \pmod 3$ of good reduction is supersingular.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The proof of Proposition~\ref{elliptic-curves-arithmetic:proposition-congruent-count} works for every odd $f(x) = x^3 + Ax$ with $p \nmid 2A$: the roots of $f$ in
+$\mathbb{F}_p$ give one point each, and the other values of $x$ pair off into pairs giving two points each, so the count is $p + 1$ whatever the number of roots.
+
+(2) If $p \equiv 2 \pmod 3$, then $\gcd(3, p - 1) = 1$, so $x \mapsto x^3$ is a bijection of $\mathbb{F}_p^\times$ (a homomorphism of the cyclic group $\mathbb{F}_p^\times$ with trivial
+kernel), hence of $\mathbb{F}_p$. For each of the $p$ values of $y$ there is exactly one $x$ with $x^3 = y^2 - B$, giving $p$ affine points, and $p + 1$ points with $O$.
+\end{proof}
+
+\begin{remark}\label{elliptic-curves-arithmetic:remark-gauss-count}
+For the ordinary primes of CM curves there are classical formulas. For $y^2 = x^3 - x$ and $p \equiv 1 \pmod 4$, write $p = a^2 + b^2$ with $b$ even and $a + b \equiv 1 \pmod 4$; then
+$\#\tilde E(\mathbb{F}_p) = p + 1 - 2a$ \cite[Chapter 18]{ireland-rosen}, a result going back to Gauss. For instance $p = 5 = (-1)^2 + 2^2$ gives $8$, $p = 13 = 3^2 + 2^2$ gives
+$8$, and $p = 29 = (-5)^2 + 2^2$ gives $40$. In general (Deuring) the supersingular primes of a CM curve are those that do not split in its field of complex multiplication, half of all
+primes, while for a curve without CM they have density $0$ although there are infinitely many of them (Elkies).
+\end{remark}
+
+\section{$L$-functions and the conjecture of Birch and Swinnerton-Dyer}\label{elliptic-curves-arithmetic:section-l-functions}
+
+The numbers $a_p$ of all primes together carry global information about $E$. Birch and Swinnerton-Dyer computed, around 1960, the products $\prod_{p \leq x}\#\tilde E(\mathbb{F}_p)/p$
+and observed that they grow like a power of $\log x$ whose exponent is the rank. The $L$-function packages these products.
+
+\begin{definition}\label{elliptic-curves-arithmetic:definition-l-function}
+Let $E : y^2 = x^3 + Ax + B$ with $A, B \in \ZZ$, and let $S$ be the set of primes dividing $6(4A^3 + 27B^2)$. The (partial) \emph{$L$-function} of $E$ is
+\[
+L_S(E, s) = \prod_{p \notin S}\frac{1}{1 - a_pp^{-s} + p^{1-2s}}, \qquad s \in \CC .
+\]
+\end{definition}
+
+The complete $L$-function $L(E, s)$ includes factors $(1 - a_pp^{-s})^{-1}$, $a_p \in \{0, \pm1\}$, for the finitely many primes of bad reduction of a minimal model, and its
+definition involves the \emph{conductor} $N$ of $E$, a product of the bad primes \cite[Appendix C]{silverman-aec}; the partial product differs from it by finitely many Euler
+factors, which do not affect the questions below except for the precise constants.
+
+\begin{proposition}\label{elliptic-curves-arithmetic:proposition-l-convergence}
+The product defining $L_S(E, s)$ converges absolutely to a nonzero holomorphic function for $\operatorname{Re}s > \frac32$.
+\end{proposition}
+
+\begin{proof}
+\emph{Factorisation.} Let $\alpha_p$, $\beta_p$ be the roots of $T^2 - a_pT + p$, so $1 - a_pp^{-s} + p^{1-2s} = (1 - \alpha_pp^{-s})(1 - \beta_pp^{-s})$. By Hasse's theorem
+(Theorem~\ref{cryptography:theorem-hasse}) the discriminant $a_p^2 - 4p$ is $\leq 0$, so $\alpha_p$ and $\beta_p$ are complex conjugate (or equal) with $\alpha_p\beta_p = p$, and
+$|\alpha_p| = |\beta_p| = \sqrt p$.
+
+\emph{Convergence.} Let $\sigma = \operatorname{Re}s \geq \frac32 + \delta$, $\delta > 0$. Then $|\alpha_pp^{-s}| = p^{1/2 - \sigma} \leq p^{-1-\delta} \leq \frac12$. For
+$|u| \leq \frac12$ the principal logarithm satisfies $|\log(1 - u)| = |\sum_{k \geq 1}u^k/k| \leq 2|u|$. So $\sum_p\bigl(|\log(1 - \alpha_pp^{-s})| + |\log(1 - \beta_pp^{-s})|\bigr) \leq 4\sum_pp^{-1-\delta} < \infty$,
+uniformly in $s$; the series of logarithms converges uniformly to a holomorphic function $\ell(s)$ (a uniform limit of holomorphic functions), and the product converges to
+$e^{-\ell(s)} \neq 0$.
+\end{proof}
+
+\begin{theorem}[Modularity]\label{elliptic-curves-arithmetic:theorem-modularity}
+For every elliptic curve $E$ over $\QQ$ of conductor $N$ there is a cusp form $f = \sum_{n \geq 1}c_nq^n$ of weight $2$ for $\Gamma_0(N)$, a normalised Hecke eigenform, with
+$c_p = a_p$ for all primes $p \nmid N$. Consequently $L(E, s)$ extends to an entire function, and $\Lambda(E, s) = N^{s/2}(2\pi)^{-s}\Gamma(s)L(E, s)$ satisfies
+$\Lambda(E, 2 - s) = \pm\Lambda(E, s)$.
+\end{theorem}
+
+The theorem was proved for semistable curves by Wiles and Taylor--Wiles \cite{wiles-1995}, \cite{taylor-wiles-1995}, which was enough for Fermat's last theorem
+(Section~\ref{diophantine-equations:section-flt}), and in general by Breuil, Conrad, Diamond and Taylor \cite{breuil-conrad-diamond-taylor-2001}. The analytic continuation and the
+functional equation are those of the $L$-function of a modular form (Chapter~\ref{modular-forms}). Before modularity, for curves without complex multiplication (for CM curves Deuring had expressed $L(E, s)$
+through Hecke $L$-functions), $L(E, s)$ was known to be defined only for $\operatorname{Re}s > \frac32$, and the point $s = 1$, the centre of the functional equation, was out of reach.
+
+\begin{conjecture}[Birch and Swinnerton-Dyer]\label{elliptic-curves-arithmetic:conjecture-bsd}
+For every elliptic curve $E$ over $\QQ$, the order of vanishing of $L(E, s)$ at $s = 1$ equals the rank of $E(\QQ)$.
+\end{conjecture}
+
+\begin{remark}\label{elliptic-curves-arithmetic:remark-bsd}
+\begin{enumerate}
+\item \emph{The heuristic.} At $s = 1$ the Euler factor is $(1 - a_p/p + 1/p)^{-1} = p/\#\tilde E(\mathbb{F}_p)$
+(Exercise~\ref{elliptic-curves-arithmetic:exercise-euler-factor}); so, formally, $L(E, 1) = \prod_p p/\#\tilde E(\mathbb{F}_p)$, and many rational points, which reduce to many
+points modulo every $p$, should make $L(E, 1)$ small, in fact zero to an order measuring how many independent points there are. The product does not converge at $s = 1$, and the
+conjecture is about the analytic continuation.
+\item \emph{The strong form} predicts the leading coefficient of $L(E, s)$ at $s = 1$ in terms of the regulator (Remark~\ref{elliptic-curves-arithmetic:remark-mordell-weil}), the
+order of $E(\QQ)_{\mathrm{tors}}$, local factors at the bad primes, a real period, and the order of the Tate--Shafarevich group.
+\item \emph{What is known.} If $L(E, s)$ vanishes to order $0$ or $1$ at $s = 1$, the conjecture holds: the case of order $1$ uses the Gross--Zagier formula for the height of a
+Heegner point \cite{gross-zagier-1986}, and both cases use Kolyvagin's Euler systems; see \cite{silverman-aec}. Nothing is known for order $\geq 2$. The conjecture is one of the
+Millennium Prize problems.
+\item \emph{Congruent numbers.} For $E_n$ the sign in the functional equation is $+1$ for $n \equiv 1, 2, 3 \pmod 8$ and $-1$ for $n \equiv 5, 6, 7 \pmod 8$ (squarefree $n$). Under
+the conjecture, odd order of vanishing gives positive rank, so every squarefree $n \equiv 5, 6, 7 \pmod 8$ would be congruent \cite[Chapter II]{koblitz-elliptic}.
+\end{enumerate}
+\end{remark}
+
+\section{Exercises}\label{elliptic-curves-arithmetic:section-exercises}
+
+\begin{exercise}\label{elliptic-curves-arithmetic:exercise-mordell-curve}
+Let $E : y^2 = x^3 - 2$. Show with Nagell--Lutz that $E(\QQ)_{\mathrm{tors}} = \{O\}$, and deduce that the integral point $(3, 5)$ has infinite order. Compute $2P$ for
+$P = (3, 5)$.
+\end{exercise}
+
+\begin{solution}
+$D = 4 \cdot 0 + 27 \cdot 4 = 108$. A torsion point $\neq O$ would be integral with $y = 0$ or $y \mid 108$. $y = 0$ needs $x^3 = 2$, impossible. For $y \mid 108$, $y^2 + 2$ must
+be a cube; for $y = \pm1, \pm2, \pm3, \pm4, \pm6, \pm9, \pm12, \pm18, \pm27, \pm36, \pm54, \pm108$ the values $y^2 + 2 = 3, 6, 11, 18, 38, 83, 146, 326, 731, 1298, 2918, 11666$ are
+not cubes. So the torsion is trivial and $(3, 5)$ has infinite order. With $\lambda = 27/10$, $x(2P) = \frac{729}{100} - 6 = \frac{129}{100}$ and
+$y(2P) = \frac{27}{10}(3 - \frac{129}{100}) - 5 = -\frac{383}{1000}$, not integral, as expected.
+\end{solution}
+
+\begin{exercise}\label{elliptic-curves-arithmetic:exercise-x3-plus-8}
+Show that the torsion subgroup of $y^2 = x^3 + 8$ is $\{O, (-2, 0)\}$, although $(1, \pm3)$ and $(2, \pm4)$ are integral points.
+\end{exercise}
+
+\begin{solution}
+$(-2, 0)$ has order $2$, and it is the only point with $y = 0$, since $x^3 + 8 = (x + 2)(x^2 - 2x + 4)$ and the quadratic has no real roots. For $P = (1, 3)$,
+$\lambda = 3/6 = \frac12$ and $x(2P) = \frac14 - 2 = -\frac74$; for $P = (2, 4)$, $\lambda = 12/8 = \frac32$ and $x(2P) = \frac94 - 4 = -\frac74$. Since $2P$ is not integral, $P$ is not
+torsion (Theorem~\ref{elliptic-curves-arithmetic:theorem-torsion-integral} applied to $2P$), and the same holds for $-P$. Any other torsion point would be integral with $y \mid 1728$
+and $y^2 - 8$ a cube; one can check the divisors directly, or use reduction: modulo $5$ and $7$ the curve has $6$ and $12$ points, and the torsion, which contains $\ZZ/2$, has order
+dividing $6$; a point of order $3$ would satisfy $\psi_3(x) = 3x(x^3 + 32) = 0$, so $x = 0$, where $y^2 = 8$ has no rational solution.
+\end{solution}
+
+\begin{exercise}\label{elliptic-curves-arithmetic:exercise-three-torsion}
+For $E : y^2 = x^3 + B$, $B \neq 0$, show that the points of order $3$ have $x = 0$ or $x^3 = -4B$. Deduce that $(0, \pm4)$ have order $3$ on $y^2 = x^3 + 16$, and find
+$E(\QQ)[3]$ for $y^2 = x^3 - 432$.
+\end{exercise}
+
+\begin{solution}
+With $A = 0$, $\psi_3(x) = 3x^4 + 12Bx = 3x(x^3 + 4B)$ (Proposition~\ref{elliptic-curves-arithmetic:proposition-three-torsion}). For $B = 16$, $x = 0$ gives $y = \pm4$, of order $3$.
+For $B = -432$, $x = 0$ gives $y^2 = -432 < 0$, no point; $x^3 = 1728$ gives $x = 12$ and $y^2 = 1728 - 432 = 1296 = 36^2$, so $(12, \pm36)$ have order $3$ and
+$E(\QQ)[3] = \{O, (12, 36), (12, -36)\} \cong \ZZ/3$. (This curve is a model of the Fermat cubic $u^3 + v^3 = 1$.)
+\end{solution}
+
+\begin{exercise}\label{elliptic-curves-arithmetic:exercise-twist}
+Show directly from Proposition~\ref{elliptic-curves-arithmetic:proposition-isomorphism} that $y^2 = x^3 - x$ and $y^2 = x^3 - 25x$ are not related by a change of variables
+$(x, y) \mapsto (u^2x, u^3y)$ with $u \in \QQ^\times$, although they have the same $j$-invariant.
+\end{exercise}
+
+\begin{solution}
+Such a $u$ would satisfy $u^4 \cdot (-1) = -25$, so $u^2 = \pm5$, which has no rational solution. Both curves have $B = 0$, hence $j = 1728$. Over $\QQ(\sqrt5)$, $u = \sqrt5$ works.
+\end{solution}
+
+\begin{exercise}\label{elliptic-curves-arithmetic:exercise-descent-six}
+On $E_6 : y^2 = x^3 - 36x$, with $e_1 = 0$, $e_2 = 6$, $e_3 = -6$, compute $\varphi(P)$ for $P = (-3, 9)$ and for the $2$-torsion points, and show that $P$, $P + T_1$, $P + T_2$,
+$P + T_3$ are not in $2E_6(\QQ)$. Deduce that the rank of $E_6(\QQ)$ is at least $1$, without using Nagell--Lutz.
+\end{exercise}
+
+\begin{solution}
+$\varphi(P) = (-3, -9, 3) = (-3, -1, 3)$; $\varphi(T_1) = ((0 - 6)(0 + 6), -6, 6) = (-1, -6, 6)$, $\varphi(T_2) = (6, (6 - 0)(6 + 6), 12) = (6, 2, 3)$,
+$\varphi(T_3) = (-6, -12, (-6)(-12)) = (-6, -3, 2)$. Since $\varphi$ is a homomorphism, $\varphi(P + T_i) = \varphi(P)\varphi(T_i)$: $(3, 6, 2)$, $(-2, -2, 1)$, $(2, 3, 6)$, none
+trivial, and $\varphi(P) \neq 1$. So the image of $\varphi$ contains the subgroup $\{\varphi(O), \varphi(T_1), \varphi(T_2), \varphi(T_3)\}$ of order $4$ and the element
+$\varphi(P)$ outside it, hence has order at least $8$. As $\ker\varphi = 2E_6(\QQ)$, $|E_6(\QQ)/2E_6(\QQ)| \geq 8$, and $2^{r+2} \geq 8$ forces $r \geq 1$ (by
+Example~\ref{elliptic-curves-arithmetic:example-descent-x3-x}, using that the torsion is $(\ZZ/2)^2$, Theorem~\ref{elliptic-curves-arithmetic:theorem-congruent-torsion}).
+\end{solution}
+
+\begin{exercise}\label{elliptic-curves-arithmetic:exercise-euler-factor}
+Show that the Euler factor $1 - a_pp^{-s} + p^{1-2s}$ at $s = 1$ equals $\#\tilde E(\mathbb{F}_p)/p$, and that the number of points of $\tilde E$ over $\mathbb{F}_{p^2}$ is
+$p^2 + 1 - (\alpha_p^2 + \beta_p^2) = p^2 + 1 - a_p^2 + 2p$, granting the general formula $\#\tilde E(\mathbb{F}_{p^k}) = p^k + 1 - \alpha_p^k - \beta_p^k$. Check it for
+$y^2 = x^3 + 1$ and $p = 5$, where $a_5 = 0$.
+\end{exercise}
+
+\begin{solution}
+$1 - a_p/p + p/p^2 = (p + 1 - a_p)/p = \#\tilde E(\mathbb{F}_p)/p$. Since $\alpha_p + \beta_p = a_p$ and $\alpha_p\beta_p = p$, $\alpha_p^2 + \beta_p^2 = a_p^2 - 2p$, which gives the
+second formula. For $y^2 = x^3 + 1$ over $\mathbb{F}_5$ there are $6$ points, so $a_5 = 0$ (as Proposition~\ref{elliptic-curves-arithmetic:proposition-supersingular}(2) predicts,
+$5 \equiv 2 \pmod 3$), and the formula predicts $25 + 1 + 10 = 36$ points over $\mathbb{F}_{25}$, which a direct count in $\mathbb{F}_{25} = \mathbb{F}_5[i]/(i^2 - 2)$
+confirms. The general formula is proved with the Frobenius endomorphism \cite[Chapter V]{silverman-aec}.
+\end{solution}
