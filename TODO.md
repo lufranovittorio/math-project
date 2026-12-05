@@ -71,10 +71,13 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 - `combinatorics` (complete, 1949) and `generating-functions` (complete, 1849): designs and finite
   geometries, Latin squares, matroids, posets (Dilworth, Möbius functions of posets), symmetric
   functions, *combinatorics on words*.
-- `graph-theory` (planned): trees, Euler and Hamilton, matchings and Hall, Menger, flows and
-  max-flow min-cut, colourings (Brooks, Vizing), planarity and Euler's formula, the four colour
-  theorem (survey), Kuratowski, Ramsey and Turán, extremal graph theory, spectral graph theory,
-  expanders, random graphs; draft in `drafts/graph-theory-part1.tex`.
+- `graph-theory` (draft 2026-12-05): to deepen: blocks and ear decompositions, de Bruijn
+  sequences, Bondy–Chvátal closure, full proof of Brooks (2-connected case) and Vizing,
+  Kuratowski with proof, Jordan curve theorem for plane graphs in full (face lemma),
+  Erdős–Stone, Kővári–Sós–Turán, Ramsey for hypergraphs, van der Waerden with proof, the hard
+  direction of Cheeger, Hoffman's ratio bound and the Hoffman–Singleton theorem, interlacing,
+  tree-width and minors (survey), matroids; perhaps split off `planar-graphs`,
+  `extremal-graph-theory`, `spectral-graph-theory` when they grow.
 - `probabilistic-method` (planned): first and second moment, Lovász local lemma, martingale
   concentration, random graphs (thresholds), entropy methods.
 - `algorithms` (planned, added 2026-12-05 at the user's request: "there is no chapter on
@@ -373,9 +376,7 @@ counterexamples, exercises with solutions, citations for quoted results.
 
 - [ ] **Discrete mathematics** (after Algebra): ~~`combinatorics`~~ (done),
   ~~`generating-functions`~~ (done),
-  `graph-theory` (trees, Euler and Hamilton, matchings and Hall, Menger,
-  colourings, planarity and Euler's formula, Ramsey theory, spectral graph
-  theory), later `probabilistic-method`.
+  ~~`graph-theory`~~ (draft 2026-12-05), later `probabilistic-method`.
 - [ ] **Probability and statistics** (after Analysis; builds on
   `measure-theory`): `probability` (probability spaces, random variables,
   independence, Borel–Cantelli, laws of large numbers, characteristic
@@ -520,12 +521,8 @@ together in one place.
      Kakeya/Besicovitch sets, rectifiability in depth; perhaps split into
      `hausdorff-measures`, `fractals`, `area-coarea`, `rectifiability`;
 4. **Algebraic geometry**.
-5. Then free choice. Discrete mathematics is paused: the first part of
-   `graph-theory` is drafted in `drafts/graph-theory-part1.tex` (introduction,
-   graphs, degrees, Havel–Hakimi, walks, distance, Moore bound, bipartite
-   graphs; fix the Petersen sentence about common neighbours before use);
-   the plan is to split graph theory into `graph-theory`, `planar-graphs`,
-   `extremal-graph-theory`, `spectral-graph-theory`.
+5. Then free choice. `graph-theory` is a draft (2026-12-05; the old
+   `drafts/graph-theory-part1.tex` was merged into it and removed).
 
 ## Comprehensive rebuild of the existing chapters (user request, 2026-11-05)
 
@@ -668,6 +665,18 @@ spectral-sequences 300 (then everything below about 800 lines).
   parts).
 
 ## Done
+
+- [x] 2026-12-05: `graph-theory` brought to draft (merging the slow first part of
+  `drafts/graph-theory-part1.tex`: graphs, isomorphism, Havel–Hakimi, connectivity, bridges,
+  distance, Moore bound, bipartite graphs): trees (equivalences, Prüfer bijection with degrees,
+  Cauchy–Binet, Kirchhoff's matrix-tree theorem), Euler's theorem and Königsberg, Ore and Dirac,
+  Petersen graph not Hamiltonian, Berge, Hall, Kőnig, Tutte (Lovász's proof), Petersen's
+  theorem, Gale–Shapley with proposer-optimality, max-flow min-cut with integrality, Menger,
+  greedy colouring, Brooks (sketch), Mycielski, chromatic polynomials, Kőnig's edge colouring,
+  Vizing and the strong perfect graph theorem (quoted), polygonal Jordan lemma, Euler's formula,
+  Platonic solids, five colour theorem, four colour and Kuratowski (quoted), Mantel, Turán by
+  Zykov symmetrisation, Ramsey bounds, Schur, spectral bounds, Wilf, Laplacian and components,
+  spectra of K_n, C_n, Q_d, Cheeger (easy direction), BFS, Dijkstra, Kruskal; 12 exercises.
 
 - [x] 2026-12-05: `modular-forms` brought to draft: modular group and fundamental domain
   (generation by S, T, stabilisers), q-expansions, Eisenstein series via the Lipschitz formula,

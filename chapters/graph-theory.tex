@@ -1,23 +1,1135 @@
 \chapter{Graph Theory}\label{graph-theory}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Graphs model relations between finitely many objects. This chapter covers the structural theory of
-graphs, from trees and connectivity to matchings, colourings and planarity, and ends with Ramsey theory and
-the spectra of graphs.
+\section{Introduction}\label{graph-theory:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{combinatorics} (Combinatorics) and Chapter~\ref{linear-algebra} (Linear Algebra).
+A graph is the simplest mathematical model of a relation between objects: a set of \emph{vertices} and a set of \emph{edges}, each edge joining two vertices. Road and railway networks,
+molecules, social networks, the moves of a game, the dependencies between the results of this book (which the website draws as a graph) are all graphs, and many questions about them,
+whether one can get from anywhere to anywhere, how robustly, whether a tour visiting every place once exists, how to pair up objects, how many resources are needed to avoid conflicts,
+have a precise graph-theoretic formulation. Graph theory began with Euler's solution of the problem of the bridges of K\"onigsberg in 1736 (Section~\ref{graph-theory:section-euler-hamilton}).
 
-\noindent\textbf{Planned contents.}
+This chapter develops the theory of finite graphs in the following order:
+\begin{itemize}
+\item the basic notions (subgraphs, degrees, isomorphism) and the handshake lemma, with the characterisation of degree sequences (Section~\ref{graph-theory:section-graphs});
+\item walks, paths, cycles, connectedness, distance, the Moore bound and bipartite graphs (Section~\ref{graph-theory:section-paths});
+\item trees: their characterisations, Prüfer codes and Kirchhoff's matrix-tree theorem (Section~\ref{graph-theory:section-trees});
+\item Eulerian and Hamiltonian graphs (Section~\ref{graph-theory:section-euler-hamilton});
+\item matchings: Hall, Kőnig, Tutte, Petersen, and stable matchings (Section~\ref{graph-theory:section-matchings});
+\item flows and connectivity: the max-flow min-cut theorem and Menger's theorem (Section~\ref{graph-theory:section-flows});
+\item colourings: Brooks' theorem, chromatic polynomials, edge colourings (Section~\ref{graph-theory:section-colourings});
+\item planar graphs: Euler's formula, the Platonic solids, the five colour theorem (Section~\ref{graph-theory:section-planar});
+\item extremal graph theory and Ramsey theory: Mantel, Turán, Ramsey, Schur (Section~\ref{graph-theory:section-extremal});
+\item spectral graph theory: adjacency and Laplacian matrices, Wilf's bound, the Cheeger inequality (Section~\ref{graph-theory:section-spectral});
+\item graph algorithms in outline (Section~\ref{graph-theory:section-algorithms}).
+\end{itemize}
+Labelled trees were counted in Section~\ref{generating-functions:subsection-cayley} (Cayley's formula), and the first Ramsey number in
+Section~\ref{combinatorics:subsection-ramsey-first}; random graphs and probabilistic constructions are the subject of Chapter~\ref{probabilistic-method}. Standard references are
+\cite{diestel-graph-theory} and \cite{bondy-murty}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{sets} (Set Theory), Chapter~\ref{combinatorics} (Combinatorics), Chapter~\ref{generating-functions} (Generating Functions) and Chapter~\ref{linear-algebra} (Linear Algebra).
+
+\begin{notation}\label{graph-theory:notation-basic}
+As in Chapter~\ref{combinatorics}, $[n] = \{1, \ldots, n\}$, $|A|$ is the number of elements of a finite set $A$, and $\binom{A}{2}$ is the set of $2$-element subsets of $A$. A partition of a
+set into two pieces is written $A \sqcup B$. Graphs are finite unless said otherwise; the conventions for writing edges, degrees and subgraphs are fixed in
+Notation~\ref{graph-theory:notation-graphs}.
+\end{notation}
+
+
+\section{Graphs}\label{graph-theory:section-graphs}
+
+\subsection{Definitions and first examples}\label{graph-theory:subsection-definitions}
+
+\begin{definition}\label{graph-theory:definition-graph}
+A \emph{graph} is a pair $G = (V, E)$ of a finite set $V$, the set of \emph{vertices}, and a set $E \subseteq \binom{V}{2}$ of $2$-element subsets of $V$, the \emph{edges}. We write $V(G) = V$ and
+$E(G) = E$. Two vertices $u, v$ are \emph{adjacent}, or \emph{neighbours}, if $\{u, v\} \in E$; the edge $\{u, v\}$ \emph{joins} $u$ and $v$, which are its \emph{ends}, and is \emph{incident}
+with them. The \emph{order} of $G$ is $|V|$, and its \emph{size} is $|E|$.
+\end{definition}
+
+\begin{notation}\label{graph-theory:notation-graphs}
+We write the edge $\{u, v\}$ as $uv$ (so $uv = vu$), and $u \sim v$ when $uv \in E$. For a vertex $v$:
 \begin{enumerate}
-\item Graphs, subgraphs, walks, connectivity, bipartite graphs; degree sequences and the handshake lemma.
-\item Trees: characterisations, spanning trees, Cayley's formula, the matrix-tree theorem.
-\item Eulerian and Hamiltonian graphs: Euler's theorem, Dirac's and Ore's theorems.
-\item Matchings: Hall's marriage theorem, K\H{o}nig's theorem, Tutte's theorem; stable matchings (Gale--Shapley).
-\item Connectivity and flows: Menger's theorem, max-flow min-cut.
-\item Colourings: Brooks' theorem, chromatic polynomial, Vizing's theorem, perfect graphs (overview).
-\item Planar graphs: Euler's formula, Kuratowski's theorem, the five colour theorem; the four colour theorem (statement).
-\item Extremal graph theory: Mantel and Tur\'an; Ramsey theory: Ramsey's theorem, bounds for $R(k,k)$, van der Waerden (statement).
-\item Spectral graph theory: adjacency and Laplacian matrices, expanders, the Cheeger inequality.
-\item Graph algorithms: breadth- and depth-first search, shortest paths (Dijkstra, Bellman--Ford), minimum spanning trees (Kruskal, Prim), their correctness and complexity (in outline; the full treatment, with data structures and running times, is in Chapter~\ref{algorithms}).
-\item Exercises with solutions.
+\item $N(v) = N_G(v) = \{u \in V : uv \in E\}$ is its \emph{neighbourhood}, and $\deg(v) = \deg_G(v) = |N(v)|$, also written $\deg v$, is its \emph{degree};
+\item $\delta(G) = \min_v\deg(v)$ and $\Delta(G) = \max_v\deg(v)$ are the \emph{minimum} and \emph{maximum degree} (for $V \neq \emptyset$), and $\bar{d}(G) = \frac{1}{|V|}\sum_v\deg(v)$ is the
+\emph{average degree};
+\item a vertex of degree $0$ is \emph{isolated}, and a vertex of degree $1$ is a \emph{leaf}; $G$ is \emph{$k$-regular} if $\deg(v) = k$ for every $v$, and \emph{cubic} if it is $3$-regular.
 \end{enumerate}
+For a set $S \subseteq V$, $N(S) = \bigcup_{v \in S}N(v)$. When several graphs are around we write $N_G$, $\deg_G$, and we always write $n = |V|$ and $m = |E|$ when one graph is fixed.
+\end{notation}
+
+The definition excludes \emph{loops} (an edge from a vertex to itself) and \emph{multiple edges} (several edges with the same ends): these are the \emph{simple graphs}, and they are what
+``graph'' means in this chapter. The excluded objects are useful too (Definition~\ref{graph-theory:definition-multigraph}). A graph is usually drawn with points for the vertices and curves
+for the edges; the drawing is not part of the graph, and the same graph has many drawings (Example~\ref{graph-theory:example-petersen}).
+
+\begin{example}[Standard graphs]\label{graph-theory:example-standard}
+\begin{enumerate}
+\item The \emph{complete graph} $K_n$ has vertex set $[n]$ and all $\binom{n}{2}$ edges; it is $(n - 1)$-regular. The \emph{empty graph} $\overline{K_n}$ on $[n]$ has no edges.
+\item The \emph{path} $P_n$ ($n \geq 1$) has vertices $1, \ldots, n$ and edges $\{i, i + 1\}$, $1 \leq i < n$; it has $n - 1$ edges, two leaves when $n \geq 2$, and \emph{length} $n - 1$.
+\item The \emph{cycle} $C_n$ ($n \geq 3$) has vertices $1, \ldots, n$ and the edges of $P_n$ together with $\{n, 1\}$; it is $2$-regular with $n$ edges. $C_3 = K_3$ is the \emph{triangle}.
+\item The \emph{complete bipartite graph} $K_{r,s}$ has vertex set $A \sqcup B$ with $|A| = r$, $|B| = s$, and the $rs$ edges $ab$, $a \in A$, $b \in B$. The \emph{star} $K_{1,s}$ has a
+\emph{centre} joined to $s$ leaves.
+\item The \emph{$d$-dimensional cube} $Q_d$ has vertex set $\{0, 1\}^d$, two words being adjacent if they differ in exactly one coordinate; it is $d$-regular with $2^d$ vertices and
+$d2^{d-1}$ edges.
+\item For a group $\Gamma$ and a subset $S \subseteq \Gamma$ with $1 \notin S$ and $S = S^{-1}$, the \emph{Cayley graph} has vertex set $\Gamma$ (assumed finite) and the edges $\{g, gs\}$,
+$s \in S$; it is $|S|$-regular. The cycle $C_n$ is the Cayley graph of $\ZZ/n\ZZ$ with $S = \{\pm 1\}$, and $Q_d$ that of $(\ZZ/2\ZZ)^d$ with $S$ the standard basis.
+\end{enumerate}
+\end{example}
+
+\begin{example}[The Petersen graph]\label{graph-theory:example-petersen}
+The \emph{Petersen graph} $P$ has as vertices the $10$ two-element subsets of $[5]$, two being adjacent when they are disjoint. Each $2$-subset is disjoint from $\binom{3}{2} = 3$ others, so
+$P$ is cubic with $15$ edges. It is usually drawn as a pentagon $\{1,2\}, \{3,4\}, \{5,1\}, \{2,3\}, \{4,5\}$ (consecutive ones disjoint), a pentagram inside it, and five spokes joining
+each outer vertex $\{a, b\}$ to the inner vertex $\{c, d\}$ disjoint from it. The Petersen graph is the source of many counterexamples in graph theory. It has no cycle of length $3$ or $4$: three pairwise disjoint $2$-subsets of $[5]$ do not exist, and two
+nonadjacent vertices $\{a, b\}$, $\{a, c\}$ have exactly one common neighbour, the complement of $\{a, b, c\}$, whereas two opposite vertices of a $4$-cycle would be nonadjacent with two
+common neighbours. So its girth is $5$. It is not Hamiltonian (Example~\ref{graph-theory:example-petersen-not-hamiltonian}).
+\end{example}
+
+\begin{definition}\label{graph-theory:definition-isomorphism}
+An \emph{isomorphism} $G \to H$ of graphs is a bijection $\phi \colon V(G) \to V(H)$ with $uv \in E(G) \iff \phi(u)\phi(v) \in E(H)$ for all $u, v$. Graphs are \emph{isomorphic},
+$G \cong H$, if there is an isomorphism between them. An isomorphism $G \to G$ is an \emph{automorphism}; the automorphisms form a group $\operatorname{Aut}(G)$ under composition, a subgroup of the
+symmetric group of $V(G)$. A \emph{graph property} is a property of graphs that is invariant under isomorphism.
+\end{definition}
+
+Isomorphic graphs differ only in the names of their vertices; in pictures, one usually draws an \emph{unlabelled} graph, that is, an isomorphism class. The number of vertices, the number of
+edges, the multiset of degrees, connectedness and the number of triangles are graph properties; the statement ``vertex $1$ is a leaf'' is not. The number of graphs on the vertex set $[n]$ is
+$2^{\binom{n}{2}}$, while the number of isomorphism classes was computed for $n = 4$ in Example~\ref{combinatorics:example-graphs-four-vertices}: there are $11$.
+
+\begin{example}\label{graph-theory:example-automorphisms}
+$\operatorname{Aut}(K_n) = \operatorname{Aut}(\overline{K_n}) = S_n$; $\operatorname{Aut}(C_n)$ is the dihedral group of order $2n$ (the rotations and reflections of a regular $n$-gon),
+since an automorphism of $C_n$ is determined by the image of the vertex $1$ and of its neighbour $2$, which must be a neighbour of the image of $1$; and $\operatorname{Aut}(P)$, for the Petersen
+graph, contains $S_5$, acting on $2$-subsets of $[5]$ (in fact $\operatorname{Aut}(P) \cong S_5$, Exercise~\ref{graph-theory:exercise-petersen-automorphisms}).
+\end{example}
+
+\begin{counterexample}\label{graph-theory:counterexample-same-degrees}
+Graphs with the same degree multiset need not be isomorphic. The disjoint union of two triangles and the cycle $C_6$ are both $2$-regular on $6$ vertices with $6$ edges, but the
+second is connected and the first is not. Similarly, $K_{3,3}$ and the \emph{triangular prism} (two triangles $abc$ and $a^{\prime}b^{\prime}c^{\prime}$ joined by $aa^{\prime}$, $bb^{\prime}$, $cc^{\prime}$)
+are connected cubic graphs on $6$ vertices, but the prism contains triangles and $K_{3,3}$ does not (Proposition~\ref{graph-theory:proposition-bipartite}). No simple list of numerical
+invariants is known that decides isomorphism.
+\end{counterexample}
+
+\subsection{Subgraphs and operations}\label{graph-theory:subsection-subgraphs}
+
+\begin{definition}\label{graph-theory:definition-subgraph}
+A graph $H$ is a \emph{subgraph} of $G$, written $H \subseteq G$, if $V(H) \subseteq V(G)$ and $E(H) \subseteq E(G)$. It is a \emph{spanning} subgraph if $V(H) = V(G)$, and an
+\emph{induced} subgraph if $E(H) = E(G) \cap \binom{V(H)}{2}$; the induced subgraph on $U \subseteq V(G)$ is written $G[U]$. We write:
+\begin{enumerate}
+\item $G - U = G[V \setminus U]$ for $U \subseteq V$, and $G - v = G - \{v\}$;
+\item $G - F = (V, E \setminus F)$ for $F \subseteq E$, $G - e = G - \{e\}$, and $G + e = (V, E \cup \{e\})$ for $e \in \binom{V}{2}$;
+\item $\overline{G} = (V, \binom{V}{2} \setminus E)$ for the \emph{complement} of $G$;
+\item $G \cup H = (V(G) \cup V(H), E(G) \cup E(H))$, and $G \sqcup H$ when $V(G) \cap V(H) = \emptyset$ (the \emph{disjoint union}).
+\end{enumerate}
+A set of pairwise adjacent vertices is a \emph{clique}, and a set of pairwise non-adjacent vertices is an \emph{independent} (or \emph{stable}) set; $\omega(G)$ and $\alpha(G)$ are the
+largest sizes of a clique and of an independent set. Cliques of $G$ are independent sets of $\overline{G}$, so $\omega(G) = \alpha(\overline{G})$.
+\end{definition}
+
+\begin{example}\label{graph-theory:example-subgraphs}
+In $C_5$ the path $P_5$ obtained by deleting one edge is a spanning subgraph that is not induced; deleting a vertex gives the induced subgraph $P_4$. The complement of $C_5$ is again a
+$5$-cycle (join each vertex to the two vertices at distance $2$), so $C_5$ is \emph{self-complementary}; so is $P_4$. Since $\binom{n}{2}$ must be even for a self-complementary graph on
+$n$ vertices (the graph and its complement have the same number of edges), $n \equiv 0$ or $1 \pmod 4$.
+\end{example}
+
+\begin{definition}\label{graph-theory:definition-multigraph}
+A \emph{multigraph} is a triple $(V, E, \iota)$ of finite sets $V$, $E$ and a map $\iota$ assigning to each $e \in E$ a set $\iota(e) \subseteq V$ with one or two elements, its ends; edges with one
+end are \emph{loops}. The degree of $v$ counts the edges at $v$, each loop twice. A \emph{directed graph} (or \emph{digraph}) is a pair $(V, A)$ with $A \subseteq V \times V$ minus the diagonal;
+$(u, v) \in A$ is an \emph{arc} from its \emph{tail} $u$ to its \emph{head} $v$, and $d^+(v)$, $d^-(v)$ are the numbers of arcs with tail, resp.\ head, $v$ (\emph{out-} and \emph{in-degree}).
+\end{definition}
+
+Most statements of this chapter are about graphs; when multigraphs or digraphs are needed (Euler tours, flows, edge colourings), the text says so.
+
+\subsection{Degrees and the handshake lemma}\label{graph-theory:subsection-degrees}
+
+\begin{proposition}[Handshake lemma]\label{graph-theory:proposition-handshake}
+For every graph, $\sum_{v \in V}\deg(v) = 2|E|$. Consequently the number of vertices of odd degree is even, and $\delta(G) \leq \bar{d}(G) = \frac{2|E|}{|V|} \leq \Delta(G)$. The same formula holds for
+multigraphs (loops counted twice), and for digraphs $\sum_vd^+(v) = \sum_vd^-(v) = |A|$.
+\end{proposition}
+
+\begin{proof}
+Count the pairs $(v, e)$ with $v \in V$, $e \in E$ and $v \in e$ in two ways (double counting, Section~\ref{combinatorics:subsection-double-counting}): for each $v$ there are $\deg(v)$ of them, and
+for each edge there are $2$. Then $\sum_v\deg(v)$ is even, and the sum of the even degrees is even, so the sum of the odd degrees is even, which forces an even number of odd terms. The inequality
+is that between a minimum, a mean and a maximum. For multigraphs, a loop contributes $2$ to the degree of its end, and for digraphs each arc has one tail and one head.
+\end{proof}
+
+The name comes from the reading: at a party, the total number of hands shaken is even. The lemma is used constantly; for instance, a cubic graph has an even number of vertices, and
+there is no graph with degrees $3, 3, 3, 1$ (Example~\ref{graph-theory:example-havel-hakimi}).
+
+\begin{definition}\label{graph-theory:definition-degree-sequence}
+The \emph{degree sequence} of a graph with vertices $v_1, \ldots, v_n$ is the sequence $\deg(v_1) \geq \deg(v_2) \geq \cdots \geq \deg(v_n)$, for an ordering of the vertices by decreasing
+degree. A sequence $d_1 \geq \cdots \geq d_n$ of nonnegative integers is \emph{graphic} if it is the degree sequence of some graph.
+\end{definition}
+
+\begin{theorem}[Havel--Hakimi]\label{graph-theory:theorem-havel-hakimi}
+Let $n \geq 2$ and $d_1 \geq d_2 \geq \cdots \geq d_n \geq 0$ be integers with $d_1 \leq n - 1$. The sequence $(d_1, \ldots, d_n)$ is graphic if and only if the sequence
+\[
+(d_2 - 1, d_3 - 1, \ldots, d_{d_1+1} - 1, d_{d_1+2}, \ldots, d_n),
+\]
+obtained by deleting $d_1$ and subtracting $1$ from the $d_1$ next largest terms, is graphic (after reordering).
+\end{theorem}
+
+\begin{proof}
+\emph{If.} Given a graph on $v_2, \ldots, v_n$ with $\deg(v_i) = d_i - 1$ for $2 \leq i \leq d_1 + 1$ and $\deg(v_i) = d_i$ for $i > d_1 + 1$, add a vertex $v_1$ joined to $v_2, \ldots, v_{d_1+1}$.
+\emph{Only if.} Among all graphs on $v_1, \ldots, v_n$ with $\deg(v_i) = d_i$, choose one in which the number $t$ of neighbours of $v_1$ among $S = \{v_2, \ldots, v_{d_1+1}\}$ is as large as
+possible. We show that $t = d_1$, that is $N(v_1) = S$; then deleting $v_1$ gives a graph realising the second sequence. Suppose $t < d_1$. Then there are $v_i \in S$ with $v_1v_i \notin E$
+and $v_j \notin S$, $j \geq 2$, with $v_1v_j \in E$. Since $i < j$, $d_i \geq d_j$. The set $N(v_i) \setminus \{v_j\}$ has $d_i - 1$ elements if $v_iv_j \in E$ and $d_i$ otherwise, while
+$N(v_j) \setminus \{v_1, v_i\}$ has $d_j - 2$, respectively $d_j - 1$, elements, fewer in both cases; so $v_i$ has a neighbour $w \notin \{v_1, v_j\}$ that is not a neighbour of $v_j$. Replace the edges $v_1v_j$ and $v_iw$ by $v_1v_i$ and $v_jw$ (a \emph{$2$-switch}): the degrees are
+unchanged, the new edges were not present ($v_1v_i \notin E$, $v_jw \notin E$), and $v_1$ has gained the neighbour $v_i \in S$ and lost $v_j \notin S$, so $t$ increases, a contradiction.
+\end{proof}
+
+\begin{example}\label{graph-theory:example-havel-hakimi}
+Is $(4, 4, 3, 3, 2, 2)$ graphic? Apply the theorem repeatedly: $(4, 4, 3, 3, 2, 2) \to (3, 2, 2, 1, 2) = (3, 2, 2, 2, 1) \to (1, 1, 1, 1) \to (0, 1, 1) = (1, 1, 0) \to (0, 0)$, and
+$(0, 0)$ is realised by two isolated vertices; reversing the steps builds a graph. On the other hand $(3, 3, 3, 1) \to (2, 2, 0) \to (1, -1)$ fails, so $(3, 3, 3, 1)$ is not graphic, although its
+sum is even: the parity condition of the handshake lemma is necessary but not sufficient.
+\end{example}
+
+The proof gives more: any two graphs with the same degree sequence on the same vertex set are connected by a sequence of $2$-switches (Exercise~\ref{graph-theory:exercise-two-switches}).
+A closed criterion is the theorem of Erd\H{o}s and Gallai: $d_1 \geq \cdots \geq d_n$ with even sum is graphic if and only if $\sum_{i=1}^{k}d_i \leq k(k - 1) + \sum_{i=k+1}^{n}\min(d_i, k)$ for
+all $k$ (necessity is Exercise~\ref{graph-theory:exercise-erdos-gallai}; for sufficiency see \cite{erdos-gallai-1960}).
+
+\section{Walks, paths and cycles}\label{graph-theory:section-paths}
+
+\subsection{Walks and connectedness}\label{graph-theory:subsection-walks}
+
+\begin{definition}\label{graph-theory:definition-walk}
+A \emph{walk} of length $k \geq 0$ in $G$ is a sequence $W = (v_0, v_1, \ldots, v_k)$ of vertices with $v_{i-1}v_i \in E$ for $1 \leq i \leq k$; it goes \emph{from} $v_0$ \emph{to} $v_k$ (a
+\emph{$v_0$--$v_k$ walk}) and is \emph{closed} if $v_0 = v_k$. It is a \emph{trail} if its $k$ edges $v_{i-1}v_i$ are distinct, and a \emph{path} if its $k + 1$ vertices are distinct. A \emph{cycle}
+of length $k \geq 3$ is a closed walk $(v_0, \ldots, v_k = v_0)$ whose vertices $v_0, \ldots, v_{k-1}$ are distinct. We identify a path or a cycle with the subgraph it traverses (isomorphic to
+$P_{k+1}$, resp.\ $C_k$), and say that $G$ \emph{contains} a path or cycle of length $k$ if it has such a subgraph.
+\end{definition}
+
+\begin{lemma}\label{graph-theory:lemma-walk-path}
+Every $u$--$v$ walk contains a $u$--$v$ path: there is a $u$--$v$ path whose vertices and edges are among those of the walk. Every closed walk of odd length contains a cycle of odd length.
+\end{lemma}
+
+\begin{proof}
+Induction on the length $k$ of the walk $(v_0, \ldots, v_k)$. If its vertices are distinct, it is a path. Otherwise $v_i = v_j$ for some $i < j$, and $(v_0, \ldots, v_i, v_{j+1}, \ldots, v_k)$ is a
+shorter $u$--$v$ walk with vertices and edges among the old ones. For the second claim, let $W$ be a closed walk of odd length $k$, minimal among the closed odd walks with edges in $W$. If
+$v_i = v_j$ for some $0 \leq i < j < k$, then $W$ splits into the two closed walks $(v_i, \ldots, v_j)$ and $(v_j, \ldots, v_k = v_0, \ldots, v_i)$ of lengths $j - i$ and $k - (j - i)$, one of
+which is odd and shorter. So $v_0, \ldots, v_{k-1}$ are distinct, and as $k$ is odd and a closed walk of length $1$ is impossible (no loops), $k \geq 3$: $W$ is an odd cycle.
+\end{proof}
+
+\begin{counterexample}\label{graph-theory:counterexample-even-walk}
+The second statement fails for even lengths: the closed walk $(u, v, u)$ of length $2$ contains no cycle at all, and in a tree (Section~\ref{graph-theory:section-trees}) there are closed walks of
+every even length and no cycles.
+\end{counterexample}
+
+\begin{definition}\label{graph-theory:definition-connected}
+A graph is \emph{connected} if it is nonempty and any two vertices are joined by a path. The relation ``$u$ and $v$ are joined by a walk'' is an equivalence relation on $V$ (reflexive by walks of
+length $0$, symmetric by reversing, transitive by concatenating); its classes are the vertex sets of the \emph{components} of $G$, the induced subgraphs on the classes. We write $c(G)$ for the
+number of components.
+\end{definition}
+
+By Lemma~\ref{graph-theory:lemma-walk-path} it makes no difference whether walks or paths are used. The components of $G$ are exactly its maximal connected subgraphs, and $G$ is the disjoint
+union of its components: an edge $uv$ joins two vertices of the same class.
+
+\begin{proposition}\label{graph-theory:proposition-connected-edges}
+\begin{enumerate}
+\item $G$ is connected if and only if for every partition $V = A \sqcup B$ into nonempty sets there is an edge with one end in $A$ and one in $B$.
+\item Deleting an edge $e$ increases the number of components by at most $1$: $c(G) \leq c(G - e) \leq c(G) + 1$. Consequently a graph with $n$ vertices and $m$ edges has at least $n - m$
+components, and a connected graph on $n$ vertices has at least $n - 1$ edges.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $G$ is connected and $a \in A$, $b \in B$, a path from $a$ to $b$ has a first vertex in $B$, and the edge entering it crosses. Conversely, if $G$ is not connected, take $A$ a component and $B$
+its complement: no edge crosses.
+(2) The components of $G - e$, $e = uv$, other than those of $u$ and $v$ are components of $G$; the component of $G$ containing $e$ is the union of the components of $u$ and $v$ in $G - e$, since
+every vertex of it is joined to $u$ by a path in $G$, which uses $e$ at most once. Starting from $\overline{K_n}$ ($n$ components) and adding the $m$ edges one at a time, the number of components
+drops by at most $1$ each time.
+\end{proof}
+
+\begin{definition}\label{graph-theory:definition-bridge}
+An edge $e$ is a \emph{bridge} if $c(G - e) > c(G)$, and a vertex $v$ is a \emph{cut vertex} if $c(G - v) > c(G)$.
+\end{definition}
+
+\begin{proposition}\label{graph-theory:proposition-bridge}
+An edge is a bridge if and only if it lies on no cycle.
+\end{proposition}
+
+\begin{proof}
+Let $e = uv$. If $e$ lies on a cycle, the rest of the cycle is a $u$--$v$ path in $G - e$, and any walk in $G$ using $e$ can be rerouted along it, so $c(G - e) = c(G)$. Conversely, if $e$ is not a
+bridge then $u$ and $v$ are in the same component of $G - e$ (by the proof of Proposition~\ref{graph-theory:proposition-connected-edges}(2)), and a $u$--$v$ path in $G - e$ together with $e$
+is a cycle through $e$ (the path has length at least $2$, since its only possible edge of length $1$ would be $e$).
+\end{proof}
+
+\subsection{Distance, diameter and girth}\label{graph-theory:subsection-distance}
+
+\begin{definition}\label{graph-theory:definition-distance}
+The \emph{distance} $d_G(u, v)$ is the length of a shortest $u$--$v$ path, or $\infty$ if there is none. The \emph{eccentricity} of $v$ is $\max_ud(u, v)$, the \emph{diameter}
+$\operatorname{diam}(G)$ is the largest eccentricity and the \emph{radius} $\operatorname{rad}(G)$ the smallest. The \emph{girth} $g(G)$ is the length of a shortest cycle ($\infty$ if $G$ has
+no cycle), and the \emph{circumference} is the length of a longest cycle.
+\end{definition}
+
+On a connected graph, $d_G$ is a metric on $V$ with integer values: $d(u, v) = 0$ only for $u = v$, it is symmetric, and the triangle inequality holds by concatenating paths
+(Lemma~\ref{graph-theory:lemma-walk-path}). Also $\operatorname{rad}(G) \leq \operatorname{diam}(G) \leq 2\operatorname{rad}(G)$, the second by the triangle inequality through a vertex of
+minimal eccentricity.
+
+\begin{proposition}\label{graph-theory:proposition-levels}
+Let $G$ be connected and $r \in V$. Let $L_i = \{v : d(r, v) = i\}$ (the \emph{levels}, computed by breadth-first search). Every edge joins two vertices of the same level or of consecutive
+levels, and every $v \in L_i$, $i \geq 1$, has a neighbour in $L_{i-1}$.
+\end{proposition}
+
+\begin{proof}
+If $uv \in E$, then $|d(r, u) - d(r, v)| \leq 1$ by the triangle inequality. If $d(r, v) = i \geq 1$, the vertex before $v$ on a shortest $r$--$v$ path has distance $i - 1$ from $r$, since a shorter
+path to it would give a shorter path to $v$.
+\end{proof}
+
+\begin{proposition}\label{graph-theory:proposition-min-degree}
+Let $G$ be a graph with $\delta(G) = \delta \geq 2$. Then $G$ contains a path of length $\delta$ and a cycle of length at least $\delta + 1$. If moreover $G$ has girth $g$, then, with
+$r = \lfloor(g - 1)/2\rfloor$,
+\[
+|V| \geq 1 + \delta\sum_{i=0}^{r-1}(\delta - 1)^i \qquad \text{(the Moore bound)}.
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{Paths and cycles.} Let $P = (v_0, \ldots, v_k)$ be a longest path. All neighbours of $v_k$ lie on $P$, since otherwise $P$ could be extended. So $k \geq \deg(v_k) \geq \delta$. If $v_i$ is the
+neighbour of $v_k$ with smallest index, then $i \leq k - \delta$, and $(v_i, \ldots, v_k, v_i)$ is a cycle of length $k - i + 1 \geq \delta + 1$.
+\emph{Moore bound.} Fix a vertex $r_0$ and let $L_i$ be the levels from $r_0$. For $i < r$, each vertex $v \in L_i$ ($i \geq 1$) has exactly one neighbour in $L_{i-1}$ and none in $L_i$:
+otherwise two shortest paths from $r_0$, or a shortest path and an edge inside a level, would close a cycle of length at most $2i + 1 \leq 2r - 1 < g$. Indeed, two different neighbours
+$u, u^{\prime} \in L_{i-1}$ of $v$, with shortest paths to $r_0$, give a closed walk of length $2i$ through $v$ that, followed from $v$ until the two paths meet, contains a cycle of length at most
+$2i \leq 2r - 2 < g$. So the vertices of $L_i$, $1 \leq i \leq r - 1$, have at least $\delta - 1$ neighbours in $L_{i+1}$, and these are distinct for distinct vertices of $L_i$ (a vertex of
+$L_{i+1}$ with two neighbours in $L_i$ would close a cycle of length at most $2(i + 1) \leq 2r < g$, as $2r \leq g - 1$). Hence $|L_1| \geq \delta$ and $|L_{i+1}| \geq (\delta - 1)|L_i|$
+for $i \leq r - 1$, and $|V| \geq \sum_{i=0}^{r}|L_i| \geq 1 + \delta\sum_{i=0}^{r-1}(\delta - 1)^i$.
+\end{proof}
+
+For $\delta = 3$ and $g = 5$ ($r = 2$) the bound is $1 + 3 + 3 \cdot 2 = 10$, attained by the Petersen graph: it is the unique smallest cubic graph of girth $5$. Graphs attaining the Moore bound with
+odd girth are rare: for $g = 5$ they exist only for $\delta = 2, 3, 7$ and possibly $57$ (the Hoffman--Singleton theorem \cite{hoffman-singleton-1960}, proved with the eigenvalues of the adjacency matrix studied in
+Section~\ref{graph-theory:section-spectral}).
+
+\begin{counterexample}\label{graph-theory:counterexample-min-degree}
+The bounds of Proposition~\ref{graph-theory:proposition-min-degree} are sharp and need $\delta \geq 2$: $K_{\delta+1}$ has minimum degree $\delta$, its longest paths have length $\delta$ and its
+longest cycles length $\delta + 1$. A graph with $\delta = 1$ need not contain any cycle (a path), and large average degree does not by itself bound the \emph{minimum} degree: a star $K_{1,s}$ has
+average degree close to $2$ but $\delta = 1$. (Every graph of average degree $d$ has a subgraph of minimum degree greater than $d/2$, Exercise~\ref{graph-theory:exercise-dense-subgraph}.)
+\end{counterexample}
+
+\subsection{Bipartite graphs}\label{graph-theory:subsection-bipartite}
+
+\begin{definition}\label{graph-theory:definition-bipartite}
+A graph is \emph{bipartite} if $V = A \sqcup B$ with every edge having one end in $A$ and one in $B$; $(A, B)$ is a \emph{bipartition}, and $A$, $B$ are its \emph{sides} (independent sets).
+More generally $G$ is \emph{$k$-partite} if $V$ is a union of $k$ independent sets.
+\end{definition}
+
+\begin{proposition}[K\"onig]\label{graph-theory:proposition-bipartite}
+A graph is bipartite if and only if it contains no cycle of odd length.
+\end{proposition}
+
+\begin{proof}
+A closed walk in a bipartite graph alternates between the sides, so it has even length; in particular there are no odd cycles. Conversely, suppose there is no odd cycle. It suffices to
+bipartition each component, so let $G$ be connected, fix $r$, and put $A = \{v : d(r, v) \text{ even}\}$, $B = \{v : d(r, v) \text{ odd}\}$. If an edge $uv$ had both ends in the same set, then
+$d(r, u) = d(r, v)$ by Proposition~\ref{graph-theory:proposition-levels}, and shortest paths from $r$ to $u$ and to $v$ with the edge $uv$ form a closed walk of odd length $2d(r, u) + 1$, which
+contains an odd cycle by Lemma~\ref{graph-theory:lemma-walk-path}.
+\end{proof}
+
+The proof is an algorithm: breadth-first search either produces a bipartition or finds an edge inside a level, hence an odd cycle. Trees, even cycles, cubes $Q_d$ (colour a word by the parity of
+its number of $1$s) and grid graphs are bipartite; odd cycles, $K_n$ for $n \geq 3$ and the Petersen graph (which contains $5$-cycles) are not.
+
+\begin{proposition}\label{graph-theory:proposition-bipartite-subgraph}
+Every graph $G$ has a bipartite spanning subgraph with at least $|E|/2$ edges.
+\end{proposition}
+
+\begin{proof}
+Among all partitions $V = A \sqcup B$ choose one maximising the number of edges between $A$ and $B$. Every vertex $v$ then has at least half its neighbours on the other side: otherwise moving $v$ to
+the other side would increase the number of crossing edges by (neighbours on its own side) $-$ (neighbours on the other side) $> 0$. Summing over $v$, the crossing edges, counted twice, are at least
+half of $\sum_v\deg(v) = 2|E|$.
+\end{proof}
+
+\section{Trees}\label{graph-theory:section-trees}
+
+\begin{definition}\label{graph-theory:definition-tree}
+A \emph{forest} is a graph without cycles; a \emph{tree} is a connected forest. A \emph{leaf} is a vertex of degree $1$. A \emph{spanning tree} of $G$ is a spanning subgraph that is a tree.
+\end{definition}
+
+\begin{lemma}\label{graph-theory:lemma-leaves}
+Every tree with $n \geq 2$ vertices has at least two leaves, and removing a leaf leaves a tree.
+\end{lemma}
+
+\begin{proof}
+Take a path $v_0, \ldots, v_k$ of maximal length; $k \geq 1$ since there is an edge. A neighbour of $v_0$ other than $v_1$ would either lie on the path, creating a cycle, or extend
+the path. So $\deg v_0 = 1$, and likewise $\deg v_k = 1$. Removing a leaf $v$ creates no cycle, and keeps connectivity because a path between two other vertices never passes through a
+vertex of degree $1$.
+\end{proof}
+
+\begin{theorem}\label{graph-theory:theorem-trees}
+For a graph $T$ with $n \geq 1$ vertices the following are equivalent:
+\begin{enumerate}
+\item $T$ is a tree;
+\item any two vertices of $T$ are joined by exactly one path;
+\item $T$ is connected, and $T - e$ is disconnected for every edge $e$ (\emph{minimally connected});
+\item $T$ has no cycle, and $T + e$ has a cycle for every new edge $e$ (\emph{maximally acyclic});
+\item $T$ is connected and has $n - 1$ edges;
+\item $T$ has no cycle and has $n - 1$ edges.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)$\Rightarrow$(2): two different paths from $u$ to $v$ contain a cycle (follow both from $u$ until they first diverge, then the second until it first meets the first again).
+(2)$\Rightarrow$(3): if $T - uv$ were connected it would contain a $u$--$v$ path different from the edge $uv$. (3)$\Rightarrow$(1): an edge on a cycle can be removed without
+disconnecting. (1)$\Leftrightarrow$(4): a new edge $uv$ in a tree closes a cycle with the $u$--$v$ path; conversely if $T$ is maximally acyclic and $u$, $v$ are nonadjacent, the cycle
+in $T + uv$ contains a $u$--$v$ path of $T$, so $T$ is connected. (1)$\Rightarrow$(5),(6): by induction on $n$, removing a leaf (Lemma~\ref{graph-theory:lemma-leaves}). (5)$\Rightarrow$(1):
+remove edges lying on cycles until none is left; the result is a spanning tree with $n - 1$ edges by what we just proved, so nothing was removed. (6)$\Rightarrow$(1): if a forest with $c$
+components has $n$ vertices, it has $n - c$ edges (apply (1)$\Rightarrow$(5) to each component); so $c = 1$.
+\end{proof}
+
+\begin{corollary}\label{graph-theory:corollary-spanning-tree}
+Every connected graph has a spanning tree. (This gives a second proof that a connected graph has $m \geq n - 1$ edges,
+Proposition~\ref{graph-theory:proposition-connected-edges}.)
+\end{corollary}
+
+\begin{proof}
+A minimal connected spanning subgraph is minimally connected, hence a tree by Theorem~\ref{graph-theory:theorem-trees}(3).
+\end{proof}
+
+Cayley's formula says that there are $n^{n-2}$ trees on the vertex set $[n] = \{1, \ldots, n\}$ (Theorem~\ref{generating-functions:theorem-cayley}). Here are two more proofs.
+
+\begin{theorem}[Prüfer]\label{graph-theory:theorem-prufer}
+For $n \geq 2$, the following map is a bijection from the trees on $[n]$ to $[n]^{n-2}$: remove the leaf with the smallest label and record its neighbour; repeat until two vertices
+remain. Moreover, $v$ occurs $\deg v - 1$ times in the code of $T$.
+\end{theorem}
+
+\begin{proof}
+\emph{Degrees.} Each vertex $v$ is recorded once for each neighbour removed before it, and of its $\deg v$ neighbours, exactly one is not removed before $v$ (either $v$ is removed,
+its last neighbour then being recorded at that step and surviving it, or $v$ is one of the two survivors, adjacent to the other survivor). So $v$ occurs $\deg v - 1$ times. In particular
+the leaves of $T$ are exactly the labels not occurring in the code.
+
+\emph{Inverse.} Given $(a_1, \ldots, a_{n-2})$, the first removed leaf $b_1$ must be the smallest label not occurring in the code, and its neighbour is $a_1$. The remaining code
+$(a_2, \ldots, a_{n-2})$ is the code of $T - b_1$ on $[n] \setminus \{b_1\}$, so by induction on $n$ the tree is determined by its code. Conversely for any sequence, define $b_1$ as above,
+build by induction the tree on $[n] \setminus \{b_1\}$ with code $(a_2, \ldots)$ (for $n = 2$ the empty code gives the single edge) and add the edge $b_1a_1$; $b_1$ is then a leaf, the
+smallest one since every smaller label occurs in the code and so has degree $\geq 2$, and the construction returns the given code.
+\end{proof}
+
+The degree statement refines Cayley's formula: the number of trees on $[n]$ with degrees $d_1, \ldots, d_n$ is the multinomial coefficient $\binom{n - 2}{d_1 - 1, \ldots, d_n - 1}$
+(Section~\ref{combinatorics:subsection-multinomial}).
+
+\begin{lemma}[Cauchy--Binet]\label{graph-theory:lemma-cauchy-binet}
+Let $P$ be a $k \times m$ and $Q$ an $m \times k$ matrix over a field, $k \leq m$. Then $\det(PQ) = \sum_S\det P_S\det Q^S$, the sum over the $k$-element subsets
+$S \subseteq \{1, \ldots, m\}$, where $P_S$ consists of the columns of $P$ in $S$ and $Q^S$ of the rows of $Q$ in $S$.
+\end{lemma}
+
+\begin{proof}
+The $i$-th column of $PQ$ is $\sum_jq_{ji}p_j$, with $p_j$ the columns of $P$. By multilinearity of the determinant in the columns (Theorem~\ref{linear-algebra:theorem-determinant}),
+$\det(PQ) = \sum_{j_1, \ldots, j_k}q_{j_11}\cdots q_{j_kk}\det(p_{j_1}, \ldots, p_{j_k})$. Terms with a repeated index vanish. Grouping the others by $S = \{j_1, \ldots, j_k\}$, written as
+$s_1 < \cdots < s_k$ with $j_i = s_{\sigma(i)}$, and using $\det(p_{j_1}, \ldots, p_{j_k}) = \operatorname{sgn}(\sigma)\det P_S$, the inner sum is
+$\det P_S\sum_\sigma\operatorname{sgn}(\sigma)\prod_iq_{s_{\sigma(i)}i} = \det P_S\det Q^S$.
+\end{proof}
+
+\begin{definition}\label{graph-theory:definition-laplacian}
+The \emph{Laplacian} of $G$ with $V = \{v_1, \ldots, v_n\}$ is the $n \times n$ matrix $L = D - A$, where $D$ is the diagonal matrix of degrees and $A$ the \emph{adjacency matrix},
+$A_{ij} = 1$ if $v_iv_j \in E$ and $0$ otherwise.
+\end{definition}
+
+\begin{theorem}[Kirchhoff's matrix-tree theorem]\label{graph-theory:theorem-matrix-tree}
+The number $\tau(G)$ of spanning trees of $G$ equals every cofactor of $L$; in particular $\tau(G) = \det L_0$, where $L_0$ is $L$ with the last row and column removed.
+\end{theorem}
+
+\begin{proof}
+\emph{Factorisation.} Orient each edge arbitrarily and let $B$ be the $n \times m$ \emph{incidence matrix}: $B_{ve} = 1$ if $v$ is the head of $e$, $-1$ if its tail, $0$ otherwise. Then
+$(BB^T)_{uv} = \sum_eB_{ue}B_{ve}$ is $\deg u$ for $u = v$ and $-1$ for adjacent $u \neq v$: $L = BB^T$. Removing the row of $v_n$ from $B$ gives $B_0$ with $L_0 = B_0B_0^T$, and by
+Lemma~\ref{graph-theory:lemma-cauchy-binet}, $\det L_0 = \sum_S(\det B_{0,S})^2$ over the sets $S$ of $n - 1$ edges.
+
+\emph{Unimodularity.} If the edges $S$ do not form a spanning tree, then by Theorem~\ref{graph-theory:theorem-trees}(5) the graph $(V, S)$ is disconnected, and some component misses
+$v_n$; the sum of the rows of $B_{0,S}$ indexed by its vertices is $0$ (every edge of $S$ inside it contributes $+1$ and $-1$, and no edge of $S$ leaves it), so $\det B_{0,S} = 0$. If $S$ is a
+spanning tree, it has a leaf $u \neq v_n$ (Lemma~\ref{graph-theory:lemma-leaves}), whose row has a single nonzero entry $\pm1$; expanding along it reduces to the tree $S$ minus $u$, and
+by induction $\det B_{0,S} = \pm1$. Hence $\det L_0 = \tau(G)$. The same argument applies to the removal of any row and column $v_i$; for the off-diagonal cofactors use that the rows and the
+columns of $L$ sum to $0$ (so all cofactors of a matrix with this property are equal).
+\end{proof}
+
+\begin{example}\label{graph-theory:example-matrix-tree}
+For $K_n$, $L_0 = nI - J$ of size $n - 1$, with $J$ the all-ones matrix. $J$ has eigenvalues $n - 1$ (once) and $0$, so $L_0$ has eigenvalues $1$ and $n$ ($n - 2$ times), and
+$\tau(K_n) = n^{n-2}$: Cayley's formula once more. For $C_n$ one finds $\tau = n$, and for $K_{a,b}$, $\tau = a^{b-1}b^{a-1}$ (Exercise~\ref{graph-theory:exercise-tree-count}).
+\end{example}
+
+\section{Eulerian and Hamiltonian graphs}\label{graph-theory:section-euler-hamilton}
+
+\begin{definition}\label{graph-theory:definition-eulerian}
+A \emph{trail} is a walk with distinct edges. An \emph{Eulerian circuit} is a closed trail using every edge; a graph (or multigraph) is \emph{Eulerian} if it has one.
+\end{definition}
+
+\begin{theorem}[Euler]\label{graph-theory:theorem-euler}
+A connected multigraph with at least one edge is Eulerian if and only if every vertex has even degree. It has a trail using every edge exactly once, from $u$ to $v \neq u$, if and only
+if $u$ and $v$ are the only vertices of odd degree.
+\end{theorem}
+
+\begin{proof}
+\emph{Necessity.} Each passage of a closed trail through a vertex uses two of its edges.
+
+\emph{Sufficiency.} Let $W$ be a longest trail, $v_0, \ldots, v_k$. All edges at $v_k$ lie on $W$, otherwise $W$ could be extended; since $v_k$ has even degree and every interior visit of
+$W$ uses two of its edges, $v_k = v_0$, and $W$ is closed. If some edge is not on $W$, by connectivity there is one, $e = v_iw$, at a vertex of $W$; then the trail starting at $w$, going
+along $e$ to $v_i$ and then around $W$ back to $v_i$ is longer than $W$, a contradiction. So $W$ is Eulerian.
+
+\emph{Open trails.} Add a new edge $uv$ (a multigraph is allowed) and apply the first part.
+\end{proof}
+
+\begin{example}\label{graph-theory:example-konigsberg}
+In 1736 Euler showed that one cannot walk through Königsberg crossing each of its seven bridges exactly once: in the multigraph whose vertices are the four land masses and whose edges
+are the bridges, all four degrees ($5, 3, 3, 3$) are odd. This is usually counted as the first theorem of graph theory.
+\end{example}
+
+\begin{definition}\label{graph-theory:definition-hamiltonian}
+A \emph{Hamiltonian cycle} is a cycle through all vertices; a graph is \emph{Hamiltonian} if it has one.
+\end{definition}
+
+No simple characterisation is known; deciding Hamiltonicity is NP-complete (Chapter~\ref{computability-and-complexity}). There are sufficient conditions.
+
+\begin{theorem}[Ore]\label{graph-theory:theorem-ore}
+Let $G$ have $n \geq 3$ vertices and $\deg u + \deg v \geq n$ for every pair of nonadjacent vertices $u$, $v$. Then $G$ is Hamiltonian.
+\end{theorem}
+
+\begin{proof}
+Suppose not, and add edges as long as the graph stays non-Hamiltonian; the hypothesis is preserved. In the resulting graph $G$, adding any missing edge $uv$ creates a Hamiltonian cycle,
+which must use $uv$; so $G$ has a Hamiltonian path $u = w_1, w_2, \ldots, w_n = v$. ($G \neq K_n$, which is Hamiltonian.) Let $I = \{i : uw_{i+1} \in E\}$ and $J = \{i : w_iv \in E\}$,
+subsets of $\{1, \ldots, n - 1\}$ of sizes $\deg u$ and $\deg v$, whose sum is $\geq n$. So some $i \in I \cap J$, and then
+$w_1, w_{i+1}, w_{i+2}, \ldots, w_n, w_i, w_{i-1}, \ldots, w_1$ is a Hamiltonian cycle (using $uw_{i+1}$ and $w_iv$), a contradiction.
+\end{proof}
+
+\begin{corollary}[Dirac]\label{graph-theory:corollary-dirac}
+Every graph with $n \geq 3$ vertices and minimum degree $\delta \geq n/2$ is Hamiltonian.
+\end{corollary}
+
+\begin{counterexample}\label{graph-theory:counterexample-dirac}
+The bound is sharp: $K_{k,k+1}$ has $n = 2k + 1$ and $\delta = k = (n - 1)/2$, and is not Hamiltonian, since a cycle in a bipartite graph alternates between the parts, which would need
+equal sizes. Regularity and high connectivity do not suffice either, as the next example shows.
+\end{counterexample}
+
+\begin{example}\label{graph-theory:example-petersen-not-hamiltonian}
+The Petersen graph $P$ is cubic and connected, but it is not Hamiltonian. Suppose $v_0, v_1, \ldots, v_9$ is a Hamiltonian cycle (indices modulo $10$). Each vertex has one further
+edge, a \emph{chord} of the cycle, and these five chords form a perfect matching. A chord $v_iv_{i+k}$ ($2 \leq k \leq 5$) closes a cycle of length $k + 1$ with the arc from $v_i$ to $v_{i+k}$, so
+$k \geq 4$ because $P$ has girth $5$ (Example~\ref{graph-theory:example-petersen}). If all chords had $k = 5$, then $v_0, v_1, v_6, v_5$ would be a $4$-cycle. So some chord has $k = 4$, and
+after renumbering it is $v_0v_4$. The chord at $v_5$ goes to a vertex at cycle-distance $\geq 4$, that is to $v_9$, $v_0$ or $v_1$. But $v_0$ is taken, $v_5v_9$ would give the $4$-cycle
+$v_0, v_4, v_5, v_9$, and $v_5v_1$ the $4$-cycle $v_0, v_1, v_5, v_4$. This contradiction shows that no Hamiltonian cycle exists.
+\end{example}
+
+\section{Matchings}\label{graph-theory:section-matchings}
+
+\begin{definition}\label{graph-theory:definition-matching}
+A \emph{matching} is a set of pairwise disjoint edges; it \emph{covers} the ends of its edges, and is \emph{perfect} if it covers every vertex. A \emph{vertex cover} is a set of vertices
+meeting every edge. For a matching $M$, an \emph{$M$-augmenting path} is a path between two uncovered vertices whose edges alternate between $E \setminus M$ and $M$.
+\end{definition}
+
+\begin{lemma}[Berge]\label{graph-theory:lemma-berge}
+A matching $M$ has maximum size if and only if there is no $M$-augmenting path.
+\end{lemma}
+
+\begin{proof}
+If $P$ is augmenting, the symmetric difference $M \triangle E(P)$ is a matching with one more edge. Conversely, if $M^{\prime}$ is a larger matching, every vertex has degree $\leq 2$ in
+$M \triangle M^{\prime}$, whose components are therefore paths and even cycles alternating between $M$ and $M^{\prime}$; one of them has more $M^{\prime}$-edges than $M$-edges, and it is
+an $M$-augmenting path.
+\end{proof}
+
+\begin{theorem}[Hall's marriage theorem]\label{graph-theory:theorem-hall}
+Let $G$ be bipartite with parts $A$, $B$. There is a matching covering $A$ if and only if $|N(S)| \geq |S|$ for every $S \subseteq A$, where $N(S)$ is the set of neighbours of $S$.
+\end{theorem}
+
+\begin{proof}
+Necessity is clear. For sufficiency we use induction on $|A|$, the case $|A| = 1$ being trivial. \emph{Case 1:} $|N(S)| \geq |S| + 1$ for every nonempty $S \subsetneq A$. Match any $a \in A$
+to a neighbour $b$; in $G - \{a, b\}$ every nonempty $S \subseteq A \setminus \{a\}$ still has at least $|S|$ neighbours, and induction applies. \emph{Case 2:} some nonempty
+$S_0 \subsetneq A$ has $|N(S_0)| = |S_0|$. By induction there is a matching of $S_0$ into $N(S_0)$. In $G^{\prime} = G - S_0 - N(S_0)$, a set $S \subseteq A \setminus S_0$ has
+$|N_{G^{\prime}}(S)| = |N(S \cup S_0)| - |N(S_0)| \geq |S| + |S_0| - |S_0| = |S|$, so by induction $A \setminus S_0$ can be matched in $G^{\prime}$. The two matchings together cover $A$.
+\end{proof}
+
+\begin{corollary}\label{graph-theory:corollary-regular-bipartite}
+Every $d$-regular bipartite graph with $d \geq 1$ has a perfect matching; hence its edges can be partitioned into $d$ perfect matchings.
+\end{corollary}
+
+\begin{proof}
+Counting edges, $d|A| = d|B|$, so $|A| = |B|$. For $S \subseteq A$, the $d|S|$ edges leaving $S$ end in $N(S)$, which receives at most $d|N(S)|$ edges; so $|N(S)| \geq |S|$. A perfect
+matching covering $A$ covers $B$. Removing it leaves a $(d - 1)$-regular bipartite graph; induct.
+\end{proof}
+
+\begin{theorem}[Kőnig]\label{graph-theory:theorem-konig}
+In a bipartite graph the maximum size of a matching equals the minimum size of a vertex cover.
+\end{theorem}
+
+\begin{proof}
+A vertex cover contains an end of each edge of a matching, so it is at least as large. Conversely let $C$ be a minimum vertex cover, $C_A = C \cap A$, $C_B = C \cap B$. In the bipartite
+graph between $C_A$ and $B \setminus C_B$, Hall's condition holds for $C_A$: if $S \subseteq C_A$ had fewer neighbours outside $C_B$, then $(C \setminus S) \cup (N(S) \setminus C_B)$
+would be a smaller vertex cover (edges at $S$ end in $C_B$ or in $N(S) \setminus C_B$). So $C_A$ can be matched into $B \setminus C_B$, and symmetrically $C_B$ into $A \setminus C_A$;
+together this is a matching of size $|C|$.
+\end{proof}
+
+\begin{theorem}[Tutte]\label{graph-theory:theorem-tutte}
+A graph $G$ has a perfect matching if and only if for every $S \subseteq V$ the number $o(G - S)$ of components of $G - S$ with an odd number of vertices is at most $|S|$.
+\end{theorem}
+
+\begin{proof}
+\emph{Necessity.} In a perfect matching every odd component of $G - S$ has a vertex matched to a vertex of $S$, and these are distinct.
+
+\emph{Sufficiency.} Suppose Tutte's condition holds and $G$ has no perfect matching. With $S = \emptyset$, $n$ is even. Adding edges preserves the condition (an edge can only merge
+components, and merging two odd ones gives an even one), so we may assume $G$ is edge-maximal without a perfect matching. Let $U$ be the set of vertices adjacent to all others.
+\emph{Claim: every component of $G - U$ is complete.} Otherwise some component contains vertices $a, b, c$ with $ab, bc \in E$, $ac \notin E$ (take $a$, $c$ at distance $2$), and since
+$b \notin U$ there is $d$ with $bd \notin E$. By maximality $G + ac$ and $G + bd$ have perfect matchings $M_1 \ni ac$ and $M_2 \ni bd$. In $M_1 \triangle M_2$ (alternating paths and even
+cycles), let $C$ be the cycle containing $ac$. If $bd \notin C$, then $M_2 \triangle E(C)$ is a perfect matching of $G$ (its edges are edges of $M_2 - bd$ or of $M_1 - ac$). If
+$bd \in C$, follow $C$ from $d$ away from $b$ until the first of $a$, $c$, say $a$, along a path $P$. Then $P$ does not use $ac$, starts with an $M_1$-edge at $d$ and ends with the
+$M_2$-edge at $a$; so $P$ together with the edges $ab$ and $bd$ is an even cycle $C^{\prime}$ whose edges alternate between $M_2$ and edges of $G$ not in $M_2$, and
+$M_2 \triangle E(C^{\prime})$ is a perfect matching of $G$. Both cases contradict the assumption. \emph{Conclusion.} By Tutte's condition with $S = U$, $G - U$ has at
+most $|U|$ odd components, all complete. Match each odd component except one vertex inside itself, the remaining vertex to a distinct vertex of $U$, match the even components
+internally, and the rest of $U$ among itself ($U$ is complete, and the number of remaining vertices is even since $n$ is). This is a perfect matching, a contradiction.
+\end{proof}
+
+\begin{corollary}[Petersen]\label{graph-theory:corollary-petersen}
+Every $3$-regular graph without a \emph{bridge} (an edge whose removal disconnects its component) has a perfect matching.
+\end{corollary}
+
+\begin{proof}
+Let $S \subseteq V$ and $H$ an odd component of $G - S$. The number of edges between $H$ and $S$ is $3|V(H)| - 2|E(H)|$, odd, and it is not $1$ because there are no bridges; so it is at
+least $3$. Counting all these edges at $S$, $3o(G - S) \leq 3|S|$. Apply Theorem~\ref{graph-theory:theorem-tutte}.
+\end{proof}
+
+\begin{definition}\label{graph-theory:definition-stable-matching}
+Let $A$ (proposers) and $B$ (receivers) be sets of equal size $n$, each person having a strict ranking of all members of the other set. A perfect matching of $A$ with $B$ is \emph{stable}
+if there is no pair $(a, b)$, not matched to each other, such that $a$ prefers $b$ to its partner and $b$ prefers $a$ to its partner.
+\end{definition}
+
+\begin{theorem}[Gale--Shapley]\label{graph-theory:theorem-gale-shapley}
+A stable matching always exists. It is produced by the \emph{deferred acceptance} algorithm: in each round every unmatched proposer proposes to the best receiver who has not yet rejected
+it, and each receiver keeps the best proposal received so far and rejects the others. Every proposer gets the best partner it has in any stable matching.
+\end{theorem}
+
+\begin{proof}
+\emph{Termination.} No proposer proposes twice to the same receiver, so there are at most $n^2$ proposals. A receiver, once proposed to, stays matched and only improves. The algorithm
+ends when every proposer is matched: an unmatched proposer has been rejected by everyone, but then all $n$ receivers hold proposals from the other $n - 1$ proposers, impossible.
+
+\emph{Stability.} If $a$ prefers $b$ to its final partner, $a$ proposed to $b$ earlier and was rejected in favour of someone $b$ prefers; $b$'s partner only improved afterwards.
+
+\emph{Optimality.} Call $b$ \emph{possible} for $a$ if some stable matching pairs them. Suppose some proposer is rejected by a possible receiver, and consider the first such rejection:
+$b$ rejects $a$ for $a^{\prime}$, with $M$ a stable matching pairing $a$ and $b$. In $M$, $a^{\prime}$ is paired with some $b^{\prime}$. Since $a^{\prime}$ has not yet been rejected by a possible
+receiver, and proposes in order of preference, $a^{\prime}$ prefers $b$ to $b^{\prime}$; and $b$ prefers $a^{\prime}$ to $a$. So $(a^{\prime}, b)$ blocks $M$, a contradiction. Hence nobody is
+rejected by a possible receiver, and each proposer ends with its best possible partner.
+\end{proof}
+
+The algorithm is used to assign medical residents to hospitals in the United States, and the theory earned Shapley and Roth the 2012 Nobel prize in economics. The same proof shows that
+the matching is the worst stable matching for each receiver.
+
+\section{Flows and connectivity}\label{graph-theory:section-flows}
+
+\begin{definition}\label{graph-theory:definition-network}
+A \emph{network} consists of a finite set $V$, a \emph{source} $s$ and a \emph{sink} $t \neq s$ in $V$, and \emph{capacities} $c(u, v) \geq 0$ for ordered pairs $(u, v)$ (zero for absent arcs).
+A \emph{flow} is a function $f$ on ordered pairs with $0 \leq f(u, v) \leq c(u, v)$ and \emph{conservation} $\sum_uf(u, v) = \sum_wf(v, w)$ at every $v \neq s, t$. Its \emph{value} is
+$|f| = \sum_wf(s, w) - \sum_uf(u, s)$. A \emph{cut} is a set $X \subseteq V$ with $s \in X$, $t \notin X$; its \emph{capacity} is $c(X) = \sum_{u \in X, v \notin X}c(u, v)$.
+\end{definition}
+
+\begin{lemma}\label{graph-theory:lemma-flow-cut}
+For every flow $f$ and cut $X$, $|f| = \sum_{u \in X, v \notin X}f(u, v) - \sum_{u \notin X, v \in X}f(u, v) \leq c(X)$.
+\end{lemma}
+
+\begin{proof}
+Sum the conservation equations (outflow minus inflow, which is $0$) over $v \in X \setminus \{s\}$ and add the definition of $|f|$; the terms $f(u, v)$ with both ends in $X$ cancel. The
+inequality follows from $0 \leq f \leq c$.
+\end{proof}
+
+\begin{theorem}[Max-flow min-cut; Ford--Fulkerson]\label{graph-theory:theorem-max-flow}
+Suppose the capacities are rational. Then a flow of maximum value exists, and the maximum value of a flow equals the minimum capacity of a cut. If the capacities are integers, there is a
+maximum flow with integer values.
+\end{theorem}
+
+\begin{proof}
+\emph{Augmenting sequences.} Given a flow $f$, call $(u, v)$ \emph{residual} if $f(u, v) < c(u, v)$ or $f(v, u) > 0$. Let $X$ be the set of vertices reachable from $s$ along residual pairs. If
+$t \in X$, there is a sequence $s = x_0, \ldots, x_k = t$ of residual pairs; increasing $f(x_{i-1}, x_i)$ or decreasing $f(x_i, x_{i-1})$ by the minimum $\varepsilon > 0$ of the available
+slacks gives a flow of value $|f| + \varepsilon$. If $t \notin X$, then $X$ is a cut, every pair leaving $X$ is saturated ($f = c$) and every pair entering $X$ carries $f = 0$; by
+Lemma~\ref{graph-theory:lemma-flow-cut}, $|f| = c(X)$, and by the lemma's inequality $f$ is a maximum flow and $X$ a minimum cut. So it suffices to find a flow admitting no augmenting
+sequence.
+
+\emph{Integer capacities.} Start from $f = 0$ and augment as long as possible. Every $\varepsilon$ is a positive integer and the flow stays integral; the value increases by at least $1$ at each
+step and is bounded by $c(\{s\})$, so the process stops at an integral flow without augmenting sequence, which is maximum by the argument above.
+
+\emph{Rational capacities.} Multiply all capacities by a common denominator $N$: flows and cuts of the two networks correspond, with values and capacities multiplied by $N$.
+\end{proof}
+
+The theorem holds for real capacities as well: the set of flows is a closed bounded subset of $\RR^{V \times V}$, hence compact, so a maximum flow exists, and the first step of the proof
+applies to it. With irrational capacities the augmenting procedure may fail to terminate, unless one always augments along a shortest sequence, as in the Edmonds--Karp algorithm
+(Chapter~\ref{algorithms}).
+
+\begin{corollary}[Menger]\label{graph-theory:corollary-menger}
+Let $s \neq t$ be vertices of a graph $G$.
+\begin{enumerate}
+\item The maximum number of pairwise edge-disjoint $s$--$t$ paths equals the minimum number of edges whose removal separates $s$ from $t$.
+\item If $s$ and $t$ are not adjacent, the maximum number of $s$--$t$ paths with pairwise disjoint interiors equals the minimum number of vertices (other than $s$, $t$) whose removal
+separates $s$ from $t$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Give both orientations of every edge capacity $1$. An integral maximum flow may be assumed to have $f(u, v)f(v, u) = 0$ (cancel opposite units). It decomposes into $|f|$ edge-disjoint
+paths: follow units of flow from $s$, never reusing an arc, and remove cycles. A minimum cut $X$ has capacity equal to the number of edges between $X$ and $V \setminus X$, which separate $s$
+from $t$; conversely the paths show that fewer edges cannot separate.
+
+(2) Replace each vertex $v \neq s, t$ by two vertices $v^-$, $v^+$ joined by an arc $(v^-, v^+)$ of capacity $1$, and each edge $uv$ by arcs $(u^+, v^-)$, $(v^+, u^-)$ of capacity $n$ (with
+$s^+ = s^- = s$, $t^\pm = t$). Flow paths now pass through each vertex at most once. A cut of capacity $< n$ uses only arcs $(v^-, v^+)$, and the corresponding vertices separate $s$ from $t$.
+Apply (1)'s argument.
+\end{proof}
+
+A graph is \emph{$k$-connected} if it has more than $k$ vertices and stays connected after removing any $k - 1$ vertices; by Menger's theorem this holds if and only if any two vertices are
+joined by $k$ internally disjoint paths. Kőnig's theorem is the special case of max-flow min-cut for the network $s \to A \to B \to t$ with unit capacities on the arcs at $s$ and $t$.
+
+\section{Colourings}\label{graph-theory:section-colourings}
+
+\begin{definition}\label{graph-theory:definition-colouring}
+A \emph{(proper) $k$-colouring} of $G$ is a map $c \colon V \to \{1, \ldots, k\}$ with $c(u) \neq c(v)$ for every edge $uv$. The \emph{chromatic number} $\chi(G)$ is the least $k$ for which
+a $k$-colouring exists. An \emph{edge colouring} gives different colours to edges with a common end; the least number of colours is the \emph{chromatic index} $\chi^{\prime}(G)$.
+\end{definition}
+
+So $\chi(G) \leq 2$ if and only if $G$ is bipartite, $\chi(K_n) = n$, $\chi(C_{2k+1}) = 3$, and $\chi(G) \geq \omega(G)$, the size of a largest complete subgraph. Colouring problems arise
+from scheduling: vertices are tasks, edges are conflicts, colours are time slots.
+
+\begin{proposition}\label{graph-theory:proposition-greedy}
+$\chi(G) \leq \Delta(G) + 1$. More precisely, if the vertices are ordered so that each has at most $d$ neighbours earlier in the order, then $\chi(G) \leq d + 1$.
+\end{proposition}
+
+\begin{proof}
+Colour the vertices in order, each with the smallest colour not used by its earlier neighbours; at most $d$ colours are excluded.
+\end{proof}
+
+\begin{theorem}[Brooks]\label{graph-theory:theorem-brooks}
+If $G$ is connected and neither complete nor an odd cycle, then $\chi(G) \leq \Delta(G)$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+Let $\Delta = \Delta(G)$. For $\Delta \leq 2$, $G$ is a path or an even cycle, which is $2$-colourable. Let $\Delta \geq 3$. \emph{Non-regular case.} If some vertex $r$ has
+$\deg r < \Delta$, order the vertices by decreasing distance from $r$ (take a spanning tree and list vertices from the leaves towards $r$): every vertex other than $r$ has a neighbour later
+in the order, hence at most $\Delta - 1$ earlier neighbours, and $r$ has fewer than $\Delta$ neighbours; Proposition~\ref{graph-theory:proposition-greedy} gives $\Delta$ colours. \emph{Regular case,
+not $2$-connected.} If removing a vertex $v$ disconnects $G$, colour each piece $G_i$ (a component of $G - v$ together with $v$) with $\Delta$ colours by the non-regular case ($v$ has degree
+$< \Delta$ in $G_i$), and permute colours so that $v$ gets the same colour everywhere. \emph{Regular, $2$-connected case.} Some vertex $x$ has two nonadjacent neighbours $y$, $z$ such that
+$G - y - z$ is connected (this uses $G \neq K_n$, $\Delta \geq 3$ and $2$-connectivity; see \cite[Chapter 5]{diestel-graph-theory} for the verification). Order $G - y - z$ by decreasing
+distance from $x$ and put $y$, $z$ first. Colour $y$ and $z$ with colour $1$; then greedily: each vertex except $x$ has a later neighbour, and $x$ has two neighbours of the same colour, so
+at most $\Delta - 1$ colours are excluded at every step.
+\end{proof}
+
+The lower bound $\chi(G) \geq \omega(G)$ can be far from the truth: there are graphs without triangles and with arbitrarily large chromatic number. So a large chromatic number is not
+explained by a large complete subgraph; it is a global property.
+
+\begin{proposition}[Mycielski]\label{graph-theory:proposition-mycielski}
+For a graph $G$ with vertices $v_1, \ldots, v_n$, let $M(G)$ have the vertices $v_1, \ldots, v_n$, $u_1, \ldots, u_n$, $w$, the edges of $G$, the edges $u_iv_j$ for $v_iv_j \in E(G)$, and the
+edges $wu_i$. If $G$ has no triangle, neither has $M(G)$, and $\chi(M(G)) = \chi(G) + 1$. Hence, starting from $K_2$, there are triangle-free graphs of every chromatic number.
+\end{proposition}
+
+\begin{proof}
+\emph{No triangles.} The vertices $u_i$ are pairwise nonadjacent, and $w$ is adjacent only to them, so a triangle contains neither $w$ nor two vertices $u_i$. A triangle
+$u_iv_jv_l$ would give $v_j, v_l \in N(v_i)$ with $v_jv_l \in E$, a triangle $v_iv_jv_l$ in $G$.
+
+\emph{Upper bound.} Colour $v_i$ and $u_i$ with the colour of $v_i$ in a $\chi(G)$-colouring of $G$ (the neighbours of $u_i$ among the $v_j$ are neighbours of $v_i$), and $w$ with a new colour.
+
+\emph{Lower bound.} Let $k = \chi(G)$ and suppose $M(G)$ has a $k$-colouring $c$; say $c(w) = k$, so $c(u_i) \neq k$ for all $i$. Recolour each $v_i$ with $c(v_i) = k$ by $c(u_i)$. This uses only
+the colours $1, \ldots, k - 1$ on $G$, and it is proper: two adjacent vertices cannot both have had colour $k$; if $c(v_i) = k \neq c(v_j)$ and $v_iv_j \in E$, the new colour $c(u_i)$ differs
+from $c(v_j)$ because $u_iv_j$ is an edge. So $\chi(G) \leq k - 1$, a contradiction.
+\end{proof}
+
+$M(K_2) = C_5$ and $M(C_5)$ is the Grötzsch graph (Exercise~\ref{graph-theory:exercise-grotzsch}). Erdős proved much more with random graphs: there are graphs of arbitrarily large girth
+and chromatic number (Chapter~\ref{probabilistic-method}).
+
+\begin{definition}\label{graph-theory:definition-chromatic-polynomial}
+For $k \in \NN$ let $P_G(k)$ be the number of $k$-colourings of $G$.
+\end{definition}
+
+\begin{proposition}\label{graph-theory:proposition-chromatic-polynomial}
+\begin{enumerate}
+\item (Deletion--contraction) For an edge $e = uv$, $P_G = P_{G-e} - P_{G/e}$, where $G/e$ identifies $u$ and $v$ (removing the multiple edges created).
+\item $P_G$ is a monic polynomial of degree $n$ with integer coefficients alternating in sign, and the coefficient of $k^{n-1}$ is $-m$.
+\item $P_{K_n}(k) = k(k - 1)\cdots(k - n + 1)$; for a tree $P_T(k) = k(k - 1)^{n-1}$; $P_{C_n}(k) = (k - 1)^n + (-1)^n(k - 1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The colourings of $G - e$ with $c(u) \neq c(v)$ are the colourings of $G$; those with $c(u) = c(v)$ correspond to colourings of $G/e$.
+
+(2) By induction on $m$: for $m = 0$, $P = k^n$. By (1), $P_G = P_{G-e} - P_{G/e}$, where $P_{G-e} = k^n - (m - 1)k^{n-1} + \cdots$ and $P_{G/e} = k^{n-1} - \cdots$ has $n - 1$
+vertices; the alternation is preserved since $-P_{G/e}$ has signs opposite to those of a polynomial of degree $n - 1$.
+
+(3) Colour $K_n$ vertex by vertex. For a tree, colour a root and then each vertex after its parent, avoiding one colour. For cycles, by (1) $P_{C_n} = P_{P_n} - P_{C_{n-1}}$ for $n \geq 4$, and
+the formula follows by induction from $P_{C_3} = k(k - 1)(k - 2)$.
+\end{proof}
+
+The values $P_G(-1)$ also have meaning: $(-1)^nP_G(-1)$ is the number of acyclic orientations of $G$ (Stanley). Birkhoff introduced chromatic polynomials in 1912 hoping to prove the four
+colour theorem analytically.
+
+\begin{theorem}[Kőnig's edge colouring theorem]\label{graph-theory:theorem-konig-edge}
+For a bipartite graph, $\chi^{\prime}(G) = \Delta(G)$.
+\end{theorem}
+
+\begin{proof}
+Edges at a vertex of degree $\Delta$ need distinct colours, so $\chi^{\prime} \geq \Delta$. Conversely, a bipartite graph with maximum degree $\Delta$ is a subgraph of a $\Delta$-regular
+bipartite graph (add vertices and edges between vertices of degree $< \Delta$ in the two parts, enlarging the smaller part first so that both parts have equal size and equal total
+degree deficit), whose edges split into $\Delta$ perfect matchings (Corollary~\ref{graph-theory:corollary-regular-bipartite}); each matching is a colour class.
+\end{proof}
+
+\begin{theorem}[Vizing]\label{graph-theory:theorem-vizing}
+For every graph, $\Delta(G) \leq \chi^{\prime}(G) \leq \Delta(G) + 1$.
+\end{theorem}
+
+The theorem is quoted from \cite[Chapter 5]{diestel-graph-theory}; the proof recolours along alternating paths, like Kempe chains in the proof of
+Theorem~\ref{graph-theory:theorem-five-colour}. Both values occur: $\chi^{\prime}(C_{2k+1}) = 3 = \Delta + 1$, and the Petersen graph has $\chi^{\prime} = 4$, while bipartite graphs have
+$\chi^{\prime} = \Delta$. A graph is \emph{perfect} if $\chi(H) = \omega(H)$ for every induced subgraph $H$; Lovász proved that complements of perfect graphs are perfect, and Chudnovsky,
+Robertson, Seymour and Thomas that a graph is perfect if and only if neither it nor its complement contains an induced odd cycle of length $\geq 5$ \cite{chudnovsky-robertson-seymour-thomas-2006}.
+
+\section{Planar graphs}\label{graph-theory:section-planar}
+
+\begin{definition}\label{graph-theory:definition-plane-graph}
+A \emph{plane graph} is a graph whose vertices are distinct points of $\RR^2$ and whose edges are polygonal arcs (finite unions of segments, homeomorphic to $[0, 1]$) joining their ends,
+such that the interior of an edge contains no vertex and no point of another edge. The \emph{faces} are the connected components of the complement of the union of the edges and vertices;
+exactly one of them is unbounded. A graph is \emph{planar} if it is isomorphic to a plane graph.
+\end{definition}
+
+Using polygonal arcs avoids topological subtleties; a graph that can be drawn with arbitrary continuous arcs can also be drawn with straight segments (Fáry's theorem
+\cite[Chapter 4]{diestel-graph-theory}).
+
+\begin{lemma}[Jordan curve theorem for polygons]\label{graph-theory:lemma-jordan-polygon}
+The complement of a closed polygon $P \subset \RR^2$ (a polygonal arc whose ends coincide, without other self-intersections) has exactly two components, and every point of $P$ is in the
+closure of both.
+\end{lemma}
+
+\begin{proof}
+\emph{Parity.} Fix a direction not parallel to any edge of $P$. For $x \notin P$, let $\pi(x)$ be the parity of the number of points in which the ray from $x$ in this direction crosses $P$,
+counting a passage through a vertex of $P$ once if the two edges at the vertex lie on opposite sides of the ray and not at all otherwise. Moving $x$ slightly does not change $\pi(x)$, so
+$\pi$ is constant on components of $\RR^2 \setminus P$. Two points close to an interior point of an edge, on opposite sides of it, have rays differing by exactly one crossing, so $\pi$
+takes both values: there are at least two components.
+
+\emph{At most two.} A small strip along $P$ minus $P$ consists of two sides, each path-connected (follow it around $P$). Every point $x \notin P$ can be joined to the strip by a segment
+avoiding $P$ until it first reaches the strip (move towards the nearest point of $P$). So every component meets one of the two sides, and there are at most two components, each having
+every point of $P$ in its closure.
+\end{proof}
+
+\begin{lemma}\label{graph-theory:lemma-faces}
+Let $G$ be a plane graph and $e$ an edge. If $e$ lies on a cycle of $G$, the points of the interior of $e$ lie on the boundary of exactly two faces of $G$, which merge into one face of
+$G - e$. If $e$ lies on no cycle, they lie on the boundary of exactly one face, and $G$ and $G - e$ have the same number of faces.
+\end{lemma}
+
+\begin{proof}[Sketch of proof]
+Near an interior point of $e$ there are two sides of $e$, and every point near $e$ belongs to the face on one of them; so at most two faces have $e$ on their boundary, and removing $e$
+merges them. If $e$ is on a cycle $C$, the two sides lie in different components of $\RR^2 \setminus C$ (Lemma~\ref{graph-theory:lemma-jordan-polygon}), hence in different faces. If $e$ is on no
+cycle, one checks that the two sides can be joined by a polygonal path running around the component of $G - e$ containing one end of $e$ (a tree-like neighbourhood argument); this
+verification is omitted \cite[Chapter 4]{diestel-graph-theory}.
+\end{proof}
+
+\begin{theorem}[Euler's formula]\label{graph-theory:theorem-euler-formula}
+For a connected plane graph with $n$ vertices, $m$ edges and $f$ faces, $n - m + f = 2$.
+\end{theorem}
+
+\begin{proof}
+By induction on $m$. If $G$ is a tree, $m = n - 1$, and $f = 1$: by Lemma~\ref{graph-theory:lemma-faces}, removing edges one at a time never changes the number of faces, and the plane
+minus finitely many points is connected. Otherwise some edge $e$ lies on a cycle; $G - e$ is connected with $m - 1$ edges and $f - 1$ faces (Lemma~\ref{graph-theory:lemma-faces}), and by
+induction $n - (m - 1) + (f - 1) = 2$.
+\end{proof}
+
+\begin{corollary}\label{graph-theory:corollary-planar-edges}
+A planar graph with $n \geq 3$ vertices has $m \leq 3n - 6$; if it has no triangle, $m \leq 2n - 4$. Hence $K_5$ and $K_{3,3}$ are not planar, and every planar graph has a vertex of degree
+at most $5$.
+\end{corollary}
+
+\begin{proof}
+We may add edges until the graph is connected. Every face is bounded by a closed walk of length $\geq 3$ (if $m \geq 2$), and every edge lies on the boundary walks of at most two faces,
+traversed at most twice in total; so $3f \leq 2m$. With Euler's formula, $m = n + f - 2 \leq n + \frac23m - 2$, i.e.\ $m \leq 3n - 6$. Without triangles the boundary walks have length
+$\geq 4$, so $4f \leq 2m$ and $m \leq 2n - 4$. $K_5$ has $10 > 9$ edges, $K_{3,3}$ is triangle-free with $9 > 8$ edges. If all degrees were $\geq 6$, then $2m \geq 6n$, contradicting
+$m \leq 3n - 6$.
+\end{proof}
+
+\begin{example}[The Platonic solids]\label{graph-theory:example-platonic}
+A convex polyhedron whose faces are regular $\ell$-gons with $d$ meeting at each vertex gives, by radial projection and stereographic projection, a connected plane graph with
+$2m = dn = \ell f$. Euler's formula gives $\frac2d + \frac2\ell - 1 = \frac{2}{m} > 0$, so $\frac1d + \frac1\ell > \frac12$ with $d, \ell \geq 3$. The only solutions are
+$(d, \ell) = (3, 3), (3, 4), (4, 3), (3, 5), (5, 3)$, with $m = 6, 12, 12, 30, 30$: the tetrahedron, cube, octahedron, dodecahedron and icosahedron. Each of them exists, so there are
+exactly five Platonic solids.
+\end{example}
+
+\begin{theorem}[Five colour theorem; Heawood]\label{graph-theory:theorem-five-colour}
+Every planar graph is $5$-colourable.
+\end{theorem}
+
+\begin{proof}
+By induction on $n$. Let $G$ be a plane graph and $v$ a vertex of degree $\leq 5$ (Corollary~\ref{graph-theory:corollary-planar-edges}); colour $G - v$ with $5$ colours. If the neighbours
+of $v$ use at most $4$ colours, colour $v$ with the fifth. Otherwise $v$ has five neighbours $v_1, \ldots, v_5$, in this cyclic order around $v$, with colours $1, \ldots, 5$. Let $H_{13}$ be the
+subgraph induced by the vertices of colours $1$ and $3$. If $v_1$ and $v_3$ are in different components of $H_{13}$, swap colours $1$ and $3$ in the component of $v_1$ (a \emph{Kempe chain}):
+the colouring stays proper, $v_1$ gets colour $3$, and colour $1$ is free for $v$. Otherwise there is a path from $v_1$ to $v_3$ in colours $1$ and $3$; with the edges $vv_1$, $vv_3$ it forms a
+cycle $C$, which separates $v_2$ from $v_4$ (Lemma~\ref{graph-theory:lemma-jordan-polygon}; $v_2$ and $v_4$ lie on different sides of $C$ near $v$). Then a path from $v_2$ to $v_4$ in
+colours $2$ and $4$ would have to cross $C$ at a vertex, whose colour would be in $\{1, 3\} \cap \{2, 4\}$; so $v_2$, $v_4$ are in different components of $H_{24}$, and swapping $2$ and $4$
+in the component of $v_2$ frees colour $2$ for $v$.
+\end{proof}
+
+\begin{theorem}[Four colour theorem]\label{graph-theory:theorem-four-colour}
+Every planar graph is $4$-colourable.
+\end{theorem}
+
+The theorem was proved by Appel and Haken with the help of a computer \cite{appel-haken-1977}, by reducing to a finite set of unavoidable reducible configurations; a simplified proof is
+due to Robertson, Sanders, Seymour and Thomas \cite{robertson-sanders-seymour-thomas-1997}, and Gonthier verified it in the proof assistant Coq. Kempe's 1879 ``proof'' was the argument
+above with four colours; Heawood found the gap and saved the five colour theorem.
+
+\begin{theorem}[Kuratowski]\label{graph-theory:theorem-kuratowski}
+A graph is planar if and only if it contains no subdivision of $K_5$ or $K_{3,3}$ (a graph obtained by replacing edges with paths) as a subgraph.
+\end{theorem}
+
+Necessity follows from Corollary~\ref{graph-theory:corollary-planar-edges}, since subdividing does not affect planarity; sufficiency is quoted from \cite[Chapter 4]{diestel-graph-theory}.
+The Robertson--Seymour theorem generalises it: every class of graphs closed under taking minors is characterised by finitely many forbidden minors.
+
+\section{Extremal graph theory and Ramsey theory}\label{graph-theory:section-extremal}
+
+\begin{theorem}[Mantel]\label{graph-theory:theorem-mantel}
+A graph on $n$ vertices without triangles has at most $\lfloor n^2/4\rfloor$ edges, with equality for $K_{\lfloor n/2\rfloor, \lceil n/2\rceil}$.
+\end{theorem}
+
+\begin{proof}
+For an edge $uv$, the neighbourhoods $N(u)$ and $N(v)$ are disjoint (a common neighbour would form a triangle), so $\deg u + \deg v \leq n$. Summing over edges,
+$\sum_v(\deg v)^2 = \sum_{uv \in E}(\deg u + \deg v) \leq mn$. By Cauchy--Schwarz, $\sum(\deg v)^2 \geq (2m)^2/n$. So $4m^2/n \leq mn$, $m \leq n^2/4$.
+\end{proof}
+
+\begin{theorem}[Turán]\label{graph-theory:theorem-turan}
+A graph on $n$ vertices with no complete subgraph $K_{r+1}$ has at most $\bigl(1 - \frac1r\bigr)\frac{n^2}2$ edges. The maximum is attained exactly by the \emph{Turán graph}
+$T(n, r)$, the complete $r$-partite graph with parts of sizes as equal as possible.
+\end{theorem}
+
+\begin{proof}
+\emph{Symmetrisation (Zykov).} Let $G$ be $K_{r+1}$-free with the maximum number of edges. Claim: non-adjacency is transitive, i.e.\ if $u \not\sim v$ and $v \not\sim w$ then $u \not\sim w$.
+Suppose $u \not\sim v$, $v \not\sim w$, $u \sim w$. If $\deg v < \deg u$, replace $v$ by a copy of $u$ (delete $v$, add a new vertex with the neighbourhood of $u$); the copy is not
+adjacent to $u$, so no $K_{r+1}$ appears, and the number of edges increases, a contradiction; so $\deg v \geq \deg u$, and likewise $\deg v \geq \deg w$. Replace $u$ and $w$ by two copies
+of $v$: we lose $\deg u + \deg w - 1$ edges and gain $2\deg v$, a net gain, contradiction. So non-adjacency is an equivalence relation, and $G$ is complete multipartite, with at most $r$
+parts. \emph{Optimisation.} Moving a vertex from a part of size $a$ to a part of size $b \leq a - 2$ changes the number of edges by $(a - 1) - b > 0$, so the parts have sizes differing by at
+most $1$, and $G = T(n, r)$. Its number of edges is $\frac12\bigl(n^2 - \sum a_i^2\bigr) \leq \frac12\bigl(n^2 - n^2/r\bigr)$ by Cauchy--Schwarz.
+\end{proof}
+
+\begin{theorem}[Ramsey]\label{graph-theory:theorem-ramsey}
+For all $s, t \geq 1$ there is a least number $R(s, t)$ such that every colouring of the edges of $K_n$, $n \geq R(s, t)$, in red and blue contains a red $K_s$ or a blue $K_t$; and
+$R(s, t) \leq R(s - 1, t) + R(s, t - 1)$, so $R(s, t) \leq \binom{s + t - 2}{s - 1}$. In particular $R(k, k) \leq \binom{2k - 2}{k - 1} < 4^{k-1}$.
+\end{theorem}
+
+\begin{proof}
+$R(s, 1) = R(1, t) = 1$. Let $n = R(s - 1, t) + R(s, t - 1)$ and fix a vertex $v$ of a $2$-coloured $K_n$. Of its $n - 1$ edges, at least $R(s - 1, t)$ are red or at least $R(s, t - 1)$ are
+blue. In the first case the red neighbours contain a blue $K_t$ or a red $K_{s-1}$, which with $v$ is a red $K_s$; the second case is symmetric. The binomial bound follows by induction from
+Pascal's rule, and $\binom{2k - 2}{k - 1} < 2^{2k-2}$.
+\end{proof}
+
+So $R(3, 3) \leq 6$, and $R(3, 3) = 6$ by Proposition~\ref{combinatorics:proposition-party}. Erdős's lower bound $R(k, k) > 2^{k/2}$ (Chapter~\ref{probabilistic-method}) shows that
+exponential growth is the truth, but the base is unknown. The same argument with $r$ colours gives a number $R_r(3)$ such that every $r$-colouring of the edges of $K_n$, $n \geq R_r(3)$,
+has a monochromatic triangle, with $R_r(3) \leq r(R_{r-1}(3) - 1) + 2$.
+
+\begin{theorem}[Schur]\label{graph-theory:theorem-schur}
+For every $r$ there is $N$ such that for every colouring of $\{1, \ldots, N\}$ with $r$ colours there are $x, y, z$ of the same colour with $x + y = z$.
+\end{theorem}
+
+\begin{proof}
+Let $N = R_r(3) - 1$ and colour the edge $ij$ of $K_{N+1}$ on the vertex set $\{0, \ldots, N\}$ with the colour of $|i - j|$. A monochromatic triangle $i < j < k$ gives $x = j - i$,
+$y = k - j$, $z = k - i$ of the same colour with $x + y = z$.
+\end{proof}
+
+Schur used this in 1916 to show that $x^n + y^n \equiv z^n \pmod p$ has nontrivial solutions for all large primes $p$: colour $a \in \mathbb{F}_p^\times$ by its coset modulo the subgroup of
+$n$-th powers, which has at most $n$ cosets. Van der Waerden's theorem, that every finite colouring of $\NN$ has arbitrarily long monochromatic arithmetic progressions, is in the same circle
+of ideas \cite{van-der-waerden-1927}; its density version is Szemerédi's theorem.
+
+\section{Spectral graph theory}\label{graph-theory:section-spectral}
+
+The adjacency matrix $A$ and the Laplacian $L = D - A$ of Definition~\ref{graph-theory:definition-laplacian} are real symmetric, so they have real eigenvalues and orthonormal eigenbases
+(Theorem~\ref{linear-algebra:theorem-spectral}). We write $\lambda_1 \geq \cdots \geq \lambda_n$ for the eigenvalues of $A$ (the \emph{spectrum} of $G$) and
+$0 = \mu_1 \leq \mu_2 \leq \cdots \leq \mu_n$ for those of $L$.
+
+\begin{proposition}\label{graph-theory:proposition-adjacency}
+\begin{enumerate}
+\item $(A^k)_{uv}$ is the number of walks of length $k$ from $u$ to $v$; so $\operatorname{tr}A^2 = 2m$ and $\operatorname{tr}A^3$ is $6$ times the number of triangles.
+\item $\frac{2m}{n} \leq \lambda_1 \leq \Delta(G)$, and $|\lambda_i| \leq \lambda_1$ for all $i$.
+\item If $G$ is bipartite, its spectrum is symmetric about $0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) By induction on $k$, $(A^{k+1})_{uv} = \sum_w(A^k)_{uw}A_{wv}$ counts walks by their last step. A closed walk of length $2$ goes along an edge and back; one of length $3$ goes around a
+triangle, starting at any of its $3$ vertices in $2$ directions.
+
+(2) By the spectral theorem, $\lambda_1 = \max_{x \neq 0}\frac{x^TAx}{x^Tx}$ (expand $x$ in an orthonormal eigenbasis). With $x = (1, \ldots, 1)$, $x^TAx/x^Tx = 2m/n$. For an eigenvector
+$x$ with eigenvalue $\lambda$ and $|x_u|$ maximal, $|\lambda||x_u| = |\sum_{w \sim u}x_w| \leq \deg u\,|x_u| \leq \Delta|x_u|$; this gives $|\lambda_i| \leq \Delta$. For $|\lambda_i| \leq \lambda_1$:
+$|x^TAx| \leq |x|^TA|x|$ entrywise, where $|x|$ is the vector of absolute values, so $|\lambda_i| \leq \lambda_1$ by the variational formula applied to $|x|$.
+
+(3) If $x$ is an eigenvector with eigenvalue $\lambda$, changing the sign of $x$ on one part gives an eigenvector with eigenvalue $-\lambda$.
+\end{proof}
+
+\begin{proposition}[Wilf]\label{graph-theory:proposition-wilf}
+$\chi(G) \leq 1 + \lambda_1(G)$.
+\end{proposition}
+
+\begin{proof}
+For an induced subgraph $H$, $\lambda_1(H) \leq \lambda_1(G)$: extend a unit eigenvector of $A_H$ for $\lambda_1(H)$ by zero and use the variational formula. Order the vertices so that
+$v_k$ has minimum degree in $G[v_1, \ldots, v_k]$, choosing $v_n, v_{n-1}, \ldots$ in turn. Then $v_k$ has at most $\delta(G[v_1, \ldots, v_k]) \leq \frac{2m_k}{k} \leq \lambda_1(G[v_1, \ldots, v_k]) \leq \lambda_1(G)$
+earlier neighbours, by Proposition~\ref{graph-theory:proposition-adjacency}(2), and Proposition~\ref{graph-theory:proposition-greedy} applies.
+\end{proof}
+
+This improves $\chi \leq \Delta + 1$ when degrees are uneven: for a star $K_{1,d}$, $\lambda_1 = \sqrt d$.
+
+\begin{proposition}\label{graph-theory:proposition-laplacian}
+For every $x \in \RR^V$, $x^TLx = \sum_{uv \in E}(x_u - x_v)^2$. Hence $L$ is positive semidefinite, and the multiplicity of the eigenvalue $0$ is the number of components of $G$; in
+particular $G$ is connected if and only if $\mu_2 > 0$.
+\end{proposition}
+
+\begin{proof}
+$x^TLx = \sum_u\deg u\,x_u^2 - 2\sum_{uv \in E}x_ux_v = \sum_{uv \in E}(x_u^2 + x_v^2 - 2x_ux_v)$. So $Lx = 0$ if and only if $x^TLx = 0$ (positive semidefiniteness), if and only if $x$ is
+constant on each component; these vectors form a space of dimension equal to the number of components.
+\end{proof}
+
+\begin{example}\label{graph-theory:example-spectra}
+\begin{enumerate}
+\item $K_n$: $A = J - I$ has eigenvalues $n - 1$ (once) and $-1$ ($n - 1$ times).
+\item $C_n$: for $j = 0, \ldots, n - 1$ and $\zeta = e^{2\pi\sqrt{-1}\,j/n}$, the vector $x$ with entries $x_k = \zeta^k$ ($k \in \ZZ/n$) satisfies $x_{k-1} + x_{k+1} = (\zeta^j + \zeta^{-j})x_k$; so the eigenvalues are
+$2\cos(2\pi j/n)$, $j = 0, \ldots, n - 1$.
+\item $Q_d$: the characters $x_w = (-1)^{\langle s, w\rangle}$, $s \in \{0, 1\}^d$, are eigenvectors with eigenvalue $d - 2|s|$, where $|s|$ is the number of ones; so $d - 2i$ has
+multiplicity $\binom di$.
+\end{enumerate}
+\end{example}
+
+\begin{definition}\label{graph-theory:definition-expansion}
+The \emph{edge expansion} (Cheeger constant) of $G$ is $h(G) = \min\{|E(S, V \setminus S)|/|S| : \emptyset \neq S \subseteq V, |S| \leq n/2\}$, where $E(S, T)$ is the set of edges between
+$S$ and $T$. A family of $d$-regular graphs with $n \to \infty$ and $h$ bounded below by a positive constant is a family of \emph{expanders}.
+\end{definition}
+
+\begin{theorem}[Cheeger inequality for graphs]\label{graph-theory:theorem-cheeger}
+For a $d$-regular graph, $\frac{\mu_2}2 \leq h(G) \leq \sqrt{2d\mu_2}$.
+\end{theorem}
+
+\begin{proof}[Proof of the lower bound; sketch of the upper bound]
+\emph{Lower bound.} Let $S$ attain $h(G)$, $s = |S| \leq n/2$, and $x = \mathbf{1}_S - \frac sn\mathbf{1}$, orthogonal to the constant vectors, which span the kernel of $L$ when $G$ is connected
+(if not, $h = 0 = \mu_2$). By the variational formula $\mu_2 = \min_{x \perp \mathbf{1}, x \neq 0}x^TLx/x^Tx$ and Proposition~\ref{graph-theory:proposition-laplacian},
+$\mu_2 \leq \frac{|E(S, V \setminus S)|}{s(1 - s/n)} \leq 2\frac{|E(S, V \setminus S)|}{s} = 2h(G)$.
+
+\emph{Upper bound.} One takes an eigenvector $x$ for $\mu_2$, orders the vertices by the values of $x$ and shows that one of the $n - 1$ ``threshold'' sets $\{v : x_v \leq \theta\}$ has
+expansion at most $\sqrt{2d\mu_2}$; the computation (a Cauchy--Schwarz estimate of $\sum_{uv}|x_u^2 - x_v^2|$) is omitted \cite[Chapter 2]{chung-spectral}.
+\end{proof}
+
+The inequality is the discrete analogue of Cheeger's inequality for the first eigenvalue of the Laplacian of a Riemannian manifold. Expanders, whose existence is shown by random
+constructions (Chapter~\ref{probabilistic-method}) or explicitly (Margulis; Lubotzky--Phillips--Sarnak, using the Ramanujan--Petersson bound of Chapter~\ref{modular-forms}), are basic
+tools in computer science, from error-correcting codes to derandomisation.
+
+\section{Graph algorithms in outline}\label{graph-theory:section-algorithms}
+
+The full treatment, with data structures and running times, is in Chapter~\ref{algorithms}. Here we prove correctness.
+
+\begin{proposition}[Breadth-first search]\label{graph-theory:proposition-bfs}
+Starting from $s$, visit the vertices in the order in which they are discovered, discovering at each visit the not yet discovered neighbours. Then the vertices are discovered in order of
+nondecreasing distance from $s$, and the discovery tree contains a shortest path from $s$ to every vertex of its component.
+\end{proposition}
+
+\begin{proof}
+By induction on $k$, the vertices at distance $k$ are discovered (from vertices at distance $k - 1$) after all vertices at distance $< k$ and before any vertex at distance $> k$: a vertex at
+distance $k + 1$ is discovered only from a vertex at distance $k$, all of which are visited after those at distance $k - 1$. Each vertex at distance $k$ is discovered from a vertex at distance
+$k - 1$, giving the tree path.
+\end{proof}
+
+\begin{proposition}[Dijkstra]\label{graph-theory:proposition-dijkstra}
+Let the edges have lengths $\ell(e) \geq 0$. Maintain a set $F$ of finished vertices with labels $d(v)$, starting with $F = \{s\}$, $d(s) = 0$; repeatedly add the vertex $v \notin F$
+minimising $\min_{u \in F, uv \in E}(d(u) + \ell(uv))$, with $d(v)$ this minimum. Then $d(v)$ is the length of a shortest $s$--$v$ path for every $v$ added.
+\end{proposition}
+
+\begin{proof}
+Induction on $|F|$. Let $v$ be added with label $d(v)$, attained by an edge from $u \in F$; this gives a path of length $d(v)$. Any $s$--$v$ path leaves $F$ for the first time along an edge
+$xy$, $x \in F$, $y \notin F$; its length is at least $d(x) + \ell(xy) \geq d(v)$ by the choice of $v$ and nonnegativity of the remaining lengths.
+\end{proof}
+
+\begin{proposition}[Kruskal]\label{graph-theory:proposition-kruskal}
+Let $G$ be connected with edge weights. Scanning the edges in order of increasing weight and keeping each edge that does not close a cycle with the edges kept so far produces a spanning tree
+of minimum total weight.
+\end{proposition}
+
+\begin{proof}
+\emph{Cut property.} If $F$ is contained in some minimum spanning tree $T$ and $e$ is a lightest edge between a component $X$ of $(V, F)$ and $V \setminus X$, then $F + e$ is contained in a
+minimum spanning tree: if $e \notin T$, the cycle in $T + e$ contains another edge $e^{\prime}$ between $X$ and $V \setminus X$, and $T + e - e^{\prime}$ is a spanning tree of weight at most that of
+$T$. \emph{Kruskal.} Each kept edge $e$ joins two components of the current forest $F$ and is a lightest edge leaving either of them (lighter edges were scanned earlier and either kept or
+inside a component), so by induction the forest stays inside a minimum spanning tree; at the end it is a spanning tree (Theorem~\ref{graph-theory:theorem-trees}), hence minimum.
+\end{proof}
+
+\section{Exercises}\label{graph-theory:section-exercises}
+
+\begin{exercise}\label{graph-theory:exercise-erdos-gallai}
+Show that if $d_1 \geq \cdots \geq d_n$ is the degree sequence of a graph, then for every $k$, $\sum_{i \leq k}d_i \leq k(k - 1) + \sum_{i > k}\min(d_i, k)$.
+\end{exercise}
+
+\begin{solution}
+The left side counts the edge-ends at the $k$ vertices of largest degree. Edges with both ends among them contribute at most $k(k - 1)$ ends; each vertex $v_i$, $i > k$, is joined to at
+most $\min(d_i, k)$ of them. (The theorem of Erdős and Gallai says that these inequalities together with an even sum characterise degree sequences.)
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-tree-count}
+Use Theorem~\ref{graph-theory:theorem-matrix-tree} to show $\tau(C_n) = n$, and verify $\tau(K_{2,3}) = 12$ by direct counting.
+\end{exercise}
+
+\begin{solution}
+For $C_n$, $L_0$ is the $(n - 1) \times (n - 1)$ tridiagonal matrix with $2$ on the diagonal and $-1$ beside it; its determinant $D_k$ satisfies $D_k = 2D_{k-1} - D_{k-2}$, $D_1 = 2$,
+$D_2 = 3$, so $D_k = k + 1$ and $\tau = n$ (directly: remove one of the $n$ edges). For $K_{2,3}$ with parts $\{a, b\}$, $\{1, 2, 3\}$: a spanning tree has $4$ edges; exactly one of $1, 2, 3$
+is adjacent to both $a$ and $b$ (otherwise $a$ and $b$ are not connected, or there is a $4$-cycle), $3$ choices, and each of the other two is joined to $a$ or $b$, $2^2$ choices: $12 = 2^{2}3^{1}$,
+matching $a^{b-1}b^{a-1}$.
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-hypercube-hamiltonian}
+Show that the hypercube $Q_d$, $d \geq 2$, is Hamiltonian, and that it has a perfect matching.
+\end{exercise}
+
+\begin{solution}
+Induction: $Q_2 = C_4$. $Q_{d+1}$ consists of two copies of $Q_d$ (last coordinate $0$ and $1$) joined by the matching $w0 \leftrightarrow w1$. Take a Hamiltonian cycle of $Q_d$, remove an
+edge $uv$, and connect the resulting path in copy $0$ with its reverse in copy $1$ via the edges $u0u1$ and $v0v1$. A Hamiltonian cycle of even length $2^d$ contains a perfect matching
+(every other edge).
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-petersen-chromatic}
+Show that the Petersen graph has chromatic number $3$ and that it is not planar.
+\end{exercise}
+
+\begin{solution}
+It contains $5$-cycles, so $\chi \geq 3$, and Brooks' theorem gives $\chi \leq 3$. The bound $m \leq 2n - 4 = 16$ for triangle-free graphs is not enough ($m = 15$), but the
+Petersen graph has girth $5$ (Example~\ref{graph-theory:example-petersen}). In a planar drawing every face would be bounded by a walk of length $\geq 5$, so $5f \leq 2m = 30$ and
+$f \leq 6$, while Euler's formula gives $f = 2 - n + m = 7$.
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-petersen-automorphisms}
+Show that the independent sets of size $4$ in the Petersen graph are exactly the five \emph{stars} $\{\{i, j\} : j \neq i\}$, $i \in [5]$, and deduce that $\operatorname{Aut}(P) \cong S_5$.
+\end{exercise}
+
+\begin{solution}
+An independent set is a family of pairwise intersecting $2$-subsets of $[5]$. If two of them are $\{a, b\}$, $\{a, c\}$, a third one meeting both is either $\{b, c\}$ or contains $a$; once
+$\{a, b\}, \{a, c\}, \{b, c\}$ are chosen, no fourth $2$-subset meets all three. So a family of $4$ pairwise intersecting $2$-subsets has a common element $i$, and it is the star of $i$.
+Automorphisms map independent $4$-sets to independent $4$-sets, so they permute the five stars; this gives a homomorphism $\operatorname{Aut}(P) \to S_5$, which is a left inverse of the
+inclusion $S_5 \to \operatorname{Aut}(P)$ of Example~\ref{graph-theory:example-automorphisms}. It is injective, since the vertex $\{i, j\}$ is the unique common element of the stars of $i$ and
+$j$, so an automorphism fixing every star fixes every vertex. Hence $\operatorname{Aut}(P) \cong S_5$, of order $120$.
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-two-switches}
+Show that any two graphs on the same vertex set $V$ with the same degree at every vertex can be transformed into each other by a sequence of $2$-switches (replacing edges $ab$, $cd$
+by $ac$, $bd$, where $ac, bd \notin E$).
+\end{exercise}
+
+\begin{solution}
+Induction on $|V|$. Order the vertices $v_1, \ldots, v_n$ by decreasing degree. The proof of Theorem~\ref{graph-theory:theorem-havel-hakimi} transforms each of the two graphs $G$, $G^{\prime}$ by
+$2$-switches into a graph in which $N(v_1) = \{v_2, \ldots, v_{d_1+1}\}$. The two resulting graphs minus $v_1$ have the same degrees on $\{v_2, \ldots, v_n\}$, so by induction they are related by
+$2$-switches, which are also $2$-switches of the graphs with $v_1$ (they do not involve $v_1$). Since a $2$-switch can be reversed by a $2$-switch, $G$ and $G^{\prime}$ are related.
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-dense-subgraph}
+Let $G$ have average degree $d > 0$. Show that $G$ has a nonempty subgraph $H$ with $\delta(H) > d/2$.
+\end{exercise}
+
+\begin{solution}
+Repeatedly delete a vertex of degree $\leq d/2$ while one exists. Initially $m = dn/2$; a deletion removes one vertex and at most $d/2$ edges, so the inequality $m \geq dn/2$ is preserved.
+A graph with one vertex has $m = 0 < d/2$, so the process never reaches a graph with at most one vertex, and stops at a nonempty graph whose vertices all have degree $> d/2$.
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-grotzsch}
+Draw the Grötzsch graph $M(C_5)$ of Proposition~\ref{graph-theory:proposition-mycielski} and check that it has $11$ vertices and $20$ edges.
+\end{exercise}
+
+\begin{solution}
+$M(C_5)$ has the $5$ vertices of $C_5$, $5$ copies $u_i$ and the vertex $w$: $11$ vertices. Edges: $5$ of $C_5$, $2 \cdot 5 = 10$ joining each $u_i$ to the two neighbours of $v_i$, and $5$
+at $w$: $20$ in all. It is the smallest triangle-free graph with chromatic number $4$ (a fact we do not prove).
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-hall-latin}
+Show with Hall's theorem that every $k \times n$ Latin rectangle ($k < n$ rows, each a permutation of $\{1, \ldots, n\}$, no repetition in a column) extends to a $(k + 1) \times n$ Latin rectangle.
+Deduce that it extends to a Latin square.
+\end{exercise}
+
+\begin{solution}
+Bipartite graph: columns versus symbols, column $j$ joined to the symbols missing from it. Each column misses $n - k$ symbols, and each symbol is missing from $n - k$ columns (it appears
+once in each of the $k$ rows, in different columns). So the graph is $(n - k)$-regular and has a perfect matching (Corollary~\ref{graph-theory:corollary-regular-bipartite}), which is a new row.
+Repeat until $k = n$.
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-turan-triangle}
+Show that a graph with $n$ vertices and $\lfloor n^2/4\rfloor + 1$ edges contains at least one triangle, and find a triangle-free graph with $\lfloor n^2/4\rfloor$ edges for $n = 5$.
+\end{exercise}
+
+\begin{solution}
+The first statement is Mantel's theorem (Theorem~\ref{graph-theory:theorem-mantel}). For $n = 5$, $K_{2,3}$ has $6 = \lfloor25/4\rfloor$ edges and no triangle, being bipartite.
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-chromatic-polynomial}
+Compute the chromatic polynomial of $K_4$ minus an edge, and check that it vanishes at $k = 0, 1, 2$ but not at $3$.
+\end{exercise}
+
+\begin{solution}
+Apply deletion--contraction to $K_4$ and the edge $e$: $P_{K_4} = P_{K_4 - e} - P_{K_4/e}$ with $K_4/e = K_3$, so
+\[P_{K_4 - e}(k) = k(k - 1)(k - 2)(k - 3) + k(k - 1)(k - 2) = k(k - 1)(k - 2)^2.\]
+It vanishes at $0, 1, 2$ (the graph contains triangles) and $P(3) = 6 \neq 0$.
+\end{solution}
