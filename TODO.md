@@ -657,6 +657,21 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-05: user questions, batch. `geometric-measure-theory`: tangent and paratingent
+  cones, approximate tangent planes (uniqueness, null sets, density 1, inclusion in the cone),
+  both equal T_xS for C^1 submanifolds, approximate tangent planes a.e. on rectifiable sets and
+  agreement of tangent spaces of C^1 submanifolds a.e. on their intersection; exercise
+  s^2 sin(1/s). `lie-groups`: SO(3) as the ball with antipodal boundary points identified,
+  half-turns = RP^2, SO(3) minus a point deformation retracts onto RP^2, PSU(2) = PU(2) = SO(3),
+  belt trick. `riemannian-geometry`: monotonicity of the minimal surface operator, comparison
+  principle on bounded domains, uniqueness on unbounded plane domains for growth o(sqrt(log r))
+  (proved), Collin–Krust log r (quoted, catenoid sharp), Jenkins–Serrin; Serrin's theorem with
+  Weinberger's proof (weak maximum principle, P-function, Pohozaev identity); wide displays
+  split on the minimal surfaces page. `real-analysis`: derivative of the inverse function on
+  arbitrary subsets of R (injective, inverse continuous at the point), with counterexamples.
+- [x] 2026-12-04: geodesic spheres, Hessian comparison, horospheres, totally geodesic
+  submanifolds, Monge–Ampère, Liouville measure, real division algebras (quaternions,
+  Frobenius, octonions), elliptic curve cryptography.
 - [x] 2026-12-03: new chapter `p-adic-hodge-theory` (draft, end of Part XIV): C_p algebraically
   closed (proved), Q-bar_p not complete, cyclotomic character and twists, continuous H^1 and
   extensions, Tate and Ax–Sen–Tate (quoted), uniqueness of the Hodge–Tate decomposition, the
