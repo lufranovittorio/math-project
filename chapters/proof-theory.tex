@@ -1,26 +1,1036 @@
 \chapter{Proof Theory}\label{proof-theory}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Proofs as mathematical objects: the sequent calculus and cut elimination, Herbrand's theorem, Gentzen's consistency proof for Peano arithmetic by induction up to $\varepsilon_0$, and
-the true statements about natural numbers that Peano arithmetic cannot prove (Goodstein's theorem, the hydra game, the Paris--Harrington theorem). Also intuitionistic logic, the
-Curry--Howard correspondence and a survey of reverse mathematics.
+\section{Introduction}\label{proof-theory:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{logic} (Logic), Chapter~\ref{sets} (Sets, for ordinals) and Chapter~\ref{computability-and-complexity} (Computability and Complexity).
+Chapter~\ref{logic} defined formal deductions and proved that they capture logical consequence; there, deductions were a tool. Proof theory, founded by Hilbert and shaped by
+Gentzen, studies deductions themselves as mathematical objects: their shape, their size, and what can be read off from them. Its typical theorem says that every proof can be
+transformed into one of a special form, and its typical applications draw consequences from that form: consistency, explicit witnesses, interpolants, bounds on growth.
 
-\noindent\textbf{Planned contents.}
 \begin{enumerate}
-\item The sequent calculus LK: rules, soundness and completeness, the subformula property; Gentzen's cut-elimination theorem (Hauptsatz) with the bound on the size of cut-free
-proofs; consequences: consistency of pure logic, Craig interpolation and Beth definability.
-\item Herbrand's theorem and its use in automated theorem proving; Skolemisation; resolution (sketch).
-\item Peano arithmetic and its fragments: $I\Sigma_n$, provably total recursive functions, the fast-growing hierarchy.
-\item Ordinals below $\varepsilon_0$: Cantor normal form, the ordering as a primitive recursive well-order; Gentzen's consistency proof of PA by transfinite induction up to
-$\varepsilon_0$ (sketch with the reduction steps named), and why PA proves induction up to every smaller ordinal.
-\item Natural independent statements: Goodstein's theorem (proof in ZF, unprovability in PA by Kirby--Paris), the hydra game, the Paris--Harrington theorem (statement and the
-Ramsey-theoretic proof of its truth), Friedman's finite form of Kruskal's theorem (survey).
-\item Intuitionistic logic: the Brouwer--Heyting--Kolmogorov interpretation, natural deduction, Kripke models and completeness, the double-negation translation, Heyting arithmetic and
-the disjunction and existence properties.
-\item The Curry--Howard correspondence: simply typed lambda calculus and natural deduction, normalisation, System F and second-order arithmetic (survey), proof assistants.
-\item Reverse mathematics: second-order arithmetic, the systems $\mathrm{RCA}_0$, $\mathrm{WKL}_0$, $\mathrm{ACA}_0$, $\mathrm{ATR}_0$, $\Pi^1_1\text{-}\mathrm{CA}_0$ and the theorems
-equivalent to each (survey with sample proofs).
-\item Exercises with solutions.
+\item Section~\ref{proof-theory:section-sequent-calculus} introduces Gentzen's \emph{sequent calculus}, in the one-sided form due to Sch\"utte and Tait, proves its soundness and
+completeness, and proves Gentzen's \emph{cut-elimination theorem} with an explicit bound: every derivation can be transformed into a cut-free one, whose formulas are all
+subformulas of the conclusion.
+\item Section~\ref{proof-theory:section-herbrand} draws the first consequences: Herbrand's theorem, which reduces the validity of an existential sentence to a propositional
+tautology between finitely many instances, Skolemisation, and the interpolation and definability theorems of Craig and Beth.
+\item Section~\ref{proof-theory:section-arithmetic} studies fragments of Peano arithmetic, the functions they prove total, and the \emph{fast-growing hierarchy} indexed by the
+ordinals below $\varepsilon_0$ (Section~\ref{sets:section-ordinal-arithmetic}).
+\item Section~\ref{proof-theory:section-gentzen} explains Gentzen's consistency proof for Peano arithmetic by transfinite induction up to $\varepsilon_0$, and why this
+induction cannot be proved in Peano arithmetic.
+\item Section~\ref{proof-theory:section-independence} proves two theorems about natural numbers that are true but not provable in Peano arithmetic: \emph{Goodstein's
+theorem} and the termination of the \emph{hydra game}; it also discusses the Paris--Harrington theorem.
+\item Section~\ref{proof-theory:section-intuitionistic} treats \emph{intuitionistic logic}: natural deduction, Kripke models, the double-negation translation.
+\item Section~\ref{proof-theory:section-curry-howard} explains the \emph{Curry--Howard correspondence} between proofs and typed programs and proves the normalisation of the
+simply typed $\lambda$-calculus.
+\item Section~\ref{proof-theory:section-reverse-mathematics} surveys \emph{reverse mathematics}, which asks which axioms are needed to prove the theorems of ordinary
+mathematics.
 \end{enumerate}
+
+Standard references are \cite{troelstra-schwichtenberg}, \cite{takeuti-proof-theory}, \cite{buss-handbook} and \cite{schwichtenberg-wainer}; for arithmetic
+\cite{hajek-pudlak}, for intuitionistic logic \cite{vandalen-logic}, for reverse mathematics \cite{simpson-sosoa}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{logic} (Logic), Chapter~\ref{sets} (Sets, for ordinals and ordinal arithmetic) and
+Chapter~\ref{computability-and-complexity} (Computability and Complexity).
+
+\section{The sequent calculus}\label{proof-theory:section-sequent-calculus}
+
+The Hilbert-style calculus of Section~\ref{logic:section-deductions} has many axioms and one rule, modus ponens. A proof of $\psi$ by modus ponens passes through a formula
+$\varphi$ and $\varphi \to \psi$, and $\varphi$ may be much more complicated than $\psi$: nothing in the conclusion tells us where the proof has been. Gentzen's sequent
+calculus has the opposite design: one trivial kind of axiom and one rule for each logical symbol, which builds that symbol in the conclusion. The only rule that can make formulas
+disappear is the \emph{cut} rule, the analogue of modus ponens; and the cut-elimination theorem says that it is superfluous.
+
+\subsection{Formulas in negation normal form and sequents}\label{proof-theory:subsection-tait}
+
+\begin{definition}\label{proof-theory:definition-nnf}
+Let $\mathcal{L}$ be a first-order language (Definition~\ref{logic:definition-language}). For every relation symbol $R$ of $\mathcal{L}$, including the equality symbol, we
+introduce a new relation symbol $\overline{R}$ of the same arity. The \emph{literals} are the formulas $R(t_1, \ldots, t_n)$ (\emph{positive} literals, the atomic formulas of
+Definition~\ref{logic:definition-terms-formulas}) and $\overline{R}(t_1, \ldots, t_n)$ (\emph{negative} literals). The \emph{formulas in negation normal form}, in this
+chapter simply \emph{formulas}, form the smallest set containing the literals and containing $A \wedge B$, $A \vee B$, $\forall x\,A$ and $\exists x\,A$ whenever it contains $A$
+and $B$ and $x$ is a variable. The \emph{rank} $|A|$ of a formula is defined by $|L| = 0$ for literals, $|A \wedge B| = |A \vee B| = \max(|A|, |B|) + 1$ and
+$|\forall x\,A| = |\exists x\,A| = |A| + 1$.
+\end{definition}
+
+\begin{notation}\label{proof-theory:notation-nnf}
+In Sections~\ref{proof-theory:section-sequent-calculus}--\ref{proof-theory:section-independence} the symbols $\wedge$, $\vee$, $\forall$, $\exists$ are primitive, and
+negation is not a symbol but the operation on formulas defined by
+\[\begin{aligned}
+\neg R(\vec{t}) &= \overline{R}(\vec{t}), & \neg\overline{R}(\vec{t}) &= R(\vec{t}), & \neg(A \wedge B) &= \neg A \vee \neg B, \\
+\neg(A \vee B) &= \neg A \wedge \neg B, & \neg\forall x\,A &= \exists x\,\neg A, & \neg\exists x\,A &= \forall x\,\neg A .
+\end{aligned}\]
+We write $A \to B$ for $\neg A \vee B$ and $A \leftrightarrow B$ for $(A \to B) \wedge (B \to A)$. Substitution $A[t/x]$ and free variables are defined as in
+Definitions~\ref{logic:definition-free-variables} and~\ref{logic:definition-substitution}. Whenever we write $A[t/x]$ we assume that $t$ is substitutable for $x$ in $A$, renaming
+bound variables of $A$ if necessary; formulas that differ only in the names of bound variables are identified, which is harmless since they have the same rank and the same
+meaning (Lemma~\ref{logic:lemma-alphabetic-variants}).
+\end{notation}
+
+By induction on $A$: $\neg\neg A = A$, $|\neg A| = |A|$, $\neg A$ has the same free variables as $A$, and $(\neg A)[t/x] = \neg(A[t/x])$.
+
+A structure $\mathcal{M}$ for $\mathcal{L}$ (Definition~\ref{logic:definition-structure}) interprets $\overline{R}$ as the complement of the interpretation of $R$, and satisfaction
+$\mathcal{M} \models A[s]$ is defined by the usual clauses (Definition~\ref{logic:definition-satisfaction}); by induction, $\mathcal{M} \models \neg A[s]$ if and only if
+$\mathcal{M} \not\models A[s]$. The coincidence and substitution lemmas (Lemmas~\ref{logic:lemma-coincidence} and~\ref{logic:lemma-substitution}) hold with the same proofs.
+Each formula $\varphi$ in the sense of Chapter~\ref{logic} has a translation $\varphi^\circ$: atomic formulas are unchanged, $(\neg\varphi)^\circ = \neg(\varphi^\circ)$,
+$(\varphi \to \psi)^\circ = \neg\varphi^\circ \vee \psi^\circ$ and $(\forall x\,\varphi)^\circ = \forall x\,\varphi^\circ$; by induction $\mathcal{M} \models \varphi[s]$ if and only if
+$\mathcal{M} \models \varphi^\circ[s]$. So nothing is lost by working with formulas in negation normal form.
+
+\begin{remark}\label{proof-theory:remark-equality}
+In this chapter the equality symbol is an ordinary binary relation symbol: a structure may interpret it by any relation. This costs nothing. Let $\mathrm{Eq}$ be the set of
+equality axioms (A5) and (A6) of Definition~\ref{logic:definition-logical-axioms}, universally closed. In a structure satisfying $\mathrm{Eq}$, the interpretation of $=$ is a
+congruence, and the quotient by it, as in the proof of Theorem~\ref{logic:theorem-model-existence}, is a structure in which $=$ is the identity and which satisfies the same
+formulas. Hence a formula is valid in the sense of Chapter~\ref{logic} if and only if it is a consequence of $\mathrm{Eq}$ in the present sense.
+\end{remark}
+
+\begin{definition}\label{proof-theory:definition-sequent}
+A \emph{sequent} is a finite set $\Gamma$ of formulas. We write $\Gamma, \Delta$ for $\Gamma \cup \Delta$ and $\Gamma, A$ for $\Gamma \cup \{A\}$. A structure $\mathcal{M}$ and an
+assignment $s$ \emph{satisfy} $\Gamma$, written $\mathcal{M} \models \Gamma[s]$, if they satisfy at least one formula of $\Gamma$; so a sequent is read as the disjunction of its
+members, and the empty sequent $\varnothing$ is never satisfied. A sequent is \emph{valid} if it is satisfied by every structure and every assignment.
+\end{definition}
+
+\begin{definition}\label{proof-theory:definition-tait-calculus}
+The \emph{Tait calculus} has the following axioms and rules, where $\Gamma$ is any sequent, $L$ is a positive literal, $A$, $B$, $C$ are formulas, $t$ is a term and $i \in \{0, 1\}$:
+\[
+\text{(Ax)}\ \ \Gamma, L, \neg L \qquad\quad \text{($\wedge$)}\ \ \frac{\Gamma, A \qquad \Gamma, B}{\Gamma, A \wedge B} \qquad\quad
+\text{($\vee$)}\ \ \frac{\Gamma, A_i}{\Gamma, A_0 \vee A_1}
+\]
+\[
+\text{($\forall$)}\ \ \frac{\Gamma, A[y/x]}{\Gamma, \forall x\,A} \qquad\quad \text{($\exists$)}\ \ \frac{\Gamma, A[t/x]}{\Gamma, \exists x\,A} \qquad\quad
+\text{(Cut)}\ \ \frac{\Gamma, C \qquad \Gamma, \neg C}{\Gamma}
+\]
+where in ($\forall$) the variable $y$, the \emph{eigenvariable}, is not free in $\Gamma, \forall x\,A$. The formula built by a rule ($A \wedge B$, $A_0 \vee A_1$, $\forall x\,A$,
+$\exists x\,A$) is its \emph{principal formula}, and $C$ is the \emph{cut formula} of a cut. A \emph{derivation} of $\Gamma$ is a finite tree of sequents with root $\Gamma$, whose
+leaves are axioms and whose inner nodes are obtained from their children by a rule. Its \emph{height} is $0$ for an axiom and $1$ plus the largest height of the subderivations
+of the premises otherwise. We write $\vdash^h_r \Gamma$ if $\Gamma$ has a derivation of height at most $h$ in which every cut formula has rank less than $r$, and $\vdash \Gamma$
+if $\vdash^h_r \Gamma$ for some $h$ and $r$. A derivation is \emph{cut-free} if it has no cuts, that is, if it witnesses $\vdash^h_0 \Gamma$.
+\end{definition}
+
+Since sequents are sets, the principal formula may already belong to $\Gamma$; the premise may then be used again later. This is how the calculus handles the repeated use of
+a formula (the \emph{contraction} rule of Gentzen's original calculus LK \cite{gentzen-1935}). Gentzen's sequents $\Gamma \Rightarrow \Delta$, with formulas on both sides,
+correspond to one-sided sequents $\neg\Gamma, \Delta$; the one-sided form halves the number of rules.
+
+\begin{example}\label{proof-theory:example-derivations}
+\begin{enumerate}
+\item The formula $\forall x\,(P(x) \wedge Q(x)) \to \forall x\,P(x)$ is the sequent $\{\exists x\,(\neg P(x) \vee \neg Q(x)), \forall x\,P(x)\}$. Writing $E$ for
+$\exists x\,(\neg P(x) \vee \neg Q(x))$, a derivation, read from the axiom down, is
+\[\begin{aligned}
+& \{E, \neg P(y), P(y)\} \ \xrightarrow{\ (\vee)\ }\ \{E, \neg P(y) \vee \neg Q(y), P(y)\} \\
+& \qquad \xrightarrow{\ (\exists)\ }\ \{E, P(y)\} \ \xrightarrow{\ (\forall)\ }\ \{E, \forall x\,P(x)\}:
+\end{aligned}\]
+the $\exists$ inference has premise $\Gamma, (\neg P(x) \vee \neg Q(x))[y/x]$ with $\Gamma = \{E, P(y)\}$, and the $\forall$ inference is legitimate since $y$ is not free in $E$ or
+$\forall x\,P(x)$. The height is $3$, and the derivation is cut-free.
+\item The eigenvariable condition is necessary: without it, $\{\neg P(y), P(y)\}$ would give $\{\neg P(y), \forall x\,P(x)\}$, that is, $P(y) \to \forall x\,P(x)$, which is false in
+any structure where $P$ holds for some but not all elements.
+\end{enumerate}
+\end{example}
+
+\begin{lemma}\label{proof-theory:lemma-identity}
+For every sequent $\Gamma$ and formula $A$, $\vdash^{2|A|}_0 \Gamma, A, \neg A$.
+\end{lemma}
+
+\begin{proof}
+By induction on $|A|$. Since $\neg\neg A = A$ we may assume that $A$ is a positive literal, of the form $B \wedge C$, or of the form $\forall x\,B$. A positive literal gives an
+axiom. If $A = B \wedge C$, the induction hypothesis gives $\vdash^{2|B|}_0 \Gamma, A, \neg A, B, \neg B$; an inference ($\vee$) with principal formula
+$\neg A = \neg B \vee \neg C$ gives $\Gamma, A, \neg A, B$, and in the same way we obtain $\Gamma, A, \neg A, C$; an inference ($\wedge$) gives $\Gamma, A, \neg A$, of height at most
+$2\max(|B|, |C|) + 2 = 2|A|$. If $A = \forall x\,B$, choose a variable $y$ not free in $\Gamma, A$. By induction,
+$\vdash^{2|B|}_0 \Gamma, A, \neg A, B[y/x], \neg B[y/x]$; an inference ($\exists$) with principal formula $\neg A = \exists x\,\neg B$ removes $\neg B[y/x]$, and an inference
+($\forall$) with eigenvariable $y$ removes $B[y/x]$.
+\end{proof}
+
+\begin{lemma}\label{proof-theory:lemma-structural}
+Suppose $\vdash^h_r \Gamma$.
+\begin{enumerate}
+\item \emph{Substitution.} $\vdash^h_r \Gamma[t/x]$ for every variable $x$ and term $t$, where $\Gamma[t/x] = \{A[t/x] : A \in \Gamma\}$.
+\item \emph{Weakening.} $\vdash^h_r \Gamma, \Delta$ for every sequent $\Delta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By induction on $h$. Substitution turns axioms into axioms, preserves ranks, and commutes with the rules ($\wedge$), ($\vee$), (Cut), and with ($\exists$) because
+$A[s/z][t/x] = A[t/x][s[t/x]/z]$ (with $z \neq x$ not occurring in $t$, after renaming). For a $\forall$ inference with premise $\Gamma^{\prime}, A[y/z]$ and conclusion
+$\Gamma^{\prime}, \forall z\,A$, choose a variable $u \neq x$ occurring neither in $t$ nor in the premise. Applying the induction hypothesis to the premise twice, first with
+$[u/y]$ and then with $[t/x]$, gives $\vdash^{h - 1}_r \Gamma^{\prime}[t/x], A[t/x][u/z]$, since $y$ is not free in $\Gamma^{\prime}, \forall z\,A$. As $u$ is not free in
+$\Gamma^{\prime}[t/x], \forall z\,A[t/x]$, an inference ($\forall$) with eigenvariable $u$ gives $\Gamma[t/x]$.
+
+(2) By induction on $h$, adding $\Delta$ to every sequent of the derivation. The only obstacle is a $\forall$ inference whose eigenvariable is free in $\Delta$; by (1) we first
+rename it, in the subderivation of the premise, to a variable not free in $\Delta$, without increasing the height.
+\end{proof}
+
+\begin{lemma}[Inversion]\label{proof-theory:lemma-inversion}
+\begin{enumerate}
+\item If $\vdash^h_r \Gamma, A \wedge B$, then $\vdash^h_r \Gamma, A$ and $\vdash^h_r \Gamma, B$.
+\item If $\vdash^h_r \Gamma, \forall x\,A$, then $\vdash^h_r \Gamma, A[t/x]$ for every term $t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We prove (2); (1) is similar and simpler. Let $C = \forall x\,A$. We show by induction on $h$: if $\vdash^h_r \Delta$ and $C \in \Delta$, then
+$\vdash^h_r (\Delta \setminus \{C\}), A[t/x]$; the lemma follows by weakening. Consider the last inference of a derivation of $\Delta$. If $\Delta$ is an axiom, so is
+$(\Delta \setminus \{C\}), A[t/x]$, because the complementary literals of $\Delta$ are different from $C$. If $C$ is the principal formula of a $\forall$ inference, its premise
+is $\Delta_0, A[y/x]$ with $\Delta_0 \cup \{C\} = \Delta$ and $y$ not free in $\Delta_0, C$; by Lemma~\ref{proof-theory:lemma-structural}(1) with $[t/y]$,
+$\vdash^{h - 1}_r \Delta_0, A[t/x]$, and if $C \in \Delta_0$ the induction hypothesis removes it. Otherwise $C$ is not principal; then it belongs to every premise, because a rule
+adds to its premise only the principal formula. We apply the induction hypothesis to the premises (after renaming an eigenvariable occurring in $t$, by
+Lemma~\ref{proof-theory:lemma-structural}(1)) and then the same rule.
+\end{proof}
+
+\subsection{Soundness and completeness}\label{proof-theory:subsection-soundness-completeness}
+
+\begin{theorem}[Soundness]\label{proof-theory:theorem-soundness}
+If $\vdash \Gamma$, then $\Gamma$ is valid. In particular the empty sequent is not derivable.
+\end{theorem}
+
+\begin{proof}
+By induction on the derivation, we show that every sequent in it is valid. Axioms contain a formula and its negation. For ($\wedge$), ($\vee$) and ($\exists$) the validity of
+the premises gives that of the conclusion by the clauses of satisfaction and the substitution lemma. For (Cut): given $\mathcal{M}$ and $s$, one of $C$, $\neg C$ is false, so
+$\Gamma$ is satisfied. For ($\forall$): let the premise $\Gamma, A[y/x]$ be valid and suppose $\mathcal{M} \not\models \Gamma[s]$. For every element $a$, the assignment
+$s(y \mid a)$ agrees with $s$ on the free variables of $\Gamma$, so by the coincidence lemma it does not satisfy $\Gamma$; hence it satisfies $A[y/x]$, and by the substitution
+lemma $\mathcal{M} \models A[s(x \mid a)]$, using that $y$ is not free in $\forall x\,A$. So $\mathcal{M} \models \forall x\,A[s]$.
+\end{proof}
+
+\begin{theorem}[Completeness of the cut-free calculus]\label{proof-theory:theorem-completeness}
+Let $\mathcal{L}$ be countable. Every valid sequent has a cut-free derivation.
+\end{theorem}
+
+\begin{proof}
+Let $\Gamma$ be a sequent, fix an enumeration $t_0, t_1, t_2, \ldots$ of all terms, and recall that there are infinitely many variables. We build a tree $T$ of sequents, level
+by level, which tries systematically to refute $\Gamma$.
+
+\emph{The search tree.} The root, at level $0$, is $\Gamma$. Let $\Delta$ be a node at level $k$. If $\Delta$ is an axiom, it is a leaf. Otherwise let $A_1 \wedge B_1, \ldots,
+A_p \wedge B_p$ be the conjunctions in $\Delta$ and $\forall x_1\,C_1, \ldots, \forall x_q\,C_q$ its universal formulas, and choose distinct variables $y_1, \ldots, y_q$ occurring
+neither in $\Delta$ nor in $t_0, \ldots, t_k$. For each map $c$ from $\{1, \ldots, p\}$ to $\{\text{left}, \text{right}\}$, the node $\Delta$ has a child
+\[\begin{aligned}
+\Delta_c = \Delta & \cup \{c\text{-chosen component of } A_j \wedge B_j\}_{j \leq p} \cup \{A, B : A \vee B \in \Delta\} \\
+& \cup \{C_j[y_j/x_j]\}_{j \leq q} \cup \{D[t_i/x] : \exists x\,D \in \Delta,\ i \leq k\}.
+\end{aligned}\]
+Every node has finitely many children, and every child contains its parent.
+
+\emph{If every branch is finite, $\Gamma$ is derivable.} Then $T$ is finite: otherwise, since each node has finitely many children, we could choose an infinite branch by
+starting at the root and always passing to a child with infinitely many descendants. We show, from the leaves upwards, that every node $\Delta$ has a cut-free derivation.
+Leaves are axioms. For an inner node, start from the derivations of the children $\Delta_c$ and remove the added formulas that are not in $\Delta$, one at a time: $D[t_i/x]$ by an
+inference ($\exists$), whose principal formula $\exists x\,D$ is already present; $A$ and $B$ by inferences ($\vee$); and $C_j[y_j/x_j]$ by an inference ($\forall$), which is
+legitimate because $y_j$ occurs in no other formula of the current sequent. This gives derivations of $\Delta \cup \{c\text{-chosen components}\}$ for every $c$. Finally, for
+$j = p, p - 1, \ldots, 1$, combine by inferences ($\wedge$) the pairs of sequents that differ only in the component chosen from $A_j \wedge B_j$; at the end we obtain $\Delta$.
+
+\emph{An infinite branch gives a counter-model.} Let $\Delta_0 \subseteq \Delta_1 \subseteq \cdots$ be an infinite branch and $\Delta_\omega = \bigcup_k\Delta_k$. Since no
+$\Delta_k$ is an axiom: (a) no two complementary literals lie in $\Delta_\omega$; (b) if $A \wedge B \in \Delta_\omega$, then $A$ or $B$ lies in $\Delta_\omega$; (c) if
+$A \vee B \in \Delta_\omega$, then $A, B \in \Delta_\omega$; (d) if $\forall x\,C \in \Delta_\omega$, then $C[y/x] \in \Delta_\omega$ for some variable $y$; (e) if
+$\exists x\,D \in \Delta_\omega$, say $\exists x\,D \in \Delta_k$, then $D[t_i/x] \in \Delta_{m + 1}$ for all $m \geq \max(k, i)$, so $D[t/x] \in \Delta_\omega$ for every term $t$.
+Let $\mathcal{M}$ be the structure whose universe is the set of terms, with function and constant symbols interpreted syntactically, and with
+$R^{\mathcal{M}} = \{\vec{t} : \overline{R}(\vec{t}) \in \Delta_\omega\}$; let $s(x) = x$. Then every term denotes itself, and by the substitution lemma
+$\mathcal{M} \models D[s(x \mid t)]$ if and only if $\mathcal{M} \models D[t/x][s]$. By induction on the rank, no formula of $\Delta_\omega$ is satisfied by $\mathcal{M}, s$: a
+positive literal $R(\vec{t}) \in \Delta_\omega$ is false since $\overline{R}(\vec{t}) \notin \Delta_\omega$ by (a); a negative literal $\overline{R}(\vec{t}) \in \Delta_\omega$ is false by
+definition of $R^{\mathcal{M}}$; and the other cases follow from (b)--(e). In particular $\mathcal{M} \not\models \Gamma[s]$, so $\Gamma$ is not valid.
+\end{proof}
+
+\begin{corollary}\label{proof-theory:corollary-semantic-cut-elimination}
+Let $\mathcal{L}$ be countable. If $\vdash \Gamma$, then $\Gamma$ has a cut-free derivation. A formula $\varphi$ in the sense of Chapter~\ref{logic} is valid (with $=$
+interpreted as identity) if and only if $\vdash^h_0 \neg\varepsilon_1^\circ, \ldots, \neg\varepsilon_m^\circ, \varphi^\circ$ for some $h$ and finitely many
+$\varepsilon_1, \ldots, \varepsilon_m \in \mathrm{Eq}$.
+\end{corollary}
+
+\begin{proof}
+The first statement follows from Theorems~\ref{proof-theory:theorem-soundness} and~\ref{proof-theory:theorem-completeness}. For the second, by
+Remark~\ref{proof-theory:remark-equality} $\varphi$ is valid if and only if $\mathrm{Eq} \models \varphi$, by the compactness theorem (Theorem~\ref{logic:theorem-compactness},
+applied to $\mathrm{Eq} \cup \{\neg\varphi\}$ in the present semantics, which is the semantics of Chapter~\ref{logic} for the language with $=$ renamed) if and only if finitely
+many $\varepsilon_j$ suffice, that is, if and only if the sequent $\neg\varepsilon_1^\circ, \ldots, \neg\varepsilon_m^\circ, \varphi^\circ$ is valid; and by soundness and
+completeness this means that it has a cut-free derivation.
+\end{proof}
+
+\subsection{Cut elimination}\label{proof-theory:subsection-cut-elimination}
+
+Corollary~\ref{proof-theory:corollary-semantic-cut-elimination} shows that cuts are never necessary, but it says nothing about how to remove them from a given derivation, nor
+about the price. Gentzen's \emph{Hauptsatz} does both, by a direct transformation of derivations; this syntactic method extends to systems where no completeness theorem is
+available, such as arithmetic with an induction rule (Section~\ref{proof-theory:section-gentzen}). The heart of the proof is the following lemma, which removes a single cut of
+maximal rank at the cost of adding the heights.
+
+\begin{lemma}[Reduction lemma]\label{proof-theory:lemma-reduction}
+Let $C$ be a formula of rank $r$ which is a positive literal or of the form $A_0 \vee A_1$ or $\exists x\,A$. If $\vdash^m_r \Gamma, C$ and $\vdash^n_r \Delta, \neg C$, then
+$\vdash^{m + n}_r \Gamma, \Delta$.
+\end{lemma}
+
+\begin{proof}
+By induction on $m$. If $C \in \Gamma$, weakening of the first derivation gives the claim; so let $C \notin \Gamma$, and consider the last inference of a derivation $d$ of
+$\Gamma, C$ of height at most $m$.
+
+\emph{$d$ is an axiom.} If $\Gamma$ contains two complementary literals, $\Gamma, \Delta$ is an axiom. Otherwise the complementary pair involves $C$, so $C$ is a positive
+literal and $\neg C \in \Gamma$; then $\Delta, \neg C \subseteq \Gamma, \Delta$, and weakening of the second derivation gives $\vdash^n_r \Gamma, \Delta$.
+
+\emph{$C$ is not the principal formula of the last inference.} Then $C$ belongs to every premise, which has the form $\Gamma_i, C$ with a derivation of height at most
+$m - 1$. By induction $\vdash^{m - 1 + n}_r \Gamma_i, \Delta$, and the same inference (after renaming its eigenvariable away from $\Delta$, if it is a $\forall$ inference, by
+Lemma~\ref{proof-theory:lemma-structural}(1)) gives $\vdash^{m + n}_r \Gamma, \Delta$. A cut keeps its rank, which is less than $r$.
+
+\emph{$C = A_0 \vee A_1$ is principal.} The premise is $\Gamma_0, A_i$ with $\Gamma_0 \subseteq \Gamma \cup \{C\}$, so by weakening $\vdash^{m - 1}_r \Gamma, A_i, C$. By induction
+$\vdash^{m - 1 + n}_r \Gamma, A_i, \Delta$. By inversion (Lemma~\ref{proof-theory:lemma-inversion}(1)) applied to $\neg C = \neg A_0 \wedge \neg A_1$, and weakening,
+$\vdash^n_r \Gamma, \Delta, \neg A_i$. A cut on $A_i$, whose rank is less than $r$, gives $\vdash^{m + n}_r \Gamma, \Delta$.
+
+\emph{$C = \exists x\,A$ is principal.} The premise is $\Gamma_0, A[t/x]$, and as before $\vdash^{m - 1 + n}_r \Gamma, A[t/x], \Delta$. By inversion
+(Lemma~\ref{proof-theory:lemma-inversion}(2)) applied to $\neg C = \forall x\,\neg A$, $\vdash^n_r \Delta, \neg A[t/x]$, and a cut on $A[t/x]$, of rank $|A| < r$, finishes the
+proof.
+\end{proof}
+
+\begin{theorem}[Gentzen's Hauptsatz]\label{proof-theory:theorem-cut-elimination}
+If $\vdash^h_{r + 1} \Gamma$, then $\vdash^{2^h}_r \Gamma$. Consequently, if $\vdash^h_r \Gamma$, then $\vdash^{2_r(h)}_0 \Gamma$, where $2_0(h) = h$ and
+$2_{r + 1}(h) = 2^{2_r(h)}$.
+\end{theorem}
+
+\begin{proof}
+By induction on $h$. If the last inference is not a cut of rank $r$, apply the induction hypothesis to the premises and the same inference: the height is at most
+$2^{h - 1} + 1 \leq 2^h$. If it is a cut on a formula $C$ of rank $r$, with premises $\Gamma, C$ and $\Gamma, \neg C$, the induction hypothesis gives
+$\vdash^{2^{h - 1}}_r \Gamma, C$ and $\vdash^{2^{h - 1}}_r \Gamma, \neg C$. One of $C$, $\neg C$ is a positive literal, a disjunction or an existential formula, and the reduction
+lemma, applied with the two premises in the appropriate order, gives $\vdash^{2^{h - 1} + 2^{h - 1}}_r \Gamma$. The second statement follows by applying the first $r$ times.
+\end{proof}
+
+\begin{remark}\label{proof-theory:remark-cut-elimination}
+\begin{enumerate}
+\item \emph{The price of cut elimination.} The bound $2_r(h)$ is a tower of exponentials of height $r$, and this cannot be improved in general: there are sequences of
+sentences with derivations of size polynomial in $n$ whose cut-free derivations have size at least a tower of $2$'s of height about $n$ (Statman, Orevkov; see
+\cite{buss-handbook}). Cuts are the formal counterpart of lemmas, and the theorem says that lemmas can always be eliminated, but at a tremendous cost in length.
+\item \emph{Why it is called the main theorem.} The theorem itself is a combinatorial statement about finite trees, proved by an elementary induction. Its consequences,
+starting with those below, include consistency proofs, the extraction of witnesses and bounds from proofs, and the analysis of the strength of theories by ordinals.
+\end{enumerate}
+\end{remark}
+
+\subsection{First consequences}\label{proof-theory:subsection-consequences}
+
+\begin{definition}\label{proof-theory:definition-subformula}
+The set of \emph{subformula instances} of a formula $A$ is the smallest set containing $A$, containing $B$ and $C$ whenever it contains $B \wedge C$ or $B \vee C$, and containing
+$B[t/x]$ for every term $t$ whenever it contains $\forall x\,B$ or $\exists x\,B$.
+\end{definition}
+
+\begin{proposition}[Subformula property]\label{proof-theory:proposition-subformula-property}
+Every formula occurring in a cut-free derivation of $\Gamma$ is a subformula instance of a formula of $\Gamma$. In particular the empty sequent has no cut-free derivation, and
+there is no formula $A$ with $\vdash A$ and $\vdash \neg A$.
+\end{proposition}
+
+\begin{proof}
+In every rule other than (Cut), each formula of a premise is a formula of the conclusion or a subformula instance of the principal formula. By induction from the root
+downwards (towards the leaves), every formula in the derivation is a subformula instance of a formula of $\Gamma$. A cut-free derivation of $\varnothing$ would end with a rule
+whose conclusion contains its principal formula, or be an axiom, which is nonempty. If $\vdash A$ and $\vdash \neg A$, a cut would give $\vdash \varnothing$, and cut elimination
+a cut-free derivation of $\varnothing$.
+\end{proof}
+
+The last statement is a consistency proof for pure predicate logic which uses nothing but induction on finite trees; this is the model that Hilbert's programme hoped to
+extend to arithmetic and analysis.
+
+\section{Herbrand's theorem and interpolation}\label{proof-theory:section-herbrand}
+
+\subsection{Herbrand's theorem}\label{proof-theory:subsection-herbrand}
+
+A formula is a \emph{tautology} if it is true under every truth assignment to its atomic subformulas, regarding a literal $\overline{R}(\vec{t})$ as the negation of
+$R(\vec{t})$ (Definition~\ref{logic:definition-first-order-tautology}). For instance $\neg P(x) \vee P(f(x)) \vee \neg P(f(x)) \vee P(f(f(x)))$ is a tautology, since it contains
+$P(f(x))$ and $\neg P(f(x))$, although neither of its two halves is.
+
+\begin{theorem}[Herbrand]\label{proof-theory:theorem-herbrand}
+Let $\varphi(x_1, \ldots, x_n)$ be a quantifier-free formula. The sentence $\exists x_1 \cdots \exists x_n\,\varphi$ is valid if and only if there are finitely many tuples of
+terms $\vec{t}_1, \ldots, \vec{t}_k$ such that the disjunction $\varphi(\vec{t}_1) \vee \cdots \vee \varphi(\vec{t}_k)$ is a tautology.
+\end{theorem}
+
+\begin{proof}
+If the disjunction is a tautology, it is valid, and each disjunct implies $\exists\vec{x}\,\varphi$; so $\exists\vec{x}\,\varphi$ is valid. Conversely, suppose
+$\exists\vec{x}\,\varphi$ is valid. By Theorem~\ref{proof-theory:theorem-completeness} (applied in the countable language of the symbols occurring in $\varphi$) it has a
+cut-free derivation, and by the subformula property every formula in it is quantifier-free or of the form $\exists x_j \cdots \exists x_n\,\varphi(\vec{s}, x_j, \ldots, x_n)$
+with $j \leq n$ and terms $\vec{s}$; in particular there are no universal formulas and no $\forall$ inferences. For a sequent $\Delta$ of the derivation let $\Delta^{\mathrm{qf}}$ be
+the set of its quantifier-free formulas. We show by induction on the derivation: for every sequent $\Delta$ in it there is a finite set $H$ of instances $\varphi(\vec{t})$ such
+that $\Delta^{\mathrm{qf}} \cup H$ is a tautology (as a disjunction). An axiom consists of complementary literals, which are quantifier-free, so $H = \varnothing$ works. For
+($\wedge$) and ($\vee$), the principal formula is quantifier-free, and if $\Delta_1^{\mathrm{qf}} \cup H_1$ (and $\Delta_2^{\mathrm{qf}} \cup H_2$) are tautologies for the premises, then
+$\Delta^{\mathrm{qf}} \cup H_1 \cup H_2$ is one for the conclusion, by the truth tables of $\wedge$ and $\vee$. For an inference ($\exists$), the premise contains, besides the
+formulas of the conclusion, a formula $\exists x_{j+1} \cdots\,\varphi(\vec{s}, t, \ldots)$, which does not change the quantifier-free part, or (when $j = n$) an instance
+$\varphi(\vec{t})$; in the second case put $H = H_1 \cup \{\varphi(\vec{t})\}$. For the root $\{\exists\vec{x}\,\varphi\}$ the quantifier-free part is empty, so $H$ is a
+tautology.
+\end{proof}
+
+\begin{example}\label{proof-theory:example-herbrand}
+\begin{enumerate}
+\item $\exists x\,(P(x) \to P(f(x)))$ is valid: the disjunction of the instances for $x$ and $f(x)$, displayed above, is a tautology. No single instance $\neg P(t) \vee P(f(t))$ is
+a tautology, because $P(t)$ and $P(f(t))$ are different atomic formulas; so Herbrand's theorem needs disjunctions, and the witness for $\exists x$ cannot be chosen uniformly.
+\item In a structure where $P$ holds of $a$ and not of $f(a)$, the witness is $a$; where it holds of no element, any element is a witness; in general the witness depends on the
+structure, but only through finitely many terms.
+\end{enumerate}
+\end{example}
+
+\begin{remark}\label{proof-theory:remark-skolem}
+\emph{Skolemisation and automated reasoning.} Herbrand's theorem extends to all prenex sentences. Replace in $\forall x\,\exists y\,\forall z\,\psi(x, y, z)$ each universally
+quantified variable by a new function symbol applied to the existentially quantified variables before it: the \emph{Herbrand form} $\exists y\,\psi(c, y, g(y))$, with a new
+constant $c$ and a new unary function symbol $g$. A prenex sentence is valid if and only if its Herbrand form is \cite{herbrand-1930}, \cite[Chapter 4]{troelstra-schwichtenberg};
+so its validity is witnessed by a tautological disjunction of instances of the Herbrand form. Dually, a set of sentences is satisfiable if and only if its \emph{Skolem form}
+(existential quantifiers replaced by new function symbols) is, and by the theorem an unsatisfiable set of universal sentences has a finite propositionally unsatisfiable set of
+instances. Searching for such instances systematically, guided by \emph{unification} of terms, is Robinson's \emph{resolution method}, the basis of automated theorem provers and
+of the logic programming language Prolog.
+\end{remark}
+
+\subsection{Interpolation and definability}\label{proof-theory:subsection-interpolation}
+
+\begin{theorem}[Craig interpolation]\label{proof-theory:theorem-craig}
+Let $\mathcal{L}$ be a countable language whose only nonlogical symbols are relation symbols, and let $A$, $B$ be formulas with $A \to B$ valid. There is a formula $\theta$
+such that $A \to \theta$ and $\theta \to B$ are valid, every relation symbol of $\theta$ occurs in both $A$ and $B$, and every free variable of $\theta$ is free in both $A$ and $B$.
+Here $\theta$ may be one of the truth constants $\top$, $\bot$, added to the language with $\neg\top = \bot$ and with $\Gamma, \top$ an axiom.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+Take a cut-free derivation of $\neg A, B$ (Theorem~\ref{proof-theory:theorem-completeness}) and, following Maehara, split each sequent $\Delta$ of it as $\Pi \mid \Sigma$, where $\Pi$
+consists of the formulas descending from $\neg A$ and $\Sigma$ of those descending from $B$. By induction on the derivation one constructs for each split sequent an
+\emph{interpolant} $\theta$ in the common symbols with $\Pi, \theta$ and $\neg\theta, \Sigma$ valid. For an axiom whose complementary literals lie both in $\Pi$, take
+$\theta = \bot$; both in $\Sigma$, take $\theta = \top$; for $L \in \Pi$ and $\neg L \in \Sigma$, take $\theta = \neg L$, whose relation symbol occurs on both sides. For
+($\wedge$) with principal formula in $\Pi$, take the disjunction $\theta_1 \vee \theta_2$ of the interpolants of the premises; in $\Sigma$, the conjunction $\theta_1 \wedge \theta_2$.
+The rules ($\vee$), and ($\forall$), ($\exists$) with terms that are variables free on both sides, keep the interpolant. The omitted verification concerns the quantifier rules
+when the variable involved is free on only one side: then the interpolant is replaced by its universal or existential closure with respect to that variable, and one checks the
+validity conditions using the eigenvariable condition. At the root $\neg A \mid B$, the interpolant $\theta$ satisfies the theorem. See \cite{craig-1957} and
+\cite[Section 4.4]{troelstra-schwichtenberg}.
+\end{proof}
+
+\begin{theorem}[Beth definability]\label{proof-theory:theorem-beth}
+Let $\mathcal{L}$ be a countable relational language, $P$ an $n$-ary relation symbol not in $\mathcal{L}$, and $\Sigma$ a set of sentences of $\mathcal{L} \cup \{P\}$. Suppose
+that $\Sigma$ defines $P$ \emph{implicitly}: if two models of $\Sigma$ have the same universe and the same interpretations of the symbols of $\mathcal{L}$, they interpret $P$ in
+the same way. Then $\Sigma$ defines $P$ \emph{explicitly}: there is a formula $\theta(x_1, \ldots, x_n)$ of $\mathcal{L}$ with $\Sigma \models \forall\vec{x}\,(P(\vec{x}) \leftrightarrow \theta(\vec{x}))$.
+\end{theorem}
+
+\begin{proof}
+Let $P^{\prime}$ be another new relation symbol and $\Sigma^{\prime}$ the result of replacing $P$ by $P^{\prime}$ in $\Sigma$. Implicit definability says
+$\Sigma \cup \Sigma^{\prime} \models P(\vec{x}) \to P^{\prime}(\vec{x})$: a model of $\Sigma \cup \Sigma^{\prime}$ gives two models of $\Sigma$ with the same $\mathcal{L}$-part.
+By compactness (Theorem~\ref{logic:theorem-compactness}) there is a single sentence $\sigma$, a conjunction of finitely many members of $\Sigma$, such that
+$\sigma \wedge P(\vec{x}) \to (\sigma^{\prime} \to P^{\prime}(\vec{x}))$ is valid. The relation symbols common to the two sides of this implication are those of $\mathcal{L}$,
+and the free variables common to them are among $\vec{x}$. Craig's theorem gives an $\mathcal{L}$-formula $\theta(\vec{x})$ with $\sigma \wedge P(\vec{x}) \to \theta(\vec{x})$ and
+$\theta(\vec{x}) \to (\sigma^{\prime} \to P^{\prime}(\vec{x}))$ valid. Renaming $P^{\prime}$ back to $P$ in the second, $\sigma \models \theta(\vec{x}) \to P(\vec{x})$, and the first
+gives $\sigma \models P(\vec{x}) \to \theta(\vec{x})$. So $\Sigma \models \forall\vec{x}\,(P(\vec{x}) \leftrightarrow \theta(\vec{x}))$.
+\end{proof}
+
+\begin{example}\label{proof-theory:example-beth}
+Implicit definitions are common in mathematics, where structures are often characterised by axioms or universal properties rather than by formulas. In the language of ordered
+fields, the axioms of real closed ordered fields determine the order from the field operations: in any model, the positive elements must be exactly the nonzero squares. Beth's
+theorem (in its version for languages with function symbols) predicts an explicit definition, and indeed $x < y \leftrightarrow \exists z\,(z \neq 0 \wedge y - x = z \cdot z)$. In
+first-order logic, characterisation always implies definability \cite{beth-1953}.
+\end{example}
+
+\section{Arithmetic and fast-growing functions}\label{proof-theory:section-arithmetic}
+
+\subsection{Fragments of Peano arithmetic}\label{proof-theory:subsection-fragments}
+
+\begin{definition}\label{proof-theory:definition-arithmetical-hierarchy}
+Let $\Sigma_0 = \Pi_0$ be the set of $\Delta_0$ formulas of $\mathcal{L}_A$ (Definition~\ref{computability-and-complexity:definition-sigma-one}). A formula is $\Sigma_{n + 1}$
+if it has the form $\exists x_1 \cdots \exists x_k\,\pi$ with $\pi \in \Pi_n$, and $\Pi_{n + 1}$ if it has the form $\forall x_1 \cdots \forall x_k\,\sigma$ with $\sigma \in \Sigma_n$.
+For $n \geq 0$, the theory $\mathrm{I}\Sigma_n$ consists of Robinson arithmetic $Q$ and the induction axioms of Definition~\ref{logic:definition-arithmetic} for all $\Sigma_n$
+formulas $\varphi$.
+\end{definition}
+
+Every formula is logically equivalent to a prenex formula, and with dummy quantifiers to a $\Sigma_n$ formula for some $n$; so $\mathrm{PA}$ proves the same theorems as
+$\bigcup_n\mathrm{I}\Sigma_n$. The hierarchy is strict: $\mathrm{I}\Sigma_{n + 1}$ proves the consistency of $\mathrm{I}\Sigma_n$, so by the second incompleteness theorem
+$\mathrm{I}\Sigma_n$ does not prove all of $\mathrm{I}\Sigma_{n + 1}$, and $\mathrm{PA}$ is not finitely axiomatisable (Ryll-Nardzewski) \cite[Chapter I]{hajek-pudlak}.
+
+\begin{definition}\label{proof-theory:definition-provably-total}
+Let $T \supseteq Q$ be a theory in $\mathcal{L}_A$ true in $\mathcal{N}$. A function $f \colon \NN^k \to \NN$ is \emph{provably total} in $T$ if there is a $\Sigma_1$ formula
+$\varphi(\vec{x}, y)$ defining the graph of $f$ in $\mathcal{N}$ such that $T \vdash \forall\vec{x}\,\exists y\,\varphi(\vec{x}, y)$.
+\end{definition}
+
+Every computable total function has a $\Sigma_1$ graph (Theorem~\ref{computability-and-complexity:theorem-ce-sigma-one}), but the totality of the function may not be provable:
+the definition measures how much induction is needed to see that a computation always halts.
+
+\begin{theorem}[Parsons, Mints, Takeuti]\label{proof-theory:theorem-i-sigma-one}
+The functions provably total in $\mathrm{I}\Sigma_1$ are exactly the primitive recursive functions.
+\end{theorem}
+
+See \cite[Chapter IV]{hajek-pudlak} and \cite{buss-handbook}. The inclusion of the primitive recursive functions is the formalisation of the definition by recursion: the
+$\beta$-function (Lemma~\ref{computability-and-complexity:lemma-beta}) codes the course of a recursion, and $\Sigma_1$ induction proves that the coded computation exists for
+every input. The converse is proved by cut elimination for a sequent calculus with an induction rule, which bounds the witnesses of $\Sigma_1$ theorems. Since the Ackermann
+function is not primitive recursive (Theorem~\ref{computability-and-complexity:theorem-ackermann}), $\mathrm{I}\Sigma_1$ does not prove its totality, although
+$\mathrm{I}\Sigma_2$ does: its totality is a $\Pi_2$ statement proved by an induction on $m$ of the $\Pi_2$ statement $\forall n\,\exists y\,(y = A(m, n))$.
+
+\subsection{The fast-growing hierarchy}\label{proof-theory:subsection-fast-growing}
+
+To describe the provably total functions of $\mathrm{PA}$ one needs a scale of functions indexed by ordinals. At limit stages one diagonalises along a fixed sequence
+converging to the limit.
+
+\begin{lemma}\label{proof-theory:lemma-successor-limit-normal-form}
+Let $0 < \alpha < \varepsilon_0$ have Cantor normal form $\alpha = \omega^{\beta_1}c_1 + \cdots + \omega^{\beta_k}c_k$ (Theorem~\ref{sets:theorem-cantor-normal-form}). Then
+$\alpha$ is a successor ordinal if $\beta_k = 0$, and a limit ordinal if $\beta_k > 0$.
+\end{lemma}
+
+\begin{proof}
+If $\beta_k = 0$, then $\alpha = \gamma + c_k = (\gamma + (c_k - 1)) + 1$, where $\gamma$ is the sum of the other terms. If $\beta_k > 0$, write $\alpha = \gamma + \omega^{\beta}$
+with $\beta = \beta_k$. The ordinal $\omega^\beta$ is a limit: if $\beta = \delta + 1$, it is $\omega^\delta\omega = \sup_n\omega^\delta n$, a supremum without largest element; if
+$\beta$ is a limit, it is $\sup_{\delta < \beta}\omega^\delta$, again without largest element (Lemma~\ref{sets:lemma-normal-function}(1)). A supremum of a set without largest
+element is a limit, and by Lemma~\ref{sets:lemma-normal-function}(3) for $\xi \mapsto \gamma + \xi$, $\gamma + \omega^\beta$ is the supremum of the $\gamma + \xi$, $\xi < \omega^\beta$,
+again without largest element.
+\end{proof}
+
+\begin{definition}\label{proof-theory:definition-fundamental-sequence}
+For a limit ordinal $\lambda < \varepsilon_0$ write $\lambda = \gamma + \omega^\beta$ with $\beta > 0$, where $\omega^\beta$ is one copy of the last term of the normal form. Define
+the \emph{fundamental sequence} $(\lambda[n])_{n < \omega}$ by
+\[
+\lambda[n] = \gamma + \omega^\delta n \quad \text{if } \beta = \delta + 1, \qquad \lambda[n] = \gamma + \omega^{\beta[n]} \quad \text{if } \beta \text{ is a limit},
+\]
+and put $\varepsilon_0[n] = t_n$ (Definition~\ref{sets:definition-epsilon-zero}). The \emph{fast-growing hierarchy} is the family of functions $F_\alpha \colon \NN \to \NN$,
+$\alpha \leq \varepsilon_0$, defined by
+\[
+F_0(n) = n + 1, \qquad F_{\alpha + 1}(n) = F_\alpha^{(n)}(n), \qquad F_\lambda(n) = F_{\lambda[n]}(n) \ (\lambda \text{ a limit}),
+\]
+where $F^{(n)}$ is the $n$-fold iterate of $F$.
+\end{definition}
+
+The recursion defining $\lambda[n]$ is legitimate because $\beta < \lambda$ when $\beta$ is a limit (Proposition~\ref{sets:proposition-epsilon-zero}(2)), and by induction on
+$\lambda$ the ordinals $\lambda[n]$ increase with $n$, are smaller than $\lambda$, and have supremum $\lambda$, by Lemma~\ref{sets:lemma-normal-function}(3) for
+$\xi \mapsto \gamma + \xi$, $\xi \mapsto \omega^\delta\xi$ and $\xi \mapsto \omega^\xi$. Hence the $F_\alpha$ are well defined by transfinite recursion on $\alpha$.
+
+\begin{example}\label{proof-theory:example-fast-growing}
+$F_1(n) = F_0^{(n)}(n) = 2n$, and $F_2(n) = F_1^{(n)}(n) = 2^nn$. Then $F_3(n) \geq 2^{2^{\cdot^{\cdot^{\cdot^{2}}}}}$, a tower of height $n$, already $F_3(2) = F_2(F_2(2)) = F_2(8) = 2048$.
+Next $F_\omega(n) = F_n(n)$ diagonalises over the finite levels and grows like the Ackermann function (Definition~\ref{computability-and-complexity:definition-ackermann}),
+$F_{\omega + 1}(n) = F_\omega^{(n)}(n)$, and $F_{\varepsilon_0}(n) = F_{t_n}(n)$.
+\end{example}
+
+\begin{theorem}[Kreisel, Wainer, Schwichtenberg]\label{proof-theory:theorem-provably-total-pa}
+\begin{enumerate}
+\item Every primitive recursive function is eventually dominated by some $F_n$ with $n < \omega$, and each $F_n$ is primitive recursive.
+\item For every $\alpha < \varepsilon_0$, $F_\alpha$ is provably total in $\mathrm{PA}$, and every function provably total in $\mathrm{PA}$ is eventually dominated by some
+$F_\alpha$ with $\alpha < \varepsilon_0$.
+\item $F_{\varepsilon_0}$ is computable and total, but not provably total in $\mathrm{PA}$.
+\end{enumerate}
+\end{theorem}
+
+See \cite[Chapter 4]{schwichtenberg-wainer} and \cite{buss-handbook}. Part (3) follows from (2), because $F_{\varepsilon_0}$ eventually dominates every $F_\alpha$, $\alpha < \varepsilon_0$.
+So the termination of a simple recursive procedure, computing $F_{\varepsilon_0}$, is a true $\Pi_2$ statement unprovable in $\mathrm{PA}$; its truth rests on the well-ordering
+of $\varepsilon_0$, which is the subject of the next section.
+
+\section{Gentzen's consistency proof}\label{proof-theory:section-gentzen}
+
+By the second incompleteness theorem (Theorem~\ref{logic:theorem-second-incompleteness}), $\mathrm{PA}$ does not prove its own consistency, so any proof of the consistency of
+$\mathrm{PA}$ must use a principle not provable in $\mathrm{PA}$. Gentzen found a principle of a remarkably clear kind: transfinite induction along a concrete,
+primitive recursive well-ordering of order type $\varepsilon_0$.
+
+\begin{definition}\label{proof-theory:definition-ordinal-notations}
+The set $\mathrm{OT}$ of \emph{ordinal notations} is defined recursively: $0 \in \mathrm{OT}$, and if $a_1, \ldots, a_k \in \mathrm{OT}$ with $k \geq 1$ and
+$a_1 \succeq a_2 \succeq \cdots \succeq a_k$, then the formal expression $\omega^{a_1} + \cdots + \omega^{a_k}$ belongs to $\mathrm{OT}$; here $\prec$ is defined simultaneously:
+$0 \prec a$ for $a \neq 0$, and $\omega^{a_1} + \cdots + \omega^{a_k} \prec \omega^{b_1} + \cdots + \omega^{b_m}$ if at the first index $i$ with $a_i \neq b_i$ we have
+$a_i \prec b_i$, or if there is no such index and $k < m$. The \emph{value} $o(a)$ of a notation is the ordinal $o(0) = 0$, $o(\omega^{a_1} + \cdots + \omega^{a_k}) = \omega^{o(a_1)} + \cdots + \omega^{o(a_k)}$.
+\end{definition}
+
+\begin{proposition}\label{proof-theory:proposition-ordinal-notations}
+The value map is an isomorphism of $(\mathrm{OT}, \prec)$ onto $(\varepsilon_0, <)$. Coding notations by natural numbers with the sequence coding of
+Subsection~\ref{computability-and-complexity:subsection-coding}, the set of codes of notations and the relation $\prec$ are primitive recursive.
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+A notation is a Cantor normal form in which the coefficient $c$ is written as $c$ equal summands, with the exponents again in normal form; so by
+Theorem~\ref{sets:theorem-cantor-normal-form} and Proposition~\ref{sets:proposition-epsilon-zero}(3) the value map is a bijection onto $\varepsilon_0$, and it is an isomorphism
+by Corollary~\ref{sets:corollary-compare-normal-forms}, by induction on the length of the notations. The omitted verification is the routine check that the recursive
+definitions of $\mathrm{OT}$ and $\prec$ translate into definitions by course-of-values recursion on codes, in which the codes of the immediate subterms are smaller than the code
+of the term; such definitions are primitive recursive.
+\end{proof}
+
+\begin{definition}\label{proof-theory:definition-transfinite-induction}
+Let $x \prec y$ also denote a $\Sigma_1$ formula of $\mathcal{L}_A$ defining the relation $\prec$ on codes. For a formula $\varphi(x)$, possibly with further free variables, and
+a notation $a$, the \emph{transfinite induction} along $\prec$ up to $a$ is the formula
+\[
+\mathrm{TI}(a, \varphi) \colon \quad \forall x\,\bigl(\forall y\,(y \prec x \to \varphi(y)) \to \varphi(x)\bigr) \to \forall x\,(x \prec \bar{a} \to \varphi(x)),
+\]
+where $\bar{a}$ is the numeral of the code of $a$; $\mathrm{TI}(\varepsilon_0, \varphi)$ is the same formula with $x \prec \bar{a}$ replaced by ``$x$ is (the code of) a
+notation''.
+\end{definition}
+
+Since $\prec$ is a well-order of type $\varepsilon_0$, all instances of $\mathrm{TI}(\varepsilon_0, \varphi)$ are true in $\mathcal{N}$.
+
+\begin{theorem}[Gentzen]\label{proof-theory:theorem-gentzen}
+\begin{enumerate}
+\item For every notation $a$ and every formula $\varphi$, $\mathrm{PA} \vdash \mathrm{TI}(a, \varphi)$.
+\item The consistency of $\mathrm{PA}$, $\Con_{\mathrm{PA}}$, is provable in primitive recursive arithmetic (a weak theory whose theorems are provable in $\mathrm{I}\Sigma_1$)
+from the instances of $\mathrm{TI}(\varepsilon_0, \varphi)$ for primitive recursive predicates $\varphi$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+(1) Ordinary induction gives $\mathrm{TI}(\omega, \varphi)$. Gentzen's \emph{jump}: from $\mathrm{TI}(a, \varphi^+)$ for the formula
+$\varphi^+(z) = \forall y\,\bigl(\forall w\,(w \prec y \to \varphi(w)) \to \forall w\,(w \prec y + \omega^z \to \varphi(w))\bigr)$ one derives $\mathrm{TI}(\omega^a, \varphi)$; the
+omitted verification is a direct argument in $\mathrm{PA}$ about notations. Since $\varphi^+$ is again a formula, starting from $\omega$ and jumping $n$ times gives
+$\mathrm{TI}(t_n, \varphi)$ for every $n$, and every notation is below some $t_n$.
+
+(2) One formalises derivations in a Tait calculus for arithmetic, with the axioms of $Q$ as atomic axioms and an induction rule, and assigns to every derivation $d$ an ordinal
+notation $o(d) \prec \varepsilon_0$: inferences add or take the natural sum of the ordinals of the premises, and a cut of rank $r$ raises them to an exponential tower of height
+$r$, as in the bound of Theorem~\ref{proof-theory:theorem-cut-elimination}. The omitted verifications are the definition of a primitive recursive \emph{reduction} operation,
+which transforms a derivation $d$ of the empty sequent into another derivation $d^{\prime}$ of the empty sequent with $o(d^{\prime}) \prec o(d)$, by unfolding an induction
+inference into finitely many cuts and reducing a cut as in Lemma~\ref{proof-theory:lemma-reduction}; and the formalisation of the argument. Then transfinite induction along
+$\prec$ for the predicate ``$x$ is not the ordinal of a derivation of the empty sequent'' proves $\Con_{\mathrm{PA}}$. See \cite{gentzen-1936}, \cite[Chapter 2]{takeuti-proof-theory}
+and \cite{buss-handbook}.
+\end{proof}
+
+\begin{corollary}\label{proof-theory:corollary-ti-unprovable}
+Some instance of $\mathrm{TI}(\varepsilon_0, \varphi)$ with $\varphi$ primitive recursive is not provable in $\mathrm{PA}$, although each instance of $\mathrm{TI}(a, \varphi)$
+with $a \prec \varepsilon_0$ is.
+\end{corollary}
+
+\begin{proof}
+$\mathrm{PA}$ proves every theorem of $\mathrm{I}\Sigma_1$, hence of primitive recursive arithmetic. If $\mathrm{PA}$ proved all instances of $\mathrm{TI}(\varepsilon_0, \varphi)$
+used in Theorem~\ref{proof-theory:theorem-gentzen}(2), it would prove $\Con_{\mathrm{PA}}$. But $\mathrm{PA}$ is consistent, since $\mathcal{N}$ is a model of it
+(Theorem~\ref{logic:theorem-soundness}), so this contradicts the second incompleteness theorem. The second statement is Theorem~\ref{proof-theory:theorem-gentzen}(1).
+\end{proof}
+
+\begin{remark}\label{proof-theory:remark-ordinal-analysis}
+\emph{Ordinal analysis.} The least ordinal $\alpha$ such that transfinite induction along natural well-orderings of type $\alpha$ is not provable in a theory $T$ is the
+\emph{proof-theoretic ordinal} of $T$. Gentzen's theorem and its corollary say that the ordinal of $\mathrm{PA}$ is $\varepsilon_0$; that of $\mathrm{I}\Sigma_n$ is the tower
+$\omega^{\omega^{\cdot^{\cdot^{\omega}}}}$ with $n + 1$ letters $\omega$; that of the system $\mathrm{ATR}_0$ of
+Section~\ref{proof-theory:section-reverse-mathematics} is the Feferman--Sch\"utte ordinal $\Gamma_0$ (Remark~\ref{sets:remark-epsilon-zero}) \cite{buss-handbook},
+\cite{simpson-sosoa}. Gentzen's proof is \emph{finitary} except for the single principle $\mathrm{TI}(\varepsilon_0)$, which makes precise how much beyond finitary mathematics a
+consistency proof of arithmetic must go.
+\end{remark}
+
+\section{True but unprovable statements about natural numbers}\label{proof-theory:section-independence}
+
+Gödel's unprovable sentence speaks about provability. The statements of this section speak about simple combinatorial processes, are true, and are unprovable in
+$\mathrm{PA}$ because their proofs require the well-ordering of $\varepsilon_0$.
+
+\subsection{Goodstein's theorem}\label{proof-theory:subsection-goodstein}
+
+Let $b \geq 2$. As for the Cantor normal form, with $b$ in place of $\omega$ and division with remainder in $\NN$
+(Proposition~\ref{number-systems:proposition-division-naturals}) in place of Proposition~\ref{sets:proposition-ordinal-multiplication}(5), every natural number $m \geq 1$ can be
+written uniquely as
+\begin{equation}\label{proof-theory:equation-base-b}
+m = b^{e_1}a_1 + b^{e_2}a_2 + \cdots + b^{e_k}a_k, \qquad e_1 > e_2 > \cdots > e_k \geq 0, \quad 0 < a_i < b,
+\end{equation}
+and two numbers so written compare lexicographically in the pairs $(e_i, a_i)$, exactly as in Corollary~\ref{sets:corollary-compare-normal-forms}. Since $e_i < b^{e_i} \leq m$,
+the exponents can again be written in this form, and so on: this is the \emph{hereditary base-$b$ representation} of $m$. For example, in hereditary base $2$,
+$100 = 2^6 + 2^5 + 2^2 = 2^{2^2 + 2} + 2^{2^2 + 1} + 2^2$.
+
+\begin{definition}\label{proof-theory:definition-goodstein}
+For $b \geq 2$ define maps $B_b \colon \NN \to \NN$ and $o_b \colon \NN \to \varepsilon_0$ by recursion on $m$: $B_b(0) = 0$, $o_b(0) = 0$, and for $m$ as in
+\eqref{proof-theory:equation-base-b}
+\[\begin{aligned}
+B_b(m) &= (b + 1)^{B_b(e_1)}a_1 + \cdots + (b + 1)^{B_b(e_k)}a_k, \\
+o_b(m) &= \omega^{o_b(e_1)}a_1 + \cdots + \omega^{o_b(e_k)}a_k .
+\end{aligned}\]
+So $B_b$ replaces every $b$ by $b + 1$ in the hereditary representation, and $o_b$ replaces every $b$ by $\omega$. The \emph{Goodstein sequence} of $m$ is defined by
+$g_2 = m$ and $g_{b + 1} = B_b(g_b) - 1$ if $g_b > 0$, $g_{b + 1} = 0$ if $g_b = 0$.
+\end{definition}
+
+\begin{lemma}\label{proof-theory:lemma-goodstein}
+For all $b \geq 2$ and $m, m^{\prime} \in \NN$:
+\begin{enumerate}
+\item the expression in the definition of $o_b(m)$ is a Cantor normal form, and $m < m^{\prime}$ implies $o_b(m) < o_b(m^{\prime})$;
+\item the expression in the definition of $B_b(m)$ is the base-$(b + 1)$ representation of $B_b(m)$, and $m < m^{\prime}$ implies $B_b(m) < B_b(m^{\prime})$;
+\item $o_{b + 1}(B_b(m)) = o_b(m)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We prove (1) and (2) together by induction on $\max(m, m^{\prime})$. The exponents $e_i$ of $m$ are smaller than $m$ and strictly decreasing, so by induction the $o_b(e_i)$ and
+the $B_b(e_i)$ are strictly decreasing; together with $0 < a_i < b < b + 1$ this shows that the two expressions are a Cantor normal form and a base-$(b + 1)$ representation. Now
+$m < m^{\prime}$ is decided by comparing the pairs $(e_i, a_i)$ and $(e^{\prime}_i, a^{\prime}_i)$ lexicographically; the induction hypothesis says that comparing $e_i$ with
+$e_i^{\prime}$ is the same as comparing $o_b(e_i)$ with $o_b(e_i^{\prime})$, or $B_b(e_i)$ with $B_b(e_i^{\prime})$; and by Corollary~\ref{sets:corollary-compare-normal-forms} and
+its analogue for base $b + 1$, $o_b(m)$ and $B_b(m)$ are compared in the same way. (3) By induction on $m$: by (2) the hereditary base-$(b + 1)$ representation of $B_b(m)$ has
+exponents $B_b(e_i)$ and digits $a_i$, so $o_{b + 1}(B_b(m)) = \sum_i\omega^{o_{b + 1}(B_b(e_i))}a_i = \sum_i\omega^{o_b(e_i)}a_i = o_b(m)$.
+\end{proof}
+
+\begin{theorem}[Goodstein]\label{proof-theory:theorem-goodstein}
+Every Goodstein sequence reaches $0$.
+\end{theorem}
+
+\begin{proof}
+Let $(g_b)_{b \geq 2}$ be a Goodstein sequence and put $\alpha_b = o_b(g_b)$. If $g_b > 0$, then by Lemma~\ref{proof-theory:lemma-goodstein}
+\[
+\alpha_{b + 1} = o_{b + 1}(B_b(g_b) - 1) < o_{b + 1}(B_b(g_b)) = o_b(g_b) = \alpha_b .
+\]
+If no $g_b$ were $0$, the set $\{\alpha_b : b \geq 2\}$ of ordinals would have no least element, contradicting Theorem~\ref{sets:theorem-ordinals-comparable}.
+\end{proof}
+
+\begin{example}\label{proof-theory:example-goodstein}
+\begin{enumerate}
+\item For $m = 3 = 2 + 1$: $g_3 = 3 + 1 - 1 = 3$, $g_4 = 4 - 1 = 3$ (as $3 = 3^1$ in base $3$), then $g_5 = 2$, $g_6 = 1$, $g_7 = 0$. The ordinals are $\omega + 1, \omega, 3, 2, 1, 0$.
+\item For $m = 4 = 2^2$, the ordinals start at $o_2(4) = \omega^\omega$, and $g_3 = 3^3 - 1 = 26 = 2 \cdot 3^2 + 2 \cdot 3 + 2$, with ordinal $\omega^2 2 + \omega 2 + 2$. The
+sequence grows for an astronomically long time: it reaches $0$ only after more than $10^{10^8}$ steps. In the proof, each subtraction of $1$ lowers the ordinal, but the
+ordinals are so large that the descent takes very long.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}[Kirby--Paris]\label{proof-theory:theorem-kirby-paris}
+Goodstein's theorem, expressed in $\mathcal{L}_A$ as the $\Pi_2$ sentence ``for every $m$ there is $b$ with $g_b = 0$'', is not provable in $\mathrm{PA}$.
+\end{theorem}
+
+See \cite{kirby-paris-1982}. The proof shows that the function $m \mapsto$ (the least $b$ with $g_b = 0$) eventually dominates every function provably total in $\mathrm{PA}$,
+by comparing it with the fast-growing hierarchy (Theorem~\ref{proof-theory:theorem-provably-total-pa}).
+
+\subsection{The hydra}\label{proof-theory:subsection-hydra}
+
+\begin{definition}\label{proof-theory:definition-hydra}
+A \emph{hydra} is a finite rooted tree; its leaves other than the root are its \emph{heads}. At step $n = 1, 2, \ldots$ of a battle, Hercules cuts off a head $h$. Let $p$ be the
+parent of $h$. If $p$ is the root, nothing grows. Otherwise let $g$ be the parent of $p$: after removing $h$, the hydra grows $n$ new copies of the subtree rooted at $p$, attached
+to $g$. Hercules wins when only the root is left.
+\end{definition}
+
+To each rooted tree $T$ assign an ordinal $o(T)$: if the subtrees at the children of the root are $T_1, \ldots, T_k$, numbered so that $o(T_1) \geq \cdots \geq o(T_k)$, put
+$o(T) = \omega^{o(T_1)} + \cdots + \omega^{o(T_k)}$ (so $o(T) = 0$ for the tree with one vertex). Grouping equal exponents, this is a Cantor normal form, and $o(T)$ depends only
+on the multiset of the $o(T_i)$.
+
+\begin{lemma}\label{proof-theory:lemma-hydra-ordinal}
+Let $M$ be a finite multiset of ordinals and $M^{\prime}$ obtained from $M$ by replacing one element $\beta$ by finitely many (possibly zero) elements, each smaller than $\beta$.
+Then $S(M^{\prime}) < S(M)$, where $S(M)$ is the sum of $\omega^\xi$ over the elements $\xi$ of the multiset, taken in decreasing order.
+\end{lemma}
+
+\begin{proof}
+Write $S(M)$ and $S(M^{\prime})$ in Cantor normal form $\sum\omega^{\xi}c_\xi$, where $c_\xi$ is the multiplicity of $\xi$. The two normal forms have the same terms for exponents
+$\xi > \beta$; the coefficient of $\omega^\beta$ is smaller by one in $S(M^{\prime})$ (the term disappears if it becomes $0$). By Corollary~\ref{sets:corollary-compare-normal-forms},
+$S(M^{\prime}) < S(M)$, whatever the smaller terms are.
+\end{proof}
+
+\begin{theorem}[Kirby--Paris]\label{proof-theory:theorem-hydra}
+Hercules wins every battle, whatever heads he cuts. The statement ``every battle ends'', expressed in $\mathcal{L}_A$, is not provable in $\mathrm{PA}$.
+\end{theorem}
+
+\begin{proof}
+We prove the first statement: each step lowers $o(T)$, so by well-ordering the battle ends. Let a step cut the head $h$, with parent $p$. If $p$ is the root, the multiset at the
+root loses an element $0 = o(\{h\})$, and $o(T)$ decreases by Lemma~\ref{proof-theory:lemma-hydra-ordinal}. Otherwise, let $T_p$ be the subtree at $p$ and $T_p^-$ the result of
+removing $h$; by the lemma (removing the exponent $0$) $o(T_p^-) < o(T_p)$. At $g$, the element $o(T_p)$ of the multiset of children is replaced by $n + 1$ copies of $o(T_p^-)$,
+so the ordinal of the subtree at $g$ decreases by the lemma. Going up from $g$ to the root, at each ancestor one element of the multiset is replaced by a smaller one, so the
+ordinal decreases at each level, and finally $o(T)$ decreases. The unprovability is \cite{kirby-paris-1982}.
+\end{proof}
+
+\begin{remark}\label{proof-theory:remark-paris-harrington}
+\emph{The Paris--Harrington theorem.} Call a finite set $H \subseteq \NN$ \emph{relatively large} if $|H| > \min H$. The Paris--Harrington principle says: for all $e, r, k$ there
+is $N$ such that for every colouring of the $e$-element subsets of $\{0, 1, \ldots, N\}$ with $r$ colours there is a relatively large set $H \subseteq \{0, \ldots, N\}$ with at
+least $k$ elements all of whose $e$-element subsets have the same colour. It differs from the finite Ramsey theorem of combinatorics only by the words ``relatively large''. It is
+true: it follows from the infinite Ramsey theorem by a compactness argument (Chapter~\ref{combinatorics}). Paris and Harrington proved that it is not provable in $\mathrm{PA}$,
+the first natural example of this kind \cite{paris-harrington-1977}; the function $N(e, r, k)$ grows like $F_{\varepsilon_0}$ \cite{ketonen-solovay-1981}.
+\end{remark}
+
+\section{Intuitionistic logic}\label{proof-theory:section-intuitionistic}
+
+For Brouwer and the intuitionists, a mathematical statement is true when it has been proved, and a proof of an existence statement must provide the object. The
+\emph{Brouwer--Heyting--Kolmogorov interpretation} explains the logical symbols by what counts as a proof: a proof of $A \wedge B$ is a pair of proofs of $A$ and of $B$; a proof
+of $A \vee B$ is a proof of one of them together with the information which one; a proof of $A \to B$ is a method transforming proofs of $A$ into proofs of $B$; there is no proof
+of $\bot$; a proof of $\forall x\,A$ is a method producing a proof of $A(a)$ for each $a$; a proof of $\exists x\,A$ is an object $a$ with a proof of $A(a)$. Under this reading
+the law of excluded middle $A \vee \neg A$ is not justified: it would require deciding every statement.
+
+In this section formulas are built from atomic formulas and $\bot$ by $\wedge$, $\vee$, $\to$, $\forall$, $\exists$, and $\neg A$ abbreviates $A \to \bot$; negation normal form
+is not used, since $\neg\neg A$ and $A$ are different statements intuitionistically.
+
+\begin{definition}\label{proof-theory:definition-natural-deduction}
+\emph{Natural deduction} derives judgements $\Gamma \vdash_{\mathrm{i}} A$, where $\Gamma$ is a finite set of formulas (the open assumptions), by the following rules; we write
+$\Gamma, A$ for $\Gamma \cup \{A\}$.
+\[
+\text{(Ax)}\ \frac{}{\Gamma \vdash A}\ (A \in \Gamma) \qquad \text{($\wedge$I)}\ \frac{\Gamma \vdash A \quad \Gamma \vdash B}{\Gamma \vdash A \wedge B} \qquad
+\text{($\wedge$E)}\ \frac{\Gamma \vdash A_0 \wedge A_1}{\Gamma \vdash A_i}
+\]
+\[
+\text{($\vee$I)}\ \frac{\Gamma \vdash A_i}{\Gamma \vdash A_0 \vee A_1} \qquad \text{($\vee$E)}\ \frac{\Gamma \vdash A \vee B \quad \Gamma, A \vdash C \quad \Gamma, B \vdash C}{\Gamma \vdash C}
+\]
+\[
+\text{($\to$I)}\ \frac{\Gamma, A \vdash B}{\Gamma \vdash A \to B} \qquad \text{($\to$E)}\ \frac{\Gamma \vdash A \to B \quad \Gamma \vdash A}{\Gamma \vdash B} \qquad
+\text{($\bot$E)}\ \frac{\Gamma \vdash \bot}{\Gamma \vdash A}
+\]
+\[
+\text{($\forall$I)}\ \frac{\Gamma \vdash A[y/x]}{\Gamma \vdash \forall x\,A} \qquad \text{($\forall$E)}\ \frac{\Gamma \vdash \forall x\,A}{\Gamma \vdash A[t/x]} \qquad
+\text{($\exists$I)}\ \frac{\Gamma \vdash A[t/x]}{\Gamma \vdash \exists x\,A}
+\]
+\[
+\text{($\exists$E)}\ \frac{\Gamma \vdash \exists x\,A \quad \Gamma, A[y/x] \vdash C}{\Gamma \vdash C}
+\]
+In ($\forall$I) the variable $y$ is not free in $\Gamma$ or $\forall x\,A$, and in ($\exists$E) it is not free in $\Gamma$, $\exists x\,A$ or $C$. \emph{Classical} natural
+deduction $\vdash_{\mathrm{c}}$ has in addition the rule of \emph{reductio ad absurdum}: from $\Gamma, \neg A \vdash \bot$ infer $\Gamma \vdash A$.
+\end{definition}
+
+Each rule matches the Brouwer--Heyting--Kolmogorov reading: the introduction rules say how to prove a formula, the elimination rules how to use it. The classical rule is the only
+one that produces a proof of $A$ without a construction for $A$.
+
+\begin{example}\label{proof-theory:example-natural-deduction}
+\begin{enumerate}
+\item $\vdash_{\mathrm{i}} A \to \neg\neg A$: from the assumptions $A$ and $\neg A = A \to \bot$, ($\to$E) gives $\bot$; then ($\to$I) twice.
+\item $\vdash_{\mathrm{i}} \neg\neg(A \vee \neg A)$. Assume $\neg(A \vee \neg A)$. Under the further assumption $A$, ($\vee$I) gives $A \vee \neg A$ and ($\to$E) gives $\bot$; so
+($\to$I) gives $\neg A$, then ($\vee$I) gives $A \vee \neg A$ again, and ($\to$E) gives $\bot$ from the first assumption alone; ($\to$I) concludes. So excluded middle cannot be
+refuted intuitionistically, and with (RAA) it follows classically: $\vdash_{\mathrm{c}} A \vee \neg A$.
+\item $\vdash_{\mathrm{i}} \neg\neg\neg A \to \neg A$: assuming $\neg\neg\neg A$ and $A$, item (1) gives $\neg\neg A$, hence $\bot$. Together with (1) applied to $\neg A$, this shows
+that triple negations reduce to single ones.
+\item $\vdash_{\mathrm{i}} \exists x\,A \to \neg\forall x\,\neg A$ and $\vdash_{\mathrm{i}} (A \vee B) \to \neg(\neg A \wedge \neg B)$, but the converses are only classically
+valid (Example~\ref{proof-theory:example-kripke}).
+\end{enumerate}
+\end{example}
+
+\begin{definition}\label{proof-theory:definition-kripke-model}
+Let $\mathcal{L}$ be a relational language. A \emph{Kripke model} consists of a nonempty partially ordered set $(K, \leq)$ of \emph{stages}, nonempty sets $D(k)$ with
+$D(k) \subseteq D(k^{\prime})$ for $k \leq k^{\prime}$, and for each $n$-ary relation symbol $R$ and $k \in K$ a relation $R^k \subseteq D(k)^n$ with $R^k \subseteq R^{k^{\prime}}$ for
+$k \leq k^{\prime}$. For $k \in K$, an assignment $s$ of the variables in $D(k)$ and a formula $A$, the relation $k \Vdash A[s]$ (\emph{$k$ forces $A$}) is defined by
+\[\begin{aligned}
+k \Vdash R(\vec{x})[s] &\iff s(\vec{x}) \in R^k, \qquad\qquad k \not\Vdash \bot, \\
+k \Vdash (A \wedge B)[s] &\iff k \Vdash A[s] \text{ and } k \Vdash B[s], \\
+k \Vdash (A \vee B)[s] &\iff k \Vdash A[s] \text{ or } k \Vdash B[s], \\
+k \Vdash (A \to B)[s] &\iff \text{for all } k^{\prime} \geq k:\ k^{\prime} \Vdash A[s] \Rightarrow k^{\prime} \Vdash B[s], \\
+k \Vdash \forall x\,A[s] &\iff \text{for all } k^{\prime} \geq k \text{ and } a \in D(k^{\prime}):\ k^{\prime} \Vdash A[s(x \mid a)], \\
+k \Vdash \exists x\,A[s] &\iff k \Vdash A[s(x \mid a)] \text{ for some } a \in D(k).
+\end{aligned}\]
+\end{definition}
+
+Stages are states of knowledge, which grow: more objects become known, and more atomic facts are verified. A formula $\neg A$ is forced at $k$ if $A$ is forced at no later stage.
+By induction on formulas, forcing is \emph{monotone}: if $k \Vdash A[s]$ and $k \leq k^{\prime}$, then $k^{\prime} \Vdash A[s]$; for $\to$ and $\forall$ this is built into the
+definition. A one-stage Kripke model is just a structure, and forcing is satisfaction.
+
+\begin{theorem}[Soundness and completeness of Kripke semantics]\label{proof-theory:theorem-kripke}
+If $\Gamma \vdash_{\mathrm{i}} A$, then in every Kripke model, every stage $k$ and every assignment $s$ in $D(k)$ forcing all formulas of $\Gamma$ also force $A$. Conversely, if
+this holds in all Kripke models, then $\Gamma \vdash_{\mathrm{i}} A$.
+\end{theorem}
+
+\begin{proof}[Proof of soundness]
+By induction on the derivation of $\Gamma \vdash_{\mathrm{i}} A$, we show that the conclusion holds at every stage forcing $\Gamma$. The rules for $\wedge$, $\vee$ and ($\bot$E)
+follow directly from the forcing clauses ($\bot$ is forced nowhere). ($\to$I): if $k \Vdash \Gamma$ and $k^{\prime} \geq k$ forces $A$, then $k^{\prime}$ forces $\Gamma$ by
+monotonicity, hence $B$ by the induction hypothesis; so $k \Vdash A \to B$. ($\to$E): take $k^{\prime} = k$ in the clause for $\to$. ($\forall$I): if $k \Vdash \Gamma[s]$,
+$k^{\prime} \geq k$ and $a \in D(k^{\prime})$, then $k^{\prime}$ forces $\Gamma[s(y \mid a)]$, by monotonicity and since $y$ is not free in $\Gamma$, so the induction
+hypothesis gives $k^{\prime} \Vdash A[y/x][s(y \mid a)]$, that is, $k^{\prime} \Vdash A[s(x \mid a)]$. ($\forall$E), ($\exists$I): take $k^{\prime} = k$ and $a = $ the value of
+$t$. ($\exists$E): if $k \Vdash \exists x\,A[s]$, pick $a \in D(k)$ with $k \Vdash A[s(x \mid a)]$; the assignment $s(y \mid a)$ forces $\Gamma$ and $A[y/x]$ at $k$, hence $C$,
+which does not contain $y$ free.
+\end{proof}
+
+The completeness half is due to Kripke \cite{kripke-1965}; a proof by a Henkin-type construction, with stages given by prime theories, is in \cite[Section 5.3]{vandalen-logic}.
+
+\begin{example}\label{proof-theory:example-kripke}
+Let $K = \{0, 1\}$ with $0 < 1$, one-element domains, and a propositional variable (a $0$-ary relation symbol) $p$ forced at $1$ but not at $0$.
+\begin{enumerate}
+\item $0 \not\Vdash p$ and $0 \not\Vdash \neg p$, since $1 \Vdash p$; so $0 \not\Vdash p \vee \neg p$.
+\item $0 \Vdash \neg\neg p$, since every stage has a later stage forcing $p$; but $0 \not\Vdash p$. So $\neg\neg p \to p$ is not forced at $0$.
+\item With a second variable $q$ forced nowhere, no stage forces $p \to q$, so $0 \Vdash (p \to q) \to p$ vacuously, while $0 \not\Vdash p$: Peirce's law
+$((p \to q) \to p) \to p$ fails.
+\end{enumerate}
+By soundness, none of $p \vee \neg p$, $\neg\neg p \to p$, Peirce's law is intuitionistically derivable, although all are classically valid.
+\end{example}
+
+\begin{definition}\label{proof-theory:definition-negative-translation}
+The \emph{G\"odel--Gentzen negative translation} $A^N$ is defined by $\bot^N = \bot$, $P^N = \neg\neg P$ for atomic $P$, $(A \wedge B)^N = A^N \wedge B^N$,
+$(A \to B)^N = A^N \to B^N$, $(\forall x\,A)^N = \forall x\,A^N$, $(A \vee B)^N = \neg(\neg A^N \wedge \neg B^N)$ and $(\exists x\,A)^N = \neg\forall x\,\neg A^N$.
+\end{definition}
+
+\begin{theorem}[G\"odel, Gentzen]\label{proof-theory:theorem-negative-translation}
+$\Gamma \vdash_{\mathrm{c}} A$ if and only if $\Gamma^N \vdash_{\mathrm{i}} A^N$. In particular classical predicate logic derives $\bot$ from $\Gamma$ only if intuitionistic logic
+derives $\bot$ from $\Gamma^N$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+\emph{Stability.} By induction on $A$, $\vdash_{\mathrm{i}} \neg\neg A^N \to A^N$: for atomic $A$ and for $\vee$, $\exists$ the translation is a negation, and
+$\neg\neg\neg B \to \neg B$ by Example~\ref{proof-theory:example-natural-deduction}(3); $\neg\neg\bot \to \bot$ holds because $\neg\bot$ is derivable; and the cases $\wedge$, $\to$,
+$\forall$ follow from the induction hypothesis by short derivations, for instance $\neg\neg(B \to C) \to (\neg\neg B \to \neg\neg C)$. \emph{Translation of derivations.} By
+induction on a classical derivation, each rule becomes intuitionistically derivable after translation; (RAA) becomes an instance of stability, and ($\vee$E), ($\exists$E) are
+derived using stability of $C^N$. The omitted verifications are these routine derivations. Conversely, $A$ and $A^N$ are classically equivalent, so
+$\Gamma^N \vdash_{\mathrm{i}} A^N$ implies $\Gamma \vdash_{\mathrm{c}} A$. See \cite[Section 2.3]{troelstra-schwichtenberg} and \cite[Section 6.2]{vandalen-logic}.
+\end{proof}
+
+\begin{remark}\label{proof-theory:remark-heyting-arithmetic}
+\emph{Heyting arithmetic.} $\mathrm{HA}$ has the axioms of $\mathrm{PA}$ (with equality axioms) and intuitionistic logic. Since $\mathrm{HA}$ proves $s = t \vee \neg s = t$ for
+all terms, it proves the negative translations of the axioms of $\mathrm{PA}$, so by the theorem $\mathrm{PA} \vdash A$ implies $\mathrm{HA} \vdash A^N$; hence $\mathrm{PA}$ is
+consistent if and only if $\mathrm{HA}$ is, and classical arithmetic is no riskier than constructive arithmetic. On the other hand $\mathrm{HA}$ has the \emph{disjunction
+property} (if $\mathrm{HA} \vdash A \vee B$ for a sentence, then $\mathrm{HA} \vdash A$ or $\mathrm{HA} \vdash B$) and the \emph{existence property} (if
+$\mathrm{HA} \vdash \exists x\,A(x)$, then $\mathrm{HA} \vdash A(\bar{n})$ for some numeral $\bar{n}$), proved with Kleene's realisability or by normalisation
+\cite{troelstra-schwichtenberg}. $\mathrm{PA}$ has neither: it proves $G \vee \neg G$ for G\"odel's sentence $G$ but neither disjunct.
+\end{remark}
+
+\section{The Curry--Howard correspondence}\label{proof-theory:section-curry-howard}
+
+Under the Brouwer--Heyting--Kolmogorov interpretation, a proof of $A \to B$ is a method transforming proofs of $A$ into proofs of $B$, that is, a function. The Curry--Howard
+correspondence makes this precise: proofs in natural deduction are terms of a typed $\lambda$-calculus (Section~\ref{computability-and-complexity:section-lambda}), formulas are
+types, and simplifying proofs is computing (Remark~\ref{computability-and-complexity:remark-curry-howard}).
+
+\begin{definition}\label{proof-theory:definition-simply-typed}
+Fix a set of \emph{type variables} (or propositional variables) $p, q, \ldots$. The \emph{simple types} are generated from them by $\sigma \to \tau$. A \emph{context} is a finite
+list $\Gamma = x_1 : \sigma_1, \ldots, x_n : \sigma_n$ of distinct variables with types. The \emph{typing judgements} $\Gamma \vdash M : \tau$ are derived by
+\[
+\frac{}{\Gamma \vdash x_i : \sigma_i} \qquad \frac{\Gamma, x : \sigma \vdash M : \tau}{\Gamma \vdash \lambda x{:}\sigma.M : \sigma \to \tau} \qquad
+\frac{\Gamma \vdash M : \sigma \to \tau \quad \Gamma \vdash N : \sigma}{\Gamma \vdash MN : \tau}
+\]
+The \emph{height} of a type is $h(p) = 0$ and $h(\sigma \to \tau) = \max(h(\sigma), h(\tau)) + 1$. A redex $(\lambda x{:}\sigma.M)N$ in a typed term has \emph{degree} $h(\sigma \to \tau)$,
+where $\sigma \to \tau$ is the type of $\lambda x{:}\sigma.M$.
+\end{definition}
+
+By induction on terms, a term has at most one type in a given context (the variable $x$ in $\lambda x{:}\sigma.M$ carries its type), so degrees are well defined.
+
+\begin{proposition}[Curry--Howard]\label{proof-theory:proposition-curry-howard}
+Read types as implicational formulas. Then $\sigma_1, \ldots, \sigma_n \vdash_{\mathrm{i}} \tau$ is derivable with the rules (Ax), ($\to$I), ($\to$E) if and only if there is a term
+$M$ with $x_1 : \sigma_1, \ldots, x_n : \sigma_n \vdash M : \tau$. Under this correspondence an introduction ($\to$I) immediately followed by an elimination ($\to$E) of the same
+implication, a \emph{detour}, corresponds to a $\beta$-redex.
+\end{proposition}
+
+\begin{proof}
+Erasing the terms in a typing derivation gives a natural deduction derivation, rule by rule. Conversely, by induction on a natural deduction derivation one decorates it with
+terms: an assumption $\sigma_i$ becomes the variable $x_i$, ($\to$I) discharging $\sigma$ becomes an abstraction $\lambda x{:}\sigma$ (adding a fresh variable for the discharged
+assumption), and ($\to$E) becomes an application. A detour applies the abstraction built by ($\to$I) to the argument built by the second premise of ($\to$E).
+\end{proof}
+
+\begin{lemma}[Subject reduction]\label{proof-theory:lemma-subject-reduction}
+If $\Gamma, x : \sigma \vdash M : \tau$ and $\Gamma \vdash N : \sigma$, then $\Gamma \vdash M[N/x] : \tau$. Consequently, if $\Gamma \vdash M : \tau$ and $M \to_\beta^* M^{\prime}$,
+then $\Gamma \vdash M^{\prime} : \tau$.
+\end{lemma}
+
+\begin{proof}
+The first statement is proved by induction on $M$: replace each use of the axiom for $x$ by the derivation of $\Gamma \vdash N : \sigma$ (weakened to the larger contexts that
+occur under abstractions, whose variables may be assumed not free in $N$). For the second, a redex $(\lambda x{:}\sigma.P)Q$ of type $\tau$ comes from derivations of
+$\Delta, x : \sigma \vdash P : \tau$ and $\Delta \vdash Q : \sigma$, and $P[Q/x]$ has type $\tau$ by the first statement; a contraction inside a larger term does not change the
+types of the surrounding term.
+\end{proof}
+
+\begin{theorem}[Weak normalisation]\label{proof-theory:theorem-normalisation}
+Every typed term of the simply typed $\lambda$-calculus reduces to a normal form. Correspondingly, every natural deduction derivation in the implicational fragment can be
+transformed into one without detours.
+\end{theorem}
+
+\begin{proof}
+For a typed term $M$ let $d$ be the largest degree of a redex in $M$ ($d = -1$ if $M$ is normal) and $n$ the number of redexes of degree $d$. We show that some contraction lowers
+the pair $(d, n)$ in the lexicographic order; since such pairs are well-ordered, a normal form is reached.
+
+Among the redexes of degree $d$ choose one, $R = (\lambda x{:}\sigma.P)Q$, which contains no other redex of degree $d$ (take one that is minimal for the subterm relation among the
+redexes of degree $d$). Contract it to $P[Q/x]$, of type $\tau$, where $d = h(\sigma \to \tau)$. Redexes outside $R$ keep their degrees and are not duplicated. Redexes inside
+$P$ and $Q$ have degree less than $d$ by the choice of $R$; those of $Q$ may be copied, but this does not create redexes of degree $d$. New redexes can arise only in three ways:
+(a) $P$ contains $xL$ and $Q$ is an abstraction, giving the redex $QL[Q/x]$ of degree $h(\sigma) < d$; (b) $R$ occurs in a context $RL$ and $P$ is an abstraction, giving
+$P[Q/x]L$ of degree $h(\tau) < d$; (c) $R$ occurs in a context $RL$, $P = x$ and $Q$ is an abstraction, giving $QL$ of degree $h(\sigma) < d$. So the number of redexes of degree
+$d$ drops by one, and none of larger degree appears. The statement about derivations follows by Proposition~\ref{proof-theory:proposition-curry-howard}.
+\end{proof}
+
+The stronger theorem that \emph{every} reduction sequence of a typed term terminates (\emph{strong normalisation}) is due to Tait and is proved with \emph{reducibility
+predicates} \cite[Chapter 6]{girard-lafont-taylor}; with the Church--Rosser theorem (Theorem~\ref{computability-and-complexity:theorem-church-rosser}), the normal form of a typed
+term is unique.
+
+\begin{corollary}\label{proof-theory:corollary-no-closed-term}
+There is no closed term of a type variable $p$. Hence $p$ is not intuitionistically derivable from no assumptions, and the implicational fragment of intuitionistic logic is
+consistent.
+\end{corollary}
+
+\begin{proof}
+By induction, a normal term has the form $\lambda x_1 \cdots \lambda x_k.\,y\,M_1 \cdots M_m$ with $k, m \geq 0$, a variable $y$ and normal $M_j$: if it is not an abstraction, it
+is an application whose head, after peeling off the arguments, is not an abstraction (otherwise there would be a redex), hence a variable. If a closed term of type $p$ existed,
+its normal form (Theorem~\ref{proof-theory:theorem-normalisation}, Lemma~\ref{proof-theory:lemma-subject-reduction}) would be a closed normal term of type $p$; it is not an
+abstraction, since $p$ is not an arrow type, so it is $y\,M_1 \cdots M_m$ with $y$ free, a contradiction.
+\end{proof}
+
+\begin{remark}\label{proof-theory:remark-curry-howard}
+\emph{Beyond the simply typed calculus.} Conjunction corresponds to pair types, disjunction to sum types, $\bot$ to the empty type, quantifiers to dependent types. Girard's
+System F, with quantification over types, corresponds to second-order intuitionistic logic; its strong normalisation implies the consistency of second-order arithmetic and is
+therefore not provable in it \cite{girard-lafont-taylor}. Dependent type theories (Martin-L\"of type theory, the calculus of inductive constructions) are the foundations of
+proof assistants such as Lean and Coq, in which a proof is a program whose type is the theorem, and checking the proof is type checking. The classical rule (RAA) corresponds to
+control operators such as \texttt{call/cc}, which capture the current continuation.
+\end{remark}
+
+\section{Reverse mathematics}\label{proof-theory:section-reverse-mathematics}
+
+Ordinary mathematics (analysis, algebra, combinatorics of countable objects) can be formalised in \emph{second-order arithmetic} $Z_2$, a two-sorted theory with variables for
+natural numbers and for sets of natural numbers; reals, continuous functions on $\RR$, countable groups and so on are coded by sets of numbers. \emph{Reverse mathematics},
+initiated by Friedman and developed by Simpson and others, asks: given a theorem, which set-existence axioms are needed to prove it? The striking empirical finding is that most
+theorems are provable in, or even equivalent over a weak base theory to, one of five subsystems.
+
+\begin{definition}\label{proof-theory:definition-big-five}
+The five subsystems of $Z_2$ are, in increasing strength:
+\begin{enumerate}
+\item $\mathrm{RCA}_0$ (recursive comprehension): induction for $\Sigma^0_1$ formulas and comprehension $\exists X\,\forall n\,(n \in X \leftrightarrow \varphi(n))$ for
+$\Delta^0_1$-definable sets; its minimal model consists of the computable sets.
+\item $\mathrm{WKL}_0$: $\mathrm{RCA}_0$ and weak K\"onig's lemma (every infinite binary tree has an infinite path).
+\item $\mathrm{ACA}_0$ (arithmetical comprehension): comprehension for all formulas without set quantifiers.
+\item $\mathrm{ATR}_0$: $\mathrm{ACA}_0$ and arithmetical transfinite recursion along countable well-orderings.
+\item $\Pi^1_1$-$\mathrm{CA}_0$: comprehension for $\Pi^1_1$ formulas.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}\label{proof-theory:remark-big-five}
+Some equivalences over $\mathrm{RCA}_0$ \cite{simpson-sosoa}:
+\begin{enumerate}
+\item $\mathrm{RCA}_0$ proves the intermediate value theorem, the Baire category theorem for complete separable metric spaces, and the existence of the algebraic closure of a
+countable field.
+\item $\mathrm{WKL}_0$ is equivalent to the Heine--Borel theorem for $[0, 1]$ (every countable open cover has a finite subcover), to the boundedness of continuous functions on
+$[0, 1]$, to G\"odel's completeness theorem for countable languages, and to the existence of prime ideals in countable commutative rings.
+\item $\mathrm{ACA}_0$ is equivalent to the Bolzano--Weierstrass theorem, to the convergence of bounded monotone sequences of rationals, to the existence of maximal ideals in
+countable commutative rings, and to Ramsey's theorem for triples.
+\item $\mathrm{ATR}_0$ is equivalent to the comparability of countable well-orderings and to the perfect set theorem for closed sets.
+\item $\Pi^1_1$-$\mathrm{CA}_0$ is equivalent to the Cantor--Bendixson theorem and to the structure theorem for countable abelian groups.
+\end{enumerate}
+The \emph{reverse} direction, deriving the axioms from the theorem, is what gives the field its name. For example, if every bounded increasing sequence of rationals converges, then
+for a one-to-one function $f \colon \NN \to \NN$ the sequence $q_n = \sum_{i \leq n}2^{-f(i)}$ converges, and from its limit one can compute the range of $f$; and arithmetical
+comprehension follows from the existence of ranges of such functions. As for strength: $\mathrm{WKL}_0$ proves the same arithmetical sentences as $\mathrm{RCA}_0$, which proves
+the same as $\mathrm{I}\Sigma_1$; $\mathrm{ACA}_0$ proves the same as $\mathrm{PA}$, and the ordinal of $\mathrm{ATR}_0$ is $\Gamma_0$ \cite{simpson-sosoa}.
+\end{remark}
+
+\section{Exercises}\label{proof-theory:section-exercises}
+
+\begin{exercise}\label{proof-theory:exercise-drinker}
+Give a cut-free derivation in the Tait calculus of the ``drinker's formula'' $\exists x\,(P(x) \to \forall y\,P(y))$: in every nonempty bar there is someone such that, if that person
+drinks, everybody drinks.
+\end{exercise}
+
+\begin{solution}
+Let $D = \exists x\,(\neg P(x) \vee \forall y\,P(y))$. From the axiom $\{D, \neg P(x_0), P(z), \neg P(z)\}$: ($\vee$) gives $\{D, \neg P(x_0), P(z), \neg P(z) \vee \forall y\,P(y)\}$;
+($\exists$) with $t = z$ gives $\{D, \neg P(x_0), P(z)\}$; ($\forall$) with eigenvariable $z$, which is not free in $D$ or $\neg P(x_0)$, gives $\{D, \neg P(x_0), \forall y\,P(y)\}$;
+two inferences ($\vee$) give $\{D, \neg P(x_0) \vee \forall y\,P(y)\}$, and ($\exists$) with $t = x_0$ gives $\{D\}$. The formula $D$ is used twice, with the witnesses $x_0$ and
+$z$: no derivation can use a single witness, since no single instance $P(t) \to \forall y\,P(y)$ is valid.
+\end{solution}
+
+\begin{exercise}\label{proof-theory:exercise-or-inversion}
+\begin{enumerate}
+\item Show that if $\vdash^h_r \Gamma, A \vee B$, then $\vdash^h_r \Gamma, A, B$ (inversion for $\vee$).
+\item Show that the analogous statement for $\exists$ fails: the drinker's formula of Exercise~\ref{proof-theory:exercise-drinker} is derivable, but for no term $t$ is
+$\{\neg P(t) \vee \forall y\,P(y)\}$ derivable.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+(1) As in Lemma~\ref{proof-theory:lemma-inversion}, show by induction on $h$ that $\vdash^h_r \Delta$ with $C = A \vee B \in \Delta$ implies
+$\vdash^h_r (\Delta \setminus \{C\}), A, B$. Axioms stay axioms. If $C$ is principal, the premise is $\Delta_0, A$ or $\Delta_0, B$ with $\Delta_0 \cup \{C\} = \Delta$; apply the
+induction hypothesis if $C \in \Delta_0$, and weaken by the other disjunct (Lemma~\ref{proof-theory:lemma-structural}(2)), which does not increase the height. Otherwise apply the
+induction hypothesis to the premises and repeat the inference, renaming an eigenvariable if it occurs in $A$ or $B$. (2) By soundness it suffices to see that
+$\neg P(t) \vee \forall y\,P(y)$ is not valid: in a structure with two elements where $P$ holds exactly at the value of $t$ (under some assignment), the first disjunct is false,
+and so is the second. So the witness of an existential formula cannot always be read off from the last inference of a derivation; this is why Herbrand's theorem needs
+disjunctions of instances.
+\end{solution}
+
+\begin{exercise}\label{proof-theory:exercise-herbrand}
+Find a Herbrand disjunction for the valid sentence $\exists x\,\exists y\,((P(x) \to P(y)) \wedge (Q(y) \to Q(x)))$, or show that a single instance suffices.
+\end{exercise}
+
+\begin{solution}
+The instance $x = y = z$ gives $(\neg P(z) \vee P(z)) \wedge (\neg Q(z) \vee Q(z))$, which is a tautology; so a single instance suffices. By contrast, for
+$\exists x\,(P(x) \to P(f(x)))$ at least two instances are needed (Example~\ref{proof-theory:example-herbrand}).
+\end{solution}
+
+\begin{exercise}\label{proof-theory:exercise-fast-growing}
+Prove that $F_\alpha(n) > n$ for all $\alpha \leq \varepsilon_0$ and $n \geq 1$, that $F_2(n) = 2^nn$, and compute $F_3(2)$ and $F_\omega(2)$. What is $F_1(0)$?
+\end{exercise}
+
+\begin{solution}
+By transfinite induction on $\alpha$. $F_0(n) = n + 1 > n$. If $F_\alpha(m) > m$ for all $m \geq 1$, then iterating $F_\alpha$ starting from $n \geq 1$ strictly increases the
+argument at each step, so $F_{\alpha + 1}(n) = F_\alpha^{(n)}(n) \geq F_\alpha(n) > n$. For a limit $\lambda$, $F_\lambda(n) = F_{\lambda[n]}(n) > n$ by the induction
+hypothesis for $\lambda[n] < \lambda$. Next $F_1(n) = F_0^{(n)}(n) = 2n$ ($n$ steps of $+1$), and $F_2(n) = F_1^{(n)}(n) = 2^nn$ ($n$ doublings). Then
+$F_3(2) = F_2(F_2(2)) = F_2(8) = 2^8 \cdot 8 = 2048$, and $F_\omega(2) = F_{\omega[2]}(2) = F_2(2) = 8$. Finally $F_1(0) = F_0^{(0)}(0) = 0$, since the $0$-fold iterate is the
+identity: the restriction $n \geq 1$ is needed.
+\end{solution}
+
+\begin{exercise}\label{proof-theory:exercise-goodstein-100}
+Compute $o_2(100)$ and the hereditary base-$3$ representation of $g_3$ for the Goodstein sequence starting at $100$, and check that $o_3(g_3) < o_2(100)$.
+\end{exercise}
+
+\begin{solution}
+We have $1 = 2^0$, $2 = 2^1$, $4 = 2^2$, $5 = 2^2 + 1$, $6 = 2^2 + 2$, so $o_2(1) = 1$, $o_2(2) = \omega$, $o_2(4) = \omega^\omega$, $o_2(5) = \omega^\omega + 1$,
+$o_2(6) = \omega^\omega + \omega$. As $100 = 2^6 + 2^5 + 2^2$,
+$o_2(100) = \omega^{\omega^\omega + \omega} + \omega^{\omega^\omega + 1} + \omega^\omega$. Bumping gives $B_2(100) = 3^{3^3 + 3} + 3^{3^3 + 1} + 3^3$, and subtracting $1$,
+\[
+g_3 = 3^{30} + 3^{28} + 2 \cdot 3^2 + 2 \cdot 3 + 2, \qquad o_3(g_3) = \omega^{\omega^\omega + \omega} + \omega^{\omega^\omega + 1} + \omega^2 2 + \omega 2 + 2,
+\]
+since $26 = 2 \cdot 9 + 2 \cdot 3 + 2$. The two normal forms agree in the first two terms, and then $\omega^2 < \omega^\omega$, so $o_3(g_3) < o_2(100)$ by
+Corollary~\ref{sets:corollary-compare-normal-forms}.
+\end{solution}
+
+\begin{exercise}\label{proof-theory:exercise-kripke-linearity}
+Show that $(p \to q) \vee (q \to p)$ is not intuitionistically derivable, using a Kripke model with three stages.
+\end{exercise}
+
+\begin{solution}
+Let $K = \{0, 1, 2\}$ with $0 < 1$, $0 < 2$ and $1$, $2$ incomparable, one-element domains, $p$ forced exactly at $1$ and $q$ exactly at $2$. Then $0 \not\Vdash p \to q$, because
+$1 \geq 0$ forces $p$ but not $q$; similarly $0 \not\Vdash q \to p$ because of the stage $2$. So $0$ forces neither disjunct, and by soundness
+(Theorem~\ref{proof-theory:theorem-kripke}) the formula is not derivable. (In a linearly ordered Kripke model it is always forced; adding it to intuitionistic logic gives
+G\"odel--Dummett logic.)
+\end{solution}
+
+\begin{exercise}\label{proof-theory:exercise-double-negation-shift}
+Show that $\vdash_{\mathrm{i}} \neg\neg(A \to B) \to (\neg\neg A \to \neg\neg B)$ and $\vdash_{\mathrm{i}} \neg\neg(A \wedge B) \leftrightarrow (\neg\neg A \wedge \neg\neg B)$.
+\end{exercise}
+
+\begin{solution}
+For the first, assume $\neg\neg(A \to B)$, $\neg\neg A$ and $\neg B$; we derive $\bot$. Under the extra assumption $A \to B$: from $A$ we would get $B$, hence $\bot$ with $\neg B$,
+so $\neg A$, which contradicts $\neg\neg A$; thus $\neg(A \to B)$, contradicting $\neg\neg(A \to B)$. Discharging gives the claim. For the second, $A \wedge B \to A$ gives
+$\neg\neg(A \wedge B) \to \neg\neg A$ (if $\neg A$, then $\neg(A \wedge B)$), and similarly for $B$; conversely, assume $\neg\neg A$, $\neg\neg B$ and $\neg(A \wedge B)$: then $A$
+implies $\neg B$ (as $B$ would give $A \wedge B$), contradicting $\neg\neg B$, so $\neg A$, contradicting $\neg\neg A$.
+\end{solution}
+
+\begin{exercise}\label{proof-theory:exercise-inhabitation}
+Find closed terms of the types $(p \to q) \to (q \to r) \to p \to r$ and $p \to q \to p$. Show that there is no closed term of type $((p \to q) \to p) \to p$ (Peirce's law), using
+the form of normal terms from the proof of Corollary~\ref{proof-theory:corollary-no-closed-term}.
+\end{exercise}
+
+\begin{solution}
+$\lambda f{:}p \to q.\,\lambda g{:}q \to r.\,\lambda x{:}p.\,g(fx)$ and $\lambda x{:}p.\,\lambda y{:}q.\,x$. Suppose a closed term of type $((p \to q) \to p) \to p$ exists; take it
+normal. It is not a variable application (it is closed), so it is $\lambda f.\,M$ with $f : (p \to q) \to p \vdash M : p$, and $M$ normal of type $p$, hence $M = y\,M_1 \cdots M_m$
+with $y = f$, the only variable available; as $f$ takes one argument and returns $p$, $M = f\,N$ with $N : p \to q$ normal in the context $f$. Then $N = \lambda x{:}p.\,N^{\prime}$
+with $N^{\prime} : q$ normal in the context $f, x$, so $N^{\prime}$ is $f\,L$ or $x$ applied to arguments; but $f\,L$ has type $p$ and $x$ has type $p$, neither of which is $q$.
+So no such term exists, which also proves that Peirce's law is not intuitionistically derivable (Proposition~\ref{proof-theory:proposition-curry-howard} and
+Theorem~\ref{proof-theory:theorem-normalisation}).
+\end{solution}

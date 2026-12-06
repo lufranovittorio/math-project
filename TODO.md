@@ -19,12 +19,12 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 
 ### I. Foundations
 - `forcing` (draft 2026-12-06, see Done). To deepen: full proof of the forcing theorem and of condensation, symmetric models and the independence of AC, iterated forcing and Con(MA + not CH), diamond and Suslin trees in L, Easton's theorem, Solovay's model, 0-sharp, proof of Suslin's theorem Borel = analytic and coanalytic.
-- `proof-theory` (planned 2026-12-06, coverage review): sequent calculus and cut elimination, Herbrand, Gentzen's consistency proof and epsilon_0, Goodstein, hydra, Paris-Harrington, intuitionistic logic and Kripke models, Curry-Howard, reverse mathematics.
+- `proof-theory` (draft 2026-12-06, see Done). To deepen: full proof of Craig interpolation (quantifier cases) and Lyndon's version, Gentzen's consistency proof in full (ordinal assignment and reduction), proof of Kirby-Paris and of Paris-Harrington unprovability, Parsons' theorem with proof, Friedman's finite Kruskal theorem (survey, with a certain reference), completeness of Kripke semantics with proof, Glivenko's theorem, realisability and the disjunction property, strong normalisation (Tait), System F, modal logic and provability logic (Loeb, Solovay), bounded arithmetic and proof complexity (resolution lower bounds, pigeonhole), more reverse mathematics with proofs.
 - `logic` (complete, 1300): natural deduction and sequent calculus with cut elimination (Gentzen);
   Gödel's incompleteness theorems with full proofs (arithmetisation, diagonal lemma, Löb, Tarski's
   undefinability); Peano and Presburger arithmetic; intuitionistic logic and Kripke models;
   modal logic (survey).
-- `sets` (complete, 1153): ordinal arithmetic and Cantor normal form, cofinality, König's theorem,
+- `sets` (complete, 1153): ~~ordinal arithmetic and Cantor normal form~~ (section added 2026-12-06), cofinality, König's theorem,
   the axiom of choice and its equivalents (Tychonoff, Hamel bases, every vector space has a basis),
   ZFC in full, the cumulative hierarchy, constructible universe and independence of CH (survey),
   large cardinals (survey), descriptive set theory (Borel and analytic sets, Suslin's theorem).
@@ -700,6 +700,18 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-06: `proof-theory` brought to draft: Tait calculus, identity, substitution, weakening,
+  inversion, soundness, cut-free completeness by search trees, reduction lemma and Gentzen's
+  Hauptsatz with the tower bound, subformula property and consistency of logic; Herbrand's theorem
+  with proof, Skolemisation and resolution (remark), Craig (sketch) and Beth; arithmetical hierarchy,
+  I Sigma_n, provably total functions, Parsons' theorem (quoted), fundamental sequences and the
+  fast-growing hierarchy; ordinal notations below epsilon_0, Gentzen's theorems (sketch), PA does
+  not prove TI(epsilon_0); Goodstein's theorem with full proof, hydra with full proof, Kirby-Paris and
+  Paris-Harrington (quoted); natural deduction, Kripke models with soundness proof, counter-models,
+  negative translation (sketch), Heyting arithmetic; simply typed lambda calculus, Curry-Howard,
+  subject reduction, weak normalisation (Turing's proof), no closed term of a type variable; reverse
+  mathematics survey. `sets`: new section Ordinal arithmetic (normal functions, sum, product, power,
+  order types, Cantor normal form, comparison, absorption, epsilon_0) with three exercises.
 - [x] 2026-12-06: `forcing` brought to draft: relativisation, Delta_0 absoluteness, absolute notions and
   recursions, non-absoluteness and Skolem's paradox; well-founded recursion, Mostowski collapse,
   the universe is a model of ZFC, existence of countable transitive models, reflection; L, Def,

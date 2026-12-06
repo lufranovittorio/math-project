@@ -6,7 +6,8 @@
 This chapter sets up the foundations of the project: Zermelo--Fraenkel set
 theory with the axiom of choice (ZFC), formulated as a first-order theory in
 the sense of Chapter~\ref{logic}. We develop the basic constructions
-(relations, functions, quotients), the natural numbers, ordinals and
+(relations, functions, quotients), the natural numbers, ordinals, ordinal
+arithmetic with the Cantor normal form and the ordinal $\varepsilon_0$, and
 cardinals, prove the equivalence of the axiom of choice with Zorn's lemma and
 the well-ordering theorem, and discuss Grothendieck universes, which provide
 the conventions on size used throughout the project
@@ -587,6 +588,314 @@ The \emph{rank} $\rk(x)$ of a set $x$ is the least ordinal $\alpha$ with
 $x \subseteq V_\alpha$.
 \end{definition}
 
+\section{Ordinal arithmetic}\label{sets:section-ordinal-arithmetic}
+
+The ordinals continue the natural numbers beyond the finite: after $0, 1, 2, \ldots$ come $\omega$, $\omega + 1$, $\omega + 2$, \ldots. The recursive definitions of addition and
+multiplication of Example~\ref{sets:example-arithmetic} extend to all ordinals by transfinite recursion, with one new clause for limit ordinals: the value at a limit is the
+supremum of the earlier values. The resulting arithmetic keeps associativity and the left distributive law, but loses commutativity: $1 + \omega = \omega \neq \omega + 1$.
+Its main result is the \emph{Cantor normal form}, a positional notation in base $\omega$; it gives explicit names to all ordinals below the ordinal $\varepsilon_0$, which measures
+the strength of Peano arithmetic (Chapter~\ref{proof-theory}).
+
+\begin{definition}\label{sets:definition-ordinal-arithmetic}
+Let $\alpha$ be an ordinal. By transfinite recursion on $\beta$
+(Theorem~\ref{sets:theorem-transfinite-recursion}), define the \emph{ordinal sum} $\alpha + \beta$, the \emph{ordinal product} $\alpha \cdot \beta$ and the
+\emph{ordinal power} $\alpha^\beta$ by
+\[\begin{aligned}
+\alpha + 0 &= \alpha, & \alpha + (\beta + 1) &= (\alpha + \beta) + 1, & \alpha + \lambda &= \sup_{\beta < \lambda}(\alpha + \beta), \\
+\alpha \cdot 0 &= 0, & \alpha \cdot (\beta + 1) &= \alpha \cdot \beta + \alpha, & \alpha \cdot \lambda &= \sup_{\beta < \lambda}\alpha \cdot \beta, \\
+\alpha^0 &= 1, & \alpha^{\beta + 1} &= \alpha^\beta \cdot \alpha, & \alpha^\lambda &= \sup_{\beta < \lambda}\alpha^\beta \ (\alpha > 0), \quad 0^\lambda = 0,
+\end{aligned}\]
+for all ordinals $\beta$ and all limit ordinals $\lambda$, where $\sup$ is the supremum of Theorem~\ref{sets:theorem-ordinals-comparable}.
+\end{definition}
+
+\begin{notation}\label{sets:notation-ordinal-arithmetic}
+The symbols $+$ and $\cdot$ denote ordinal sum and product, the product binds more strongly than the sum, and we often omit the dot: $\alpha\beta = \alpha \cdot \beta$. The
+definition of $\alpha + 1$ agrees with the successor $S(\alpha)$ of Definition~\ref{sets:definition-successor-limit}, since $\alpha + 1 = (\alpha + 0) + 1$; and on $\omega$ the
+operations agree with those of Example~\ref{sets:example-arithmetic}, which satisfy the same recursion. Elsewhere in this chapter, $B^A$ denotes the set of maps $A \to B$ and
+$A^n$ the set of $n$-tuples. The ordinal power $\alpha^\beta$ is a different object (the ordinal $\omega^\omega$ is countable, the set of maps $\omega \to \omega$ is not), so
+whenever both readings are possible we write ${}^{A}B$ for the set of maps $A \to B$ and reserve $\alpha^\beta$ for the ordinal power.
+\end{notation}
+
+All three operations are increasing in $\beta$ and take suprema at limits. The following lemma extracts what is common to them.
+
+\begin{lemma}\label{sets:lemma-normal-function}
+Let $F$ be a class function from ordinals to ordinals with $F(\beta) < F(\beta + 1)$ for every $\beta$ and $F(\lambda) = \sup_{\beta < \lambda}F(\beta)$ for every limit
+ordinal $\lambda$ (a \emph{normal function}). Then:
+\begin{enumerate}
+\item $F$ is strictly increasing: $\beta < \gamma$ implies $F(\beta) < F(\gamma)$. Hence $\beta < \gamma$ if and only if $F(\beta) < F(\gamma)$, and $F$ is injective.
+\item $\beta \leq F(\beta)$ for every $\beta$.
+\item If $X$ is a nonempty set of ordinals without a largest element, then $F(\sup X) = \sup_{\beta \in X}F(\beta)$.
+\item If $\gamma \geq F(0)$, there is a largest $\beta$ with $F(\beta) \leq \gamma$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By transfinite induction on $\gamma$ we show $F(\beta) < F(\gamma)$ for all $\beta < \gamma$. For $\gamma = 0$ there is nothing to show. If $\gamma = \delta + 1$ and
+$\beta \leq \delta$, then $F(\beta) \leq F(\delta) < F(\delta + 1)$, using the induction hypothesis when $\beta < \delta$. If $\gamma$ is a limit and $\beta < \gamma$, then
+$\beta + 1 < \gamma$ and $F(\beta) < F(\beta + 1) \leq \sup_{\delta < \gamma}F(\delta) = F(\gamma)$. The second statement follows from the first and the trichotomy of
+Theorem~\ref{sets:theorem-ordinals-comparable}.
+
+(2) Otherwise let $\beta$ be least with $F(\beta) < \beta$. By (1), $F(F(\beta)) < F(\beta)$, so $\gamma = F(\beta)$ is smaller than $\beta$ and satisfies $F(\gamma) < \gamma$,
+contradicting the minimality of $\beta$.
+
+(3) Let $\lambda = \sup X$. If $\lambda = \delta + 1$ were a successor, some $x \in X$ would satisfy $x > \delta$, hence $x = \lambda$ would be the largest element of $X$; and
+$\lambda \neq 0$ because $X$ has no largest element. So $\lambda$ is a limit and $F(\lambda) = \sup_{\beta < \lambda}F(\beta)$. Every $\beta < \lambda$ lies below some
+$x \in X$, so $F(\beta) < F(x)$; and $F(x) \leq F(\lambda)$ for $x \in X$. Hence both suprema are equal.
+
+(4) By (2), every $\beta$ with $F(\beta) \leq \gamma$ satisfies $\beta \leq \gamma$, so these $\beta$ form a set $X \subseteq \gamma + 1$, nonempty since $0 \in X$. If $X$ had no
+largest element, then by (3) and (1) $F(\sup X) = \sup_{\beta \in X}F(\beta) \leq \gamma$, so $\sup X \in X$ would be the largest element. So $X$ has a largest element.
+\end{proof}
+
+\begin{proposition}\label{sets:proposition-ordinal-addition}
+Let $\alpha$, $\beta$, $\gamma$ be ordinals.
+\begin{enumerate}
+\item $\beta \mapsto \alpha + \beta$ is a normal function. So $\beta < \gamma$ if and only if $\alpha + \beta < \alpha + \gamma$, and $\alpha + \beta = \alpha + \gamma$ implies
+$\beta = \gamma$.
+\item If $\alpha \leq \beta$, then $\alpha + \gamma \leq \beta + \gamma$.
+\item $(\alpha + \beta) + \gamma = \alpha + (\beta + \gamma)$.
+\item If $\alpha \leq \beta$, there is a unique $\delta$ with $\alpha + \delta = \beta$.
+\item $0 + \alpha = \alpha$, $\alpha \leq \alpha + \beta$ and $\beta \leq \alpha + \beta$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $\alpha + (\beta + 1) = (\alpha + \beta) + 1 > \alpha + \beta$, and the limit clause is part of the definition; apply Lemma~\ref{sets:lemma-normal-function}(1).
+
+(2) By induction on $\gamma$. The case $\gamma = 0$ is the hypothesis. If $\alpha + \gamma \leq \beta + \gamma$, then $(\alpha + \gamma) + 1 \leq (\beta + \gamma) + 1$, since
+$(\beta + \gamma) + 1$ is greater than $\alpha + \gamma$ and $(\alpha + \gamma) + 1$ is the least such ordinal. At a limit $\gamma$, each $\alpha + \delta$ with $\delta < \gamma$ is
+at most $\beta + \delta$, so the suprema satisfy the same inequality.
+
+(3) By induction on $\gamma$. For $\gamma = 0$ both sides are $\alpha + \beta$. For $\gamma + 1$:
+$(\alpha + \beta) + (\gamma + 1) = ((\alpha + \beta) + \gamma) + 1 = (\alpha + (\beta + \gamma)) + 1 = \alpha + ((\beta + \gamma) + 1) = \alpha + (\beta + (\gamma + 1))$. Let
+$\gamma$ be a limit. The set $X = \{\beta + \delta : \delta < \gamma\}$ has no largest element, by (1), and its supremum is $\beta + \gamma$. By
+Lemma~\ref{sets:lemma-normal-function}(3) for $\xi \mapsto \alpha + \xi$ and the induction hypothesis,
+$\alpha + (\beta + \gamma) = \sup_{\delta < \gamma}(\alpha + (\beta + \delta)) = \sup_{\delta < \gamma}((\alpha + \beta) + \delta) = (\alpha + \beta) + \gamma$.
+
+(4) Uniqueness is (1). For existence, apply Lemma~\ref{sets:lemma-normal-function}(4) to $F(\delta) = \alpha + \delta$, with $F(0) = \alpha \leq \beta$: there is a largest $\delta$
+with $\alpha + \delta \leq \beta$. If $\alpha + \delta < \beta$, then $\alpha + (\delta + 1) = (\alpha + \delta) + 1 \leq \beta$, contradicting maximality.
+
+(5) $0 + \alpha = \alpha$ by induction on $\alpha$ (at limits, $0 + \lambda = \sup_{\beta < \lambda}\beta = \lambda$). Then $\alpha = \alpha + 0 \leq \alpha + \beta$ by (1), and
+$\beta = 0 + \beta \leq \alpha + \beta$ by (2).
+\end{proof}
+
+\begin{example}\label{sets:example-ordinal-addition}
+\begin{enumerate}
+\item $1 + \omega = \sup_{n < \omega}(1 + n) = \omega$: the numbers $1 + n$ are natural numbers, and they are unbounded in $\omega$ since $1 + n \geq n$. But
+$\omega + 1 > \omega$. So ordinal addition is not commutative, and Proposition~\ref{sets:proposition-ordinal-addition}(2) cannot be strengthened to a strict inequality:
+$0 < 1$ but $0 + \omega = 1 + \omega$.
+\item More generally $n + \alpha = \alpha$ for every natural number $n$ and every ordinal $\alpha \geq \omega$: write $\alpha = \omega + \delta$ by Proposition~\ref{sets:proposition-ordinal-addition}(4); then
+$n + \alpha = (n + \omega) + \delta = \omega + \delta = \alpha$.
+\item The ordinals below $\omega + \omega$ are $0, 1, 2, \ldots, \omega, \omega + 1, \omega + 2, \ldots$: by parts (4) and (1) of the proposition, every $\xi$ with $\omega \leq \xi < \omega + \omega$ is
+$\omega + n$ with $n < \omega$.
+\end{enumerate}
+\end{example}
+
+The sum has a simple order-theoretic meaning: $\alpha + \beta$ is a copy of $\alpha$ followed by a copy of $\beta$.
+
+\begin{proposition}\label{sets:proposition-sum-order-type}
+Order the set $(\{0\} \times \alpha) \cup (\{1\} \times \beta)$ lexicographically: $(i, \xi) < (j, \eta)$ if $i < j$, or $i = j$ and $\xi < \eta$. This well-ordered set is
+isomorphic to $\alpha + \beta$, by the map $(0, \xi) \mapsto \xi$, $(1, \eta) \mapsto \alpha + \eta$.
+\end{proposition}
+
+\begin{proof}
+The map is strictly increasing: on each piece by Proposition~\ref{sets:proposition-ordinal-addition}(1), and $\xi < \alpha \leq \alpha + \eta$ across the pieces. Its image
+lies in $\alpha + \beta$, since $\alpha + \eta < \alpha + \beta$ for $\eta < \beta$. It is surjective: if $\zeta < \alpha + \beta$ and $\zeta \geq \alpha$, then
+$\zeta = \alpha + \eta$ for some $\eta$ by Proposition~\ref{sets:proposition-ordinal-addition}(4), and $\eta < \beta$ by part (1) of the same proposition.
+\end{proof}
+
+\begin{proposition}\label{sets:proposition-ordinal-multiplication}
+Let $\alpha$, $\beta$, $\gamma$ be ordinals.
+\begin{enumerate}
+\item If $\alpha > 0$, then $\beta \mapsto \alpha\beta$ is a normal function; so $\beta < \gamma$ if and only if $\alpha\beta < \alpha\gamma$.
+\item $0 \cdot \alpha = 0$ and $1 \cdot \alpha = \alpha \cdot 1 = \alpha$.
+\item $\alpha(\beta + \gamma) = \alpha\beta + \alpha\gamma$.
+\item $(\alpha\beta)\gamma = \alpha(\beta\gamma)$.
+\item \emph{Division with remainder.} If $\alpha > 0$, every ordinal $\gamma$ can be written uniquely as $\gamma = \alpha\delta + \rho$ with $\rho < \alpha$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $\alpha(\beta + 1) = \alpha\beta + \alpha > \alpha\beta + 0$ by Proposition~\ref{sets:proposition-ordinal-addition}(1), since $\alpha > 0$.
+
+(2) Both $0 \cdot \alpha = 0$ and $1 \cdot \alpha = \alpha$ follow by induction on $\alpha$ (for the second, $1 \cdot (\alpha + 1) = 1 \cdot \alpha + 1 = \alpha + 1$, and at limits
+$\sup_{\beta < \lambda}\beta = \lambda$). And $\alpha \cdot 1 = \alpha \cdot 0 + \alpha = 0 + \alpha = \alpha$.
+
+(3) If $\alpha = 0$ both sides are $0$ by (2); let $\alpha > 0$. By induction on $\gamma$: the case $\gamma = 0$ is clear, and
+$\alpha(\beta + \gamma + 1) = \alpha(\beta + \gamma) + \alpha = (\alpha\beta + \alpha\gamma) + \alpha = \alpha\beta + (\alpha\gamma + \alpha) = \alpha\beta + \alpha(\gamma + 1)$, by
+associativity of the sum. For a limit $\gamma$, Lemma~\ref{sets:lemma-normal-function}(3), applied first to $\xi \mapsto \alpha\xi$ and the set $\{\beta + \delta : \delta < \gamma\}$
+(which has no largest element and has supremum $\beta + \gamma$), then to $\xi \mapsto \alpha\beta + \xi$ and the set $\{\alpha\delta : \delta < \gamma\}$, gives
+\[
+\alpha(\beta + \gamma) = \sup_{\delta < \gamma}\alpha(\beta + \delta) = \sup_{\delta < \gamma}(\alpha\beta + \alpha\delta) = \alpha\beta + \sup_{\delta < \gamma}\alpha\delta = \alpha\beta + \alpha\gamma .
+\]
+
+(4) If $\alpha = 0$ or $\beta = 0$ both sides are $0$. Otherwise induct on $\gamma$: $(\alpha\beta)(\gamma + 1) = (\alpha\beta)\gamma + \alpha\beta = \alpha(\beta\gamma) + \alpha\beta =
+\alpha(\beta\gamma + \beta) = \alpha(\beta(\gamma + 1))$ by (3), and at a limit $\gamma$ both sides are the supremum of $\alpha(\beta\delta)$ over $\delta < \gamma$, by
+Lemma~\ref{sets:lemma-normal-function}(3) for $\xi \mapsto \alpha\xi$ applied to $\{\beta\delta : \delta < \gamma\}$.
+
+(5) \emph{Existence.} By Lemma~\ref{sets:lemma-normal-function}(4) for $F(\delta) = \alpha\delta$, there is a largest $\delta$ with $\alpha\delta \leq \gamma$, and
+$\gamma = \alpha\delta + \rho$ for some $\rho$ by Proposition~\ref{sets:proposition-ordinal-addition}(4). If $\rho \geq \alpha$, then
+$\alpha(\delta + 1) = \alpha\delta + \alpha \leq \alpha\delta + \rho = \gamma$, contradicting maximality. \emph{Uniqueness.} If $\alpha\delta + \rho = \alpha\delta^{\prime} + \rho^{\prime}$
+with $\rho, \rho^{\prime} < \alpha$ and $\delta < \delta^{\prime}$, then $\alpha\delta + \rho < \alpha\delta + \alpha = \alpha(\delta + 1) \leq \alpha\delta^{\prime} \leq \alpha\delta^{\prime} + \rho^{\prime}$,
+a contradiction. So $\delta = \delta^{\prime}$, and $\rho = \rho^{\prime}$ by left cancellation.
+\end{proof}
+
+\begin{example}\label{sets:example-ordinal-multiplication}
+\begin{enumerate}
+\item $2 \cdot \omega = \sup_n 2n = \omega$, while $\omega \cdot 2 = \omega \cdot 1 + \omega = \omega + \omega > \omega$. So the product is not commutative.
+\item The right distributive law fails: $(1 + 1)\omega = 2\omega = \omega$, but $1 \cdot \omega + 1 \cdot \omega = \omega + \omega$.
+\item The product $\alpha\beta$ is $\beta$ copies of $\alpha$, one after the other: it is isomorphic to $\beta \times \alpha$ ordered by first comparing the coordinates in $\beta$
+(Exercise~\ref{sets:exercise-product-order-type}). So $\omega \cdot 2$ is two copies of $\omega$, and $2 \cdot \omega$ is $\omega$ copies of $2$, which is again $\omega$.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{sets:proposition-ordinal-exponentiation}
+Let $\alpha$, $\beta$, $\gamma$ be ordinals.
+\begin{enumerate}
+\item $1^\beta = 1$; $0^\beta = 0$ for $\beta \geq 1$; $\alpha^1 = \alpha$; and $\alpha^\beta > 0$ if $\alpha > 0$.
+\item If $\alpha > 1$, then $\beta \mapsto \alpha^\beta$ is a normal function; so $\beta < \gamma$ if and only if $\alpha^\beta < \alpha^\gamma$.
+\item $\alpha^{\beta + \gamma} = \alpha^\beta\alpha^\gamma$.
+\item $(\alpha^\beta)^\gamma = \alpha^{\beta\gamma}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Each statement follows by induction on $\beta$ from the definition and Proposition~\ref{sets:proposition-ordinal-multiplication}(2); for the last one, a product of
+nonzero ordinals is nonzero by Proposition~\ref{sets:proposition-ordinal-multiplication}(1), and a supremum of nonzero ordinals is nonzero.
+
+(2) $\alpha^{\beta + 1} = \alpha^\beta\alpha > \alpha^\beta \cdot 1$ by Proposition~\ref{sets:proposition-ordinal-multiplication}(1), as $\alpha^\beta > 0$ and $\alpha > 1$.
+
+(3) If $\alpha \leq 1$, both sides are computed by (1) (for $\alpha = 0$ and $\gamma \geq 1$ both are $0$). Let $\alpha > 1$ and induct on $\gamma$. The successor step is
+$\alpha^{\beta + \gamma + 1} = \alpha^{\beta + \gamma}\alpha = (\alpha^\beta\alpha^\gamma)\alpha = \alpha^\beta(\alpha^\gamma\alpha) = \alpha^\beta\alpha^{\gamma + 1}$. At a limit
+$\gamma$, by Lemma~\ref{sets:lemma-normal-function}(3) for $\xi \mapsto \alpha^\xi$ and for $\xi \mapsto \alpha^\beta\xi$,
+$\alpha^{\beta + \gamma} = \sup_{\delta < \gamma}\alpha^{\beta + \delta} = \sup_{\delta < \gamma}\alpha^\beta\alpha^\delta = \alpha^\beta\sup_{\delta < \gamma}\alpha^\delta = \alpha^\beta\alpha^\gamma$.
+
+(4) If $\alpha \leq 1$ or $\beta = 0$, both sides are computed by (1). Otherwise $\alpha^\beta \geq \alpha > 1$, and we induct on $\gamma$:
+$(\alpha^\beta)^{\gamma + 1} = (\alpha^\beta)^\gamma\alpha^\beta = \alpha^{\beta\gamma}\alpha^\beta = \alpha^{\beta\gamma + \beta} = \alpha^{\beta(\gamma + 1)}$ by (3), and at limits both sides
+are $\sup_{\delta < \gamma}\alpha^{\beta\delta}$, by Lemma~\ref{sets:lemma-normal-function}(3) for $\xi \mapsto \alpha^\xi$ and the set $\{\beta\delta : \delta < \gamma\}$.
+\end{proof}
+
+\begin{example}\label{sets:example-ordinal-exponentiation}
+\begin{enumerate}
+\item $2^\omega = \sup_n 2^n = \omega$, and $\omega^2 = \omega\omega$ is $\omega$ copies of $\omega$. As ordinals, $2^\omega = \omega$ is countable, unlike the set of maps
+$\omega \to 2$ (Notation~\ref{sets:notation-ordinal-arithmetic}).
+\item $(\alpha\beta)^\gamma \neq \alpha^\gamma\beta^\gamma$ in general: $(\omega \cdot 2)^2 = \omega \cdot 2 \cdot \omega \cdot 2 = \omega \cdot \omega \cdot 2 = \omega^2 \cdot 2$, using
+$2 \cdot \omega = \omega$, while $\omega^2 \cdot 2^2 = \omega^2 \cdot 4$.
+\item The ordinals $\omega, \omega^2, \omega^3, \ldots$ have supremum $\omega^\omega$, and $\omega^\omega, \omega^{\omega^\omega}, \ldots$ continue the list.
+\end{enumerate}
+\end{example}
+
+Just as every natural number has a decimal expansion, every ordinal has an expansion in base $\omega$. The key estimate says that a sum of powers of $\omega$ with decreasing
+exponents is smaller than the next power.
+
+\begin{lemma}\label{sets:lemma-cantor-normal-form-bound}
+If $\beta > \beta_1 > \cdots > \beta_k$ are ordinals and $c_1, \ldots, c_k$ are natural numbers, then $\omega^{\beta_1}c_1 + \cdots + \omega^{\beta_k}c_k < \omega^\beta$.
+\end{lemma}
+
+\begin{proof}
+By induction on $k$; for $k = 0$ the sum is $0 < \omega^\beta$. For $k \geq 1$, the induction hypothesis with $\beta_1$ in place of $\beta$ gives
+$\rho = \omega^{\beta_2}c_2 + \cdots + \omega^{\beta_k}c_k < \omega^{\beta_1}$, so by Propositions~\ref{sets:proposition-ordinal-addition}
+and~\ref{sets:proposition-ordinal-multiplication}
+\[
+\omega^{\beta_1}c_1 + \rho < \omega^{\beta_1}c_1 + \omega^{\beta_1} = \omega^{\beta_1}(c_1 + 1) < \omega^{\beta_1}\omega = \omega^{\beta_1 + 1} \leq \omega^\beta . \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Cantor normal form]\label{sets:theorem-cantor-normal-form}
+Every ordinal $\alpha > 0$ can be written uniquely as
+\begin{equation}\label{sets:equation-cantor-normal-form}
+\alpha = \omega^{\beta_1}c_1 + \omega^{\beta_2}c_2 + \cdots + \omega^{\beta_k}c_k
+\end{equation}
+with $k \geq 1$, ordinals $\beta_1 > \beta_2 > \cdots > \beta_k$ and natural numbers $c_1, \ldots, c_k \geq 1$. Moreover $\beta_1$ is the largest ordinal with
+$\omega^{\beta_1} \leq \alpha$.
+\end{theorem}
+
+\begin{proof}
+\emph{The leading exponent.} In any expression \eqref{sets:equation-cantor-normal-form}, $\omega^{\beta_1} \leq \omega^{\beta_1}c_1 \leq \alpha$ by
+Proposition~\ref{sets:proposition-ordinal-addition}(5), and $\alpha < \omega^{\beta_1 + 1}$ by Lemma~\ref{sets:lemma-cantor-normal-form-bound}. So $\beta_1$ is the largest ordinal
+with $\omega^{\beta_1} \leq \alpha$, which exists by Lemma~\ref{sets:lemma-normal-function}(4) for the normal function $\beta \mapsto \omega^\beta$, as $\omega^0 = 1 \leq \alpha$.
+
+\emph{Existence}, by induction on $\alpha$. Let $\beta_1$ be largest with $\omega^{\beta_1} \leq \alpha$, and divide:
+$\alpha = \omega^{\beta_1}c + \rho$ with $\rho < \omega^{\beta_1}$ (Proposition~\ref{sets:proposition-ordinal-multiplication}(5)). Then $c \neq 0$, since otherwise
+$\alpha = \rho < \omega^{\beta_1}$; and $c < \omega$, since otherwise $\omega^{\beta_1 + 1} = \omega^{\beta_1}\omega \leq \omega^{\beta_1}c \leq \alpha$. If $\rho = 0$ we are
+done. Otherwise $\rho < \omega^{\beta_1} \leq \alpha$, and by induction $\rho = \omega^{\gamma_1}d_1 + \cdots + \omega^{\gamma_m}d_m$ in normal form. Since
+$\omega^{\gamma_1} \leq \rho < \omega^{\beta_1}$, we have $\gamma_1 < \beta_1$, and $\alpha = \omega^{\beta_1}c + \omega^{\gamma_1}d_1 + \cdots + \omega^{\gamma_m}d_m$ is an
+expression \eqref{sets:equation-cantor-normal-form}.
+
+\emph{Uniqueness}, by induction on $\alpha$. Two expressions for $\alpha$ have the same leading exponent $\beta_1$, by the first step. Write them as
+$\omega^{\beta_1}c_1 + \rho$ and $\omega^{\beta_1}c_1^{\prime} + \rho^{\prime}$, where $\rho, \rho^{\prime} < \omega^{\beta_1}$ by Lemma~\ref{sets:lemma-cantor-normal-form-bound}.
+Uniqueness in the division by $\omega^{\beta_1}$ gives $c_1 = c_1^{\prime}$ and $\rho = \rho^{\prime}$. If $\rho = 0$, both expressions end after the first term (a nonempty sum of
+nonzero terms is nonzero). Otherwise $\rho < \alpha$, and the remaining terms are two normal forms of $\rho$, which agree by induction.
+\end{proof}
+
+\begin{corollary}\label{sets:corollary-compare-normal-forms}
+Two ordinals in Cantor normal form compare lexicographically: if $\alpha = \sum_{i \leq k}\omega^{\beta_i}c_i$ and $\alpha^{\prime} = \sum_{i \leq k^{\prime}}\omega^{\beta_i^{\prime}}c_i^{\prime}$,
+then $\alpha < \alpha^{\prime}$ if and only if, at the first index $i$ where the pairs $(\beta_i, c_i)$ and $(\beta_i^{\prime}, c_i^{\prime})$ differ, $\beta_i < \beta_i^{\prime}$, or
+$\beta_i = \beta_i^{\prime}$ and $c_i < c_i^{\prime}$; or if there is no such index and $k < k^{\prime}$.
+\end{corollary}
+
+\begin{proof}
+By left cancellation (Proposition~\ref{sets:proposition-ordinal-addition}(1)) we may delete the common initial terms. If then $\alpha$ is $0$, it is smaller than $\alpha^{\prime}$
+exactly when $\alpha^{\prime} \neq 0$, which is the case $k < k^{\prime}$. Otherwise compare the first terms. If $\beta_1 < \beta_1^{\prime}$, then
+$\alpha < \omega^{\beta_1 + 1} \leq \omega^{\beta_1^{\prime}} \leq \alpha^{\prime}$ by Lemma~\ref{sets:lemma-cantor-normal-form-bound}. If $\beta_1 = \beta_1^{\prime} = \beta$
+and $c_1 < c_1^{\prime}$, then $\alpha < \omega^\beta c_1 + \omega^\beta = \omega^\beta(c_1 + 1) \leq \omega^\beta c_1^{\prime} \leq \alpha^{\prime}$. The remaining cases
+follow by exchanging the roles.
+\end{proof}
+
+\begin{lemma}[Absorption]\label{sets:lemma-absorption}
+If $\beta < \gamma$, then $\omega^\beta + \omega^\gamma = \omega^\gamma$. Hence in a sum of powers of $\omega$, a term followed by a term with larger exponent can be deleted.
+\end{lemma}
+
+\begin{proof}
+Write $\gamma = \beta + \delta$ with $\delta \geq 1$ (Proposition~\ref{sets:proposition-ordinal-addition}(4)). Then $\omega^\delta \geq \omega$, so
+$1 + \omega^\delta = \omega^\delta$ by Example~\ref{sets:example-ordinal-addition}(2), and
+$\omega^\beta + \omega^\gamma = \omega^\beta \cdot 1 + \omega^\beta\omega^\delta = \omega^\beta(1 + \omega^\delta) = \omega^\beta\omega^\delta = \omega^\gamma$.
+\end{proof}
+
+So every ordinal, written as any finite sum of powers of $\omega$, can be brought into Cantor normal form by deleting absorbed terms and collecting equal ones; this is how one
+computes with normal forms. For example $(\omega + 1)^2 = (\omega + 1)\omega + (\omega + 1) = \omega^2 + \omega + 1$ (Exercise~\ref{sets:exercise-ordinal-computations}).
+
+The exponents $\beta_i$ in \eqref{sets:equation-cantor-normal-form} are again ordinals, which can be written in normal form, and so on. This \emph{hereditary} expansion stops
+after finitely many steps as long as each exponent is smaller than the ordinal it comes from, which fails only for ordinals with $\omega^\varepsilon = \varepsilon$.
+
+\begin{definition}\label{sets:definition-epsilon-zero}
+Let $t_0 = \omega$ and $t_{n + 1} = \omega^{t_n}$, so $t_1 = \omega^\omega$, $t_2 = \omega^{\omega^\omega}$, \ldots. The ordinal $\varepsilon_0 = \sup_{n < \omega}t_n$ is
+written $\omega^{\omega^{\omega^{\cdot^{\cdot^{\cdot}}}}}$. An \emph{epsilon number} is an ordinal $\varepsilon$ with $\omega^\varepsilon = \varepsilon$.
+\end{definition}
+
+\begin{proposition}\label{sets:proposition-epsilon-zero}
+\begin{enumerate}
+\item $\varepsilon_0$ is the least epsilon number.
+\item If $0 < \alpha < \varepsilon_0$ has normal form \eqref{sets:equation-cantor-normal-form}, then $\beta_i < \alpha$ for all $i$.
+\item Every ordinal $\alpha < \varepsilon_0$ is the value of a finite expression built from $0$ by the operations $\xi \mapsto \omega^\xi$ and $+$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The sequence $(t_n)$ is strictly increasing: $t_0 = \omega < \omega^\omega = t_1$, and $t_n < t_{n+1}$ implies $t_{n+1} = \omega^{t_n} < \omega^{t_{n+1}} = t_{n+2}$ by
+Proposition~\ref{sets:proposition-ordinal-exponentiation}(2). So $\{t_n\}$ has no largest element, and by Lemma~\ref{sets:lemma-normal-function}(3)
+$\omega^{\varepsilon_0} = \sup_n\omega^{t_n} = \sup_nt_{n+1} = \varepsilon_0$. Conversely let $\omega^\varepsilon = \varepsilon$. Then $\varepsilon \geq \omega$, because
+$\omega^0 = 1 \neq 0$ and $\omega^n \geq \omega > n$ for $1 \leq n < \omega$. If $t_n \leq \varepsilon$, then $t_{n+1} = \omega^{t_n} \leq \omega^\varepsilon = \varepsilon$. So
+every $t_n \leq \varepsilon$ and $\varepsilon_0 \leq \varepsilon$.
+
+(2) $\beta_i \leq \beta_1 \leq \omega^{\beta_1} \leq \alpha$ by Lemma~\ref{sets:lemma-normal-function}(2). If $\beta_1 = \alpha$, then $\omega^{\beta_1} = \beta_1$ would be an
+epsilon number below $\varepsilon_0$, contradicting (1). So $\beta_1 < \alpha$.
+
+(3) By induction on $\alpha$: $0$ is such an expression, and for $0 < \alpha < \varepsilon_0$ the normal form expresses $\alpha$ by $\omega^{(\cdot)}$ and $+$ from the
+exponents $\beta_i$, which are smaller than $\alpha$ by (2) (a coefficient $c$ means $c$ repeated summands).
+\end{proof}
+
+\begin{remark}\label{sets:remark-epsilon-zero}
+\begin{enumerate}
+\item The ordinal $\varepsilon_0$ is countable (Exercise~\ref{sets:exercise-epsilon-zero-countable}), although it is very large compared to the ordinals one meets in
+everyday mathematics. Part (3) gives an \emph{ordinal notation system}: finite terms denote the ordinals below $\varepsilon_0$, and by
+Corollary~\ref{sets:corollary-compare-normal-forms} their order can be decided by comparing terms. This notation system is the basis of Gentzen's consistency proof for Peano
+arithmetic and of the proof of Goodstein's theorem (Chapter~\ref{proof-theory}).
+\item The epsilon numbers form a proper class, enumerated by a normal function $\xi \mapsto \varepsilon_\xi$; $\varepsilon_1$ is the supremum of
+$\varepsilon_0 + 1, \omega^{\varepsilon_0 + 1}, \omega^{\omega^{\varepsilon_0 + 1}}, \ldots$. Continuing the process of naming larger and larger countable ordinals leads to the
+Veblen hierarchy and to the ordinals of proof theory, such as the Feferman--Sch\"utte ordinal $\Gamma_0$.
+\end{enumerate}
+\end{remark}
+
 \section{Cardinality}\label{sets:section-cardinality}
 
 \begin{definition}\label{sets:definition-equinumerous}
@@ -1134,6 +1443,50 @@ Show that an ordinal $\alpha$ is a limit ordinal if and only if
 $\alpha \neq 0$ and $\alpha = \bigcup \alpha$.
 \end{exercise}
 
+\begin{exercise}\label{sets:exercise-ordinal-computations}
+Write in Cantor normal form: $(\omega + 1) \cdot 2$, $2 \cdot (\omega + 1)$, $(\omega + 1)^2$, $\omega^2 + \omega \cdot 5 + \omega^3$ and $(\omega^\omega + \omega)^2$.
+\end{exercise}
+
+\begin{solution}
+By the distributive law $\alpha(\beta + \gamma) = \alpha\beta + \alpha\gamma$, associativity and absorption (Lemma~\ref{sets:lemma-absorption}):
+$(\omega + 1)2 = (\omega + 1) + (\omega + 1) = \omega + (1 + \omega) + 1 = \omega + \omega + 1 = \omega 2 + 1$; and $2(\omega + 1) = 2\omega + 2 = \omega + 2$. Next
+$(\omega + 1)n = \omega n + 1$ for $1 \leq n < \omega$ by induction (as in the first computation), so $(\omega + 1)\omega = \sup_n(\omega n + 1) = \omega^2$, since
+$\omega n < \omega n + 1 < \omega(n + 1)$. Hence $(\omega + 1)^2 = (\omega + 1)\omega + (\omega + 1) = \omega^2 + \omega + 1$. By absorption,
+$\omega^2 + \omega 5 + \omega^3 = \omega^3$, since $\omega^2 + \omega^3 = \omega^3$ and $\omega 5 + \omega^3 = \omega + \cdots + \omega + \omega^3 = \omega^3$. Finally, with
+$\alpha = \omega^\omega + \omega$: by induction $\alpha n = \omega^\omega n + \omega$ for $1 \leq n < \omega$ (since $\omega + \omega^\omega = \omega^\omega$), and
+$\omega^\omega n < \alpha n < \omega^\omega(n + 1)$, so $\alpha\omega = \sup_n\alpha n = \omega^\omega\omega = \omega^{\omega + 1}$. By associativity
+$\alpha\omega^k = (\alpha\omega)\omega^{k - 1} = \omega^{\omega + 1}\omega^{k - 1} = \omega^{\omega + k}$ for $k \geq 1$, and since $\omega^\omega = \sup_k\omega^k$,
+Lemma~\ref{sets:lemma-normal-function}(3) for $\xi \mapsto \alpha\xi$ gives $\alpha\omega^\omega = \sup_k\omega^{\omega + k} = \omega^{\omega + \omega} = \omega^{\omega 2}$. So
+$(\omega^\omega + \omega)^2 = \alpha\omega^\omega + \alpha\omega = \omega^{\omega 2} + \omega^{\omega + 1}$.
+\end{solution}
+
+\begin{exercise}\label{sets:exercise-product-order-type}
+Let $\alpha$, $\beta$ be ordinals. Order $\beta \times \alpha$ by $(\eta, \xi) < (\eta^{\prime}, \xi^{\prime})$ if $\eta < \eta^{\prime}$, or $\eta = \eta^{\prime}$ and
+$\xi < \xi^{\prime}$. Show that $(\eta, \xi) \mapsto \alpha\eta + \xi$ is an isomorphism of this well-ordered set onto $\alpha\beta$. Deduce that $\alpha\beta$ and $\beta\alpha$
+have the same cardinality.
+\end{exercise}
+
+\begin{solution}
+We may assume $\alpha > 0$. \emph{Order-preserving.} If $\eta < \eta^{\prime}$, then $\alpha\eta + \xi < \alpha\eta + \alpha = \alpha(\eta + 1) \leq \alpha\eta^{\prime} \leq \alpha\eta^{\prime} + \xi^{\prime}$;
+if $\eta = \eta^{\prime}$ and $\xi < \xi^{\prime}$, use Proposition~\ref{sets:proposition-ordinal-addition}(1). \emph{Image.} For $\eta < \beta$ and $\xi < \alpha$,
+$\alpha\eta + \xi < \alpha(\eta + 1) \leq \alpha\beta$. Conversely, divide $\zeta < \alpha\beta$ by $\alpha$: $\zeta = \alpha\eta + \xi$ with $\xi < \alpha$
+(Proposition~\ref{sets:proposition-ordinal-multiplication}(5)), and $\eta < \beta$, since $\eta \geq \beta$ would give $\zeta \geq \alpha\eta \geq \alpha\beta$. An
+order-preserving surjection between totally ordered sets is an isomorphism. Since $\beta \times \alpha \approx \alpha \times \beta$, the ordinals $\alpha\beta$ and $\beta\alpha$
+are equinumerous.
+\end{solution}
+
+\begin{exercise}\label{sets:exercise-epsilon-zero-countable}
+Show that if $\alpha$ and $\beta$ are countable ordinals, then so are $\alpha + \beta$, $\alpha\beta$ and $\alpha^\beta$. Deduce that $\varepsilon_0$ is countable.
+\end{exercise}
+
+\begin{solution}
+By Proposition~\ref{sets:proposition-sum-order-type}, $\alpha + \beta$ is in bijection with the disjoint union of $\alpha$ and $\beta$, and by
+Exercise~\ref{sets:exercise-product-order-type}, $\alpha\beta$ is in bijection with $\beta \times \alpha$; both are countable. For $\alpha^\beta$, fix a countable $\alpha$ and
+induct on $\beta \leq$ a given countable ordinal: $\alpha^0 = 1$, $\alpha^{\beta + 1} = \alpha^\beta\alpha$ is countable by the product case, and for a countable limit $\lambda$,
+$\alpha^\lambda = \bigcup_{\beta < \lambda}\alpha^\beta$ is a countable union of countable sets, hence countable (Proposition~\ref{sets:proposition-union-bound}). Then every $t_n$
+of Definition~\ref{sets:definition-epsilon-zero} is countable by induction on $n$, and $\varepsilon_0 = \bigcup_nt_n$ is countable by the same proposition.
+\end{solution}
+
 \begin{exercise}\label{sets:exercise-hereditarily-finite}
 Show that $V_\omega$ is a Grothendieck universe which does not contain
 $\omega$, and that every element of $V_\omega$ is a finite set. Show that
@@ -1142,7 +1495,7 @@ Remark~\ref{sets:remark-universe-axiom} is not automatic.)
 \end{exercise}
 
 \begin{exercise}\label{sets:exercise-real-cardinality}
-Show that $\omega^\omega$ (the set of maps $\omega \to \omega$) and
+Show that ${}^{\omega}\omega$ (the set of maps $\omega \to \omega$) and
 $\mathcal{P}(\omega)$ are equinumerous.
 \end{exercise}
 
