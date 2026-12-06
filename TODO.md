@@ -44,7 +44,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 
 ### II. Algebra
 - `order-and-lattices` (draft 2026-12-06, see Done). To deepen: Kruskal's tree theorem with the Nash-Williams proof, better-quasi-orders (survey), Sperner's theorem and LYM in the poset section (or point to combinatorics), dimension theory (Hiraguchi, dimension at most width), Priestley duality and Esakia duality, free distributive lattices and Dedekind numbers, the minimality of the Dedekind-MacNeille completion with proof, Stone duality with proof (after general topology), complete Boolean algebras and the regular open algebra, Sikorski's extension theorem, Jonsson's theorem with proof, Freese-Nation and Whitman's condition, subdirectly irreducible algebras and Birkhoff's subdirect representation theorem, Jonsson's lemma, McKenzie-style results (survey), clones and Post's lattice, residuated lattices and MV-algebras.
-- `noncommutative-rings` (planned 2026-12-06, coverage review): semisimple rings, Jacobson radical, Artin-Wedderburn, Wedderburn's little theorem, central simple algebras, Skolem-Noether, double centraliser, Brauer group, quaternion algebras, Morita theory.
+- `noncommutative-rings` (draft 2026-12-06, see Done). To deepen: Frobenius' theorem revisited via the double centraliser, division rings of infinite dimension over their centre, reduced norm and trace with full proofs, crossed products and Br(L/K) = H^2(Gal(L/K), L^x) (after group cohomology), the Hilbert symbol and the classification of quaternion algebras over Q_p and Q with proof, orders in quaternion algebras, the Lipschitz order, Morita theory in full (progenerators, Morita invariants, Morita duality), Ore localisation and Goldie's theorem, polynomial identity rings and the Amitsur-Levitzki theorem with proof, the Jacobson density theorem and primitive rings, Levitzki's theorem on nil ideals, the Kothe problem (survey), Noetherian rings and the Jacobson conjecture, rings of differential operators and D-modules (survey), quantum groups (survey).
 - `finite-groups` (planned 2026-12-06, coverage review): group cohomology and extensions, Schur-Zassenhaus, transfer and Burnside's normal p-complement, p^a q^b and Frobenius groups, simplicity of PSL_n(q), Mathieu groups, classification survey, finite reflection groups.
 - `groups` (complete, 1050): free groups and presentations, Nielsen–Schreier, word problem;
   nilpotent and solvable groups, Jordan–Hölder, finite simple groups (survey of the
@@ -700,6 +700,16 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-06: `noncommutative-rings` brought to draft: simple and semisimple modules, Schur's lemma, the
+  modular law used for complements, composition series and Jordan-Hoelder for modules, Fitting's lemma with a
+  counterexample, Krull-Schmidt; semisimple rings, endomorphism rings of semisimple modules, Artin-Wedderburn, simple
+  Artinian rings, a simple ring that is not Artinian, group algebras (Maschke, R[C3], R[Q8]); the Jacobson radical,
+  Nakayama's lemma, Artinian rings and Hopkins-Levitzki; Wedderburn's little theorem (Witt's proof), finite domains,
+  Cartan-Brauer-Hua; central simple algebras, tensor products, A (x) A^op = End(A), Skolem-Noether, double
+  centraliser, maximal subfields and splitting fields, reduced norm (sketch); the Brauer group, Br(R), Br(F_q),
+  Br of algebraically closed fields, cyclic algebras, Brauer-Hasse-Noether (quoted); quaternion algebras, norm form
+  and splitting criterion, Hurwitz quaternions and Hurwitz's proof of the four-square theorem; Morita equivalence of
+  R and M_n(R); the Weyl algebra is simple; 8 exercises.
 - [x] 2026-12-06: `order-and-lattices` brought to draft: posets, covering relation, Mirsky and Dilworth (Galvin's
   proof), infinite Dilworth via ultrafilters, Szpilrajn, standard examples and dimension, well-quasi-orders (three
   characterisations, finite basis property), Dickson's lemma, Higman's lemma by minimal bad sequences; lattices as
