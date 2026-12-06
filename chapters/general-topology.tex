@@ -1318,13 +1318,51 @@ $([0, \omega_1] \times [0, \omega]) \setminus \{(\omega_1, \omega)\}$, an open s
 \end{enumerate}
 \end{counterexample}
 
+In a metric space the topology is controlled by distances, and the distance from a point to a set is the tool that turns closed sets into level sets of continuous functions.
+
+\begin{lemma}[Distance to a set]\label{general-topology:lemma-distance-to-set}
+Let $(X, d)$ be a metric space, $A \subseteq X$ nonempty, and $d(x, A) = \inf_{a \in A}d(x, a)$.
+\begin{enumerate}
+\item $|d(x, A) - d(y, A)| \leq d(x, y)$ for all $x, y \in X$; in particular $x \mapsto d(x, A)$ is continuous.
+\item $d(x, A) = 0$ if and only if $x \in \overline{A}$.
+\item Every closed set $F$ of $X$ is a countable intersection of open sets:
+\[
+F = \bigcap_{n \geq 1}U_n, \qquad U_n = \{x \in X : d(x, F) < 1/n\} \quad (F \neq \emptyset),
+\]
+and $\emptyset = \bigcap_n\emptyset$. Dually, every open set is a countable union of closed sets.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $a \in A$, $d(x, A) \leq d(x, a) \leq d(x, y) + d(y, a)$; taking the infimum over $a \in A$ gives $d(x, A) \leq d(x, y) + d(y, A)$, and exchanging $x$ and $y$ gives the claim. A
+$1$-Lipschitz function is continuous ($\delta = \varepsilon$).
+
+(2) If $d(x, A) = 0$, for every $r > 0$ some $a \in A$ has $d(x, a) < r$, so every ball around $x$ meets $A$ and $x \in \overline{A}$. If $d(x, A) = r > 0$, the open ball $B(x, r)$ misses $A$, so
+$x \notin \overline{A}$.
+
+(3) \emph{Each $U_n$ is open}: it is the preimage of the open set $(-\infty, 1/n)$ under the continuous function $d(-, F)$ of (1). \emph{$F \subseteq \bigcap_nU_n$}: for $x \in F$, $d(x, F) = 0 < 1/n$.
+\emph{$\bigcap_nU_n \subseteq F$}: if $x \in U_n$ for all $n$, then $d(x, F) < 1/n$ for all $n$, so $d(x, F) = 0$ and $x \in \overline{F} = F$ by (2). For the dual statement apply this to
+the closed complement of an open set and take complements: $X \setminus \bigcap_nU_n = \bigcup_n(X \setminus U_n)$, and $X \setminus U_n = \{x : d(x, F) \geq 1/n\}$ is closed.
+\end{proof}
+
+\begin{remark}\label{general-topology:remark-distance-to-set}
+\begin{enumerate}
+\item Closedness is used exactly once, in the last step: for any $A$, $\bigcap_n\{d(x, A) < 1/n\} = \overline{A}$. For example, for $A = (0, 1) \subseteq \RR$ the sets $U_n = (-1/n, 1 + 1/n)$ shrink to
+$[0, 1]$, not to $(0, 1)$.
+\item The open sets $U_n$ are the \emph{$1/n$-neighbourhoods} of $F$; for $F = \{p\}$ they are the balls $B(p, 1/n)$, and the lemma says $\{p\} = \bigcap_nB(p, 1/n)$. For $F = [0, 1] \subseteq \RR$,
+$U_n = (-1/n, 1 + 1/n)$.
+\item The statement is a genuine property of metric spaces, not of all spaces: in Section~\ref{general-topology:section-polish} we shall see compact Hausdorff spaces in which a single point (a closed set) is not a
+countable intersection of open sets. Normal spaces in which every closed set is a countable intersection of open sets are called \emph{perfectly normal}
+(Definition~\ref{general-topology:definition-more-separation} below).
+\end{enumerate}
+\end{remark}
+
 \begin{proposition}\label{general-topology:proposition-normal-examples}
 Metric spaces and compact Hausdorff spaces are normal.
 \end{proposition}
 
 \begin{proof}
-For a nonempty subset $A$ of a metric space let $d(x, A) = \inf_{a \in A} d(x, a)$. Then $|d(x, A) - d(y, A)| \leq d(x, y)$, so $d(-, A)$ is continuous, and
-$d(x, A) = 0$ if and only if $x \in \overline{A}$. For disjoint nonempty closed $A, B$, the continuous function (Proposition~\ref{general-topology:proposition-product}(5)) $g(x) = d(x, A) - d(x, B)$ is negative on $A$ and positive
+For a nonempty subset $A$ of a metric space, $d(-, A)$ is continuous and vanishes exactly on $\overline{A}$ (Lemma~\ref{general-topology:lemma-distance-to-set}). For disjoint nonempty closed $A, B$, the continuous function (Proposition~\ref{general-topology:proposition-product}(5)) $g(x) = d(x, A) - d(x, B)$ is negative on $A$ and positive
 on $B$, so $\{g < 0\}$ and $\{g > 0\}$ separate them; and points are closed, as $\{x\} = \{y : d(x, y) = 0\}$ is the zero set of a continuous function, so a metric space is $T_1$. For compact Hausdorff spaces this is Theorem~\ref{general-topology:theorem-compact-hausdorff-normal}.
 \end{proof}
 
@@ -1518,8 +1556,8 @@ With $T_2$ = Hausdorff, $T_3$ = regular and $T_4$ = normal, as in Definition~\re
 $\{f < \frac12\}$ and $\{f > \frac12\}$ separate them; so completely regular spaces are regular. The remaining implications were noted in Definition~\ref{general-topology:definition-separation}, except
 $T_1 \Rightarrow T_0$, which is clear ($X \setminus \{y\}$ contains $x$ but not $y$), and $T_5 \Rightarrow T_4$, as $X$ is a subspace of itself.
 
-(2) Subspaces of metric spaces are metric spaces, hence normal (Proposition~\ref{general-topology:proposition-normal-examples}). A closed set $A \neq \emptyset$ is the intersection of the open sets
-$\{x : d(x, A) < 1/n\}$, as $d(x, A) = 0$ exactly for $x \in \overline{A} = A$; and $\emptyset = \bigcap_n\emptyset$.
+(2) Subspaces of metric spaces are metric spaces, hence normal (Proposition~\ref{general-topology:proposition-normal-examples}). Every closed set is a countable intersection of open sets by
+Lemma~\ref{general-topology:lemma-distance-to-set}(3).
 
 (3) Let $Y \subseteq X$. For $T_0$, $T_1$, $T_2$ intersect the separating open sets with $Y$. If $C \subseteq Y$ is closed in $Y$ and $x \in Y \setminus C$, then $x \notin \overline{C}$ (closure in $X$), because
 $\overline{C} \cap Y = C$; separating $x$ from $\overline{C}$ in $X$ by open sets or by a function and restricting to $Y$ gives the regular and completely regular cases. A closed subset of a closed subspace
@@ -2649,8 +2687,9 @@ A metric $d$ on a space $X$ is \emph{compatible} if it induces the topology of $
 and completely metrisable. A subset of a space is a \emph{$G_\delta$ set} if it is a countable intersection of open sets, and an \emph{$F_\sigma$ set} if it is a countable union of closed sets.
 \end{definition}
 
-So the complements of $G_\delta$ sets are the $F_\sigma$ sets. In a metric space every closed set is a $G_\delta$ set (Proposition~\ref{general-topology:proposition-separation-hierarchy}(2)), and so
-every open set is an $F_\sigma$ set.
+So the complements of $G_\delta$ sets are the $F_\sigma$ sets. In a metric space every closed set $F \neq \emptyset$ is a $G_\delta$ set: it is the intersection of its open
+$1/n$-neighbourhoods, $F = \bigcap_n\{x : d(x, F) < 1/n\}$, because $d(-, F)$ is continuous and vanishes exactly on $F$ (Lemma~\ref{general-topology:lemma-distance-to-set}). Taking complements,
+every open set of a metric space is an $F_\sigma$ set; for instance $(0, 1) = \bigcup_{n \geq 3}[1/n, 1 - 1/n]$.
 
 \begin{proposition}\label{general-topology:proposition-g-delta}
 Let $X$ be a space.
@@ -2849,7 +2888,7 @@ $\operatorname{diam}_\rho(V_n \cap Y) < 1/n$, and replace $V_n$ by $V_1 \cap \cd
 $x \in \overline{Y}$, we can choose $y_n \in V_n \cap Y$. For $m \geq n$, $y_m \in V_m \subseteq V_n$, so $\rho(y_m, y_n) < 1/n$: the sequence is $\rho$-Cauchy, and it converges in $Y$ to some $y$. Since
 $\rho$ induces the subspace topology, $y_n \to y$ in $X$ as well; but also $d(y_n, x) < 1/n$, so $y_n \to x$. Limits in the metric space $X$ are unique, so $x = y \in Y$.
 
-\emph{Step 3.} The closed set $\overline{Y}$ is a $G_\delta$ set in the metric space $X$ (Proposition~\ref{general-topology:proposition-separation-hierarchy}(2)), so by Step 2 $Y$ is a countable
+\emph{Step 3.} The closed set $\overline{Y}$ is a $G_\delta$ set in the metric space $X$ (Lemma~\ref{general-topology:lemma-distance-to-set}(3)), so by Step 2 $Y$ is a countable
 intersection of open sets. The last statement follows, since subspaces of separable metric spaces are separable.
 \end{proof}
 
@@ -3351,14 +3390,18 @@ constant map $1$ and the map that is $0$ at $0$ and $1$ elsewhere are continuous
 \end{solution}
 
 \begin{exercise}\label{general-topology:exercise-distance-set}
-Let $A$ be a nonempty subset of a metric space and $d(x, A) = \inf_{a \in A}d(x, a)$. Show that $|d(x, A) - d(y, A)| \leq d(x, y)$, so that $x \mapsto d(x, A)$ is continuous, and that
-$\overline{A} = \{x : d(x, A) = 0\}$. Deduce that every closed set in a metric space is the zero set of a continuous function, and that every open set is a countable union of closed sets.
+For nonempty subsets $A$, $B$ of a metric space let $d(A, B) = \inf_{a \in A, b \in B}d(a, b)$.
+\begin{enumerate}
+\item Show that every closed set of a metric space is the zero set of a continuous function.
+\item Find two disjoint nonempty closed subsets $A$, $B$ of $\RR^2$ with $d(A, B) = 0$.
+\item Show that if $A$ is compact, $B$ is closed and $A \cap B = \emptyset$, then $d(A, B) > 0$.
+\end{enumerate}
 \end{exercise}
 
 \begin{solution}
-For $a \in A$, $d(x, A) \leq d(x, a) \leq d(x, y) + d(y, a)$; taking the infimum over $a$ gives $d(x, A) \leq d(x, y) + d(y, A)$, and symmetrically. If $d(x, A) = 0$ there are $a_n \in A$ with
-$d(x, a_n) \to 0$, so $x \in \overline{A}$; conversely if $d(x, A) = r > 0$, the ball $B(x, r)$ misses $A$. For $C$ closed, $C = \{d(\cdot, C) = 0\}$, and an open $U$ is the union of the closed sets
-$\{x : d(x, X \setminus U) \geq \frac1n\}$ (if $U \neq X$).
+(1) $C = \{x : d(x, C) = 0\}$ by Lemma~\ref{general-topology:lemma-distance-to-set}(2), and $d(-, C)$ is continuous by part (1) of that lemma ($\emptyset$ is the zero set of the constant $1$).
+(2) The $x$-axis $A = \{(x, 0)\}$ and the hyperbola $B = \{(x, 1/x) : x > 0\}$ are closed and disjoint, and $d((x, 0), (x, 1/x)) = 1/x \to 0$.
+(3) The function $a \mapsto d(a, B)$ is continuous and positive on $A$ (it vanishes only on $\overline{B} = B$), so it has a positive minimum $r$ on the compact set $A$, and $d(A, B) = \inf_{a \in A}d(a, B) = r$.
 \end{solution}
 
 \begin{exercise}\label{general-topology:exercise-two-point-continuous}
