@@ -80,7 +80,8 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 - `computational-algebra` (planned 2026-12-06, coverage review): Groebner bases, Buchberger, elimination, resultants, factorisation over finite fields and over Q, LLL and its applications, Risch and Zeilberger (survey).
 - `combinatorics` (complete, 1949) and `generating-functions` (complete, 1849): designs and finite
   geometries, Latin squares, matroids, posets (Dilworth, Möbius functions of posets), symmetric
-  functions, *combinatorics on words*.
+  functions, *combinatorics on words*; proof of the Rogers–Ramanujan identities (now quoted from
+  Andrews) via Schur's bijection or Andrews' q-series argument.
 - `graph-theory` (draft 2026-12-05): to deepen: blocks and ear decompositions, de Bruijn
   sequences, Bondy–Chvátal closure, full proof of Brooks (2-connected case) and Vizing,
   Kuratowski with proof, Jordan curve theorem for plane graphs in full (face lemma),
@@ -258,12 +259,15 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 
 ### X. Numerical Analysis and Optimisation
 - `numerical-analysis` (planned): plus FFT, wavelets numerics, Monte Carlo methods, spectral methods.
+  Planned section `section-constants` (2026-12-06, from the list of 100 formulas): Archimedes and
+  Viete for pi, Machin-type formulas, Gauss-Legendre/Brent-Salamin, Ramanujan and Chudnovsky series,
+  BBP formula and hexadecimal digit extraction, fast computation of e, log 2, gamma, zeta(3).
 - `convex-analysis` (planned): plus semidefinite programming, interior point methods,
   combinatorial optimisation (matchings, network flows, integer programming), stochastic gradient.
 - `game-theory` (planned): plus evolutionary game theory, social choice (Arrow's theorem), voting.
 
 ### XI. Differential Geometry
-- `differential-topology` (planned 2026-12-06, coverage review): transversality, intersection numbers, Poincare-Hopf, Whitney embedding, Morse theory and handles, classification of surfaces, cobordism, h-cobordism and exotic spheres (survey).
+- `differential-topology` (planned 2026-12-06, coverage review): transversality, intersection numbers, Poincare-Hopf, Whitney embedding, Nash-Kuiper and Nash isometric embedding (added 2026-12-06), Morse theory and handles, classification of surfaces, cobordism, h-cobordism and exotic spheres (survey).
 - `smooth-manifolds`, `lie-groups`, `vector-bundles`, `differential-forms`, `de-rham`,
   `connections`, `characteristic-classes` (complete): slower rewrite (see Phase 2); Lie groups:
   maximal tori, Weyl group, classification of compact Lie groups, homogeneous spaces.
@@ -323,7 +327,9 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   (genus formula, cusps, elliptic points), dimension formulas for Gamma_0(N), newforms
   (Atkin–Lehner), Petersson inner product with proof of self-adjointness, Rankin–Selberg,
   theta series of lattices (E_8, Leech), sums of 8 and 24 squares, Eichler–Shimura in detail,
-  half-integral weight (Shimura, Waldspurger), Hardy–Ramanujan–Rademacher.
+  half-integral weight (Shimura, Waldspurger), Hardy–Ramanujan–Rademacher; proof of Ramanujan's
+  1/pi series and of the Chudnovsky series (Clausen's identity, singular moduli, j at the Heegner
+  point of discriminant -163), to be quoted by `numerical-analysis:section-constants`.
 - `elliptic-curves-arithmetic` (draft 2026-12-05): to deepen: the reduction homomorphism with
   proof, minimal models and the primes 2, 3, descent via 2-isogeny (one rational 2-torsion
   point), Selmer and Tate–Shafarevich groups, canonical height with proof, Siegel's theorem on
