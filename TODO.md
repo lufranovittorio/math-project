@@ -43,7 +43,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   the simply typed lambda calculus with strong normalisation.
 
 ### II. Algebra
-- `order-and-lattices` (planned 2026-12-06, coverage review): posets (Dilworth, Mirsky, Higman), lattices (modular, distributive, Birkhoff), Knaster-Tarski, Galois connections, Boolean algebras and Stone representation, Heyting algebras, universal algebra and Birkhoff's HSP theorem.
+- `order-and-lattices` (draft 2026-12-06, see Done). To deepen: Kruskal's tree theorem with the Nash-Williams proof, better-quasi-orders (survey), Sperner's theorem and LYM in the poset section (or point to combinatorics), dimension theory (Hiraguchi, dimension at most width), Priestley duality and Esakia duality, free distributive lattices and Dedekind numbers, the minimality of the Dedekind-MacNeille completion with proof, Stone duality with proof (after general topology), complete Boolean algebras and the regular open algebra, Sikorski's extension theorem, Jonsson's theorem with proof, Freese-Nation and Whitman's condition, subdirectly irreducible algebras and Birkhoff's subdirect representation theorem, Jonsson's lemma, McKenzie-style results (survey), clones and Post's lattice, residuated lattices and MV-algebras.
 - `noncommutative-rings` (planned 2026-12-06, coverage review): semisimple rings, Jacobson radical, Artin-Wedderburn, Wedderburn's little theorem, central simple algebras, Skolem-Noether, double centraliser, Brauer group, quaternion algebras, Morita theory.
 - `finite-groups` (planned 2026-12-06, coverage review): group cohomology and extensions, Schur-Zassenhaus, transfer and Burnside's normal p-complement, p^a q^b and Frobenius groups, simplicity of PSL_n(q), Mathieu groups, classification survey, finite reflection groups.
 - `groups` (complete, 1050): free groups and presentations, Nielsen–Schreier, word problem;
@@ -700,6 +700,21 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-06: `order-and-lattices` brought to draft: posets, covering relation, Mirsky and Dilworth (Galvin's
+  proof), infinite Dilworth via ultrafilters, Szpilrajn, standard examples and dimension, well-quasi-orders (three
+  characterisations, finite basis property), Dickson's lemma, Higman's lemma by minimal bad sequences; lattices as
+  orders and as algebras, complete lattices and closure systems, modular and distributive laws, Dedekind's modular
+  law for normal subgroups, N5 in the subgroups of D4, M3-N5 theorem with full proof, cancellation, Birkhoff's
+  representation of finite distributive lattices, prime filter theorem and representation by sets;
+  Knaster-Tarski (with Fix(f) complete), Banach's Schroeder-Bernstein, Kleene, inductive definitions and recursive
+  programs, Bourbaki-Witt without choice and Zorn from it; Galois connections, adjoints on complete lattices, floor
+  and ceiling, polarities, closure operators, formal concept analysis, Dedekind-MacNeille; Boolean algebras,
+  ultrafilters, Stone representation, Boolean identities by truth tables, Boolean rings, atoms, complete atomic
+  algebras, P(N)/Fin, Lindenbaum algebra = free Boolean algebra; Heyting algebras, soundness and completeness of
+  intuitionistic propositional logic, Kripke models as Up(K), regular elements and Glivenko's theorem, failure for
+  predicate logic; universal algebra: congruences, isomorphism theorems, terms, free algebras, HSP theorem,
+  completeness of equational logic, Heyting algebras as a variety, Mal'cev's theorem, word problems. 10 exercises.
+  `combinatorics:definition-poset` now refers to the new definition.
 - [x] 2026-12-06: `proof-theory` brought to draft: Tait calculus, identity, substitution, weakening,
   inversion, soundness, cut-free completeness by search trees, reduction lemma and Gentzen's
   Hauptsatz with the tower bound, subformula property and consistency of logic; Herbrand's theorem

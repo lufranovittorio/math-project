@@ -1,23 +1,1769 @@
 \chapter{Orders, Lattices and Universal Algebra}\label{order-and-lattices}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Partially ordered sets and lattices, Boolean algebras and their representation by sets, fixed point theorems for monotone maps, Galois connections, and universal algebra: the
-common theory of groups, rings, lattices and all structures defined by operations and identities, culminating in Birkhoff's theorem characterising equational classes.
+\section{Introduction}\label{order-and-lattices:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{sets} (Sets), Chapter~\ref{groups} (Groups) and Chapter~\ref{rings} (Rings).
+Order relations are everywhere in mathematics: inclusion of sets, divisibility of integers, inclusion of subgroups of a group or of ideals of a ring, the order of the real line,
+logical consequence between propositions. Chapter~\ref{sets} introduced partial orders (Definition~\ref{sets:definition-orders}) mainly as a tool for well-orders and ordinals. This
+chapter studies arbitrary partial orders and the algebraic structures that grow out of them.
 
-\noindent\textbf{Planned contents.}
 \begin{enumerate}
-\item Partially ordered sets: chains and antichains, Dilworth's theorem and Mirsky's theorem, linear extensions (Szpilrajn), well-quasi-orders and Higman's lemma, order dimension.
-\item Lattices: lattices as ordered sets and as algebras, complete lattices, modular and distributive lattices, the $M_3$--$N_5$ criterion, Birkhoff's representation of finite
-distributive lattices by down-sets, the lattice of subgroups and of normal subgroups (modularity).
-\item Fixed points: the Knaster--Tarski theorem, the Kleene fixed point theorem for directed-complete orders, the Bourbaki--Witt theorem, applications (Schr\"oder--Bernstein, least
-fixed points in computer science).
-\item Galois connections and closure operators: the Galois correspondence of field theory and the Nullstellensatz as instances, formal concept analysis.
-\item Boolean algebras: Boolean rings, ideals and filters, ultrafilters, the Stone representation theorem (every Boolean algebra is a field of sets), atoms, complete and free Boolean
-algebras; Stone duality with compact totally disconnected spaces (statement, with a pointer to general topology).
-\item Heyting algebras and the algebraic semantics of intuitionistic logic; Lindenbaum algebras of propositional theories.
-\item Universal algebra: signatures, algebras, subalgebras, homomorphisms, products, congruences and the isomorphism theorems, free algebras and term algebras, Birkhoff's HSP theorem
-(varieties are equational classes), Mal'cev conditions (survey), word problems.
-\item Exercises with solutions.
+\item Section~\ref{order-and-lattices:section-posets} develops the combinatorics of finite and infinite partially ordered sets: chains and antichains (the theorems of Mirsky and
+Dilworth), linear extensions (Szpilrajn's theorem), order dimension, and well-quasi-orders, culminating in Higman's lemma on words.
+\item Section~\ref{order-and-lattices:section-lattices} defines lattices, which are at the same time ordered sets and algebras with two operations, and studies the modular and
+distributive laws. The main results are Dedekind's modular law for normal subgroups, the $M_3$--$N_5$ criterion, Birkhoff's representation of finite distributive lattices by
+down-sets, and the prime filter theorem, which represents every distributive lattice by sets.
+\item Section~\ref{order-and-lattices:section-fixed-points} proves the fixed point theorems of Knaster--Tarski, Kleene and Bourbaki--Witt, with applications to the
+Schr\"oder--Bernstein theorem, to inductive definitions and to the meaning of recursive programs.
+\item Section~\ref{order-and-lattices:section-galois-connections} treats Galois connections and closure operators, a common pattern behind the Galois correspondence of field
+theory, the Nullstellensatz, the duality between theories and classes of models, formal concept analysis and the Dedekind--MacNeille completion.
+\item Section~\ref{order-and-lattices:section-boolean-algebras} studies Boolean algebras and Boolean rings, proves Stone's representation theorem, describes finite and complete atomic
+Boolean algebras, and identifies the free Boolean algebras with the Lindenbaum algebras of propositional logic.
+\item Section~\ref{order-and-lattices:section-heyting} introduces Heyting algebras, proves the soundness and completeness of intuitionistic propositional logic for them, relates them
+to Kripke models, and proves Glivenko's theorem.
+\item Section~\ref{order-and-lattices:section-universal-algebra} is an introduction to universal algebra, the common theory of groups, rings, modules, lattices and all structures
+given by operations and identities: congruences and the isomorphism theorems, term algebras and free algebras, Birkhoff's HSP theorem and the completeness of equational logic,
+Mal'cev's characterisation of congruence permutable varieties, and word problems.
 \end{enumerate}
+
+Good general references are \cite{davey-priestley} and \cite{birkhoff-lattice-theory} for orders and lattices, \cite{givant-halmos} for Boolean algebras and
+\cite{burris-sankappanavar} for universal algebra.
+
+\section{Partially ordered sets}\label{order-and-lattices:section-posets}
+
+\subsection{Basic notions}\label{order-and-lattices:subsection-posets-basic}
+
+\begin{definition}\label{order-and-lattices:definition-poset}
+A \emph{partially ordered set}, or \emph{poset}, is a pair $(P, \leq)$ consisting of a set $P$ and a partial order $\leq$ on $P$ (Definition~\ref{sets:definition-orders}). We write
+$x \geq y$ for $y \leq x$. Two elements are \emph{comparable} if $x \leq y$ or $y \leq x$, and \emph{incomparable}, written $x \parallel y$, otherwise.
+\begin{enumerate}
+\item Dually to upper bounds and suprema, a \emph{lower bound} of $X \subseteq P$ is an element below every element of $X$, and an \emph{infimum} (greatest lower bound) is a lower
+bound above all lower bounds. Suprema and infima are unique when they exist; they are written $\bigvee X$ and $\bigwedge X$, and $x \vee y$, $x \wedge y$ for $X = \{x, y\}$. An
+element is \emph{minimal} if nothing lies strictly below it, and \emph{least} if it lies below every element.
+\item A \emph{down-set} (or order ideal) is a subset $D$ with $x \leq y \in D \Rightarrow x \in D$; an \emph{up-set} is defined dually. For $x \in P$ put
+${\downarrow}x = \{y : y \leq x\}$ and ${\uparrow}x = \{y : y \geq x\}$. The set of down-sets of $P$ is written $\mathcal{O}(P)$.
+\item A \emph{chain} is a totally ordered subset, an \emph{antichain} a set of pairwise incomparable elements. The \emph{height} of a finite poset is the largest number of
+elements of a chain, and its \emph{width} the largest number of elements of an antichain.
+\item We say $y$ \emph{covers} $x$, written $x \lessdot y$, if $x < y$ and there is no $z$ with $x < z < y$.
+\item A map $f \colon P \to Q$ between posets is \emph{order-preserving} (or \emph{monotone}) if $x \leq y$ implies $f(x) \leq f(y)$, and an \emph{order-embedding} if
+$x \leq y \iff f(x) \leq f(y)$. A surjective order-embedding is an isomorphism (Definition~\ref{sets:definition-orders}).
+\end{enumerate}
+\end{definition}
+
+\begin{notation}\label{order-and-lattices:notation-posets}
+We write $P$ for $(P, \leq)$ when the order is clear, and use the same symbol $\leq$ for the orders of different posets. The \emph{dual} poset $P^{\op}$ has the same elements and the
+order $x \leq^{\op} y \iff y \leq x$. A least element, when it exists, is written $0$ or $\bot$, and a greatest element $1$ or $\top$; note that $\bigvee \emptyset$ is the least
+element and $\bigwedge \emptyset$ the greatest element, when they exist. A finite poset is pictured by its \emph{Hasse diagram}: a point for every element, with $y$ drawn above $x$
+and joined to it by a segment when $x \lessdot y$.
+\end{notation}
+
+\begin{example}\label{order-and-lattices:example-posets}
+\begin{enumerate}
+\item The power set $\mathcal{P}(X)$ ordered by inclusion. Suprema are unions and infima are intersections; $\emptyset$ is least and $X$ greatest.
+\item The natural numbers ordered by divisibility, $a \mid b$. The infimum of $a$ and $b$ is $\gcd(a, b)$ and the supremum is $\operatorname{lcm}(a, b)$; $1$ is least and, since
+every integer divides $0$, $0$ is greatest. The covers are $m \lessdot mp$ with $p$ prime and $m \neq 0$.
+\item The subgroups of a group $G$ ordered by inclusion. The infimum of a family is its intersection and the supremum is the subgroup generated by the union
+(Lemma~\ref{groups:lemma-generated-subgroup}). Similarly for the ideals of a ring (Definition~\ref{rings:definition-ideal}), where the supremum of $I$ and $J$ is $I + J$, and for
+the submodules of a module.
+\item $\RR^n$ with the componentwise order, $x \leq y$ if $x_i \leq y_i$ for all $i$. For $n \geq 2$ it is not total: $(1, 0) \parallel (0, 1)$. More generally, any set of
+functions $X \to \RR$ is ordered pointwise.
+\item The partitions of a set $X$, ordered by refinement: $\pi \leq \sigma$ if every block of $\pi$ lies in a block of $\sigma$.
+\item The finite words over an alphabet, ordered by $u \leq v$ if $u$ is a prefix of $v$. The Hasse diagram is a rooted tree.
+\item Every ordinal is well-ordered (Chapter~\ref{sets}); a well-order is in particular a partial order.
+\end{enumerate}
+\end{example}
+
+\begin{remark}\label{order-and-lattices:remark-duality}
+\emph{Duality principle.} Every statement about posets has a \emph{dual}, obtained by reversing all inequalities, hence exchanging suprema and infima, maximal and minimal
+elements, up-sets and down-sets. If a statement holds in all posets, so does its dual, because the dual statement for $P$ is the original statement for $P^{\op}$. We use this
+silently whenever we write ``dually''.
+\end{remark}
+
+\begin{lemma}\label{order-and-lattices:lemma-covering}
+In a finite poset, $x \leq y$ if and only if there is a sequence $x = x_0 \lessdot x_1 \lessdot \cdots \lessdot x_n = y$ with $n \geq 0$. So a finite poset is determined by its
+covering relation, that is, by its Hasse diagram.
+\end{lemma}
+
+\begin{proof}
+A sequence of covers gives $x \leq y$ by transitivity. Conversely let $x \leq y$. Among the chains with least element $x$ and greatest element $y$, which exist ($\{x, y\}$ is one),
+choose one with the largest number of elements; there are finitely many. Listing it as $x_0 < \cdots < x_n$, each $x_{i+1}$ covers $x_i$: an element $z$ with $x_i < z < x_{i+1}$
+could be inserted, giving a longer chain.
+\end{proof}
+
+\begin{counterexample}\label{order-and-lattices:counterexample-covering}
+Finiteness is needed: in $(\QQ, \leq)$ or $(\RR, \leq)$ no element covers another, so the covering relation is empty, although the order is not.
+\end{counterexample}
+
+\subsection{Chains and antichains}\label{order-and-lattices:subsection-chains-antichains}
+
+A chain and an antichain meet in at most one element. Hence a poset that is a union of $k$ antichains has no chain with more than $k$ elements, and a poset that is a union of $k$
+chains has no antichain with more than $k$ elements. The theorems of Mirsky and Dilworth say that, for finite posets, these obvious bounds are attained.
+
+\begin{theorem}[Mirsky]\label{order-and-lattices:theorem-mirsky}
+A finite poset of height $h$ is a union of $h$ antichains, and not of fewer.
+\end{theorem}
+
+\begin{proof}
+Fewer antichains are impossible by the remark above. For $x \in P$ let $r(x)$ be the largest number of elements of a chain whose greatest element is $x$; so
+$1 \leq r(x) \leq h$. If $x < y$, a chain with greatest element $x$ extended by $y$ shows $r(y) > r(x)$. Hence each set $A_i = \{x : r(x) = i\}$, $1 \leq i \leq h$, is an antichain,
+and these sets cover $P$.
+\end{proof}
+
+\begin{theorem}[Dilworth]\label{order-and-lattices:theorem-dilworth}
+A finite poset of width $w$ is a union of $w$ chains, and not of fewer.
+\end{theorem}
+
+\begin{proof}
+Fewer chains are impossible by the remark above. We show by induction on $|P|$ that a finite poset $P$ of width $w$ is a union of at most $w$ chains, which may be taken pairwise
+disjoint (subsets of chains are chains). The empty poset is the union of no chains.
+
+\emph{Step 1: a distinguished antichain.} Let $P \neq \emptyset$, let $a$ be a maximal element and $Q = P \setminus \{a\}$. Let $k$ be the width of $Q$. By induction
+$Q = C_1 \cup \cdots \cup C_k$ with disjoint chains $C_i$ (it cannot be fewer than $k$). Every antichain of $Q$ with $k$ elements meets each $C_i$ in exactly one element. For each
+$i$ let $x_i$ be the greatest element of $C_i$ that belongs to some $k$-element antichain of $Q$. We claim that $A = \{x_1, \ldots, x_k\}$ is an antichain. Let $i \neq j$, and let
+$A_i$ be a $k$-element antichain containing $x_i$. It meets $C_j$ in an element $y$, and $y \leq x_j$ by the choice of $x_j$. If $x_j \leq x_i$, then $y \leq x_i$ with both in the
+antichain $A_i$, so $y = x_i = x_j$, which is impossible as $C_i \cap C_j = \emptyset$. By symmetry $x_i$ and $x_j$ are incomparable.
+
+\emph{Step 2: adding $a$.} If $A \cup \{a\}$ is an antichain, then $w = k + 1$, and $P = C_1 \cup \cdots \cup C_k \cup \{a\}$ is a union of $w$ chains. Otherwise $a$ is comparable
+with some $x_i$, and since $a$ is maximal and $a \neq x_i$, $x_i < a$. Then $K = \{a\} \cup \{z \in C_i : z \leq x_i\}$ is a chain. The poset $P \setminus K$ has no antichain with
+$k$ elements: such an antichain lies in $Q$, so it meets $C_i$ in an element $z$ which, belonging to a $k$-element antichain of $Q$, satisfies $z \leq x_i$; then $z \in K$, a
+contradiction. By induction $P \setminus K$ is a union of at most $k - 1$ chains, so $P$ is a union of at most $k \leq w$ chains.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-dilworth}
+Let $P$ be the set of divisors of $12$ ordered by divisibility. Its height is $4$, attained by the chain $1 \mid 2 \mid 4 \mid 12$, and the function $r$ of the proof of
+Theorem~\ref{order-and-lattices:theorem-mirsky} gives the antichains $\{1\}$, $\{2, 3\}$, $\{4, 6\}$, $\{12\}$. Its width is $2$ (an antichain contains at most one element of each
+of the chains $1 \mid 2 \mid 4 \mid 12$ and $3 \mid 6$), and these two chains cover $P$.
+\end{example}
+
+\begin{remark}\label{order-and-lattices:remark-dilworth-applications}
+Given a sequence $a_1, \ldots, a_n$ of distinct real numbers, order the indices by $i \preceq j$ if $i \leq j$ and $a_i \leq a_j$. Chains are increasing subsequences and antichains
+are decreasing subsequences. If there is no increasing subsequence of length $r + 1$, Mirsky's theorem covers the indices by $r$ antichains, so for $n > rs$ one of them has more than
+$s$ elements: this is the Erd\H{o}s--Szekeres theorem, proved by a different argument in Chapter~\ref{combinatorics}. Dilworth's theorem is also closely related to K\H{o}nig's
+theorem on matchings in bipartite graphs (Chapter~\ref{graph-theory}); each can be deduced from the other. The theorem is due to Dilworth \cite{dilworth-1950}, its dual to Mirsky
+\cite{mirsky-1971}; the proof above follows Galvin.
+\end{remark}
+
+\begin{proposition}\label{order-and-lattices:proposition-dilworth-infinite}
+Let $P$ be a poset, possibly infinite, in which every antichain has at most $w$ elements, $w \in \NN$. Then $P$ is a union of $w$ chains.
+\end{proposition}
+
+\begin{proof}
+Let $I$ be the set of finite subsets of $P$. For each $F \in I$, Dilworth's theorem gives a map $c_F \colon F \to \{1, \ldots, w\}$ whose fibres are chains: incomparable elements
+of $F$ get different values. The sets $I_{F_0} = \{F \in I : F \supseteq F_0\}$ have the finite intersection property, since $I_{F_0} \cap I_{F_1} = I_{F_0 \cup F_1}$, so by
+Lemma~\ref{model-theory:lemma-ultrafilters} they lie in an ultrafilter $U$ on $I$. For $x \in P$, the set $I_{\{x\}} \in U$ is the disjoint union of the $w$ sets
+$\{F \ni x : c_F(x) = i\}$, so by part (1) of that lemma exactly one of them lies in $U$; call its index $c(x)$. If $x \parallel y$ and $c(x) = c(y) = i$, then
+$\{F \supseteq \{x, y\} : c_F(x) = c_F(y) = i\}$ is an intersection of three members of $U$, hence nonempty; but for $F$ in it, $c_F(x) \neq c_F(y)$ because $x \parallel y$. So the
+fibres of $c$ are $w$ chains covering $P$.
+\end{proof}
+
+\begin{counterexample}\label{order-and-lattices:counterexample-dilworth-infinite}
+It is not enough that every antichain be finite. Let $A_n$ be an antichain with $n$ elements, $n \geq 1$, and order $P = \bigcup_n A_n$ (disjoint union) by $x < y$ if $x \in A_m$,
+$y \in A_n$ and $m < n$. Every antichain lies in one $A_n$, so it is finite; but $P$ is not a union of finitely many chains, since covering $A_n$ alone needs $n$ chains.
+\end{counterexample}
+
+\subsection{Linear extensions and dimension}\label{order-and-lattices:subsection-linear-extensions}
+
+\begin{definition}\label{order-and-lattices:definition-linear-extension}
+A \emph{linear extension} of a partial order $\leq$ on $P$ is a total order $\preceq$ on $P$ containing it, that is, $x \leq y \Rightarrow x \preceq y$.
+\end{definition}
+
+\begin{lemma}\label{order-and-lattices:lemma-extension-step}
+Let $(P, \leq)$ be a poset and $a \parallel b$. Then $\leq^{\prime} \; = \; \leq \cup \{(x, y) : x \leq a \text{ and } b \leq y\}$ is a partial order on $P$ containing $\leq$, in
+which $b \leq^{\prime} a$ fails and $a \leq^{\prime} b$ holds.
+\end{lemma}
+
+\begin{proof}
+Reflexivity is inherited. Call a pair \emph{new} if it lies in $\leq^{\prime}$ but not in $\leq$. \emph{Antisymmetry}: let $x \leq^{\prime} y$ and $y \leq^{\prime} x$ with, say,
+$x \leq a$, $b \leq y$. If $y \leq x$, then $b \leq y \leq x \leq a$; if instead $y \leq a$ and $b \leq x$, then $b \leq x \leq a$. Both contradict $a \parallel b$, so both pairs are
+old and $x = y$. \emph{Transitivity}: let $x \leq^{\prime} y \leq^{\prime} z$. If both pairs are old, $x \leq z$. If $x \leq a$, $b \leq y$ and $y \leq z$, then $b \leq z$ and the
+pair $(x, z)$ is in $\leq^{\prime}$; similarly if $x \leq y$, $y \leq a$, $b \leq z$. Both pairs new would give $b \leq y \leq a$, impossible. Finally $b \leq^{\prime} a$ would need
+$b \leq a$ or ($b \leq a$ and $b \leq a$), which fails.
+\end{proof}
+
+\begin{theorem}[Szpilrajn]\label{order-and-lattices:theorem-szpilrajn}
+Every partial order has a linear extension. If $a \parallel b$, there is a linear extension in which $a$ precedes $b$. Consequently every partial order is the intersection of its
+linear extensions.
+\end{theorem}
+
+\begin{proof}
+The partial orders on $P$ containing $\leq$, ordered by inclusion, form a poset in which every chain has an upper bound, its union: a union of a chain of partial orders is
+reflexive, antisymmetric and transitive, since any two pairs lie in a common member. By Zorn's lemma (Theorem~\ref{sets:theorem-choice-equivalents}) there is a maximal one,
+$\preceq$. It is total: if $a$ and $b$ were incomparable for $\preceq$, Lemma~\ref{order-and-lattices:lemma-extension-step} applied to $(P, \preceq)$ would give a strictly larger
+partial order. For the second claim, start the argument from the order $\leq^{\prime}$ of Lemma~\ref{order-and-lattices:lemma-extension-step}. Then for $a \parallel b$ there are
+linear extensions with $a \prec b$ and with $b \prec a$, so the pair $(a, b)$ is not in the intersection of all linear extensions; and every pair of $\leq$ is.
+\end{proof}
+
+\begin{remark}\label{order-and-lattices:remark-topological-sort}
+For finite $P$ no choice is needed: removing a minimal element $m$, extending the rest by induction and putting $m$ first gives a linear extension. In computer science this is
+\emph{topological sorting}, used to schedule tasks subject to precedence constraints. The theorem is due to Szpilrajn \cite{szpilrajn-1930}.
+\end{remark}
+
+\begin{definition}\label{order-and-lattices:definition-dimension}
+The \emph{dimension} $\dim P$ of a poset is the least cardinal $\kappa$ such that its order is the intersection of $\kappa$ linear extensions; such a family is a \emph{realiser}.
+By Theorem~\ref{order-and-lattices:theorem-szpilrajn} the dimension is defined.
+\end{definition}
+
+\begin{example}\label{order-and-lattices:example-dimension}
+A chain has dimension $1$, and an antichain with at least two elements has dimension $2$: a total order and its reverse form a realiser. The product of $d$ chains, with the
+componentwise order, has dimension at most $d$: the lexicographic orders with respect to the $d$ cyclic orderings of the coordinates form a realiser. Dushnik and Miller
+\cite{dushnik-miller-1941} introduced the dimension and showed that $\dim P$ is the least number of chains whose product contains a copy of $P$.
+\end{example}
+
+\begin{proposition}\label{order-and-lattices:proposition-standard-example}
+For $n \geq 2$ let $S_n$ be the \emph{standard example}: elements $a_1, \ldots, a_n, b_1, \ldots, b_n$, with $a_i < b_j$ for $i \neq j$ and no other strict inequalities. Then
+$\dim S_n = n$.
+\end{proposition}
+
+\begin{proof}
+\emph{Upper bound.} For each $i$ let $L_i$ be the total order listing first the $a_j$ with $j \neq i$ in increasing order of $j$, then $b_i$, then $a_i$, then the $b_j$ with
+$j \neq i$ in increasing order of $j$. It is a linear extension: $a_j$ with $j \neq i$ precedes every $b$, and $a_i$ precedes every $b_j$ with $j \neq i$. Every incomparable pair is
+reversed by some pair $L_i$, $L_j$: $b_i$ precedes $a_i$ in $L_i$ and follows it in $L_j$ for $j \neq i$; for $i < j$, $a_j$ precedes $a_i$ in $L_i$ while $a_i$ precedes $a_j$ in
+$L_j$, and $b_i$ precedes $b_j$ in $L_i$ while $b_j$ precedes $b_i$ in $L_j$. So the intersection of $L_1, \ldots, L_n$ is the order of $S_n$.
+
+\emph{Lower bound.} In a realiser, for each $i$ some member $L$ puts $b_i$ before $a_i$, since $a_i \parallel b_i$. No $L$ does this for two indices $i \neq j$: it would give
+$b_i <_L a_i <_L b_j <_L a_j <_L b_i$, using $a_i < b_j$ and $a_j < b_i$. So a realiser has at least $n$ members.
+\end{proof}
+
+\subsection{Well-quasi-orders}\label{order-and-lattices:subsection-wqo}
+
+\begin{definition}\label{order-and-lattices:definition-wqo}
+A \emph{quasi-order} (or preorder) on a set $Q$ is a reflexive and transitive relation $\leq$. An infinite sequence $(q_n)_{n \in \NN}$ in $Q$ is \emph{good} if $q_i \leq q_j$ for
+some $i < j$, and \emph{bad} otherwise. The quasi-order is a \emph{well-quasi-order} (wqo) if every infinite sequence is good. It is \emph{well-founded} if there is no infinite
+strictly descending sequence $q_0 > q_1 > \cdots$, where $x < y$ means $x \leq y$ and $y \not\leq x$.
+\end{definition}
+
+Identifying $x$ and $y$ when $x \leq y \leq x$ turns a quasi-order into a partial order, with the same good and bad sequences up to this identification; quasi-orders arise naturally
+in the examples below, such as embeddings of words.
+
+\begin{lemma}\label{order-and-lattices:lemma-wqo}
+For a quasi-order $(Q, \leq)$ the following are equivalent.
+\begin{enumerate}
+\item $Q$ is a well-quasi-order.
+\item Every infinite sequence in $Q$ has an infinite increasing subsequence $q_{n_0} \leq q_{n_1} \leq \cdots$, $n_0 < n_1 < \cdots$.
+\item $Q$ is well-founded and has no infinite antichain.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(2) $\Rightarrow$ (1) is clear. (1) $\Rightarrow$ (2): call an index $i$ \emph{terminal} if there is no $j > i$ with $q_i \leq q_j$. The terminal indices, in increasing order, give
+a bad sequence if there are infinitely many of them; so there are finitely many. Choose $n_0$ larger than all of them, and inductively $n_{k+1} > n_k$ with
+$q_{n_k} \leq q_{n_{k+1}}$, which exists because $n_k$ is not terminal. (1) $\Rightarrow$ (3): a strictly descending sequence and an enumeration without repetitions of an
+infinite antichain are bad. (3) $\Rightarrow$ (1): let $(q_n)$ be a bad sequence; then for $i < j$, either $q_j < q_i$ or $q_i \parallel q_j$. Call $i$ \emph{low} if there is no
+$j > i$ with $q_j < q_i$. If there are infinitely many low indices, any two of them $i < j$ satisfy $q_i \parallel q_j$, giving an infinite antichain. Otherwise, starting beyond
+the last low index and repeatedly choosing $j > i$ with $q_j < q_i$ gives an infinite strictly descending sequence.
+\end{proof}
+
+\begin{proposition}\label{order-and-lattices:proposition-wqo-up-sets}
+For a quasi-order $Q$ the following are equivalent.
+\begin{enumerate}
+\item $Q$ is a well-quasi-order.
+\item Every up-set $U$ of $Q$ is \emph{finitely generated}: $U = {\uparrow}F = \{x : x \geq f \text{ for some } f \in F\}$ for a finite $F \subseteq U$.
+\item Every increasing sequence $U_0 \subseteq U_1 \subseteq \cdots$ of up-sets is eventually constant.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $\Rightarrow$ (2): call $x \in U$ minimal if $y \leq x$ and $y \in U$ imply $x \leq y$. Choosing one minimal element in each class of mutually comparable minimal elements gives an
+antichain $F$, finite by Lemma~\ref{order-and-lattices:lemma-wqo}. Every $x \in U$ lies above a minimal element: otherwise there would be a strictly descending sequence starting
+at $x$, contradicting well-foundedness. So $U = {\uparrow}F$. (2) $\Rightarrow$ (3): the union $U = \bigcup_n U_n$ is an up-set, generated by a finite $F$; then $F \subseteq U_N$
+for some $N$, and $U_n = U$ for $n \geq N$. (3) $\Rightarrow$ (1): given a sequence $(q_n)$, the up-sets $U_n = {\uparrow}\{q_0, \ldots, q_n\}$ increase, so
+$q_{N+1} \in U_{N+1} = U_N$ for some $N$, that is, $q_i \leq q_{N+1}$ for some $i \leq N$.
+\end{proof}
+
+\begin{corollary}[Dickson's lemma]\label{order-and-lattices:corollary-dickson}
+If $Q_1$ and $Q_2$ are well-quasi-orders, so is $Q_1 \times Q_2$ with the componentwise order. In particular $\NN^k$ is a well-quasi-order: every subset of $\NN^k$ has finitely many
+minimal elements, and every set of monomials $x_1^{e_1} \cdots x_k^{e_k}$, ordered by divisibility, has finitely many minimal members.
+\end{corollary}
+
+\begin{proof}
+Given a sequence $(a_n, b_n)$, Lemma~\ref{order-and-lattices:lemma-wqo}(2) gives a subsequence along which the $a_n$ increase, and inside it a further subsequence along which the
+$b_n$ increase. $\NN$ is a well-order, hence a wqo, and induction on $k$ gives $\NN^k$; divisibility of monomials is the componentwise order of exponent vectors. The minimal
+elements of a subset of a partially ordered wqo form an antichain.
+\end{proof}
+
+\begin{definition}\label{order-and-lattices:definition-subword-order}
+Let $Q$ be a quasi-order and $Q^*$ the set of finite words over $Q$. For $u = u_1 \cdots u_m$ and $v = v_1 \cdots v_n$ put $u \leq^* v$ if there is a strictly increasing map
+$\varphi \colon \{1, \ldots, m\} \to \{1, \ldots, n\}$ with $u_i \leq v_{\varphi(i)}$ for all $i$. For $Q$ with the equality order this is the \emph{subword} (or subsequence)
+order: $u$ is obtained from $v$ by deleting letters.
+\end{definition}
+
+\begin{theorem}[Higman's lemma]\label{order-and-lattices:theorem-higman}
+If $Q$ is a well-quasi-order, then so is $(Q^*, \leq^*)$. In particular, for a finite alphabet, every set of words contains finitely many words such that every word of the set
+contains one of them as a subword.
+\end{theorem}
+
+\begin{proof}
+$\leq^*$ is a quasi-order (compose the maps $\varphi$). Suppose that $Q^*$ has a bad sequence. We use the \emph{minimal bad sequence} argument of Nash-Williams.
+
+\emph{Step 1: a minimal bad sequence.} Choose $w_0$ of least length among the first terms of bad sequences; then $w_1$ of least length such that $w_0, w_1$ begins a bad sequence;
+and so on, $w_{n}$ of least length such that $w_0, \ldots, w_n$ begins a bad sequence. The sequence $(w_n)$ is bad, because badness concerns pairs $i < j$, and $w_0, \ldots, w_j$
+begins a bad sequence.
+
+\emph{Step 2: shortening.} No $w_n$ is empty, since the empty word is below every word. Write $w_n = a_n v_n$ with $a_n \in Q$ its first letter. By
+Lemma~\ref{order-and-lattices:lemma-wqo}(2) there are $n_0 < n_1 < \cdots$ with $a_{n_0} \leq a_{n_1} \leq \cdots$. Consider the sequence
+$w_0, \ldots, w_{n_0 - 1}, v_{n_0}, v_{n_1}, v_{n_2}, \ldots$. It is bad: $w_i \leq^* w_j$ with $i < j < n_0$ is excluded; $w_i \leq^* v_{n_k}$ would give
+$w_i \leq^* w_{n_k}$ with $i < n_k$; and $v_{n_k} \leq^* v_{n_l}$ with $k < l$ would give $w_{n_k} = a_{n_k} v_{n_k} \leq^* a_{n_l} v_{n_l} = w_{n_l}$. But $v_{n_0}$ is shorter
+than $w_{n_0}$, contradicting the choice of $w_{n_0}$.
+
+The second claim follows from Proposition~\ref{order-and-lattices:proposition-wqo-up-sets} applied to the up-set generated by the set of words.
+\end{proof}
+
+\begin{counterexample}\label{order-and-lattices:counterexample-higman}
+The hypothesis is needed: if $Q$ is an infinite set with the equality order, the one-letter words form an infinite antichain of $Q^*$. Also, the prefix order of
+Example~\ref{order-and-lattices:example-posets}(6) is not a wqo even on two letters: $b, ab, aab, aaab, \ldots$ is an infinite antichain, although each word is a subword of the
+next.
+\end{counterexample}
+
+\begin{remark}\label{order-and-lattices:remark-kruskal}
+Higman's lemma \cite{higman-1952} is the first of a family of deep results. Kruskal's tree theorem \cite{kruskal-1960} says that finite rooted trees with labels in a wqo, ordered
+by label-increasing embeddings preserving infima, form a wqo; Nash-Williams \cite{nash-williams-1963} gave the short proof by minimal bad sequences, of which the proof above is the
+simplest case. The graph minor theorem of Robertson and Seymour \cite{robertson-seymour-2004} says that finite graphs, ordered by the minor relation, form a wqo; by
+Proposition~\ref{order-and-lattices:proposition-wqo-up-sets}, every class of graphs closed under minors is characterised by finitely many forbidden minors. The connection with
+proof theory is discussed in Chapter~\ref{proof-theory}.
+\end{remark}
+
+\section{Lattices}\label{order-and-lattices:section-lattices}
+
+\subsection{Lattices as ordered sets and as algebras}\label{order-and-lattices:subsection-lattices-basic}
+
+\begin{definition}\label{order-and-lattices:definition-lattice}
+A \emph{lattice} is a poset $L$ in which any two elements $x, y$ have a supremum $x \vee y$, their \emph{join}, and an infimum $x \wedge y$, their \emph{meet}. It is
+\emph{bounded} if it has a least element $0$ and a greatest element $1$, and \emph{complete} if every subset has a supremum and an infimum. A \emph{sublattice} is a subset closed
+under $\vee$ and $\wedge$, and a \emph{lattice homomorphism} is a map $f$ with $f(x \vee y) = f(x) \vee f(y)$ and $f(x \wedge y) = f(x) \wedge f(y)$.
+\end{definition}
+
+\begin{notation}\label{order-and-lattices:notation-lattices}
+We write a lattice as $(L, \leq)$ or as $(L, \vee, \wedge)$; the symbols $\vee$ (join) and $\wedge$ (meet) are never omitted, and $\bigvee$, $\bigwedge$ denote suprema and infima
+of arbitrary subsets. In concrete lattices the operations keep their own names: $\cup$ and $\cap$ for sets, $\operatorname{lcm}$ and $\gcd$ for divisibility, $+$ and $\cap$ for
+ideals. The same symbols $\vee$, $\wedge$ also denote the logical connectives; the context always decides.
+\end{notation}
+
+\begin{example}\label{order-and-lattices:example-lattices}
+\begin{enumerate}
+\item $\mathcal{P}(X)$ is a complete lattice. Every chain is a lattice, with $x \vee y = \max(x, y)$ and $x \wedge y = \min(x, y)$.
+\item $(\NN, \mid)$ is a complete lattice: an infinite set of positive integers has no nonzero common multiple, so its supremum is $0$, and every set has a greatest common divisor.
+\item The subgroups of a group $G$ form a complete lattice $\operatorname{Sub}(G)$, with $H \wedge K = H \cap K$ and $H \vee K = \langle H \cup K \rangle$. The normal subgroups form
+a lattice $\mathcal{N}(G)$ with $N \vee M = NM$ (Theorem~\ref{groups:theorem-isomorphism-theorems}(2)). The ideals of a ring form a lattice with $I \wedge J = I \cap J$ and
+$I \vee J = I + J$, and similarly the submodules of a module.
+\item The equivalence relations on a set $X$ form a complete lattice $\operatorname{Eq}(X)$ under inclusion: the meet of a family is its intersection, and the join of $\theta$ and
+$\varphi$ is the transitive closure of $\theta \cup \varphi$. Via equivalence classes, this is the lattice of partitions of $X$ under refinement.
+\item $(\QQ, \leq)$ is a lattice that is not complete: $\{x : x^2 < 2\}$ has no supremum. The interval $[0, 1] \subseteq \RR$ is a complete lattice, by the completeness of $\RR$.
+\end{enumerate}
+\end{example}
+
+\begin{counterexample}\label{order-and-lattices:counterexample-not-sublattice}
+A subset of a lattice can be a lattice in the induced order without being a sublattice. In $\mathcal{P}(\{1, 2, 3\})$ the subset $\{\emptyset, \{1\}, \{2\}, \{1, 2, 3\}\}$ is a
+lattice, in which the join of $\{1\}$ and $\{2\}$ is $\{1, 2, 3\}$, not their union. Likewise $\operatorname{Sub}(G)$ is a lattice inside $\mathcal{P}(G)$ but not a sublattice. And
+an order-preserving bijection between lattices need not be a homomorphism: the map from $\mathcal{P}(\{1, 2\})$ to the chain $0 < 1 < 2 < 3$ sending
+$\emptyset, \{1\}, \{2\}, \{1, 2\}$ to $0, 1, 2, 3$ sends the join of $\{1\}$ and $\{2\}$ to $3 \neq 1 \vee 2$. An order isomorphism between lattices, on the other hand, is a
+lattice isomorphism, since suprema and infima are defined by the order.
+\end{counterexample}
+
+\begin{theorem}\label{order-and-lattices:theorem-lattice-algebra}
+\begin{enumerate}
+\item In a lattice, for all $x, y, z$: (L1) $x \vee y = y \vee x$ and $x \wedge y = y \wedge x$; (L2) $(x \vee y) \vee z = x \vee (y \vee z)$ and
+$(x \wedge y) \wedge z = x \wedge (y \wedge z)$; (L3) $x \vee (x \wedge y) = x$ and $x \wedge (x \vee y) = x$ (absorption). Moreover $x \leq y \iff x \vee y = y \iff x \wedge y = x$.
+\item Conversely, let $L$ be a set with two binary operations $\vee$, $\wedge$ satisfying (L1)--(L3). Then $x \vee x = x = x \wedge x$, the relation $x \leq y :\iff x \vee y = y$ is a
+partial order, and $L$ is a lattice in which $x \vee y$ and $x \wedge y$ are the supremum and infimum of $x$ and $y$.
+\item The two constructions are inverse to each other.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Commutativity holds because suprema of $\{x, y\}$ do not depend on the order of $x, y$; associativity because both sides of (L2) are the supremum (infimum) of $\{x, y, z\}$;
+absorption because $x \wedge y \leq x$ and $x \leq x \vee y$. Finally $x \leq y$ means that $y$ is the supremum, equivalently that $x$ is the infimum, of $\{x, y\}$.
+
+(2) \emph{Idempotence}: $x \vee x = x \vee (x \wedge (x \vee x)) = x$ by absorption twice, and dually. \emph{The two descriptions of $\leq$ agree}: if $x \vee y = y$ then
+$x \wedge y = x \wedge (x \vee y) = x$; if $x \wedge y = x$ then $x \vee y = (x \wedge y) \vee y = y \vee (y \wedge x) = y$. \emph{Partial order}: reflexivity is idempotence; if
+$x \vee y = y$ and $y \vee x = x$, then $x = y$ by commutativity; if $x \vee y = y$ and $y \vee z = z$, then $x \vee z = x \vee (y \vee z) = (x \vee y) \vee z = y \vee z = z$.
+\emph{Suprema}: $x \leq x \vee y$ since $x \vee (x \vee y) = (x \vee x) \vee y = x \vee y$, and similarly $y \leq x \vee y$; if $x, y \leq z$ then
+$(x \vee y) \vee z = x \vee (y \vee z) = x \vee z = z$. Infima are treated dually, using $x \leq y \iff x \wedge y = x$.
+
+(3) Starting from a lattice, the order defined by $x \vee y = y$ is the original one by (1); starting from $(L, \vee, \wedge)$, the supremum in the defined order is $\vee$ by (2).
+\end{proof}
+
+\begin{lemma}\label{order-and-lattices:lemma-complete-lattice}
+A poset in which every subset has a supremum is a complete lattice: the infimum of $X$ is the supremum of the set of lower bounds of $X$. In particular, if $\mathcal{C}$ is a
+family of subsets of a set $S$ closed under arbitrary intersections (with $\bigcap \emptyset = S$), then $(\mathcal{C}, \subseteq)$ is a complete lattice, with
+$\bigwedge \mathcal{F} = \bigcap \mathcal{F}$ and $\bigvee \mathcal{F} = \bigcap \{C \in \mathcal{C} : C \supseteq \bigcup \mathcal{F}\}$.
+\end{lemma}
+
+\begin{proof}
+Let $\ell$ be the supremum of the set $X^l$ of lower bounds of $X$. Every $x \in X$ is an upper bound of $X^l$, so $\ell \leq x$, and $\ell \in X^l$; it is the greatest element of
+$X^l$. For $\mathcal{C}$, the intersection of a subfamily lies in $\mathcal{C}$ and is its infimum; the supremum formula follows from the first part applied to $\mathcal{C}^{\op}$,
+or directly.
+\end{proof}
+
+Families closed under intersections are called \emph{closure systems}; they are studied in Section~\ref{order-and-lattices:section-galois-connections}. The subgroups of a group,
+the ideals of a ring, the equivalence relations on a set and the convex subsets of $\RR^n$ are closure systems, which explains why they form complete lattices.
+
+\subsection{Modular and distributive lattices}\label{order-and-lattices:subsection-modular-distributive}
+
+\begin{lemma}\label{order-and-lattices:lemma-distributive-inequalities}
+In every lattice, $x \wedge (y \vee z) \geq (x \wedge y) \vee (x \wedge z)$ and $x \vee (y \wedge z) \leq (x \vee y) \wedge (x \vee z)$; and if $x \leq z$, then
+$x \vee (y \wedge z) \leq (x \vee y) \wedge z$ (the \emph{modular inequality}).
+\end{lemma}
+
+\begin{proof}
+$x \wedge y$ and $x \wedge z$ are below $x$ and below $y \vee z$, hence below $x \wedge (y \vee z)$; the second inequality is dual. If $x \leq z$, then $x$ and $y \wedge z$ are below
+both $x \vee y$ and $z$.
+\end{proof}
+
+\begin{lemma}\label{order-and-lattices:lemma-distributive-laws}
+In a lattice the following identities are equivalent: (D1) $x \wedge (y \vee z) = (x \wedge y) \vee (x \wedge z)$ for all $x, y, z$; (D2)
+$x \vee (y \wedge z) = (x \vee y) \wedge (x \vee z)$ for all $x, y, z$.
+\end{lemma}
+
+\begin{proof}
+Assume (D1). Then
+\[\begin{aligned}
+(x \vee y) \wedge (x \vee z) &= ((x \vee y) \wedge x) \vee ((x \vee y) \wedge z) = x \vee ((x \wedge z) \vee (y \wedge z)) \\
+&= (x \vee (x \wedge z)) \vee (y \wedge z) = x \vee (y \wedge z),
+\end{aligned}\]
+using (D1) twice, absorption and associativity. The converse is the dual argument.
+\end{proof}
+
+\begin{definition}\label{order-and-lattices:definition-modular-distributive}
+A lattice is \emph{distributive} if it satisfies (D1), equivalently (D2). It is \emph{modular} if $x \leq z$ implies $x \vee (y \wedge z) = (x \vee y) \wedge z$ (the \emph{modular
+law}). A distributive lattice is modular: if $x \leq z$, then $(x \vee y) \wedge z = (x \wedge z) \vee (y \wedge z) = x \vee (y \wedge z)$.
+\end{definition}
+
+The modular law is self-dual: exchanging $\vee$ and $\wedge$ and reversing the order gives the same law. Setting $x = u \wedge z$, it is equivalent to the identity
+$(u \wedge z) \vee (y \wedge z) = ((u \wedge z) \vee y) \wedge z$, which will matter in Section~\ref{order-and-lattices:section-universal-algebra}.
+
+\begin{example}\label{order-and-lattices:example-m3-n5}
+The \emph{diamond} $M_3$ and the \emph{pentagon} $N_5$ are the lattices with Hasse diagrams
+\begin{center}
+\begin{tikzcd}[column sep=small, row sep=small]
+& 1 \arrow[dl, dash] \arrow[d, dash] \arrow[dr, dash] & \\
+a \arrow[dr, dash] & b \arrow[d, dash] & c \arrow[dl, dash] \\
+& 0 &
+\end{tikzcd}
+\qquad\qquad
+\begin{tikzcd}[column sep=small, row sep=small]
+& 1 \arrow[dl, dash] \arrow[ddr, dash] & \\
+b \arrow[d, dash] & & \\
+a \arrow[dr, dash] & & c \arrow[dl, dash] \\
+& 0 &
+\end{tikzcd}
+\end{center}
+In $M_3$, $a \wedge (b \vee c) = a \wedge 1 = a$ but $(a \wedge b) \vee (a \wedge c) = 0$, so $M_3$ is not distributive. It is modular: if $x < z$ in $M_3$ then $x = 0$ or $z = 1$,
+and in these cases both sides of the modular law are $y \wedge z$, respectively $x \vee y$. In $N_5$, $a \leq b$ but $a \vee (c \wedge b) = a \neq b = (a \vee c) \wedge b$, so
+$N_5$ is not modular.
+\end{example}
+
+\begin{example}\label{order-and-lattices:example-distributive-lattices}
+\begin{enumerate}
+\item $\mathcal{P}(X)$ is distributive, by the distributive laws of union and intersection; so is every lattice of sets, that is, every family of sets closed under finite unions
+and intersections.
+\item Every chain is distributive. If $x \geq y$ and $x \geq z$, both sides of (D1) equal $\max(y, z)$. Otherwise one of $y, z$, say $y$, is $> x$; then
+$x \wedge (y \vee z) = x$, and $(x \wedge y) \vee (x \wedge z) = x \vee (x \wedge z) = x$.
+\item $(\NN, \mid)$ is distributive. For $n \in \NN$ and a prime $p$ let $v_p(n) \in \NN \cup \{\infty\}$ be the exponent of $p$ in $n$, with $v_p(0) = \infty$. Then
+$v_p(\gcd(a, b)) = \min(v_p(a), v_p(b))$ and $v_p(\operatorname{lcm}(a, b)) = \max(v_p(a), v_p(b))$, and $n$ is determined by the family $(v_p(n))_p$. So (D1) for $\gcd$ and
+$\operatorname{lcm}$ follows from (D1) in the chain $\NN \cup \{\infty\}$.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}[Dedekind]\label{order-and-lattices:proposition-dedekind-modular}
+The lattice $\mathcal{N}(G)$ of normal subgroups of a group $G$ is modular. In particular the lattice of subgroups of an abelian group, the lattice of submodules of a module and the
+lattice of ideals of a ring are modular.
+\end{proposition}
+
+\begin{proof}
+Let $A, B, C$ be normal subgroups with $A \subseteq C$. By Lemma~\ref{order-and-lattices:lemma-distributive-inequalities} it suffices to show $AB \cap C \subseteq A(B \cap C)$. If
+$c = ab \in C$ with $a \in A$ and $b \in B$, then $b = a^{-1}c \in C$, because $a \in A \subseteq C$; so $b \in B \cap C$ and $c \in A(B \cap C)$. Submodules and ideals are
+subgroups of an abelian group, with the same meets and joins.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-subgroup-lattices}
+\begin{enumerate}
+\item The subgroups of the Klein four-group $\ZZ/2\ZZ \times \ZZ/2\ZZ$ are $0$, the three subgroups of order $2$ and the whole group; they form $M_3$. So subgroup lattices of
+abelian groups are modular but need not be distributive. In the same way the three lines through the origin of a plane show that the lattice of subspaces of a vector space of
+dimension $\geq 2$ is not distributive (compare Chapter~\ref{linear-algebra}).
+\item The lattice of all subgroups of a group need not be modular. In the dihedral group $D_4 = \ZZ/4\ZZ \rtimes \ZZ/2\ZZ$ of Example~\ref{groups:example-dihedral}, let
+$a = \{(0,0), (0,1)\}$, $b = \{(0,0), (0,1), (2,0), (2,1)\}$ and $c = \{(0,0), (1,1)\}$; these are subgroups, since $(0,1)$ and $(1,1)$ have order $2$ and $b$ is the subgroup
+generated by $(0,1)$ and $(2,0)$. Then $a \subseteq b$, $b \cap c = a \cap c = \{(0,0)\}$, and $a \vee c$ contains $(1,1)(0,1) = (1,0)$, which generates the rotations, so
+$a \vee c = b \vee c = D_4$. Thus $\{(0,0)\}, a, b, c, D_4$ form a copy of $N_5$, and $a \vee (c \wedge b) = a \neq b = (a \vee c) \wedge b$.
+\end{enumerate}
+\end{example}
+
+The following theorem shows that $M_3$ and $N_5$ are the only obstructions.
+
+\begin{lemma}\label{order-and-lattices:lemma-pentagon}
+Let $L$ be a lattice and $u < v$, $b$ elements with $b \wedge u = b \wedge v$ and $b \vee u = b \vee v$. Then $b \wedge u < u < v < b \vee v$, $b$ is incomparable with $u$ and $v$,
+and these five elements form a sublattice isomorphic to $N_5$.
+\end{lemma}
+
+\begin{proof}
+If $b \leq v$, then $b = b \wedge v = b \wedge u \leq u$, so $b \vee u = u \neq v = b \vee v$; if $b \geq u$, then $b = b \vee u = b \vee v \geq v$, so
+$b \wedge v = v \neq u = b \wedge u$. As $b \geq v$ implies $b \geq u$, and $b \leq u$ implies $b \leq v$, $b$ is incomparable with $u$ and $v$. Hence $b \wedge u < u$ and
+$v < b \vee v$, the five elements $b \wedge u, u, v, b \vee v, b$ are distinct, and the joins and meets among them are those of $N_5$ (with $0, a, b, c, 1$ of
+Example~\ref{order-and-lattices:example-m3-n5} corresponding to $b \wedge u, u, v, b, b \vee v$).
+\end{proof}
+
+\begin{theorem}[Dedekind, Birkhoff]\label{order-and-lattices:theorem-m3-n5}
+\begin{enumerate}
+\item A lattice is modular if and only if it has no sublattice isomorphic to $N_5$.
+\item A lattice is distributive if and only if it has no sublattice isomorphic to $M_3$ or to $N_5$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Sublattices satisfy the identities of the lattice, so by Example~\ref{order-and-lattices:example-m3-n5} a modular lattice has no $N_5$ and a distributive lattice has neither $M_3$
+nor $N_5$.
+
+(1) Suppose $L$ is not modular: there are $x \leq z$ and $y$ with $u = x \vee (y \wedge z) < v = (x \vee y) \wedge z$ (Lemma~\ref{order-and-lattices:lemma-distributive-inequalities}).
+Then $y \wedge z \leq y \wedge u \leq y \wedge v \leq y \wedge z$, so $y \wedge u = y \wedge v$; and $x \vee y \leq y \vee u \leq y \vee v \leq x \vee y$, as $x \leq u$ and
+$v \leq x \vee y$, so $y \vee u = y \vee v$. Lemma~\ref{order-and-lattices:lemma-pentagon} with $b = y$ gives a copy of $N_5$.
+
+(2) Let $L$ be modular but not distributive, and choose $x, y, z$ with $x \wedge (y \vee z) \neq (x \wedge y) \vee (x \wedge z)$. Put
+\[
+d = (x \wedge y) \vee (y \wedge z) \vee (z \wedge x), \qquad e = (x \vee y) \wedge (y \vee z) \wedge (z \vee x).
+\]
+\emph{Step 1: $d < e$.} Each meet $x \wedge y$, $y \wedge z$, $z \wedge x$ is below each join $x \vee y$, $y \vee z$, $z \vee x$, so $d \leq e$. Moreover
+$x \wedge e = x \wedge (y \vee z)$, because $x \leq x \vee y$ and $x \leq z \vee x$; and by the modular law, applied to $(x \wedge y) \vee (x \wedge z) \leq x$,
+$x \wedge d = (x \wedge y) \vee (x \wedge z) \vee (x \wedge y \wedge z) = (x \wedge y) \vee (x \wedge z)$. So $d = e$ would contradict the choice of $x, y, z$.
+
+\emph{Step 2: the diamond.} Put $x_1 = (x \wedge e) \vee d$, $y_1 = (y \wedge e) \vee d$, $z_1 = (z \wedge e) \vee d$; they lie in $[d, e]$, and by the modular law
+$x_1 = (x \vee d) \wedge e$, and similarly for $y_1, z_1$. We show $x_1 \wedge y_1 = d$. By the modular law, as $d \leq y_1$,
+$x_1 \wedge y_1 = ((x \wedge e) \vee d) \wedge y_1 = (x \wedge e \wedge y_1) \vee d$, and $x \wedge e \wedge y_1 = x \wedge y_1$ because $y_1 \leq e$. Now $y \wedge e = y \wedge (z \vee x)$,
+which lies above $x \wedge y$ and $y \wedge z$, so $y_1 = (y \wedge (z \vee x)) \vee (z \wedge x) = (y \vee (z \wedge x)) \wedge (z \vee x)$ by the modular law. Hence, using
+$x \leq z \vee x$ and the modular law once more,
+\[
+x \wedge y_1 = x \wedge (y \vee (z \wedge x)) = (x \wedge y) \vee (z \wedge x) \leq d,
+\]
+and $x_1 \wedge y_1 = d$. By symmetry all three pairwise meets are $d$. The dual computation, starting from $x_1 = (x \vee d) \wedge e$, shows that the pairwise joins are $e$.
+Finally $x_1, y_1, z_1$ are distinct from each other and from $d, e$: if $x_1 = y_1$, then $d = x_1 \wedge y_1 = x_1 \vee y_1 = e$; if $x_1 = d$, then $e = x_1 \vee y_1 = y_1$ and
+$d = y_1 \wedge z_1 = e$; if $x_1 = e$, then dually $d = e$. So $\{d, x_1, y_1, z_1, e\}$ is a sublattice isomorphic to $M_3$.
+\end{proof}
+
+\begin{corollary}\label{order-and-lattices:corollary-cancellation}
+A lattice is distributive if and only if it satisfies the cancellation law: $x \wedge y = x \wedge z$ and $x \vee y = x \vee z$ imply $y = z$.
+\end{corollary}
+
+\begin{proof}
+In a distributive lattice,
+\[\begin{aligned}
+y &= y \wedge (x \vee y) = y \wedge (x \vee z) = (y \wedge x) \vee (y \wedge z) \\
+&= (z \wedge x) \vee (z \wedge y) = z \wedge (x \vee y) = z \wedge (x \vee z) = z,
+\end{aligned}\]
+by absorption, the hypotheses and (D1). Conversely, cancellation fails in $M_3$ ($a \wedge b = a \wedge c$,
+$a \vee b = a \vee c$) and in $N_5$ ($c \wedge a = c \wedge b$, $c \vee a = c \vee b$), hence in every lattice containing one of them; apply
+Theorem~\ref{order-and-lattices:theorem-m3-n5}.
+\end{proof}
+
+\subsection{Representation of distributive lattices}\label{order-and-lattices:subsection-birkhoff}
+
+\begin{definition}\label{order-and-lattices:definition-join-irreducible}
+An element $j$ of a lattice is \emph{join-irreducible} if it is not a least element and $j = x \vee y$ implies $j = x$ or $j = y$. The set of join-irreducible elements, with the
+induced order, is written $\mathcal{J}(L)$. In a finite lattice, $j$ is join-irreducible if and only if it covers exactly one element.
+\end{definition}
+
+\begin{lemma}\label{order-and-lattices:lemma-join-irreducible}
+\begin{enumerate}
+\item In a finite lattice every element is the join of the join-irreducible elements below it.
+\item In a distributive lattice, if $j$ is join-irreducible and $j \leq x_1 \vee \cdots \vee x_n$, then $j \leq x_i$ for some $i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Suppose not, and let $a$ be a minimal counterexample. It is not the least element ($\bigvee \emptyset$) and not join-irreducible, so $a = x \vee y$ with $x, y < a$; then $x$
+and $y$ are joins of join-irreducibles below them, hence below $a$, and so is $a$. (2) For $n = 2$: $j = j \wedge (x_1 \vee x_2) = (j \wedge x_1) \vee (j \wedge x_2)$, so $j$ equals
+$j \wedge x_1$ or $j \wedge x_2$. Induction on $n$ gives the general case; for $n = 0$ the hypothesis $j \leq 0$ is impossible.
+\end{proof}
+
+\begin{theorem}[Birkhoff's representation theorem]\label{order-and-lattices:theorem-birkhoff-representation}
+Let $L$ be a finite distributive lattice. Then $\eta(a) = \{j \in \mathcal{J}(L) : j \leq a\}$ defines a lattice isomorphism $\eta \colon L \to \mathcal{O}(\mathcal{J}(L))$ onto the
+lattice of down-sets of $\mathcal{J}(L)$ under union and intersection. Conversely, for every finite poset $P$, $x \mapsto {\downarrow}x$ is an isomorphism
+$P \to \mathcal{J}(\mathcal{O}(P))$.
+\end{theorem}
+
+\begin{proof}
+$\eta(a)$ is a down-set of $\mathcal{J}(L)$. Clearly $\eta(a \wedge b) = \eta(a) \cap \eta(b)$, and $\eta(a \vee b) = \eta(a) \cup \eta(b)$ by
+Lemma~\ref{order-and-lattices:lemma-join-irreducible}(2). By part (1) of that lemma $a = \bigvee \eta(a)$, so $\eta$ is injective. For surjectivity let $D$ be a down-set and
+$a = \bigvee D$. Then $D \subseteq \eta(a)$, and if $j \in \eta(a)$, then $j \leq \bigvee D$ gives $j \leq d$ for some $d \in D$, so $j \in D$. Hence $\eta(a) = D$.
+
+For the converse: the join-irreducible elements of $\mathcal{O}(P)$ are the down-sets $D \neq \emptyset$ that are not the union of two smaller down-sets. A principal down-set
+${\downarrow}x$ is such: if ${\downarrow}x = D_1 \cup D_2$, then $x \in D_1$, say, and ${\downarrow}x = D_1$. A down-set $D$ with two maximal elements, or with none (impossible
+for finite nonempty $D$), is not: if $D$ has maximal elements $m_1, \ldots, m_k$ with $k \geq 2$, then $D = {\downarrow}m_1 \cup ({\downarrow}m_2 \cup \cdots \cup {\downarrow}m_k)$.
+So $\mathcal{J}(\mathcal{O}(P)) = \{{\downarrow}x : x \in P\}$, and ${\downarrow}x \subseteq {\downarrow}y \iff x \leq y$.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-birkhoff}
+\begin{enumerate}
+\item For the divisors of $60 = 2^2 \cdot 3 \cdot 5$, the join-irreducible elements are the prime powers $2, 4, 3, 5$, ordered by $2 \mid 4$ and otherwise incomparable. A down-set
+is determined by its intersection with $\{2, 4\}$ (three choices) and by whether it contains $3$ and $5$, which gives $3 \cdot 2 \cdot 2 = 12$ down-sets, the number of divisors of
+$60$.
+\item For $\mathcal{P}(X)$, $X$ finite, the join-irreducible elements are the singletons, an antichain, and $\mathcal{O}(\mathcal{J}) = \mathcal{P}(X)$.
+\item Distributivity is needed: in $M_3$ the join-irreducible elements are $a, b, c$, an antichain, whose $8$ down-sets do not match the $5$ elements of $M_3$.
+\end{enumerate}
+\end{example}
+
+Thus finite distributive lattices and finite posets determine each other. To represent infinite distributive lattices, join-irreducible elements are replaced by prime filters.
+
+\begin{definition}\label{order-and-lattices:definition-filter}
+Let $L$ be a lattice. A \emph{filter} is a nonempty up-set $F$ with $x, y \in F \Rightarrow x \wedge y \in F$; it is \emph{proper} if $F \neq L$, and \emph{prime} if it is proper
+and $x \vee y \in F$ implies $x \in F$ or $y \in F$. Dually, an \emph{ideal} is a nonempty down-set closed under $\vee$, and a \emph{prime ideal} is a proper ideal $I$ with
+$x \wedge y \in I \Rightarrow x \in I$ or $y \in I$. For $a \in L$, ${\uparrow}a$ is the \emph{principal filter} and ${\downarrow}a$ the principal ideal generated by $a$.
+\end{definition}
+
+\begin{theorem}[Prime filter theorem]\label{order-and-lattices:theorem-prime-filter}
+Let $L$ be a distributive lattice, $F$ a filter and $I$ an ideal with $F \cap I = \emptyset$. Then there is a prime filter $P \supseteq F$ with $P \cap I = \emptyset$.
+\end{theorem}
+
+\begin{proof}
+The filters containing $F$ and disjoint from $I$, ordered by inclusion, form a nonempty poset in which the union of a chain is an upper bound. By Zorn's lemma there is a maximal one,
+$P$; it is proper since $I \neq \emptyset$. Suppose $x \vee y \in P$ but $x, y \notin P$. The set $\{z : z \geq p \wedge x \text{ for some } p \in P\}$ is a filter strictly
+containing $P$, so by maximality it meets $I$: there are $p \in P$ and $i \in I$ with $p \wedge x \leq i$. Similarly $q \wedge y \leq i^{\prime}$ with $q \in P$, $i^{\prime} \in I$.
+Then, by distributivity,
+\[
+(p \wedge q) \wedge (x \vee y) = (p \wedge q \wedge x) \vee (p \wedge q \wedge y) \leq i \vee i^{\prime} \in I,
+\]
+so the left side, which lies in $P$, lies in $I$; a contradiction. So $P$ is prime.
+\end{proof}
+
+\begin{corollary}[Birkhoff, Stone]\label{order-and-lattices:corollary-distributive-representation}
+Let $L$ be a distributive lattice and $X$ its set of prime filters. Then $\varphi(a) = \{P \in X : a \in P\}$ defines an injective lattice homomorphism $L \to \mathcal{P}(X)$.
+So the distributive lattices are, up to isomorphism, exactly the lattices of sets, and an identity in $\vee$, $\wedge$ holds in every distributive lattice if and only if it holds in
+the two-element lattice $\{0, 1\}$.
+\end{corollary}
+
+\begin{proof}
+$\varphi(a \wedge b) = \varphi(a) \cap \varphi(b)$ because filters are closed under $\wedge$ and are up-sets, and $\varphi(a \vee b) = \varphi(a) \cup \varphi(b)$ because prime
+filters are up-sets and prime. If $a \neq b$, say $a \not\leq b$, then ${\uparrow}a \cap {\downarrow}b = \emptyset$, and
+Theorem~\ref{order-and-lattices:theorem-prime-filter} gives a prime filter containing $a$ but not $b$; so $\varphi(a) \neq \varphi(b)$. Lattices of sets are distributive
+(Example~\ref{order-and-lattices:example-distributive-lattices}). Finally $\mathcal{P}(X)$ is isomorphic to the product $\{0, 1\}^X$ via indicator functions, with the operations
+computed coordinatewise, so an identity holding in $\{0, 1\}$ holds in $\mathcal{P}(X)$ and in its sublattices; conversely $\{0, 1\}$ is itself distributive.
+\end{proof}
+
+\section{Fixed point theorems}\label{order-and-lattices:section-fixed-points}
+
+Many objects of mathematics and computer science are defined as solutions of an equation $x = f(x)$: the set generated by some rules, the function computed by a recursive
+program, a bijection built from two injections. When $f$ is monotone on a suitable ordered set, order theory guarantees that a least solution exists.
+
+\subsection{The Knaster--Tarski theorem}\label{order-and-lattices:subsection-knaster-tarski}
+
+\begin{definition}\label{order-and-lattices:definition-fixed-point}
+Let $f \colon P \to P$ be a map on a poset. A \emph{fixed point} is an $x$ with $f(x) = x$; the set of fixed points is $\operatorname{Fix}(f)$. A \emph{pre-fixed point} is an $x$
+with $f(x) \leq x$, and a \emph{post-fixed point} an $x$ with $x \leq f(x)$. The map $f$ is \emph{inflationary} if every element is a post-fixed point.
+\end{definition}
+
+\begin{theorem}[Knaster--Tarski]\label{order-and-lattices:theorem-knaster-tarski}
+Let $L$ be a complete lattice and $f \colon L \to L$ order-preserving. Then
+\[
+\mu f = \bigwedge \{x : f(x) \leq x\} \qquad \text{and} \qquad \nu f = \bigvee \{x : x \leq f(x)\}
+\]
+are the least and the greatest fixed points of $f$. More generally $\operatorname{Fix}(f)$, with the induced order, is a complete lattice.
+\end{theorem}
+
+\begin{proof}
+Let $S$ be the set of pre-fixed points and $a = \bigwedge S$. For $x \in S$ we have $a \leq x$, hence $f(a) \leq f(x) \leq x$; so $f(a)$ is a lower bound of $S$, and
+$f(a) \leq a$. Applying $f$, $f(f(a)) \leq f(a)$, so $f(a) \in S$ and $a \leq f(a)$. Thus $a$ is a fixed point, and it lies below every fixed point because fixed points belong to
+$S$. The statement about $\nu f$ is dual.
+
+Let $Y \subseteq \operatorname{Fix}(f)$ and $b = \bigvee Y$. The interval $[b, 1] = \{x : x \geq b\}$ is a complete lattice, and $f$ maps it into itself: if $x \geq b$, then
+$f(x) \geq f(y) = y$ for every $y \in Y$, so $f(x) \geq b$. By the first part, $f$ has a least fixed point in $[b, 1]$, which is the least fixed point above all elements of $Y$,
+that is, the supremum of $Y$ in $\operatorname{Fix}(f)$. By Lemma~\ref{order-and-lattices:lemma-complete-lattice}, $\operatorname{Fix}(f)$ is a complete lattice.
+\end{proof}
+
+\begin{counterexample}\label{order-and-lattices:counterexample-fix-not-sublattice}
+$\operatorname{Fix}(f)$ need not be a sublattice. Let $L = \{0, a, b, c, 1\}$ with $0 < a, b < c < 1$ and $a \parallel b$, and let $f$ fix $0, a, b, 1$ and send $c$ to $1$. Then $f$
+is order-preserving and $\operatorname{Fix}(f) = \{0, a, b, 1\}$, in which the join of $a$ and $b$ is $1$, while in $L$ it is $c$. Monotonicity cannot be dropped either: on the
+complete lattice $\{0, 1\}$ the map exchanging $0$ and $1$ has no fixed point.
+\end{counterexample}
+
+\begin{remark}\label{order-and-lattices:remark-davis}
+The theorem is due to Knaster and Tarski; the general form is in \cite{tarski-1955}. It has a converse, due to Davis \cite{davis-1955}: a lattice in which every order-preserving map
+has a fixed point is complete.
+\end{remark}
+
+\begin{proposition}\label{order-and-lattices:proposition-banach-schroder-bernstein}
+Let $f \colon A \to B$ and $g \colon B \to A$ be injective. There is a set $X \subseteq A$ with $A \setminus X = g[B \setminus f[X]]$, and then the map $h$ equal to $f$ on $X$ and to
+$g^{-1}$ on $A \setminus X$ is a bijection $A \to B$.
+\end{proposition}
+
+\begin{proof}
+The map $F(X) = A \setminus g[B \setminus f[X]]$ on the complete lattice $\mathcal{P}(A)$ is order-preserving: $X \subseteq Y$ gives $f[X] \subseteq f[Y]$, then
+$B \setminus f[X] \supseteq B \setminus f[Y]$, then the images under $g$ satisfy the same inclusion, and the complements reverse it again. By
+Theorem~\ref{order-and-lattices:theorem-knaster-tarski} it has a fixed point $X$. Then $h$ is defined, as $g$ is injective and $A \setminus X \subseteq g[B]$. It maps $X$
+bijectively onto $f[X]$ and $A \setminus X = g[B \setminus f[X]]$ bijectively onto $B \setminus f[X]$, so it is a bijection.
+\end{proof}
+
+This is Banach's proof of the Cantor--Schr\"oder--Bernstein theorem (Theorem~\ref{sets:theorem-schroder-bernstein}).
+
+\subsection{Kleene's fixed point theorem}\label{order-and-lattices:subsection-kleene}
+
+The least fixed point of Theorem~\ref{order-and-lattices:theorem-knaster-tarski} is described from above, as an infimum. It is natural to approach it from below, by iterating $f$
+starting from $0$. This needs a continuity hypothesis.
+
+\begin{definition}\label{order-and-lattices:definition-dcpo}
+A subset $D$ of a poset is \emph{directed} if it is nonempty and any two elements of $D$ have an upper bound in $D$. A \emph{directed-complete partial order} (dcpo) is a poset in
+which every directed subset has a supremum; it is \emph{pointed} if it has a least element $\bot$. A map $f \colon P \to Q$ between dcpos is \emph{Scott-continuous} if it is
+order-preserving and $f(\bigvee D) = \bigvee f[D]$ for every directed $D$ (note that $f[D]$ is directed).
+\end{definition}
+
+Complete lattices are dcpos, and nonempty chains are directed.
+
+\begin{theorem}[Kleene]\label{order-and-lattices:theorem-kleene}
+Let $P$ be a pointed dcpo and $f \colon P \to P$ Scott-continuous. Then $\bot \leq f(\bot) \leq f^2(\bot) \leq \cdots$, and $\bigvee_{n} f^n(\bot)$ is the least fixed point of $f$;
+it lies below every pre-fixed point.
+\end{theorem}
+
+\begin{proof}
+$\bot \leq f(\bot)$, and applying $f$ repeatedly gives $f^n(\bot) \leq f^{n+1}(\bot)$; so $D = \{f^n(\bot) : n \in \NN\}$ is a chain, hence directed. Let $a = \bigvee D$. Then
+$f(a) = \bigvee_n f^{n+1}(\bot) = a$. If $f(x) \leq x$, then by induction $f^n(\bot) \leq x$: this holds for $n = 0$, and $f^n(\bot) \leq x$ gives
+$f^{n+1}(\bot) \leq f(x) \leq x$. So $a \leq x$.
+\end{proof}
+
+\begin{counterexample}\label{order-and-lattices:counterexample-kleene}
+Without continuity the iteration may stop short of a fixed point. Let $L = \NN \cup \{\omega, \omega + 1\}$, a chain (a complete lattice), and $f(n) = n + 1$,
+$f(\omega) = f(\omega + 1) = \omega + 1$. Then $f$ is order-preserving, $\bigvee_n f^n(0) = \omega$, but $f(\omega) \neq \omega$; the least fixed point is $\omega + 1$. Here $f$ does
+not preserve the supremum of the chain $\NN$.
+\end{counterexample}
+
+\begin{example}\label{order-and-lattices:example-inductive-definitions}
+\emph{Inductive definitions.} Let $U$ be a set and $R$ a set of \emph{rules} $(S, u)$, with $S \subseteq U$ finite (the premises) and $u \in U$ (the conclusion). The map
+$\Phi(X) = \{u : (S, u) \in R \text{ for some } S \subseteq X\}$ on $\mathcal{P}(U)$ is order-preserving, and Scott-continuous because premises are finite: if $u \in \Phi(\bigcup D)$
+for a directed family $D$, the finitely many premises lie in one member of $D$. The least fixed point $\bigcup_n \Phi^n(\emptyset)$ is the set of elements that have a finite
+derivation from the rules; it is the smallest set closed under the rules. For instance, the propositional formulas of Definition~\ref{logic:definition-propositional-formula} are the
+least set of strings closed under the formation rules, and the transitive closure of a relation $\rho$ on $A$ is the least fixed point of $X \mapsto \rho \cup (X \circ \rho)$ on
+$\mathcal{P}(A \times A)$.
+\end{example}
+
+\begin{example}\label{order-and-lattices:example-recursive-programs}
+\emph{Recursive programs.} The partial functions $\NN \rightharpoonup \NN$, ordered by inclusion of their graphs, form a pointed dcpo: the least element is the empty function, and
+the union of a directed family of partial functions is a partial function. The recursive definition ``$g(0) = 1$, $g(n) = n \cdot g(n - 1)$ for $n \geq 1$'' corresponds to the map
+$\Phi(g)(0) = 1$, $\Phi(g)(n) = n \cdot g(n - 1)$ if $n \geq 1$ and $g(n - 1)$ is defined, and undefined otherwise. Each value of $\Phi(g)$ depends on one value of $g$, so $\Phi$ is
+Scott-continuous; $\Phi^k(\emptyset)$ is the factorial function restricted to $\{0, \ldots, k - 1\}$, and the least fixed point is the factorial. A definition such as
+``$g(n) = g(n)$'' has every partial function as a fixed point, and the least one is the empty function: the program that never terminates. This is the basis of Scott's
+denotational semantics, in which a recursive program denotes the least fixed point of the associated functional.
+\end{example}
+
+\subsection{The Bourbaki--Witt theorem}\label{order-and-lattices:subsection-bourbaki-witt}
+
+\begin{theorem}[Bourbaki--Witt]\label{order-and-lattices:theorem-bourbaki-witt}
+\begin{enumerate}
+\item Let $P$ be a poset in which every nonempty chain has a supremum, and $f \colon P \to P$ inflationary. Then for every $a \in P$ there is a fixed point of $f$ above $a$.
+\item Let $P$ be a poset in which every chain, including the empty one, has a supremum, and $f \colon P \to P$ order-preserving. Then $f$ has a least fixed point.
+\end{enumerate}
+Neither part uses the axiom of choice.
+\end{theorem}
+
+\begin{proof}
+(1) By transfinite recursion (Theorem~\ref{sets:theorem-transfinite-recursion}) define $x_0 = a$, $x_{\alpha + 1} = f(x_\alpha)$, and for limit $\lambda$ let $x_\lambda$ be the
+supremum of $\{x_\beta : \beta < \lambda\}$ if this set is a chain (and $a$ otherwise). By transfinite induction, $x_\beta \leq x_\gamma$ for all $\beta \leq \gamma$: at successors
+$x_{\gamma + 1} = f(x_\gamma) \geq x_\gamma$, and at a limit $\lambda$ the set $\{x_\beta : \beta < \lambda\}$ is a chain by the induction hypothesis, so $x_\lambda$ is its
+supremum. By Hartogs' theorem (Theorem~\ref{sets:theorem-hartogs}) the map $\beta \mapsto x_\beta$ on $h(P)$ is not injective: $x_\beta = x_\gamma$ for some $\beta < \gamma$.
+Then $x_\beta \leq f(x_\beta) = x_{\beta + 1} \leq x_\gamma = x_\beta$, so $x_\beta$ is a fixed point, and $x_\beta \geq x_0 = a$.
+
+(2) Let $Q$ be the set of $x \in P$ with $x \leq f(x)$ and $x \leq p$ for every fixed point $p$. It contains the least element $\bigvee \emptyset$. It is mapped into itself by
+$f$: if $x \in Q$, then $f(x) \leq f(f(x))$ and $f(x) \leq f(p) = p$ for every fixed point $p$. The supremum $s$ of a nonempty chain $C \subseteq Q$ lies in $Q$: $s \leq p$ for
+every fixed point $p$, and $c \leq f(c) \leq f(s)$ for $c \in C$, so $s \leq f(s)$. By (1) applied to $f$ restricted to $Q$, which is inflationary on $Q$, $f$ has a fixed point in
+$Q$, and it lies below every fixed point.
+\end{proof}
+
+\begin{corollary}\label{order-and-lattices:corollary-zorn-from-bourbaki-witt}
+The axiom of choice implies Zorn's lemma.
+\end{corollary}
+
+\begin{proof}
+Let $P$ be a poset in which every chain has an upper bound, and suppose $P$ has no maximal element. The set $\mathcal{C}$ of chains of $P$, ordered by inclusion, satisfies the
+hypothesis of Theorem~\ref{order-and-lattices:theorem-bourbaki-witt}(1): the union of a nonempty chain of chains is a chain, and is its supremum. For every chain $C$ choose an upper
+bound $u$; it is not maximal, so some $v > u$ exists, and $v$ is a strict upper bound of $C$. By the axiom of choice there is a function $g$ assigning to each chain $C$ a strict upper
+bound $g(C)$. Then $F(C) = C \cup \{g(C)\}$ is a chain, $F$ is inflationary on $\mathcal{C}$ and has no fixed point, contradicting the theorem.
+\end{proof}
+
+This gives a second proof of one implication of Theorem~\ref{sets:theorem-choice-equivalents}, which isolates the role of choice: the fixed point theorem itself is choice-free.
+
+\section{Galois connections and closure operators}\label{order-and-lattices:section-galois-connections}
+
+\subsection{Galois connections}\label{order-and-lattices:subsection-galois-connections}
+
+\begin{definition}\label{order-and-lattices:definition-galois-connection}
+A \emph{Galois connection} between posets $P$ and $Q$ is a pair of maps $f \colon P \to Q$ and $g \colon Q \to P$ such that
+\[
+f(p) \leq q \iff p \leq g(q) \qquad \text{for all } p \in P,\ q \in Q.
+\]
+Then $f$ is the \emph{lower adjoint} and $g$ the \emph{upper adjoint}; we write $f \dashv g$. A Galois connection between $P$ and $Q^{\op}$, that is, a pair with
+$q \leq f(p) \iff p \leq g(q)$, is called an \emph{antitone Galois connection}.
+\end{definition}
+
+Viewing a poset as a category with one morphism $p \to p^{\prime}$ when $p \leq p^{\prime}$, a Galois connection is exactly an adjunction (Definition~\ref{categories:definition-adjunction})
+between the two categories. Galois' correspondence between subfields and subgroups is antitone, which is why both kinds appear.
+
+\begin{lemma}\label{order-and-lattices:lemma-galois-connection}
+Let $f \dashv g$ be a Galois connection between $P$ and $Q$.
+\begin{enumerate}
+\item $f$ and $g$ are order-preserving, $p \leq gf(p)$ and $fg(q) \leq q$.
+\item $fgf = f$ and $gfg = g$.
+\item $gf$ is a closure operator on $P$ (Definition~\ref{order-and-lattices:definition-closure-operator} below), and $f$, $g$ restrict to mutually inverse isomorphisms between
+$g[Q] = \{p : gf(p) = p\}$ and $f[P] = \{q : fg(q) = q\}$.
+\item $f$ preserves all suprema that exist in $P$, and $g$ preserves all infima that exist in $Q$.
+\item Each adjoint determines the other: $g(q) = \max\{p : f(p) \leq q\}$ and $f(p) = \min\{q : p \leq g(q)\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $f(p) \leq f(p)$ gives $p \leq gf(p)$, and dually. If $p \leq p^{\prime}$, then $p \leq p^{\prime} \leq gf(p^{\prime})$, so $f(p) \leq f(p^{\prime})$; dually for $g$.
+(2) From $p \leq gf(p)$ and (1), $f(p) \leq fgf(p)$; from $fg(q) \leq q$ with $q = f(p)$, $fgf(p) \leq f(p)$. Dually for $g$.
+(3) $gf$ is order-preserving and extensive by (1), and idempotent by (2). If $p = g(q)$, then $gf(p) = gfg(q) = g(q) = p$; so $g[Q]$ is the set of $gf$-fixed points, dually for
+$f[P]$, and on these sets $gf$ and $fg$ are identities.
+(4) If $s = \bigvee S$ exists, then for every $q$: $f(s) \leq q \iff s \leq g(q) \iff s^{\prime} \leq g(q)$ for all $s^{\prime} \in S \iff f(s^{\prime}) \leq q$ for all
+$s^{\prime} \in S$. So $f(s)$ is the least upper bound of $f[S]$. Dually for $g$.
+(5) $\{p : f(p) \leq q\} = \{p : p \leq g(q)\} = {\downarrow}g(q)$, whose maximum is $g(q)$; dually for $f$.
+\end{proof}
+
+\begin{proposition}\label{order-and-lattices:proposition-adjoint-functor-posets}
+Let $P$ be a complete lattice and $f \colon P \to Q$ a map preserving all suprema. Then $f$ has an upper adjoint, $g(q) = \bigvee\{p : f(p) \leq q\}$.
+\end{proposition}
+
+\begin{proof}
+$f$ is order-preserving, since $p \leq p^{\prime}$ means $p \vee p^{\prime} = p^{\prime}$, so $f(p) \vee f(p^{\prime}) = f(p^{\prime})$. If $f(p) \leq q$, then $p \leq g(q)$ by
+definition. Conversely, $f(g(q)) = \bigvee\{f(p) : f(p) \leq q\} \leq q$, so $p \leq g(q)$ implies $f(p) \leq fg(q) \leq q$.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-galois-connections}
+\begin{enumerate}
+\item \emph{Floor and ceiling.} The inclusion $\iota \colon \ZZ \to \RR$ has the floor function as upper adjoint and the ceiling function as lower adjoint:
+$\iota(n) \leq x \iff n \leq \lfloor x \rfloor$ and $\lceil x \rceil \leq n \iff x \leq \iota(n)$. Such adjunctions turn identities into one-line proofs. For instance, for
+$x \in \RR$ and an integer $m \geq 1$, and every $n \in \ZZ$,
+\[
+n \leq \lfloor \lfloor x \rfloor / m \rfloor \iff nm \leq \lfloor x \rfloor \iff nm \leq x \iff n \leq x/m \iff n \leq \lfloor x/m \rfloor,
+\]
+so $\lfloor \lfloor x \rfloor / m \rfloor = \lfloor x/m \rfloor$.
+\item \emph{Images and preimages.} For a map $h \colon X \to Y$, $h[A] \subseteq B \iff A \subseteq h^{-1}[B]$. By Lemma~\ref{order-and-lattices:lemma-galois-connection}(4), images
+preserve unions and preimages preserve intersections. Preimages also have an upper adjoint, $A \mapsto \{y : h^{-1}[\{y\}] \subseteq A\}$, so they preserve unions as well; images
+do not preserve intersections in general.
+\item \emph{Division.} For an integer $m \geq 1$, multiplication by $m$ on $\NN$ is lower adjoint to $b \mapsto \lfloor b/m \rfloor$: $ma \leq b \iff a \leq \lfloor b/m \rfloor$.
+\item \emph{Theories and models.} For a language $\mathcal{L}$, a class $K$ of $\mathcal{L}$-structures and a set $T$ of sentences, $K \subseteq \operatorname{Mod}(T) \iff
+T \subseteq \Th(K)$, an antitone Galois connection (setting aside that $K$ is a class). The closed sets of sentences are those of the form $\Th(K)$, which by the completeness theorem
+(Corollary~\ref{logic:corollary-completeness}) are the deductively closed theories with models, together with the set of all sentences; the closed classes are the elementary classes
+$\operatorname{Mod}(T)$.
+\item \emph{Heyting algebras.} In Section~\ref{order-and-lattices:section-heyting}, the map $x \mapsto x \wedge a$ will have the upper adjoint $y \mapsto (a \to y)$; this is the
+definition of a Heyting algebra.
+\end{enumerate}
+\end{example}
+
+\subsection{Polarities}\label{order-and-lattices:subsection-polarities}
+
+\begin{definition}\label{order-and-lattices:definition-polarity}
+Let $X, Y$ be sets and $R \subseteq X \times Y$ a relation. For $A \subseteq X$ and $B \subseteq Y$ put
+\[
+A^{\triangleright} = \{y \in Y : x \mathrel{R} y \text{ for all } x \in A\}, \qquad B^{\triangleleft} = \{x \in X : x \mathrel{R} y \text{ for all } y \in B\}.
+\]
+Since $B \subseteq A^{\triangleright} \iff A \times B \subseteq R \iff A \subseteq B^{\triangleleft}$, this is an antitone Galois connection between $\mathcal{P}(X)$ and
+$\mathcal{P}(Y)$, the \emph{polarity} of $R$.
+\end{definition}
+
+\begin{proposition}\label{order-and-lattices:proposition-polarities}
+Every antitone Galois connection $(f, g)$ between $\mathcal{P}(X)$ and $\mathcal{P}(Y)$ is the polarity of a unique relation, namely $R = \{(x, y) : y \in f(\{x\})\}$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{order-and-lattices:lemma-galois-connection}(4) applied to $f \colon \mathcal{P}(X) \to \mathcal{P}(Y)^{\op}$, $f$ turns unions into intersections, so
+$f(A) = \bigcap_{x \in A} f(\{x\}) = A^{\triangleright}$. By part (5) of that lemma $g$ is determined by $f$, so $g = {}^{\triangleleft}$. A relation is recovered from its polarity as
+$\{(x, y) : y \in \{x\}^{\triangleright}\}$, which gives uniqueness.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-polarities}
+\begin{enumerate}
+\item \emph{Galois theory.} Let $K$ be a field (or any structure) and $G = \Aut(K)$, with $x \mathrel{R} \sigma$ if $\sigma(x) = x$. Then $A^{\triangleright}$ is the group of
+automorphisms fixing $A$ pointwise and $B^{\triangleleft}$ is the fixed field of $B$. The fundamental theorem of Galois theory (Chapter~\ref{fields}) says that, for a finite Galois
+extension, every subgroup and every intermediate field is closed.
+\item \emph{The Nullstellensatz.} Let $k$ be a field, $X = k[x_1, \ldots, x_n]$ and $Y = k^n$, with $f \mathrel{R} a$ if $f(a) = 0$. Then $A^{\triangleright} = V(A)$ is the set of
+common zeros and $B^{\triangleleft} = I(B)$ the ideal of polynomials vanishing on $B$. The closed subsets of $k^n$ are the algebraic sets; for $k$ algebraically closed, Hilbert's
+Nullstellensatz (Chapter~\ref{commutative-algebra}) says that the closed sets of polynomials are exactly the radical ideals.
+\item \emph{Orthogonality.} In an inner product space, with $x \mathrel{R} y$ if $\langle x, y \rangle = 0$, $A^{\triangleright} = A^\perp$.
+\item \emph{Upper and lower bounds.} For a poset $P$ and $R = \; \leq$, $A^{\triangleright} = A^u$ is the set of upper bounds and $B^{\triangleleft} = B^l$ the set of lower bounds.
+\end{enumerate}
+\end{example}
+
+\subsection{Closure operators}\label{order-and-lattices:subsection-closure-operators}
+
+\begin{definition}\label{order-and-lattices:definition-closure-operator}
+A \emph{closure operator} on a poset $P$ is a map $c \colon P \to P$ that is order-preserving, \emph{extensive} ($x \leq c(x)$) and \emph{idempotent} ($c(c(x)) = c(x)$). The
+elements with $c(x) = x$ are \emph{closed}. A \emph{closure system} on a set $S$ is a family $\mathcal{C} \subseteq \mathcal{P}(S)$ closed under arbitrary intersections, including
+$\bigcap \emptyset = S$. A closure operator $c$ on $\mathcal{P}(S)$ is \emph{algebraic} if $c(A) = \bigcup \{c(F) : F \subseteq A \text{ finite}\}$ for all $A$.
+\end{definition}
+
+\begin{proposition}\label{order-and-lattices:proposition-closure-systems}
+The maps $c \mapsto \{A : c(A) = A\}$ and $\mathcal{C} \mapsto c_{\mathcal{C}}$, with $c_{\mathcal{C}}(A) = \bigcap\{C \in \mathcal{C} : A \subseteq C\}$, are mutually inverse
+bijections between closure operators on $\mathcal{P}(S)$ and closure systems on $S$. Every closure operator $c$ on a poset $P$ arises from a Galois connection: $c \dashv \iota$ for
+$c \colon P \to c[P]$ and the inclusion $\iota \colon c[P] \to P$.
+\end{proposition}
+
+\begin{proof}
+If $c$ is a closure operator and $C_i$ are closed, then $c(\bigcap C_i) \subseteq c(C_i) = C_i$ for all $i$, so $c(\bigcap C_i) \subseteq \bigcap C_i$, and equality holds by
+extensivity: the closed sets form a closure system. Conversely $c_{\mathcal{C}}$ is order-preserving and extensive, and $c_{\mathcal{C}}(A) \in \mathcal{C}$, so it is idempotent; its
+closed sets are exactly the members of $\mathcal{C}$. Starting from $c$, $c_{\mathcal{C}}(A)$ is the least closed set containing $A$, which is $c(A)$: it is closed and contains
+$A$, and every closed $C \supseteq A$ contains $c(A) \subseteq c(C) = C$. For the last claim, for $x \in P$ and closed $y$: $c(x) \leq y \Rightarrow x \leq c(x) \leq y$, and
+$x \leq y \Rightarrow c(x) \leq c(y) = y$.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-closure-operators}
+\begin{enumerate}
+\item The subgroup generated by a subset of a group, the ideal generated by a subset of a ring and the submodule generated by a subset of a module are algebraic closure operators:
+an element of the generated subgroup is a finite product of generators and their inverses, so it lies in the subgroup generated by finitely many of them.
+\item The convex hull of a subset of $\RR^n$ is an algebraic closure operator, since a point of the hull is a convex combination of finitely many points.
+\item The closure of a subset of $\RR$ in the usual topology is a closure operator that is not algebraic: $0$ lies in the closure of $\{1/n : n \geq 1\}$, but not in the closure of
+any finite subset.
+\item For every Galois connection, $gf$ is a closure operator (Lemma~\ref{order-and-lattices:lemma-galois-connection}); for a polarity, $A \mapsto A^{\triangleright\triangleleft}$.
+\end{enumerate}
+\end{example}
+
+\subsection{Formal concept analysis}\label{order-and-lattices:subsection-concept-analysis}
+
+\begin{definition}\label{order-and-lattices:definition-formal-concept}
+A \emph{formal context} is a triple $(G, M, I)$ with sets $G$ (\emph{objects}), $M$ (\emph{attributes}) and a relation $I \subseteq G \times M$ ($g \mathrel{I} m$: object $g$ has
+attribute $m$). A \emph{formal concept} is a pair $(A, B)$ with $A \subseteq G$, $B \subseteq M$, $A^{\triangleright} = B$ and $B^{\triangleleft} = A$, for the polarity of $I$;
+$A$ is its \emph{extent} and $B$ its \emph{intent}. Concepts are ordered by $(A_1, B_1) \leq (A_2, B_2)$ if $A_1 \subseteq A_2$, equivalently $B_1 \supseteq B_2$. The poset of
+concepts is the \emph{concept lattice} $\mathfrak{B}(G, M, I)$.
+\end{definition}
+
+\begin{theorem}\label{order-and-lattices:theorem-concept-lattice}
+\begin{enumerate}
+\item $\mathfrak{B}(G, M, I)$ is a complete lattice, with
+\[
+\bigwedge_i (A_i, B_i) = \Bigl(\bigcap_i A_i, \bigl(\bigcup_i B_i\bigr)^{\triangleleft\triangleright}\Bigr), \qquad
+\bigvee_i (A_i, B_i) = \Bigl(\bigl(\bigcup_i A_i\bigr)^{\triangleright\triangleleft}, \bigcap_i B_i\Bigr).
+\]
+\item Every complete lattice $L$ is isomorphic to $\mathfrak{B}(L, L, \leq)$, via $a \mapsto ({\downarrow}a, {\uparrow}a)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By Lemma~\ref{order-and-lattices:lemma-galois-connection}(3), $A \mapsto (A, A^{\triangleright})$ is an order isomorphism from the closed sets of the closure operator
+${}^{\triangleright\triangleleft}$ on $\mathcal{P}(G)$ onto $\mathfrak{B}(G, M, I)$. The closed sets form a closure system (Proposition~\ref{order-and-lattices:proposition-closure-systems}),
+hence a complete lattice in which infima are intersections (Lemma~\ref{order-and-lattices:lemma-complete-lattice}). The intent of $\bigcap A_i$ is
+$(\bigcap A_i)^{\triangleright} = (\bigcap B_i^{\triangleleft})^{\triangleright} = ((\bigcup B_i)^{\triangleleft})^{\triangleright}$, because ${}^{\triangleleft}$ turns unions into
+intersections. The formula for suprema is dual.
+
+(2) For $A \subseteq L$, $A^{\triangleright}$ is the set of upper bounds of $A$, which is ${\uparrow}(\bigvee A)$, and dually $B^{\triangleleft} = {\downarrow}(\bigwedge B)$. If
+$(A, B)$ is a concept, then $A = B^{\triangleleft} = {\downarrow}a$ with $a = \bigwedge B$, and $B = A^{\triangleright} = {\uparrow}a$. Conversely $({\downarrow}a, {\uparrow}a)$ is a
+concept. So $a \mapsto ({\downarrow}a, {\uparrow}a)$ is a bijection onto the concepts, and ${\downarrow}a \subseteq {\downarrow}b \iff a \leq b$.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-formal-concepts}
+Take the objects $G = \{1, 2, 3, 4, 6, 9\}$ and the attributes $M = \{\text{even}, \text{odd}, \text{prime}, \text{square}\}$. The object intents are
+$1 \colon \{\text{odd}, \text{square}\}$, $2 \colon \{\text{even}, \text{prime}\}$, $3 \colon \{\text{odd}, \text{prime}\}$, $4 \colon \{\text{even}, \text{square}\}$,
+$6 \colon \{\text{even}\}$ and $9 \colon \{\text{odd}, \text{square}\}$. The intents of concepts are the intersections of object intents, together with $M$ itself. This gives ten
+concepts: from the top, $(G, \emptyset)$; then $(\{2, 4, 6\}, \{\text{even}\})$, $(\{1, 3, 9\}, \{\text{odd}\})$, $(\{2, 3\}, \{\text{prime}\})$,
+$(\{1, 4, 9\}, \{\text{square}\})$; then $(\{2\}, \{\text{even}, \text{prime}\})$, $(\{4\}, \{\text{even}, \text{square}\})$, $(\{3\}, \{\text{odd}, \text{prime}\})$,
+$(\{1, 9\}, \{\text{odd}, \text{square}\})$; and $(\emptyset, M)$. The objects $1$ and $9$ cannot be separated by these attributes. Formal concept analysis, developed by Wille and
+Ganter \cite{ganter-wille}, uses such lattices to organise data.
+\end{example}
+
+\subsection{The Dedekind--MacNeille completion}\label{order-and-lattices:subsection-macneille}
+
+\begin{theorem}\label{order-and-lattices:theorem-macneille}
+Let $P$ be a poset and $\operatorname{DM}(P)$ the set of $A \subseteq P$ with $A = A^{ul}$ (the lower bounds of the upper bounds of $A$), ordered by inclusion. Then
+$\operatorname{DM}(P)$ is a complete lattice, $x \mapsto {\downarrow}x$ is an order-embedding $P \to \operatorname{DM}(P)$ preserving all suprema and infima that exist in $P$, and
+every element of $\operatorname{DM}(P)$ is a supremum of elements ${\downarrow}x$ and an infimum of elements ${\downarrow}x$.
+\end{theorem}
+
+\begin{proof}
+$\operatorname{DM}(P)$ is the set of closed sets of the closure operator $A \mapsto A^{ul}$ of the polarity of $\leq$ (Example~\ref{order-and-lattices:example-polarities}(4)), hence a
+complete lattice with $\bigvee_i A_i = (\bigcup_i A_i)^{ul}$ and $\bigwedge_i A_i = \bigcap_i A_i$. Since $({\downarrow}x)^u = {\uparrow}x$ and $({\uparrow}x)^l = {\downarrow}x$,
+${\downarrow}x \in \operatorname{DM}(P)$, and ${\downarrow}x \subseteq {\downarrow}y \iff x \leq y$. If $s = \bigvee S$ exists in $P$, then
+$\bigvee_{x \in S} {\downarrow}x = (\bigcup_{x \in S} {\downarrow}x)^{ul} = (S^u)^l = ({\uparrow}s)^l = {\downarrow}s$; if $t = \bigwedge S$ exists, then
+$\bigcap_{x \in S} {\downarrow}x = S^l = {\downarrow}t$. Finally, for $A \in \operatorname{DM}(P)$, $A = \bigcup_{a \in A} {\downarrow}a$, so
+$A = A^{ul} = \bigvee_{a \in A} {\downarrow}a$; and $A = (A^u)^l = \bigcap_{u \in A^u} {\downarrow}u$.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-macneille}
+For $P = \QQ$, the closed sets are $\emptyset$, $\QQ$ and the sets $\{q : q \leq r\}$ with $r \in \RR$ (for irrational $r$ this is $\{q : q < r\}$), so
+$\operatorname{DM}(\QQ) \cong \RR \cup \{\pm \infty\}$: this is Dedekind's construction of the real numbers by cuts. For a two-element antichain, the completion adds a least and a
+greatest element. The Dedekind--MacNeille completion is the smallest complete lattice containing $P$ in the sense that every join- and meet-dense embedding of $P$ in a complete lattice
+is isomorphic to it \cite{davey-priestley}.
+\end{example}
+
+\section{Boolean algebras}\label{order-and-lattices:section-boolean-algebras}
+
+\subsection{Definition and first properties}\label{order-and-lattices:subsection-boolean-basic}
+
+\begin{definition}\label{order-and-lattices:definition-boolean-algebra}
+Let $L$ be a bounded lattice. A \emph{complement} of $x \in L$ is an element $y$ with $x \wedge y = 0$ and $x \vee y = 1$. A \emph{Boolean algebra} is a bounded distributive
+lattice in which every element has a complement. Regarded as an algebra, it is $(B, \vee, \wedge, \neg, 0, 1)$, where $\neg x$ is the complement of $x$ (unique by the next lemma).
+A \emph{homomorphism} of Boolean algebras is a lattice homomorphism preserving $0$, $1$ and $\neg$; a \emph{subalgebra} is a subset containing $0, 1$ and closed under
+$\vee, \wedge, \neg$.
+\end{definition}
+
+\begin{notation}\label{order-and-lattices:notation-boolean}
+In a Boolean algebra we write $\neg x$ for the complement (also written $x^c$ or $\bar{x}$ elsewhere), $x - y = x \wedge \neg y$ for the \emph{difference} and
+$x \mathbin{\triangle} y = (x \wedge \neg y) \vee (\neg x \wedge y)$ for the \emph{symmetric difference}. In $\mathcal{P}(X)$ these are the complement, difference and symmetric
+difference of sets. The two-element Boolean algebra $\{0, 1\}$ is written $\mathbf{2}$.
+\end{notation}
+
+\begin{lemma}\label{order-and-lattices:lemma-boolean-basic}
+In a bounded distributive lattice, an element has at most one complement. In a Boolean algebra:
+\begin{enumerate}
+\item $\neg\neg x = x$, $\neg 0 = 1$, $\neg 1 = 0$;
+\item (De Morgan) $\neg(x \vee y) = \neg x \wedge \neg y$ and $\neg(x \wedge y) = \neg x \vee \neg y$;
+\item $x \leq y \iff x \wedge \neg y = 0 \iff \neg x \vee y = 1 \iff \neg y \leq \neg x$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $y$ and $y^{\prime}$ are complements of $x$, then $y = y \wedge (x \vee y^{\prime}) = (y \wedge x) \vee (y \wedge y^{\prime}) = y \wedge y^{\prime}$, so $y \leq y^{\prime}$; by
+symmetry $y = y^{\prime}$. (1) The conditions defining ``$y$ is a complement of $x$'' are symmetric in $x$ and $y$. (2) $\neg x \wedge \neg y$ is a complement of $x \vee y$:
+$(x \vee y) \wedge \neg x \wedge \neg y = (x \wedge \neg x \wedge \neg y) \vee (y \wedge \neg x \wedge \neg y) = 0$ and
+$(x \vee y) \vee (\neg x \wedge \neg y) = (x \vee y \vee \neg x) \wedge (x \vee y \vee \neg y) = 1$. The second law is dual. (3) If $x \leq y$ then $x \wedge \neg y \leq y \wedge \neg y = 0$;
+if $x \wedge \neg y = 0$ then $x = x \wedge (y \vee \neg y) = (x \wedge y) \vee (x \wedge \neg y) = x \wedge y$, so $x \leq y$. The other equivalences follow by applying $\neg$ and
+De Morgan.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-boolean-algebras}
+\begin{enumerate}
+\item $\mathcal{P}(X)$ with $\cup$, $\cap$, complement, $\emptyset$, $X$; for $X$ a point this is $\mathbf{2}$. A \emph{field of sets} is a subalgebra of some $\mathcal{P}(X)$.
+\item The finite and cofinite subsets of an infinite set $X$ form a field of sets $\operatorname{FC}(X)$.
+\item The finite unions of intervals $[a, b)$ with $0 \leq a \leq b \leq 1$ form a field of sets on $[0, 1)$, the \emph{interval algebra}.
+\item The divisors of a squarefree integer $n$, with $\gcd$, $\operatorname{lcm}$ and $\neg d = n/d$, form a Boolean algebra isomorphic to the power set of the set of primes dividing
+$n$. The divisors of $4$ do not: $2$ has no complement.
+\item Further examples, treated in later chapters: the clopen subsets of a topological space; the Borel subsets of $\RR$ modulo the null sets (the \emph{measure algebra}); the regular
+open sets of a topological space, which are the Boolean algebras behind forcing (Chapter~\ref{forcing}).
+\end{enumerate}
+\end{example}
+
+\subsection{Ultrafilters and Stone's representation theorem}\label{order-and-lattices:subsection-stone}
+
+\begin{lemma}\label{order-and-lattices:lemma-ultrafilters-boolean}
+For a proper filter $U$ of a Boolean algebra $B$ the following are equivalent; $U$ is then called an \emph{ultrafilter}.
+\begin{enumerate}
+\item $U$ is prime.
+\item For every $x \in B$, $x \in U$ or $\neg x \in U$.
+\item $U$ is a maximal proper filter.
+\end{enumerate}
+The ultrafilters correspond bijectively to the homomorphisms $B \to \mathbf{2}$, via $U \mapsto \chi_U$ ($\chi_U(x) = 1 \iff x \in U$) and $h \mapsto h^{-1}(1)$. For
+$B = \mathcal{P}(I)$, the ultrafilters are the ultrafilters on $I$ of Definition~\ref{model-theory:definition-ultrafilter}.
+\end{lemma}
+
+\begin{proof}
+A proper filter does not contain $0$, so it never contains both $x$ and $\neg x$. (1) $\Rightarrow$ (2): $x \vee \neg x = 1 \in U$. (2) $\Rightarrow$ (3): if $F \supsetneq U$ is a
+filter and $x \in F \setminus U$, then $\neg x \in U \subseteq F$ and $0 = x \wedge \neg x \in F$, so $F = B$. (3) $\Rightarrow$ (1): suppose $x \vee y \in U$ and $x, y \notin U$. The
+filter $\{z : z \geq u \wedge x \text{ for some } u \in U\}$ strictly contains $U$, so it is $B$ and contains $0$: $u \wedge x = 0$ for some $u \in U$. Similarly $v \wedge y = 0$ with
+$v \in U$. Then $(u \wedge v) \wedge (x \vee y) = (u \wedge v \wedge x) \vee (u \wedge v \wedge y) = 0$ lies in $U$; a contradiction.
+
+$\chi_U$ preserves $\wedge$ because $U$ is a filter, $\vee$ because $U$ is a prime up-set, and $\neg$ by (2) and properness; $\chi_U(1) = 1$ and $\chi_U(0) = 0$. Conversely, for a
+homomorphism $h$, $h^{-1}(1)$ is a filter, proper since $h(0) = 0$, and prime since $h(x \vee y) = 1$ forces $h(x) = 1$ or $h(y) = 1$. The two constructions are inverse. For
+$B = \mathcal{P}(I)$, condition (2) is the defining condition of an ultrafilter on $I$.
+\end{proof}
+
+\begin{theorem}[Stone's representation theorem]\label{order-and-lattices:theorem-stone-representation}
+Let $B$ be a Boolean algebra and $\operatorname{Ult}(B)$ its set of ultrafilters. Then $s(x) = \{U \in \operatorname{Ult}(B) : x \in U\}$ defines an injective homomorphism of
+Boolean algebras $s \colon B \to \mathcal{P}(\operatorname{Ult}(B))$. So every Boolean algebra is isomorphic to a field of sets. Every proper filter of $B$ is contained in an
+ultrafilter.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{order-and-lattices:lemma-ultrafilters-boolean} the ultrafilters are the prime filters, so by Corollary~\ref{order-and-lattices:corollary-distributive-representation}
+$s$ is an injective lattice homomorphism. By condition (2) of the lemma and properness, $s(\neg x) = \operatorname{Ult}(B) \setminus s(x)$; and $s(0) = \emptyset$,
+$s(1) = \operatorname{Ult}(B)$. For the last claim, apply Theorem~\ref{order-and-lattices:theorem-prime-filter} to a proper filter $F$ and the ideal $\{0\}$.
+\end{proof}
+
+\begin{corollary}\label{order-and-lattices:corollary-boolean-identities}
+An identity between terms in $\vee, \wedge, \neg, 0, 1$ holds in every Boolean algebra if and only if it holds in $\mathbf{2}$, that is, if and only if it is verified by a truth
+table. Equivalently, a Boolean algebra satisfies every identity of $\mathcal{P}(X)$.
+\end{corollary}
+
+\begin{proof}
+$\mathcal{P}(X) \cong \mathbf{2}^X$ with the operations computed coordinatewise, so an identity of $\mathbf{2}$ holds in $\mathcal{P}(X)$ and, by
+Theorem~\ref{order-and-lattices:theorem-stone-representation}, in every Boolean algebra. Conversely $\mathbf{2}$ is a Boolean algebra.
+\end{proof}
+
+\begin{remark}\label{order-and-lattices:remark-bpi}
+The statement that every Boolean algebra has an ultrafilter, the \emph{Boolean prime ideal theorem}, is equivalent to the ultrafilter lemma
+(Lemma~\ref{model-theory:lemma-ultrafilters}(2)) and to the compactness theorem of propositional logic for arbitrary sets of variables. It does not imply the axiom of choice
+\cite{jech-set-theory}. Stone \cite{stone-1936} also showed that $B$ is recovered from a topological space: $\operatorname{Ult}(B)$, with the topology having the sets $s(x)$ as a
+base, is compact, Hausdorff and totally disconnected, its clopen sets are exactly the sets $s(x)$, and $B \mapsto \operatorname{Ult}(B)$ is a contravariant equivalence between Boolean
+algebras and such spaces (\emph{Stone duality}; see \cite{johnstone-stone-spaces}). Under it, $\mathcal{P}(\NN)$ corresponds to the Stone--\v{C}ech compactification of $\NN$, and the
+countable atomless Boolean algebra to the Cantor set. The topological notions are developed in Chapter~\ref{general-topology}.
+\end{remark}
+
+\subsection{Boolean rings}\label{order-and-lattices:subsection-boolean-rings}
+
+\begin{definition}\label{order-and-lattices:definition-boolean-ring}
+A \emph{Boolean ring} is a ring (Definition~\ref{rings:definition-ring}) in which $x^2 = x$ for every $x$.
+\end{definition}
+
+\begin{lemma}\label{order-and-lattices:lemma-boolean-ring}
+A Boolean ring is commutative and satisfies $x + x = 0$. A Boolean ring which is an integral domain is isomorphic to $\mathbb{F}_2 = \ZZ/2\ZZ$; every prime ideal $P$ of a
+Boolean ring is maximal, with quotient $\mathbb{F}_2$.
+\end{lemma}
+
+\begin{proof}
+$x + x = (x + x)^2 = 4x$ gives $2x = 0$. $x + y = (x + y)^2 = x + xy + yx + y$ gives $xy = -yx = yx$. In an integral domain, $x(x - 1) = 0$ forces $x \in \{0, 1\}$. If $P$ is
+prime, $R/P$ is a Boolean integral domain (Proposition~\ref{rings:proposition-prime-maximal-quotients}), hence $\mathbb{F}_2$, a field; so $P$ is maximal.
+\end{proof}
+
+\begin{theorem}\label{order-and-lattices:theorem-boolean-rings}
+\begin{enumerate}
+\item If $B$ is a Boolean algebra, then $(B, \triangle, \wedge, 0, 1)$ is a Boolean ring.
+\item If $R$ is a Boolean ring, then $x \leq y :\iff xy = x$ makes $R$ a Boolean algebra with $x \wedge y = xy$, $x \vee y = x + y + xy$ and $\neg x = 1 + x$.
+\item These constructions are inverse to each other, and a map is a homomorphism of Boolean algebras if and only if it is a ring homomorphism. The ideals of the ring are exactly the
+lattice ideals of the Boolean algebra.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The ring axioms, $x \wedge x = x$, are identities in $\vee, \wedge, \neg, 0, 1$ once $x + y$ is replaced by $x \mathbin{\triangle} y$. In $\mathbf{2}$, $\triangle$ is addition
+modulo $2$ and $\wedge$ is multiplication modulo $2$, so these identities hold in $\mathbf{2} = \mathbb{F}_2$. By Corollary~\ref{order-and-lattices:corollary-boolean-identities} they
+hold in $B$.
+
+(2) By Lemma~\ref{order-and-lattices:lemma-boolean-ring} $R$ is commutative of characteristic $2$. The relation $\leq$ is reflexive ($x^2 = x$), antisymmetric ($xy = x$ and $yx = y$
+give $x = y$) and transitive ($xy = x$, $yz = y$ give $xz = xyz = xy = x$). $xy$ is the infimum: $(xy)x = xy$, $(xy)y = xy$, and if $z \leq x, y$ then $z(xy) = (zx)y = zy = z$.
+$s = x + y + xy$ is the supremum: $xs = x + xy + xy = x$, similarly $ys = y$, and if $x, y \leq z$ then $sz = xz + yz + xyz = x + y + xy = s$. Distributivity:
+$x(y + z + yz) = xy + xz + (xy)(xz)$. Complements: $x(1 + x) = x + x = 0$ and $x + (1 + x) + x(1 + x) = 1$. Clearly $0$ and $1$ are least and greatest.
+
+(3) Starting from $R$: $(x \wedge \neg y) \vee (\neg x \wedge y) = x(1 + y) + (1 + x)y + x(1 + x)y(1 + y) = x + y$, so the ring structure of (1) is the original one. Starting from
+$B$: the identities $x \vee y = x \mathbin{\triangle} y \mathbin{\triangle} (x \wedge y)$ and $\neg x = 1 \mathbin{\triangle} x$ hold in $\mathbf{2}$, hence in $B$, and $xy = x$ means
+$x \wedge y = x$. Since each structure is expressed by terms in the other, homomorphisms correspond. A ring ideal $I$ is a down-set ($y \leq x \in I$ gives $y = yx \in I$) closed
+under $x \vee y = x + y + xy$; a lattice ideal is closed under $+$, since $x + y \leq x \vee y$ (because $(x + y)(x + y + xy) = x + y$), and under multiplication by any element,
+since $xr \leq x$.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-boolean-rings}
+For $\mathcal{P}(X)$ the ring is $(\mathcal{P}(X), \triangle, \cap)$, isomorphic to the product ring $\mathbb{F}_2^X$ via indicator functions. For an ideal $I$ the quotient ring $B/I$
+is a Boolean algebra, in which $[x] = [y]$ if and only if $x \mathbin{\triangle} y \in I$. For example $\mathcal{P}(\NN)/\mathrm{Fin}$, the power set of $\NN$ modulo the ideal of
+finite sets, is a Boolean algebra with no atoms (Definition~\ref{order-and-lattices:definition-atom}): if $[A] \neq 0$ then $A$ is infinite, it splits as $A = A_1 \cup A_2$ with
+$A_1$, $A_2$ infinite and disjoint, and $0 < [A_1] < [A]$.
+\end{example}
+
+\subsection{Atoms, finite and complete Boolean algebras}\label{order-and-lattices:subsection-atoms}
+
+\begin{definition}\label{order-and-lattices:definition-atom}
+An \emph{atom} of a Boolean algebra is a minimal nonzero element. $B$ is \emph{atomic} if every nonzero element lies above an atom, and \emph{atomless} if it has no atoms. A Boolean
+algebra is \emph{complete} if it is complete as a lattice.
+\end{definition}
+
+\begin{theorem}\label{order-and-lattices:theorem-complete-atomic}
+Let $B$ be a complete atomic Boolean algebra and $\operatorname{At}(B)$ its set of atoms. Then $\alpha(x) = \{a \in \operatorname{At}(B) : a \leq x\}$ is an isomorphism
+$B \to \mathcal{P}(\operatorname{At}(B))$, with inverse $S \mapsto \bigvee S$. In particular every finite Boolean algebra is isomorphic to $\mathcal{P}(\{1, \ldots, n\})$ and has
+$2^n$ elements, $n$ being the number of atoms.
+\end{theorem}
+
+\begin{proof}
+\emph{$\alpha$ reflects the order.} If $x \not\leq y$, then $x \wedge \neg y \neq 0$ (Lemma~\ref{order-and-lattices:lemma-boolean-basic}), so some atom $a \leq x \wedge \neg y$; then
+$a \in \alpha(x)$ but $a \notin \alpha(y)$, as $a \leq y$ would give $a \leq y \wedge \neg y = 0$. So $x \leq y \iff \alpha(x) \subseteq \alpha(y)$, and $\alpha$ is injective.
+\emph{Surjectivity.} Let $S$ be a set of atoms and $s = \bigvee S$. Clearly $S \subseteq \alpha(s)$. If $p$ is an atom not in $S$, then $p \wedge q = 0$ for $q \in S$ ($p \wedge q$
+is $0$ or equal to both $p$ and $q$), so $q \leq \neg p$ for all $q \in S$, hence $s \leq \neg p$; then $p \leq s$ would give $p = 0$. So $\alpha(s) = S$. An order isomorphism
+between lattices is a lattice isomorphism (Counterexample~\ref{order-and-lattices:counterexample-not-sublattice}), and it preserves complements, which are defined by the lattice
+structure. A finite Boolean algebra is complete, and atomic: below a nonzero element, a strictly decreasing sequence of nonzero elements must stop at an atom.
+\end{proof}
+
+\begin{counterexample}\label{order-and-lattices:counterexample-boolean-not-complete}
+Both hypotheses are needed. $\operatorname{FC}(\NN)$ is atomic (its atoms are the singletons) but not complete: the set of singletons of even numbers has upper bounds, the cofinite
+sets containing all even numbers, but no least one, since removing one odd number from an upper bound gives a smaller upper bound. Being countably infinite, it is not isomorphic to any
+power set. $\mathcal{P}(\NN)/\mathrm{Fin}$ and the interval algebra are atomless. The regular open subsets of $\RR$ form a complete atomless Boolean algebra.
+\end{counterexample}
+
+\begin{remark}\label{order-and-lattices:remark-countable-atomless}
+Any two countable atomless Boolean algebras are isomorphic, by a back-and-forth argument like Cantor's for dense linear orders \cite{givant-halmos}. So the interval algebra
+restricted to rational endpoints, the clopen subsets of the Cantor set, and the Lindenbaum algebra of propositional logic on countably many variables (defined below) are all
+isomorphic.
+\end{remark}
+
+\subsection{Free Boolean algebras and the Lindenbaum algebra}\label{order-and-lattices:subsection-lindenbaum}
+
+Let $P$ be a set of propositional variables and consider the formulas of Chapter~\ref{logic}, built from $P$ with $\neg$ and $\to$, with $\wedge$, $\vee$, $\leftrightarrow$ as
+abbreviations (Notation~\ref{logic:notation-connectives}). Two formulas $\varphi$, $\psi$ are \emph{tautologically equivalent} if $\varphi \leftrightarrow \psi$ is a tautology, that
+is, if $\bar v(\varphi) = \bar v(\psi)$ for every truth assignment $v$ (Definition~\ref{logic:definition-truth-assignment}). Write $[\varphi]$ for the class of $\varphi$ and $L(P)$ for
+the set of classes.
+
+\begin{theorem}\label{order-and-lattices:theorem-lindenbaum}
+\begin{enumerate}
+\item $L(P)$ is a Boolean algebra with $[\varphi] \vee [\psi] = [\varphi \vee \psi]$, $[\varphi] \wedge [\psi] = [\varphi \wedge \psi]$, $\neg[\varphi] = [\neg\varphi]$; and
+$[\varphi] \leq [\psi]$ if and only if $\varphi \to \psi$ is a tautology. It is the \emph{Lindenbaum algebra} of propositional logic.
+\item For every Boolean algebra $B$ and every map $f \colon P \to B$ there is a unique homomorphism $L(P) \to B$ sending $[p]$ to $f(p)$. So $L(P)$ is the \emph{free Boolean algebra}
+on $P$.
+\item If $P$ has $n \geq 1$ elements, $L(P) \cong \mathcal{P}(\{0, 1\}^P)$ has $2^{2^n}$ elements.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For a formula $\varphi$ let $S(\varphi) \subseteq \{0, 1\}^P$ be the set of truth assignments satisfying it. Then $S(\neg\varphi)$ is the complement of $S(\varphi)$ and
+$S(\varphi \to \psi) = S(\neg\varphi) \cup S(\psi)$; hence, unwinding the abbreviations, $S(\varphi \wedge \psi) = S(\varphi) \cap S(\psi)$ and
+$S(\varphi \vee \psi) = S(\varphi) \cup S(\psi)$. Two formulas are tautologically equivalent if and only if $S(\varphi) = S(\psi)$. So $[\varphi] \mapsto S(\varphi)$ is a
+well-defined bijection from $L(P)$ onto a family of subsets of $\{0, 1\}^P$ closed under complement, union and intersection, and containing $\emptyset = S(p \wedge \neg p)$ and
+$\{0, 1\}^P$, for any $p \in P$ (if $P = \emptyset$ there are no formulas and nothing to prove). Transporting the structure of this field of sets gives (1); $[\varphi] \leq [\psi]$
+means $S(\varphi) \subseteq S(\psi)$, that is, $\varphi \to \psi$ is a tautology.
+
+(2) Define $\bar f$ on formulas by recursion: $\bar f(p) = f(p)$, $\bar f(\neg\varphi) = \neg \bar f(\varphi)$, $\bar f(\varphi \to \psi) = \neg \bar f(\varphi) \vee \bar f(\psi)$. By
+De Morgan, $\bar f(\varphi \wedge \psi) = \bar f(\varphi) \wedge \bar f(\psi)$ and $\bar f(\varphi \vee \psi) = \bar f(\varphi) \vee \bar f(\psi)$. For an ultrafilter $U$ of $B$, let
+$v_U$ be the truth assignment with $v_U(p) = 1 \iff f(p) \in U$. By induction on $\varphi$, using Lemma~\ref{order-and-lattices:lemma-ultrafilters-boolean}, $\bar f(\varphi) \in U$ if
+and only if $\bar v_U(\varphi) = 1$. If $S(\varphi) = S(\psi)$, then $\bar f(\varphi)$ and $\bar f(\psi)$ lie in the same ultrafilters, so they are equal by
+Theorem~\ref{order-and-lattices:theorem-stone-representation}. Hence $[\varphi] \mapsto \bar f(\varphi)$ is well defined, and it is a homomorphism by construction. It is unique because
+every element of $L(P)$ is obtained from the elements $[p]$ by the operations.
+
+(3) By Proposition~\ref{logic:proposition-functional-completeness}, every function $\{0, 1\}^P \to \{0, 1\}$ is $v \mapsto \bar v(\varphi)$ for some $\varphi$, so every subset of
+$\{0, 1\}^P$ is some $S(\varphi)$, and the field of sets in the proof of (1) is all of $\mathcal{P}(\{0, 1\}^P)$.
+\end{proof}
+
+\section{Heyting algebras}\label{order-and-lattices:section-heyting}
+
+Boolean algebras are the algebraic counterpart of classical propositional logic. Intuitionistic logic (Chapter~\ref{proof-theory}) does not validate $A \vee \neg A$, and its
+algebraic counterpart is a weaker structure, in which implication is the upper adjoint of conjunction.
+
+\begin{definition}\label{order-and-lattices:definition-heyting-algebra}
+A \emph{Heyting algebra} is a bounded lattice $H$ with a binary operation $\to$, the \emph{relative pseudocomplement}, such that
+\[
+c \leq a \to b \iff c \wedge a \leq b \qquad \text{for all } a, b, c \in H,
+\]
+that is, $(- \wedge a) \dashv (a \to -)$. The \emph{pseudocomplement} is $\neg a = a \to 0$. As an algebra, a Heyting algebra is $(H, \vee, \wedge, \to, 0, 1)$; homomorphisms preserve
+all five.
+\end{definition}
+
+\begin{notation}\label{order-and-lattices:notation-heyting}
+So $a \to b$ is the largest $c$ with $c \wedge a \leq b$, and $\neg a$ the largest $c$ with $c \wedge a = 0$. The symbols $\to$ and $\neg$ are also used for the connectives; a
+valuation (Definition~\ref{order-and-lattices:definition-heyting-valuation}) sends each connective to the operation of the same name.
+\end{notation}
+
+\begin{lemma}\label{order-and-lattices:lemma-heyting-basic}
+In a Heyting algebra:
+\begin{enumerate}
+\item $H$ is distributive, and $a \wedge \bigvee S = \bigvee_{s \in S} (a \wedge s)$ whenever $\bigvee S$ exists;
+\item $a \wedge (a \to b) \leq b$, $b \leq a \to b$, $a \to a = 1$, and $a \leq b \iff a \to b = 1$;
+\item $a \leq \neg\neg a$, $\neg\neg\neg a = \neg a$, $\neg(a \vee b) = \neg a \wedge \neg b$, $a \wedge \neg a = 0$;
+\item $\neg(a \wedge b) = a \to \neg b$, and $\neg\neg(a \wedge b) = \neg\neg a \wedge \neg\neg b$;
+\item $\neg\neg(a \to b) = \neg\neg a \to \neg\neg b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $- \wedge a$ is a lower adjoint, so it preserves all existing suprema (Lemma~\ref{order-and-lattices:lemma-galois-connection}(4)).
+(2) $a \to b \leq a \to b$ gives $(a \to b) \wedge a \leq b$; $b \wedge a \leq b$ gives $b \leq a \to b$; $1 \wedge a \leq b \iff a \leq b$ gives the rest.
+(3) $a \wedge \neg a \leq 0$ by (2); this says $a \leq \neg a \to 0 = \neg\neg a$. The map $\neg$ reverses the order: if $b \leq a$, then $\neg a \wedge b \leq \neg a \wedge a = 0$, so
+$\neg a \leq \neg b$. Hence $a \leq \neg\neg a$ gives $\neg\neg\neg a \leq \neg a$, and the instance $\neg a \leq \neg\neg(\neg a)$ gives the converse. $c \leq \neg(a \vee b)$ iff
+$c \wedge (a \vee b) = 0$ iff, by (1), $c \wedge a = 0$ and $c \wedge b = 0$, iff $c \leq \neg a \wedge \neg b$.
+(4) $c \leq \neg(a \wedge b) \iff c \wedge a \wedge b = 0 \iff c \wedge a \leq \neg b \iff c \leq a \to \neg b$. Next, $\neg\neg$ is order-preserving, so
+$\neg\neg(a \wedge b) \leq \neg\neg a \wedge \neg\neg b$. Conversely we show $\neg\neg a \wedge \neg\neg b \wedge \neg(a \wedge b) = 0$. Let $x = \neg\neg b \wedge (a \to \neg b)$.
+Then $x \wedge a \leq \neg\neg b \wedge \neg b = 0$, so $x \leq \neg a$, and $\neg\neg a \wedge x \leq \neg\neg a \wedge \neg a = 0$.
+(5) By (4), $\neg\neg(a \to b) \wedge \neg\neg a = \neg\neg((a \to b) \wedge a) \leq \neg\neg b$, so $\neg\neg(a \to b) \leq \neg\neg a \to \neg\neg b$. Conversely, $\neg a \leq a \to b$
+(as $\neg a \wedge a = 0 \leq b$) and $b \leq a \to b$ give $\neg(a \to b) \leq \neg\neg a$ and $\neg(a \to b) \leq \neg b$. Hence
+$y = (\neg\neg a \to \neg\neg b) \wedge \neg(a \to b) \leq (\neg\neg a \to \neg\neg b) \wedge \neg\neg a \wedge \neg b \leq \neg\neg b \wedge \neg b = 0$, which says
+$\neg\neg a \to \neg\neg b \leq \neg\neg(a \to b)$.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-heyting-algebras}
+\begin{enumerate}
+\item Every Boolean algebra is a Heyting algebra with $a \to b = \neg a \vee b$: $c \wedge a \leq b \iff c \wedge a \wedge \neg b = 0 \iff c \leq \neg(a \wedge \neg b) = \neg a \vee b$.
+Its pseudocomplement is the complement.
+\item Every bounded chain is a Heyting algebra, with $a \to b = 1$ if $a \leq b$ and $a \to b = b$ otherwise. For the chain $[0, 1]$ this is the algebra of G\"odel's many-valued
+logic. In the chain $0 < \tfrac12 < 1$, $\neg\tfrac12 = 0$, so $\tfrac12 \vee \neg\tfrac12 = \tfrac12 \neq 1$.
+\item Every finite distributive lattice is a Heyting algebra, with $a \to b = \bigvee\{c : c \wedge a \leq b\}$: by distributivity this join $j$ satisfies $j \wedge a \leq b$.
+\item For a poset $K$, the up-sets of $K$ form a Heyting algebra $\operatorname{Up}(K)$ under $\cup$ and $\cap$, with $U \to V = \{k : {\uparrow}k \cap U \subseteq V\}$. Indeed this set
+is an up-set; if $W$ is an up-set with $W \cap U \subseteq V$ and $k \in W$, then ${\uparrow}k \subseteq W$, so ${\uparrow}k \cap U \subseteq V$; and $(U \to V) \cap U \subseteq V$
+since $k \in {\uparrow}k$.
+\item The open subsets of a topological space form a Heyting algebra, with $U \to V$ the interior of $(X \setminus U) \cup V$; this is the setting of the topological semantics of
+intuitionistic logic.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{order-and-lattices:proposition-heyting-boolean}
+For a Heyting algebra $H$ the following are equivalent: (1) $H$ is a Boolean algebra; (2) $a \vee \neg a = 1$ for all $a$; (3) $\neg\neg a = a$ for all $a$.
+\end{proposition}
+
+\begin{proof}
+(1) $\Rightarrow$ (2): the pseudocomplement is then the complement (Example~\ref{order-and-lattices:example-heyting-algebras}(1)). (2) $\Rightarrow$ (1): $H$ is distributive and $\neg a$
+is a complement of $a$, since $a \wedge \neg a = 0$. (1) $\Rightarrow$ (3) by Lemma~\ref{order-and-lattices:lemma-boolean-basic}. (3) $\Rightarrow$ (2):
+$\neg(a \vee \neg a) = \neg a \wedge \neg\neg a = 0$ by Lemma~\ref{order-and-lattices:lemma-heyting-basic}(3), so $a \vee \neg a = \neg\neg(a \vee \neg a) = \neg 0 = 1$.
+\end{proof}
+
+\subsection{Algebraic semantics of intuitionistic logic}\label{order-and-lattices:subsection-heyting-semantics}
+
+We use the propositional fragment of the natural deduction calculus $\vdash_{\mathrm{i}}$ of Definition~\ref{proof-theory:definition-natural-deduction}: formulas are built from
+propositional variables $p, q, \ldots$ and $\bot$ by $\wedge$, $\vee$, $\to$, with $\neg A = A \to \bot$, and derivations use the rules (Ax), ($\wedge$I), ($\wedge$E), ($\vee$I),
+($\vee$E), ($\to$I), ($\to$E), ($\bot$E). By induction on derivations, $\Gamma \vdash_{\mathrm{i}} A$ implies $\Gamma \cup \Delta \vdash_{\mathrm{i}} A$ (\emph{weakening}), and
+$\Gamma \vdash_{\mathrm{i}} A \to B$ if and only if $\Gamma, A \vdash_{\mathrm{i}} B$ (by ($\to$I), and by weakening, (Ax) and ($\to$E)).
+
+\begin{definition}\label{order-and-lattices:definition-heyting-valuation}
+A \emph{valuation} in a Heyting algebra $H$ is a map $v$ from the propositional variables to $H$, extended to all formulas by $v(\bot) = 0$, $v(A \wedge B) = v(A) \wedge v(B)$,
+$v(A \vee B) = v(A) \vee v(B)$, $v(A \to B) = v(A) \to v(B)$. For a finite set $\Gamma$, $v(\Gamma) = \bigwedge_{C \in \Gamma} v(C)$, with $v(\emptyset) = 1$.
+\end{definition}
+
+\begin{theorem}[Soundness and completeness for Heyting algebras]\label{order-and-lattices:theorem-heyting-completeness}
+$\Gamma \vdash_{\mathrm{i}} A$ if and only if $v(\Gamma) \leq v(A)$ for every Heyting algebra $H$ and every valuation $v$ in $H$. Moreover there is a single Heyting algebra, the
+\emph{Lindenbaum algebra} $L_{\mathrm{i}}$ of intuitionistic logic, and a valuation in it, for which $v(\Gamma) \leq v(A)$ already implies $\Gamma \vdash_{\mathrm{i}} A$.
+\end{theorem}
+
+\begin{proof}
+\emph{Soundness}, by induction on the derivation; write $g = v(\Gamma)$, and note $v(\Gamma \cup \{A\}) = g \wedge v(A)$. (Ax) and the rules for $\wedge$ and ($\vee$I) follow from the
+definition of infimum and supremum, and ($\bot$E) from $0 \leq v(A)$. ($\vee$E): if $g \leq v(A) \vee v(B)$, $g \wedge v(A) \leq v(C)$ and $g \wedge v(B) \leq v(C)$, then by
+distributivity $g = (g \wedge v(A)) \vee (g \wedge v(B)) \leq v(C)$. ($\to$I) is the defining property of $\to$. ($\to$E): $g \leq (v(A) \to v(B)) \wedge v(A) \leq v(B)$ by
+Lemma~\ref{order-and-lattices:lemma-heyting-basic}(2).
+
+\emph{The Lindenbaum algebra.} Put $A \preceq B$ if $A \vdash_{\mathrm{i}} B$. This is a quasi-order: $A \vdash A$ by (Ax), and if $A \vdash B$ and $B \vdash C$, then $A \vdash B \to C$
+by weakening and ($\to$I), so $A \vdash C$ by ($\to$E). Let $L_{\mathrm{i}}$ be the quotient poset, with classes $[A]$. It is a Heyting algebra:
+\begin{itemize}
+\item $[A \wedge B]$ is the infimum of $[A], [B]$: $A \wedge B \vdash A$, $A \wedge B \vdash B$, and if $C \vdash A$, $C \vdash B$ then $C \vdash A \wedge B$;
+\item $[A \vee B]$ is the supremum: $A \vdash A \vee B$, and if $A \vdash C$ and $B \vdash C$, then $A \vee B \vdash C$ by ($\vee$E) with weakening;
+\item $[\bot]$ is least by ($\bot$E), and $[\bot \to \bot]$ is greatest, since $C \vdash \bot \to \bot$;
+\item $[C] \leq [A \to B] \iff [C \wedge A] \leq [B]$: both sides are equivalent to $C, A \vdash B$, using $C, A \vdash C \wedge A$ and $C \wedge A \vdash C$, $C \wedge A \vdash A$
+together with the substitution rule ``$\Gamma \vdash D$ and $\Gamma, D \vdash B$ imply $\Gamma \vdash B$'' (by ($\to$I) and ($\to$E)).
+\end{itemize}
+For the valuation $v(p) = [p]$, induction on $A$ gives $v(A) = [A]$. If $v(\Gamma) \leq v(A)$ with $\Gamma = \{C_1, \ldots, C_n\}$, then $C_1 \wedge \cdots \wedge C_n \vdash A$, and
+since $\Gamma \vdash C_1 \wedge \cdots \wedge C_n$, also $\Gamma \vdash A$; for $\Gamma = \emptyset$, $(\bot \to \bot) \vdash A$ and $\vdash \bot \to \bot$ give $\vdash A$.
+\end{proof}
+
+\begin{proposition}\label{order-and-lattices:proposition-kripke-heyting}
+Let $K$ be a propositional Kripke model (Definition~\ref{proof-theory:definition-kripke-model}, with only $0$-ary relation symbols), and for a variable $p$ let $V(p)$ be the set of
+stages forcing $p$, an up-set. For the valuation $p \mapsto V(p)$ in $\operatorname{Up}(K)$, every formula $A$ has value $v(A) = \{k \in K : k \Vdash A\}$. Hence Kripke semantics is a
+special case of Heyting-algebra semantics.
+\end{proposition}
+
+\begin{proof}
+By induction on $A$. For variables this is the definition, $\bot$ is forced nowhere, and the clauses for $\wedge$, $\vee$ are intersection and union. For $\to$:
+$k \Vdash A \to B$ iff every $k^{\prime} \geq k$ forcing $A$ forces $B$, iff ${\uparrow}k \cap v(A) \subseteq v(B)$, iff $k \in v(A) \to v(B)$
+(Example~\ref{order-and-lattices:example-heyting-algebras}(4)).
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-heyting-counter}
+In $\operatorname{Up}(\{0 < 1\}) = \{\emptyset, \{1\}, \{0, 1\}\}$, a chain of three elements, let $v(p) = \{1\}$. Then $v(\neg p) = \emptyset$, $v(p \vee \neg p) = \{1\} \neq 1$ and
+$v(\neg\neg p) = \{0, 1\}$, so $v(\neg\neg p \to p) = \{1\}$. By soundness, $p \vee \neg p$ and $\neg\neg p \to p$ are not intuitionistically derivable; this is
+Example~\ref{proof-theory:example-kripke} in algebraic form.
+\end{example}
+
+\subsection{Glivenko's theorem}\label{order-and-lattices:subsection-glivenko}
+
+\begin{lemma}\label{order-and-lattices:lemma-regular-elements}
+Let $H$ be a Heyting algebra and $H_{\neg\neg} = \{a \in H : \neg\neg a = a\}$, the set of \emph{regular} elements. Then $H_{\neg\neg}$, with the order of $H$, is a Boolean algebra
+with $a \wedge b$, $a \vee^{\prime} b = \neg\neg(a \vee b)$, $\neg a$, $0$, $1$, and the same $\to$ as $H$. The map $a \mapsto \neg\neg a$ from $H$ onto $H_{\neg\neg}$ preserves
+$\wedge$, $\to$, $0$, $1$ and sends $\vee$ to $\vee^{\prime}$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{order-and-lattices:lemma-heyting-basic}, $H_{\neg\neg}$ contains $0 = \neg 1$ and $1 = \neg 0$, the elements $\neg a$, and is closed under $\wedge$ and $\to$
+(by parts (4) and (5): if $a, b$ are regular, so are $a \wedge b$ and $a \to b$). So it is a bounded meet-subsemilattice, with the restriction of $\to$ satisfying the adjunction. For
+regular $a, b$, $\neg\neg(a \vee b)$ is regular and above $a, b$, and if a regular $c$ lies above $a$ and $b$, then $c \geq a \vee b$ and $c = \neg\neg c \geq \neg\neg(a \vee b)$; so
+$\vee^{\prime}$ is the join in $H_{\neg\neg}$. Thus $H_{\neg\neg}$ is a Heyting algebra, with pseudocomplement $\neg a = a \to 0$, and $\neg\neg a = a$ for its elements; by
+Proposition~\ref{order-and-lattices:proposition-heyting-boolean} it is Boolean. The map $\neg\neg$ preserves $\wedge$ and $\to$ by parts (4) and (5), fixes $0, 1$, and
+$\neg\neg(a \vee b) = \neg\neg(\neg\neg a \vee \neg\neg b)$, because both sides are $\neg$ of $\neg a \wedge \neg b = \neg\neg\neg a \wedge \neg\neg\neg b$ (part (3)).
+\end{proof}
+
+\begin{theorem}[Glivenko]\label{order-and-lattices:theorem-glivenko}
+Let $A$ be a propositional formula in $\bot, \wedge, \vee, \to$. If $A$ is a classical tautology (true under every assignment of truth values $0, 1$ to its variables, with the usual
+truth tables), then $\vdash_{\mathrm{i}} \neg\neg A$. In particular a formula $\neg B$ is a classical tautology if and only if $\vdash_{\mathrm{i}} \neg B$.
+\end{theorem}
+
+\begin{proof}
+Let $H = L_{\mathrm{i}}$ be the Lindenbaum algebra of Theorem~\ref{order-and-lattices:theorem-heyting-completeness}, $h = \neg\neg \colon H \to H_{\neg\neg}$, and $w$ the valuation
+$w(p) = h([p])$ in the Boolean algebra $H_{\neg\neg}$. By Lemma~\ref{order-and-lattices:lemma-regular-elements} and induction on $A$, $w(A) = h([A]) = [\neg\neg A]$. In a Boolean
+algebra $a \to b = \neg a \vee b$, so $w(A)$ is the value of a Boolean term, and the hypothesis says that this term takes the value $1$ in $\mathbf{2}$ under every assignment. By
+Corollary~\ref{order-and-lattices:corollary-boolean-identities} it takes the value $1$ in every Boolean algebra, so $[\neg\neg A] = 1$, that is, $\vdash_{\mathrm{i}} \neg\neg A$. For
+the last claim, $\neg\neg\neg B \vdash_{\mathrm{i}} \neg B$ by Example~\ref{proof-theory:example-natural-deduction}(3); the converse direction is soundness for $\mathbf{2}$.
+\end{proof}
+
+\begin{counterexample}\label{order-and-lattices:counterexample-glivenko-predicate}
+Glivenko's theorem fails in predicate logic. Let $K = \NN$ with domains $D(n) = \{0, \ldots, n\}$ and a unary relation $P$ with $P^n = \{m : m < n\}$. At a stage $n$ the element
+$n \in D(n)$ satisfies neither $P(n)$, which is forced only from stage $n + 1$ on, nor $\neg P(n)$. So no stage forces $\forall x\,(P(x) \vee \neg P(x))$, the stage $0$ forces
+$\neg\forall x\,(P(x) \vee \neg P(x))$, and $\neg\neg\forall x\,(P(x) \vee \neg P(x))$ is not forced at $0$. By Theorem~\ref{proof-theory:theorem-kripke} it is not
+intuitionistically derivable, although $\forall x\,(P(x) \vee \neg P(x))$ is classically valid.
+\end{counterexample}
+
+\section{Universal algebra}\label{order-and-lattices:section-universal-algebra}
+
+Groups, rings, modules, lattices, Boolean and Heyting algebras are sets with operations satisfying identities. Universal algebra develops their common theory once and for all: the
+isomorphism theorems, free objects and presentations hold in this generality, and Birkhoff's theorem characterises the classes defined by identities.
+
+\subsection{Algebras, subalgebras, homomorphisms}\label{order-and-lattices:subsection-algebras}
+
+\begin{definition}\label{order-and-lattices:definition-algebra}
+A \emph{signature} is a set $\Omega$ of \emph{operation symbols} with an \emph{arity} $\operatorname{ar}(\omega) \in \NN$ for each $\omega \in \Omega$; symbols of arity $0$ are
+\emph{constants}. An \emph{$\Omega$-algebra} $A$ is a nonempty set, also written $A$, with an operation $\omega^A \colon A^n \to A$ for each $\omega \in \Omega$ of arity $n$.
+\begin{enumerate}
+\item A \emph{subuniverse} is a subset closed under all operations; a \emph{subalgebra} is a nonempty subuniverse with the restricted operations. For $X \subseteq A$,
+$\operatorname{Sg}^A(X)$ is the least subuniverse containing $X$.
+\item A \emph{homomorphism} $f \colon A \to B$ is a map with $f(\omega^A(a_1, \ldots, a_n)) = \omega^B(f(a_1), \ldots, f(a_n))$ for all $\omega$ and $a_i$; an \emph{isomorphism} is
+a bijective homomorphism. $B$ is a \emph{homomorphic image} of $A$ if there is a surjective homomorphism $A \to B$.
+\item The \emph{product} $\prod_{i \in I} A_i$ is the cartesian product with the operations computed coordinatewise; the empty product is a one-element algebra.
+\item For a class $\mathcal{K}$ of $\Omega$-algebras, $\mathbf{H}(\mathcal{K})$, $\mathbf{S}(\mathcal{K})$, $\mathbf{P}(\mathcal{K})$ and $\mathbf{I}(\mathcal{K})$ are the
+classes of homomorphic images, subalgebras, products of families, and isomorphic copies of members of $\mathcal{K}$.
+\end{enumerate}
+\end{definition}
+
+\begin{notation}\label{order-and-lattices:notation-algebras}
+We write $\omega$ for $\omega^A$ when $A$ is clear, binary operations in infix form, and constants as elements. Signatures are listed as tuples of symbols with their arities.
+\end{notation}
+
+\begin{example}\label{order-and-lattices:example-algebras}
+\begin{enumerate}
+\item Groups are algebras of signature $(\cdot, {}^{-1}, e)$ of arities $(2, 1, 0)$; rings of signature $(+, -, \cdot, 0, 1)$ with arities $(2, 1, 2, 0, 0)$; modules over a ring $R$
+of signature $(+, -, 0) \cup \{r \cdot - : r \in R\}$, one unary operation for each scalar; lattices of signature $(\vee, \wedge)$; Boolean algebras $(\vee, \wedge, \neg, 0, 1)$;
+Heyting algebras $(\vee, \wedge, \to, 0, 1)$; sets with a group action of $G$ have one unary operation for each $g \in G$.
+\item The signature matters. In $(\ZZ, +)$, a semigroup of signature $(+)$, the subalgebras are the subsets closed under addition, such as $\NN \setminus \{0\}$; in
+$(\ZZ, +, -, 0)$ the subalgebras are the subgroups. The homomorphisms of monoids $(M, \cdot, e)$ preserve $e$, those of semigroups need not.
+\item Fields are not algebras in this sense, since $x^{-1}$ is not defined at $0$; one treats them as rings. Posets are relational structures, not algebras; lattices are both.
+\end{enumerate}
+\end{example}
+
+\begin{lemma}\label{order-and-lattices:lemma-generated-subalgebra}
+The subuniverses of $A$ form a closure system, and $\operatorname{Sg}^A$ is an algebraic closure operator. Explicitly $\operatorname{Sg}^A(X) = \bigcup_n X_n$, with $X_0 = X$ and
+$X_{n+1} = X_n \cup \{\omega(a_1, \ldots, a_k) : \omega \in \Omega,\ a_i \in X_n\}$.
+\end{lemma}
+
+\begin{proof}
+An intersection of subuniverses is a subuniverse. Every subuniverse containing $X$ contains each $X_n$, by induction, and $\bigcup_n X_n$ is a subuniverse: the finitely many arguments
+of an operation lie in a common $X_n$. Each element of $X_n$ is obtained from finitely many elements of $X$, which gives algebraicity.
+\end{proof}
+
+\subsection{Congruences and the isomorphism theorems}\label{order-and-lattices:subsection-congruences}
+
+\begin{definition}\label{order-and-lattices:definition-congruence}
+A \emph{congruence} on an algebra $A$ is an equivalence relation $\theta$ such that $a_1 \mathrel{\theta} b_1, \ldots, a_n \mathrel{\theta} b_n$ imply
+$\omega(a_1, \ldots, a_n) \mathrel{\theta} \omega(b_1, \ldots, b_n)$ for each $n$-ary $\omega$. The set of congruences, ordered by inclusion, is $\Con(A)$. The \emph{quotient} $A/\theta$
+is the set of classes $[a]$ with $\omega([a_1], \ldots, [a_n]) = [\omega(a_1, \ldots, a_n)]$. The \emph{kernel} of a homomorphism $f$ is
+$\ker f = \{(a, b) : f(a) = f(b)\}$. For $a, b \in A$, $\operatorname{Cg}^A(a, b)$ is the least congruence containing $(a, b)$.
+\end{definition}
+
+\begin{lemma}\label{order-and-lattices:lemma-congruences}
+\begin{enumerate}
+\item The operations of $A/\theta$ are well defined, and $\pi \colon A \to A/\theta$, $a \mapsto [a]$, is a surjective homomorphism with kernel $\theta$. Kernels of homomorphisms are
+congruences.
+\item $\Con(A)$ is a closure system on $A \times A$, hence a complete lattice; the meet is the intersection, and the join of $\theta$ and $\varphi$ is the transitive closure
+$\theta \cup (\theta \circ \varphi) \cup (\theta \circ \varphi \circ \theta) \cup \cdots$ of $\theta \cup \varphi$, where $(a, c) \in \theta \circ \varphi$ means
+$a \mathrel{\theta} b \mathrel{\varphi} c$ for some $b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Well-definedness is the compatibility condition, and then $\pi$ is a homomorphism by definition. If $f$ is a homomorphism, $\ker f$ is an equivalence relation, compatible because
+$f(\omega(a_1, \ldots)) = \omega(f(a_1), \ldots)$. (2) An intersection of congruences is a congruence. The transitive closure $\tau$ of $\theta \cup \varphi$ is an equivalence
+relation, and compatible: if $a_i \mathrel{\tau} b_i$ for $i \leq n$, change one argument at a time along the finite chains connecting $a_i$ to $b_i$, each step being in $\theta$ or
+$\varphi$ (which are reflexive, so the other arguments may stay fixed). Every congruence containing $\theta$ and $\varphi$ contains $\tau$.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-congruences}
+For a group $G$, $\theta \mapsto [e]_\theta$ is a bijection from $\Con(G)$ onto the set of normal subgroups, with inverse $N \mapsto \{(x, y) : x^{-1}y \in N\}$: the class of $e$ is a
+normal subgroup since $x \mathrel{\theta} e$ implies $gxg^{-1} \mathrel{\theta} geg^{-1} = e$, and $x \mathrel{\theta} y \iff x^{-1}y \mathrel{\theta} e$ by compatibility with
+$x^{-1} \cdot -$. Similarly, the congruences of a ring correspond to its two-sided ideals, via the class of $0$. For lattices a congruence is not determined by one class: on the chain
+$0 < 1 < 2$, the equality relation and the congruence with classes $\{0\}, \{1, 2\}$ both have $\{0\}$ as the class of $0$.
+\end{example}
+
+\begin{theorem}[Isomorphism theorems]\label{order-and-lattices:theorem-isomorphism-theorems}
+Let $A$ be an algebra.
+\begin{enumerate}
+\item If $f \colon A \to B$ is a homomorphism, then $f[A]$ is a subalgebra of $B$ and $[a] \mapsto f(a)$ is an isomorphism $A/\ker f \cong f[A]$.
+\item If $B$ is a subalgebra of $A$ and $\theta \in \Con(A)$, then $B^\theta = \{a : a \mathrel{\theta} b \text{ for some } b \in B\}$ is a subalgebra and
+$B/(\theta \cap B^2) \cong B^\theta/(\theta \cap (B^\theta)^2)$.
+\item If $\theta \subseteq \varphi$ are congruences, then $\varphi/\theta = \{([a], [b]) : a \mathrel{\varphi} b\}$ is a congruence on $A/\theta$ and
+$(A/\theta)/(\varphi/\theta) \cong A/\varphi$.
+\item (Correspondence) $\varphi \mapsto \varphi/\theta$ is a lattice isomorphism from $\{\varphi \in \Con(A) : \varphi \supseteq \theta\}$ onto $\Con(A/\theta)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $f[A]$ is closed under the operations since $f$ is a homomorphism. The map $[a] \mapsto f(a)$ is well defined and injective because $[a] = [b] \iff f(a) = f(b)$, surjective onto
+$f[A]$, and a homomorphism by the definition of the quotient operations.
+(2) $B^\theta$ is a subuniverse: if $a_i \mathrel{\theta} b_i$ with $b_i \in B$, then $\omega(a_1, \ldots) \mathrel{\theta} \omega(b_1, \ldots) \in B$. The homomorphism
+$B \to B^\theta/(\theta \cap (B^\theta)^2)$, $b \mapsto [b]$, is surjective (every $a \in B^\theta$ is $\theta$-related to some $b \in B$) with kernel $\theta \cap B^2$; apply (1).
+(3) The map $A/\theta \to A/\varphi$, $[a]_\theta \mapsto [a]_\varphi$, is well defined because $\theta \subseteq \varphi$, a surjective homomorphism, with kernel $\varphi/\theta$;
+apply (1) and Lemma~\ref{order-and-lattices:lemma-congruences}.
+(4) The inverse sends $\psi \in \Con(A/\theta)$ to $\{(a, b) : ([a], [b]) \in \psi\}$, the kernel of $A \to A/\theta \to (A/\theta)/\psi$, which contains $\theta$. Both maps preserve
+inclusion, so they are order isomorphisms, hence lattice isomorphisms.
+\end{proof}
+
+For groups, this theorem together with Example~\ref{order-and-lattices:example-congruences} gives back Theorem~\ref{groups:theorem-isomorphism-theorems}, and for rings the
+isomorphism theorems for ideals.
+
+\subsection{Terms, identities and free algebras}\label{order-and-lattices:subsection-free-algebras}
+
+\begin{definition}\label{order-and-lattices:definition-terms}
+Let $X$ be a set of \emph{variables}, disjoint from $\Omega$. The set $T(X) = T_\Omega(X)$ of \emph{terms} is the least set of finite strings containing the variables and closed under
+$t_1, \ldots, t_n \mapsto \omega t_1 \cdots t_n$ for $n$-ary $\omega$ (written $\omega(t_1, \ldots, t_n)$). With these operations $T(X)$ is the \emph{term algebra} (if $X$ is empty
+we assume there is a constant). An \emph{identity} is a pair of terms, written $s \approx t$. An algebra $A$ \emph{satisfies} $s \approx t$, written $A \models s \approx t$, if
+$h(s) = h(t)$ for every homomorphism $h \colon T(X) \to A$. For a set $E$ of identities, $\operatorname{Mod}(E)$ is the class of algebras satisfying all of them, and for a class
+$\mathcal{K}$, $\operatorname{Id}(\mathcal{K})$ is the set of identities (in a fixed countably infinite set of variables) satisfied by all members of $\mathcal{K}$. A class of the form
+$\operatorname{Mod}(E)$ is an \emph{equational class}; a class closed under $\mathbf{H}$, $\mathbf{S}$ and $\mathbf{P}$ is a \emph{variety}.
+\end{definition}
+
+\begin{lemma}\label{order-and-lattices:lemma-term-algebra}
+For every algebra $A$ and every map $\alpha \colon X \to A$ there is a unique homomorphism $\bar\alpha \colon T(X) \to A$ extending $\alpha$. So $A \models s \approx t$ means that the
+term operations $s^A, t^A \colon A^n \to A$, obtained by evaluating $s$ and $t$ at all assignments of the variables, coincide.
+\end{lemma}
+
+\begin{proof}
+As for propositional formulas (Theorem~\ref{logic:theorem-unique-readability}), every term is a variable or uniquely of the form $\omega t_1 \cdots t_n$; so $\bar\alpha$ is defined by
+recursion on terms, by $\bar\alpha(x) = \alpha(x)$ and $\bar\alpha(\omega(t_1, \ldots, t_n)) = \omega^A(\bar\alpha(t_1), \ldots, \bar\alpha(t_n))$, and every homomorphism extending
+$\alpha$ satisfies these equations.
+\end{proof}
+
+\begin{lemma}\label{order-and-lattices:lemma-hsp-identities}
+\begin{enumerate}
+\item If $\mathcal{K} \models s \approx t$, then $\mathbf{H}(\mathcal{K})$, $\mathbf{S}(\mathcal{K})$ and $\mathbf{P}(\mathcal{K})$ satisfy $s \approx t$. So every equational class
+is a variety.
+\item $\mathbf{S}\mathbf{H} \subseteq \mathbf{H}\mathbf{S}$, $\mathbf{P}\mathbf{S} \subseteq \mathbf{S}\mathbf{P}$ and $\mathbf{P}\mathbf{H} \subseteq \mathbf{H}\mathbf{P}$ (applied to any
+class), and $\mathbf{H}\mathbf{S}\mathbf{P}(\mathcal{K})$ is the smallest variety containing $\mathcal{K}$, written $\mathbf{V}(\mathcal{K})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $f \colon A \to B$ be surjective with $A \models s \approx t$, and $h \colon T(X) \to B$. Choosing for each variable $x$ some $a_x$ with $f(a_x) = h(x)$, the homomorphism
+$h^{\prime}$ with $h^{\prime}(x) = a_x$ satisfies $f \circ h^{\prime} = h$ by uniqueness in Lemma~\ref{order-and-lattices:lemma-term-algebra}, so $h(s) = f(h^{\prime}(s)) =
+f(h^{\prime}(t)) = h(t)$. For a subalgebra, a homomorphism into it is a homomorphism into $A$. For a product, $h(s) = h(t)$ can be checked coordinatewise, where it holds.
+
+(2) If $B$ is a subalgebra of $f[A]$ for a surjective $f \colon A \to C$, then $f^{-1}[B]$ is a subalgebra of $A$ mapping onto $B$. A product of subalgebras $B_i \leq A_i$ is a
+subalgebra of $\prod A_i$. A family of surjections $f_i \colon A_i \to B_i$ gives a surjection $\prod A_i \to \prod B_i$. Hence $\mathbf{H}\mathbf{S}\mathbf{P}(\mathcal{K})$ is closed
+under $\mathbf{H}$ (as $\mathbf{H}\mathbf{H} = \mathbf{H}$), under $\mathbf{S}$ ($\mathbf{S}\mathbf{H}\mathbf{S}\mathbf{P} \subseteq \mathbf{H}\mathbf{S}\mathbf{S}\mathbf{P} =
+\mathbf{H}\mathbf{S}\mathbf{P}$) and under $\mathbf{P}$ ($\mathbf{P}\mathbf{H}\mathbf{S}\mathbf{P} \subseteq \mathbf{H}\mathbf{P}\mathbf{S}\mathbf{P} \subseteq
+\mathbf{H}\mathbf{S}\mathbf{P}\mathbf{P} \subseteq \mathbf{H}\mathbf{S}\mathbf{P}$, a product of products being isomorphic to a product, and isomorphic copies being homomorphic
+images). Every variety containing $\mathcal{K}$ contains $\mathbf{H}\mathbf{S}\mathbf{P}(\mathcal{K})$.
+\end{proof}
+
+\begin{definition}\label{order-and-lattices:definition-free-algebra}
+Let $\mathcal{K}$ be a class of algebras and $X$ a set of variables. Let $\theta_{\mathcal{K}}(X)$ be the intersection of the kernels of all homomorphisms $T(X) \to A$ with
+$A \in \mathcal{K}$, that is, the set of pairs $(s, t)$ with $\mathcal{K} \models s \approx t$. The algebra $F_{\mathcal{K}}(X) = T(X)/\theta_{\mathcal{K}}(X)$ is the
+\emph{$\mathcal{K}$-free algebra} on $X$, with generators $[x]$, $x \in X$.
+\end{definition}
+
+\begin{theorem}\label{order-and-lattices:theorem-free-algebra}
+\begin{enumerate}
+\item For every $A \in \mathcal{K}$ and every map $\alpha \colon X \to A$ there is a unique homomorphism $F_{\mathcal{K}}(X) \to A$ with $[x] \mapsto \alpha(x)$.
+\item $F_{\mathcal{K}}(X) \in \mathbf{I}\mathbf{S}\mathbf{P}(\mathcal{K})$.
+\item For $s, t \in T(X)$: $\mathcal{K} \models s \approx t$ if and only if $[s] = [t]$ in $F_{\mathcal{K}}(X)$, if and only if
+$F_{\mathcal{K}}(X) \models s \approx t$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $\bar\alpha \colon T(X) \to A$ contains $\theta_{\mathcal{K}}(X)$ in its kernel, so it factors through the quotient (Theorem~\ref{order-and-lattices:theorem-isomorphism-theorems});
+uniqueness holds because the $[x]$ generate. (2) The kernels $\varphi$ of homomorphisms $h \colon T(X) \to A \in \mathcal{K}$ form a set $\Phi$ of subsets of $T(X)^2$, and
+$T(X)/\varphi \cong h[T(X)] \in \mathbf{I}\mathbf{S}(\mathcal{K})$. The homomorphism $T(X) \to \prod_{\varphi \in \Phi} T(X)/\varphi$, $t \mapsto ([t]_\varphi)_\varphi$, has kernel
+$\bigcap \Phi = \theta_{\mathcal{K}}(X)$, so $F_{\mathcal{K}}(X)$ embeds in a product of members of $\mathbf{I}\mathbf{S}(\mathcal{K})$, and lies in
+$\mathbf{I}\mathbf{S}\mathbf{P}\mathbf{I}\mathbf{S}(\mathcal{K}) \subseteq \mathbf{I}\mathbf{S}\mathbf{P}(\mathcal{K})$ by Lemma~\ref{order-and-lattices:lemma-hsp-identities}(2).
+(3) The first equivalence is the definition of $\theta_{\mathcal{K}}(X)$. If $\mathcal{K} \models s \approx t$ then $F_{\mathcal{K}}(X) \models s \approx t$ by (2) and
+Lemma~\ref{order-and-lattices:lemma-hsp-identities}(1); conversely, evaluating at the generators $x \mapsto [x]$ gives $[s] = [t]$.
+\end{proof}
+
+For groups, $F_{\mathcal{K}}(X)$ is the free group of Theorem~\ref{groups:theorem-free-group}; for abelian groups it is the free abelian group; for Boolean algebras it is the Lindenbaum
+algebra of Theorem~\ref{order-and-lattices:theorem-lindenbaum}.
+
+\subsection{Birkhoff's theorems}\label{order-and-lattices:subsection-birkhoff-hsp}
+
+\begin{theorem}[Birkhoff's HSP theorem]\label{order-and-lattices:theorem-birkhoff-hsp}
+For every class $\mathcal{K}$ of algebras, $\mathbf{H}\mathbf{S}\mathbf{P}(\mathcal{K}) = \operatorname{Mod}(\operatorname{Id}(\mathcal{K}))$. In particular a class of algebras is a
+variety if and only if it is an equational class.
+\end{theorem}
+
+\begin{proof}
+$\mathbf{H}\mathbf{S}\mathbf{P}(\mathcal{K}) \subseteq \operatorname{Mod}(\operatorname{Id}(\mathcal{K}))$ by Lemma~\ref{order-and-lattices:lemma-hsp-identities}(1). Conversely let
+$A \models \operatorname{Id}(\mathcal{K})$. Take a set of variables $X$ in bijection with $A$, and let $h \colon T(X) \to A$ be the homomorphism extending the bijection; it is
+surjective. If $(s, t) \in \theta_{\mathcal{K}}(X)$, then $\mathcal{K} \models s \approx t$; renaming the finitely many variables of $s, t$ into the fixed countable set, this
+identity lies in $\operatorname{Id}(\mathcal{K})$, so $A$ satisfies it and $h(s) = h(t)$. Hence $h$ factors through a surjection $F_{\mathcal{K}}(X) \to A$, and
+$A \in \mathbf{H}\mathbf{I}\mathbf{S}\mathbf{P}(\mathcal{K}) = \mathbf{H}\mathbf{S}\mathbf{P}(\mathcal{K})$ by Theorem~\ref{order-and-lattices:theorem-free-algebra}(2). If $\mathcal{K}$ is a
+variety, $\mathcal{K} = \mathbf{H}\mathbf{S}\mathbf{P}(\mathcal{K})$ is equational; the converse is Lemma~\ref{order-and-lattices:lemma-hsp-identities}(1).
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-varieties}
+\begin{enumerate}
+\item Groups, abelian groups, rings, commutative rings, Boolean rings, $R$-modules, lattices, distributive lattices and Boolean algebras are varieties, being defined by identities.
+So are modular lattices, by the identity $(x \wedge z) \vee (y \wedge z) \approx ((x \wedge z) \vee y) \wedge z$ (see the remark after
+Definition~\ref{order-and-lattices:definition-modular-distributive}).
+\item By Theorem~\ref{order-and-lattices:theorem-stone-representation}, every Boolean algebra lies in $\mathbf{I}\mathbf{S}\mathbf{P}(\mathbf{2})$, so the variety of Boolean algebras is
+$\mathbf{V}(\mathbf{2})$; by Corollary~\ref{order-and-lattices:corollary-distributive-representation}, distributive lattices form the variety generated by the two-element lattice.
+\item Each operator is needed. Fields and integral domains are closed under $\mathbf{S}$ but not under $\mathbf{P}$ ($\QQ \times \QQ$ has zero divisors), so they are not varieties.
+Torsion-free abelian groups are closed under $\mathbf{S}$ and $\mathbf{P}$ but not under $\mathbf{H}$ ($\ZZ \to \ZZ/2\ZZ$). Finite groups are closed under $\mathbf{H}$, $\mathbf{S}$ and
+finite products, but not under infinite products.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{order-and-lattices:proposition-heyting-variety}
+A bounded lattice with a binary operation $\to$ is a Heyting algebra if and only if it satisfies the identities $x \wedge (x \to y) \approx x \wedge y$,
+$y \wedge (x \to y) \approx y$, $x \to (y \wedge z) \approx (x \to y) \wedge (x \to z)$ and $x \to x \approx 1$. So Heyting algebras form a variety.
+\end{proposition}
+
+\begin{proof}
+In a Heyting algebra: $x \wedge (x \to y) \leq y$ and $\leq x$, while $x \wedge y \leq x \to y$ because $(x \wedge y) \wedge x \leq y$; this gives the first identity. The second says
+$y \leq x \to y$, the fourth $x \to x = 1$ (Lemma~\ref{order-and-lattices:lemma-heyting-basic}(2)). The third: $c \leq x \to (y \wedge z) \iff c \wedge x \leq y \wedge z \iff
+c \leq (x \to y) \wedge (x \to z)$. Conversely, assume the identities. If $c \leq a \to b$, then $c \wedge a \leq a \wedge (a \to b) = a \wedge b \leq b$. If $c \wedge a \leq b$:
+the third identity makes $a \to -$ order-preserving, so $a \to (c \wedge a) \leq a \to b$; and $a \to (c \wedge a) = (a \to c) \wedge (a \to a) = a \to c \geq c$ by the fourth and
+second identities. So $c \leq a \to b$.
+\end{proof}
+
+The identities valid in a variety are exactly those obtainable by the obvious rules of equational reasoning:
+
+\begin{theorem}[Completeness of equational logic]\label{order-and-lattices:theorem-equational-completeness}
+Let $X$ be an infinite set of variables and $E$ a set of identities in $T(X)$. Write $E \vdash s \approx t$ if $s \approx t$ is derivable from $E$ by the rules: every member of $E$;
+$t \approx t$; from $s \approx t$ infer $t \approx s$; from $s \approx t$ and $t \approx u$ infer $s \approx u$; from $s_i \approx t_i$ ($i \leq n$) infer
+$\omega(s_1, \ldots, s_n) \approx \omega(t_1, \ldots, t_n)$; from $s \approx t$ infer $\sigma(s) \approx \sigma(t)$ for every endomorphism $\sigma$ of $T(X)$ (substitution). Then
+$E \vdash s \approx t$ if and only if every model of $E$ satisfies $s \approx t$.
+\end{theorem}
+
+\begin{proof}
+\emph{Soundness.} Each rule preserves the property ``satisfied by every model $A$ of $E$''; for substitution, if $h(s) = h(t)$ for all $h \colon T(X) \to A$, then in particular
+$(h \circ \sigma)(s) = (h \circ \sigma)(t)$. \emph{Completeness.} The relation $\equiv$ of derivability is a congruence on $T(X)$ closed under substitutions. Let
+$A = T(X)/{\equiv}$ and $\pi$ the quotient map. $A$ is a model of $E$: given $(s, t) \in E$ and $h \colon T(X) \to A$, choose terms $\sigma(x)$ with $h(x) = [\sigma(x)]$; the
+endomorphism $\sigma$ satisfies $\pi \circ \sigma = h$ (both agree on variables), so $h(s) = [\sigma(s)] = [\sigma(t)] = h(t)$. If every model of $E$ satisfies $s \approx t$, then
+so does $A$, and $\pi(s) = \pi(t)$, that is, $E \vdash s \approx t$.
+\end{proof}
+
+Birkhoff proved both theorems in \cite{birkhoff-1935}.
+
+\subsection{Congruence permutability and Mal'cev conditions}\label{order-and-lattices:subsection-malcev}
+
+\begin{proposition}\label{order-and-lattices:proposition-permuting-modular}
+If all congruences of an algebra $A$ permute, that is, $\theta \circ \varphi = \varphi \circ \theta$ for all $\theta, \varphi \in \Con(A)$, then $\theta \vee \varphi =
+\theta \circ \varphi$ and $\Con(A)$ is a modular lattice.
+\end{proposition}
+
+\begin{proof}
+$\theta \circ \varphi$ is reflexive, contains $\theta$ and $\varphi$, is symmetric since $(\theta \circ \varphi)^{-1} = \varphi \circ \theta = \theta \circ \varphi$, and transitive
+since $\theta \circ \varphi \circ \theta \circ \varphi = \theta \circ \theta \circ \varphi \circ \varphi = \theta \circ \varphi$; by Lemma~\ref{order-and-lattices:lemma-congruences}
+it is $\theta \vee \varphi$. For modularity let $\alpha \subseteq \gamma$ and $(a, c) \in (\alpha \circ \beta) \cap \gamma$, say $a \mathrel{\alpha} b \mathrel{\beta} c$. Then
+$b \mathrel{\gamma} a \mathrel{\gamma} c$, as $\alpha \subseteq \gamma$, so $(b, c) \in \beta \cap \gamma$ and $(a, c) \in \alpha \circ (\beta \cap \gamma)$. With
+Lemma~\ref{order-and-lattices:lemma-distributive-inequalities} this gives $(\alpha \vee \beta) \wedge \gamma = \alpha \vee (\beta \wedge \gamma)$.
+\end{proof}
+
+\begin{theorem}[Mal'cev]\label{order-and-lattices:theorem-malcev}
+For a variety $\mathcal{V}$ the following are equivalent.
+\begin{enumerate}
+\item Every algebra in $\mathcal{V}$ has permuting congruences.
+\item There is a term $p(x, y, z)$ with $\mathcal{V} \models p(x, y, y) \approx x$ and $\mathcal{V} \models p(x, x, y) \approx y$ (a \emph{Mal'cev term}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(2) $\Rightarrow$ (1): let $a \mathrel{\theta} b \mathrel{\varphi} c$ in $A \in \mathcal{V}$. Then $a = p(a, b, b) \mathrel{\varphi} p(a, b, c)$, because $b \mathrel{\varphi} c$, and
+$p(a, b, c) \mathrel{\theta} p(b, b, c) = c$, because $a \mathrel{\theta} b$. So $\theta \circ \varphi \subseteq \varphi \circ \theta$, and by symmetry the two are equal.
+
+(1) $\Rightarrow$ (2): let $F = F_{\mathcal{V}}(\{x, y, z\})$, which lies in $\mathcal{V}$ by Theorem~\ref{order-and-lattices:theorem-free-algebra}(2), and write $x, y, z$ for its
+generators. Let $\theta = \operatorname{Cg}^F(x, y)$ and $\varphi = \operatorname{Cg}^F(y, z)$. Then $(x, z) \in \theta \circ \varphi = \varphi \circ \theta$, so there is an element
+$p = p(x, y, z)$ of $F$, the class of a term, with $x \mathrel{\varphi} p \mathrel{\theta} z$. The endomorphism $\beta$ of $F$ with $x \mapsto x$, $y \mapsto y$, $z \mapsto y$ has
+$(y, z) \in \ker\beta$, so $\varphi \subseteq \ker\beta$ and $\beta(x) = \beta(p)$, that is, $x = p(x, y, y)$ in $F$. Similarly the endomorphism with $x \mapsto y$, $y \mapsto y$,
+$z \mapsto z$ gives $p(y, y, z) = z$ in $F$. By Theorem~\ref{order-and-lattices:theorem-free-algebra}(3) these are identities of $\mathcal{V}$.
+\end{proof}
+
+\begin{example}\label{order-and-lattices:example-malcev}
+For groups, $p(x, y, z) = xy^{-1}z$ is a Mal'cev term; for rings and modules, $x - y + z$. So congruence lattices of groups, rings and modules are modular, which by
+Example~\ref{order-and-lattices:example-congruences} gives back Proposition~\ref{order-and-lattices:proposition-dedekind-modular}. Lattices have no Mal'cev term: on the chain
+$0 < 1 < 2$, let $\theta$ have classes $\{0, 1\}, \{2\}$ and $\varphi$ classes $\{0\}, \{1, 2\}$; then $(0, 2) \in \theta \circ \varphi$, but $0 \mathrel{\varphi} b$ forces $b = 0$
+and $(0, 2) \notin \theta$, so $(0, 2) \notin \varphi \circ \theta$.
+\end{example}
+
+\begin{remark}\label{order-and-lattices:remark-malcev-conditions}
+Theorem~\ref{order-and-lattices:theorem-malcev} is the prototype of a \emph{Mal'cev condition}: a property of the congruence lattices of all algebras in a variety equivalent to the
+existence of terms satisfying certain identities. For example, by J\'onsson's theorem, all algebras of a variety have distributive congruence lattices if and only if there are terms
+satisfying certain identities; a \emph{majority term}, $m(x, x, y) \approx m(x, y, x) \approx m(y, x, x) \approx x$, suffices, and lattices have one,
+$m(x, y, z) = (x \wedge y) \vee (y \wedge z) \vee (z \wedge x)$. So lattices have distributive congruence lattices. See \cite{burris-sankappanavar}.
+\end{remark}
+
+\begin{remark}\label{order-and-lattices:remark-word-problems}
+\emph{Word problems.} An algebra \emph{presented} in a variety $\mathcal{V}$ by generators $X$ and relations $R \subseteq T(X)^2$ is $F_{\mathcal{V}}(X)/\theta$, with $\theta$ the
+congruence generated by the classes of the pairs in $R$; groups given by generators and relations (Definition~\ref{groups:definition-presentation}) are the case of groups. The
+\emph{word problem} asks for an algorithm deciding whether two terms are equal in such an algebra. In free algebras it is the problem of deciding the identities of $\mathcal{V}$:
+decidable for groups (reduced words, Theorem~\ref{groups:theorem-free-group}), for Boolean algebras (truth tables, Corollary~\ref{order-and-lattices:corollary-boolean-identities})
+and for lattices, by Whitman's solution of the word problem for free lattices \cite{whitman-1941}. For finitely presented algebras it can be undecidable: for semigroups this is the
+theorem of Post and Markov \cite{post-1947}, and for groups the theorem of Novikov and Boone \cite{novikov-1955, boone-1959} (Chapter~\ref{computability-and-complexity}).
+\end{remark}
+
+\section{Exercises}\label{order-and-lattices:section-exercises}
+
+\begin{exercise}\label{order-and-lattices:exercise-divisor-lattice}
+Show that the lattice of divisors of a positive integer $n$ is distributive, and that it is a Boolean algebra if and only if $n$ is squarefree.
+\end{exercise}
+
+\begin{solution}
+It is a sublattice of $(\NN, \mid)$, which is distributive (Example~\ref{order-and-lattices:example-distributive-lattices}). If $n$ is squarefree, $d \mapsto \{p \text{ prime} : p \mid d\}$
+is an order isomorphism onto the power set of the set of primes dividing $n$, hence a lattice isomorphism. If $p^2 \mid n$, a complement $d$ of $p$ would satisfy $\gcd(p, d) = 1$,
+so $p \nmid d$, and then $v_p(\operatorname{lcm}(p, d)) = 1 < v_p(n)$, so $\operatorname{lcm}(p, d) \neq n$.
+\end{solution}
+
+\begin{exercise}\label{order-and-lattices:exercise-subgroups-elementary-abelian}
+Let $p$ be a prime. Show that the subgroup lattice of $\ZZ/p\ZZ \times \ZZ/p\ZZ$ consists of $0$, $p + 1$ subgroups of order $p$ and the whole group, and that it is modular but
+not distributive.
+\end{exercise}
+
+\begin{solution}
+By Lagrange's theorem, a proper nontrivial subgroup has order $p$, hence is cyclic, generated by any of its $p - 1$ nonzero elements. Distinct such subgroups meet in $0$, so the
+$p^2 - 1$ nonzero elements are partitioned into $(p^2 - 1)/(p - 1) = p + 1$ subgroups of order $p$. Two distinct ones generate a subgroup of order $> p$ dividing $p^2$, the whole group.
+The group is abelian, so the lattice is modular (Proposition~\ref{order-and-lattices:proposition-dedekind-modular}); any three subgroups of order $p$, with $0$ and the whole group,
+form a copy of $M_3$, so it is not distributive.
+\end{solution}
+
+\begin{exercise}\label{order-and-lattices:exercise-fixed-points}
+On $\mathcal{P}(\NN)$ consider $F(X) = \{0\} \cup \{x + 2 : x \in X\}$ and $G(X) = \{x + 1 : x \in X\}$. Find the least and greatest fixed points of $F$ and of $G$.
+\end{exercise}
+
+\begin{solution}
+Both maps are order-preserving and Scott-continuous. By Theorem~\ref{order-and-lattices:theorem-kleene}, the least fixed point of $F$ is $\bigcup_n F^n(\emptyset)$, and
+$F^n(\emptyset) = \{0, 2, \ldots, 2n - 2\}$, so it is the set $E$ of even numbers. If $X = F(X)$ and $X$ contains an odd number, let $x$ be the least one; $x \neq 0$, so $x = y + 2$
+with $y \in X$ odd and smaller, a contradiction. So $E$ is the only fixed point, and also the greatest. For $G$: if $X = G(X)$ is nonempty, its least element $x$ is $y + 1$ with
+$y \in X$, $y < x$; impossible. So $\emptyset$ is the only fixed point of $G$.
+\end{solution}
+
+\begin{exercise}\label{order-and-lattices:exercise-floor-sqrt}
+Show that $\lfloor \sqrt{\lfloor x \rfloor} \rfloor = \lfloor \sqrt{x} \rfloor$ for every real $x \geq 0$.
+\end{exercise}
+
+\begin{solution}
+Both sides are natural numbers. For $n \in \NN$, using the Galois connection of Example~\ref{order-and-lattices:example-galois-connections}(1) twice and the fact that $n^2$ is an
+integer:
+\[\begin{aligned}
+n \leq \lfloor \sqrt{\lfloor x \rfloor} \rfloor &\iff n \leq \sqrt{\lfloor x \rfloor} \iff n^2 \leq \lfloor x \rfloor \\
+&\iff n^2 \leq x \iff n \leq \sqrt{x} \iff n \leq \lfloor \sqrt{x} \rfloor.
+\end{aligned}\]
+Two natural numbers with the same natural numbers below them are equal.
+\end{solution}
+
+\begin{exercise}\label{order-and-lattices:exercise-finite-boolean-rings}
+Show that every finite Boolean ring is isomorphic to $\mathbb{F}_2^n$ for some $n$.
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{order-and-lattices:theorem-boolean-rings} a finite Boolean ring is a finite Boolean algebra, isomorphic by Theorem~\ref{order-and-lattices:theorem-complete-atomic}
+to $\mathcal{P}(\{1, \ldots, n\})$; the isomorphism is a ring isomorphism, and the ring $(\mathcal{P}(\{1, \ldots, n\}), \triangle, \cap)$ is isomorphic to $\mathbb{F}_2^n$ via
+indicator functions (Example~\ref{order-and-lattices:example-boolean-rings}).
+\end{solution}
+
+\begin{exercise}\label{order-and-lattices:exercise-consensus}
+Prove the \emph{consensus law} $(x \wedge y) \vee (\neg x \wedge z) \vee (y \wedge z) = (x \wedge y) \vee (\neg x \wedge z)$ in every Boolean algebra, once by a truth table and once
+directly.
+\end{exercise}
+
+\begin{solution}
+In $\mathbf{2}$: if $y \wedge z = 1$ then $y = z = 1$, and one of $x$, $\neg x$ is $1$, so the right side is $1$; otherwise the term $y \wedge z$ contributes nothing. Conclude with
+Corollary~\ref{order-and-lattices:corollary-boolean-identities}. Directly: $y \wedge z = (y \wedge z \wedge x) \vee (y \wedge z \wedge \neg x) \leq (x \wedge y) \vee (\neg x \wedge z)$.
+\end{solution}
+
+\begin{exercise}\label{order-and-lattices:exercise-heyting-linearity}
+Show that $(a \to b) \vee (b \to a) = 1$ in every Heyting algebra that is a chain, but not in $\operatorname{Up}(K)$ for $K = \{r, s, t\}$ with $r < s$, $r < t$ and $s \parallel t$.
+Deduce that $(p \to q) \vee (q \to p)$ is not intuitionistically derivable.
+\end{exercise}
+
+\begin{solution}
+In a chain, $a \leq b$ or $b \leq a$, so $a \to b = 1$ or $b \to a = 1$ (Lemma~\ref{order-and-lattices:lemma-heyting-basic}(2)). In $\operatorname{Up}(K)$ take $a = \{s\}$,
+$b = \{t\}$. By Example~\ref{order-and-lattices:example-heyting-algebras}(4), $k \in a \to b$ iff ${\uparrow}k \cap \{s\} \subseteq \{t\}$, which holds for $k = t$ only; so
+$a \to b = \{t\}$, similarly $b \to a = \{s\}$, and their union $\{s, t\}$ is not $K$. By the soundness part of Theorem~\ref{order-and-lattices:theorem-heyting-completeness}, with
+$v(p) = a$ and $v(q) = b$, the formula is not derivable.
+\end{solution}
+
+\begin{exercise}\label{order-and-lattices:exercise-minimal-words}
+Over the alphabet $\{a, b\}$ with the subword order, find the finite set of minimal elements of the up-set of words containing at least two letters $a$ and at least one letter $b$.
+\end{exercise}
+
+\begin{solution}
+A word in the up-set contains two occurrences of $a$ and one of $b$; according to the position of that $b$ relative to the two $a$'s, it contains $baa$, $aba$ or $aab$ as a
+subword. These three words lie in the up-set, and they are pairwise incomparable, being distinct of the same length. So the minimal elements are $aab$, $aba$, $baa$.
+\end{solution}
+
+\begin{exercise}\label{order-and-lattices:exercise-cyclic-groups}
+Show that the class of cyclic groups is closed under $\mathbf{H}$ and $\mathbf{S}$ but not under $\mathbf{P}$, and that the variety it generates is the variety of abelian groups.
+\end{exercise}
+
+\begin{solution}
+Homomorphic images of a cyclic group are generated by the image of a generator. Subgroups of cyclic groups are cyclic: a cyclic group is a quotient $\ZZ/N$, its subgroups are
+$K/N$ for subgroups $K \supseteq N$ of $\ZZ$ (Theorem~\ref{groups:theorem-isomorphism-theorems}(4)), and $K = m\ZZ$ is cyclic by
+Proposition~\ref{groups:proposition-subgroups-integers}, hence so is $K/N$. $\ZZ/2\ZZ \times \ZZ/2\ZZ$ is not cyclic, as all its elements have order at most $2$. Cyclic groups satisfy $xy \approx yx$, so
+$\mathbf{V}(\text{cyclic}) \subseteq$ abelian groups. Conversely, an abelian group $A$ is a homomorphic image of $\bigoplus_{a \in A} \ZZ$, via $(n_a) \mapsto \sum n_a a$, and
+$\bigoplus_{a \in A} \ZZ$ is a subgroup of the product $\ZZ^A$; so $A \in \mathbf{H}\mathbf{S}\mathbf{P}(\{\ZZ\})$.
+\end{solution}
+
+\begin{exercise}\label{order-and-lattices:exercise-malcev-boolean}
+Show that $p(x, y, z) = (x \wedge \neg y) \vee (x \wedge z) \vee (\neg y \wedge z)$ is a Mal'cev term for Boolean algebras, different from the term $x \mathbin{\triangle} y
+\mathbin{\triangle} z$ coming from Boolean rings. Conclude that congruence lattices of Boolean algebras are modular.
+\end{exercise}
+
+\begin{solution}
+In $\mathbf{2}$: $p(x, y, y) = (x \wedge \neg y) \vee (x \wedge y) \vee 0 = x$ and $p(x, x, y) = 0 \vee (x \wedge y) \vee (\neg x \wedge y) = y$; by
+Corollary~\ref{order-and-lattices:corollary-boolean-identities} these identities hold in all Boolean algebras. At $x = z = 1$, $y = 0$, $p$ takes the value $1$ while
+$x \mathbin{\triangle} y \mathbin{\triangle} z = 0$. By Theorem~\ref{order-and-lattices:theorem-malcev} and Proposition~\ref{order-and-lattices:proposition-permuting-modular}, congruence
+lattices of Boolean algebras are modular.
+\end{solution}
