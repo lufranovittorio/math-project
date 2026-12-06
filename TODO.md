@@ -18,6 +18,8 @@ Topics in *italics* belong in that chapter even though one might look for them e
 notion is developed twice). This list supersedes the chapter lists of Phase 1 below.
 
 ### I. Foundations
+- `forcing` (planned 2026-12-06, coverage review): absoluteness, L and GCH, forcing and the independence of CH and AC, Martin's axiom and Suslin's problem, large cardinals, descriptive set theory and determinacy.
+- `proof-theory` (planned 2026-12-06, coverage review): sequent calculus and cut elimination, Herbrand, Gentzen's consistency proof and epsilon_0, Goodstein, hydra, Paris-Harrington, intuitionistic logic and Kripke models, Curry-Howard, reverse mathematics.
 - `logic` (complete, 1300): natural deduction and sequent calculus with cut elimination (Gentzen);
   Gödel's incompleteness theorems with full proofs (arithmetisation, diagonal lemma, Löb, Tarski's
   undefinability); Peano and Presburger arithmetic; intuitionistic logic and Kripke models;
@@ -41,6 +43,9 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   the simply typed lambda calculus with strong normalisation.
 
 ### II. Algebra
+- `order-and-lattices` (planned 2026-12-06, coverage review): posets (Dilworth, Mirsky, Higman), lattices (modular, distributive, Birkhoff), Knaster-Tarski, Galois connections, Boolean algebras and Stone representation, Heyting algebras, universal algebra and Birkhoff's HSP theorem.
+- `noncommutative-rings` (planned 2026-12-06, coverage review): semisimple rings, Jacobson radical, Artin-Wedderburn, Wedderburn's little theorem, central simple algebras, Skolem-Noether, double centraliser, Brauer group, quaternion algebras, Morita theory.
+- `finite-groups` (planned 2026-12-06, coverage review): group cohomology and extensions, Schur-Zassenhaus, transfer and Burnside's normal p-complement, p^a q^b and Frobenius groups, simplicity of PSL_n(q), Mathieu groups, classification survey, finite reflection groups.
 - `groups` (complete, 1050): free groups and presentations, Nielsen–Schreier, word problem;
   nilpotent and solvable groups, Jordan–Hölder, finite simple groups (survey of the
   classification), Sylow in depth, groups of small order (table up to 32), semidirect products
@@ -71,6 +76,8 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   cohomology, spectral sequences, derived categories; Koszul complexes.
 
 ### III. Discrete Mathematics
+- `algebraic-combinatorics` (planned 2026-12-06, coverage review): symmetric functions, Schur functions, RSK, hook length formula, Specht modules, designs, Steiner systems, Latin squares, Hadamard matrices, strongly regular graphs, association schemes.
+- `computational-algebra` (planned 2026-12-06, coverage review): Groebner bases, Buchberger, elimination, resultants, factorisation over finite fields and over Q, LLL and its applications, Risch and Zeilberger (survey).
 - `combinatorics` (complete, 1949) and `generating-functions` (complete, 1849): designs and finite
   geometries, Latin squares, matroids, posets (Dilworth, Möbius functions of posets), symmetric
   functions, *combinatorics on words*.
@@ -101,6 +108,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   isoperimetric inequality, Ehrhart, Szemerédi–Trotter, packings and tilings.
 
 ### IV. Topology
+- `homotopy-theory` (planned 2026-12-06, coverage review): Whitehead, Freudenthal, fibrations, Serre spectral sequence, homotopy groups of spheres, obstruction theory, Postnikov towers, classifying spaces, spectra and rational homotopy (survey).
 - `general-topology` (complete, 2125): uniform spaces, nets and filters, paracompactness and
   partitions of unity, metrisation theorems, Stone–Čech, Baire and its applications, dimension theory.
 - `homotopy` (complete, 781): CW complexes, cellular approximation, higher homotopy groups, the
@@ -204,6 +212,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   quantum information in full (Holevo, Schumacher, stabiliser codes, teleportation).
 
 ### VIII. Number Theory
+- `transcendental-numbers` (planned 2026-12-06, coverage review): irrationality of e, pi, zeta(3); Hermite, Lindemann-Weierstrass, Siegel's lemma, Gelfond-Schneider, Baker, Roth, Mahler, normal numbers, Schanuel and periods.
 - `prime-numbers`, `continued-fractions`, `geometry-of-numbers`, `analytic-number-theory`,
   `p-adic-numbers` (complete): open items listed in their Done entries; *transcendence* goes into
   `continued-fractions` (new sections: Lindemann–Weierstrass, Gelfond–Schneider, Baker's theorem
@@ -228,6 +237,8 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 - Arithmetic of curves stays in Part *Algebraic and Arithmetic Geometry* (modular forms, elliptic curves).
 
 ### IX. Differential Equations and Dynamical Systems
+- `partial-differential-equations` (planned 2026-12-06, coverage review): characteristics and shocks, Cauchy-Kovalevskaya, Lewy's example, Laplace (Perron), heat and wave equations, separation of variables; before `sobolev-spaces`.
+- `holomorphic-dynamics` (planned 2026-12-06, coverage review): Fatou and Julia sets, Montel, local theory (Koenigs, Boettcher, Leau-Fatou, Siegel), Sullivan, the Mandelbrot set.
 - `ordinary-differential-equations` (draft 2026-11-25): to deepen: maximal solutions without
   uniqueness (Zorn) and Kneser's theorem, Osgood with proof, comparison theorems and differential
   inequalities, instability theorem (Chetaev), converse Lyapunov theorems, full proof of
@@ -252,6 +263,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 - `game-theory` (planned): plus evolutionary game theory, social choice (Arrow's theorem), voting.
 
 ### XI. Differential Geometry
+- `differential-topology` (planned 2026-12-06, coverage review): transversality, intersection numbers, Poincare-Hopf, Whitney embedding, Morse theory and handles, classification of surfaces, cobordism, h-cobordism and exotic spheres (survey).
 - `smooth-manifolds`, `lie-groups`, `vector-bundles`, `differential-forms`, `de-rham`,
   `connections`, `characteristic-classes` (complete): slower rewrite (see Phase 2); Lie groups:
   maximal tori, Weyl group, classification of compact Lie groups, homogeneous spaces.
@@ -329,6 +341,8 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   p-adic monodromy theorem; integral theory (Breuil–Kisin modules); the Tate curve worked out.
 
 ### XV. Mathematical Physics (new part)
+- `continuum-mechanics` (planned 2026-12-06, coverage review): kinematics, Cauchy stress, elasticity, Euler and Navier-Stokes equations, vorticity, shocks, Maxwell's equations with forms.
+- `statistical-mechanics` (planned 2026-12-06, coverage review): ensembles, Gibbs measures, Ising (Peierls, Lee-Yang, Onsager), percolation (Kesten, Burton-Keane), random walks and electrical networks.
 - Supersymmetry and supermathematics (user, 2026-11-07): super linear algebra is in
   `multilinear-algebra` (section-super: super vector spaces, Koszul rule, superalgebras, supertrace,
   Berezin integral, fermionic Gaussians). Still to do: Lie superalgebras (gl(m|n), osp, Kac's
@@ -341,6 +355,15 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   homological mirror symmetry, TQFT (survey).
 - Later candidates (only if they become real regions): statistical mechanics (Ising model, phase
   transitions), quantum field theory (survey), gauge theory (Yang–Mills, instantons).
+
+### XVI. History of Mathematics (new part after the bibliography, user request 2026-12-06)
+- `history-antiquity` (planned): Babylon, Egypt, Greece (Euclid, Archimedes, Apollonius, Diophantus), China, India.
+- `history-middle-ages` (planned): India and the Kerala school, the Islamic world, medieval China, Fibonacci, the cubic and quartic, Bombelli, Viete.
+- `history-early-modern` (planned): Descartes, Fermat, Pascal, Newton and Leibniz, the Bernoullis, Euler, Lagrange, Laplace.
+- `history-nineteenth-century` (planned): Gauss, rigour in analysis, Abel and Galois, non-Euclidean geometry, Riemann, Dedekind and Cantor, Poincare.
+- `history-twentieth-century` (planned): Hilbert, foundations, Noether, topology, Bourbaki, Grothendieck, Langlands, Wiles, Perelman, computers.
+- `history-problems` (planned): classical problems, Hilbert's 23 problems and their status, the Millennium problems, solved and open conjectures.
+- Sources: only cite histories whose details are certain (Boyer-Merzbach, Katz, Stillwell, Kline, Heath, Neugebauer, ...); every historical claim cites a source.
 
 ## Coverage audit (user, 2026-11-08: "a lot of math I forget, don't make me tell you")
 
