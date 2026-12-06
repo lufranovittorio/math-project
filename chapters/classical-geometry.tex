@@ -1,23 +1,1081 @@
 \chapter{Classical Geometry}\label{classical-geometry}
-\chapterstatus{planned}
-
-The geometry of Euclid and its descendants, treated through the groups that act on each space, as in Klein's Erlangen programme: Euclidean, affine, projective, inversive, spherical and hyperbolic
-geometry, with the classical theorems a curious reader looks for (triangle centres, Ptolemy, Desargues, Pappus, Pascal, Brianchon, Feuerbach, Morley) and their proofs.
+\chapterstatus{draft}
 
 \noindent\textbf{Prerequisites.} Chapter~\ref{linear-algebra} (Linear Algebra), Chapter~\ref{groups} (Groups) and Chapter~\ref{fields} (Fields and Galois Theory).
 
-\noindent\textbf{Planned contents.}
+\section{Introduction}\label{classical-geometry:section-introduction}
+
+This chapter treats the geometry of Euclid and its descendants with the tools of linear algebra and group theory. Following Klein's \emph{Erlangen programme} (1872), a
+geometry is a space together with a group of transformations, and its theorems are the statements invariant under the group: Euclidean geometry studies the properties invariant
+under isometries, affine geometry those invariant under affine maps (parallelism, ratios along a line), projective geometry those invariant under projective transformations
+(incidence, cross-ratios), inversive geometry those invariant under M\"obius transformations (circles, angles).
+
+Section~\ref{classical-geometry:section-euclidean} classifies the isometries of Euclidean space, and Section~\ref{classical-geometry:section-symmetry} the finite groups of
+isometries, which leads to the symmetry groups of the Platonic solids and to the crystallographic restriction. Section~\ref{classical-geometry:section-triangles} is classical
+triangle geometry, done with vectors and complex numbers: the Euler line, the nine-point circle, Euler's formula $OI^2 = R^2 - 2Rr$ and \emph{Feuerbach's theorem} that the
+nine-point circle touches the incircle, Ceva, Menelaus, Stewart, Heron and Napoleon. Section~\ref{classical-geometry:section-inversion} treats circles, inversion, M\"obius
+transformations and Ptolemy's theorem; Sections~\ref{classical-geometry:section-affine} and~\ref{classical-geometry:section-projective} affine and projective geometry, with
+Desargues, Pappus, the cross-ratio, conics, Pascal and Brianchon, and finite projective planes. Sections~\ref{classical-geometry:section-spherical}
+and~\ref{classical-geometry:section-hyperbolic} introduce the two classical non-Euclidean geometries, and Section~\ref{classical-geometry:section-axiomatics} explains what they say
+about Euclid's parallel postulate. Section~\ref{classical-geometry:section-constructions} settles the classical ruler-and-compass problems with the Galois theory of
+Chapter~\ref{fields}: doubling the cube, trisecting angles and the Gauss--Wantzel theorem on regular polygons.
+
+Analysis has not yet been developed at this point of the book. We therefore never use the functions $\sin$, $\cos$, $\arccos$, the number $\pi$ or lengths of curves and areas of
+curved regions in proofs: angles are handled through their cosines and through unit complex numbers, which suffice for everything proved here. The measure of angles in radians,
+areas of spherical and hyperbolic triangles and the metric viewpoint (geodesics, curvature) appear in later chapters, notably Chapter~\ref{real-analysis} and
+Chapter~\ref{riemannian-geometry}.
+
+\section{Euclidean space and its isometries}\label{classical-geometry:section-euclidean}
+
+\begin{definition}\label{classical-geometry:definition-euclidean-space}
+The \emph{Euclidean space} $\mathbb{E}^n$ is $\RR^n$ with the standard inner product $\langle x, y\rangle = \sum_i x_iy_i$, the norm $|x| = \langle x, x\rangle^{1/2}$ and the
+\emph{distance} $d(x, y) = |x - y|$. An \emph{isometry} of $\mathbb{E}^n$ is a map $f \colon \mathbb{E}^n \to \mathbb{E}^n$ with $d(f(x), f(y)) = d(x, y)$ for all $x, y$. A
+\emph{similarity} of ratio $\lambda > 0$ is a map with $d(f(x), f(y)) = \lambda\,d(x, y)$.
+\end{definition}
+
+\begin{notation}\label{classical-geometry:notation-plane}
+We identify $\mathbb{E}^2$ with $\CC$, $x + iy \leftrightarrow (x, y)$; then $\langle z, w\rangle = \operatorname{Re}(z\bar{w})$, $|z|$ is the modulus, and
+$\det(z, w) = \operatorname{Im}(\bar{z}w)$ is the determinant of the two vectors. Points are written with capital letters $A, B, \ldots$ and treated as vectors when convenient;
+$AB$ denotes the line through $A \neq B$ or, in formulas, the length $|B - A|$.
+\end{notation}
+
+\begin{theorem}\label{classical-geometry:theorem-isometries-affine}
+Every isometry of $\mathbb{E}^n$ has the form $f(x) = Ax + b$ with $A \in \mathrm{O}(n)$ and $b \in \RR^n$; in particular it is bijective. The isometries form a group
+$\mathrm{Isom}(\mathbb{E}^n)$, isomorphic to the semidirect product $\RR^n \rtimes \mathrm{O}(n)$ (Definition~\ref{groups:definition-semidirect}), with $\mathrm{O}(n)$ acting on the
+translations $\RR^n$ by matrix multiplication. Every similarity is $x \mapsto \lambda Ax + b$ with $A \in \mathrm{O}(n)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: linearity.} Let $g(x) = f(x) - f(0)$, an isometry with $g(0) = 0$; so $|g(x)| = |x|$. By polarisation,
+\[\begin{aligned}
+\langle g(x), g(y)\rangle &= \tfrac{1}{2}\bigl(|g(x)|^2 + |g(y)|^2 - |g(x) - g(y)|^2\bigr)\\
+&= \tfrac{1}{2}\bigl(|x|^2 + |y|^2 - |x - y|^2\bigr) = \langle x, y\rangle.
+\end{aligned}\]
+Hence $g(e_1), \ldots, g(e_n)$ is an orthonormal basis, and expanding in it, $g(x) = \sum_i\langle g(x), g(e_i)\rangle g(e_i) = \sum_i x_i g(e_i)$. So $g$ is linear and preserves the
+inner product, that is, $g(x) = Ax$ with $A \in \mathrm{O}(n)$.
+
+\emph{Step 2: the group.} The maps $x \mapsto Ax + b$ are bijective with inverse $x \mapsto A^{-1}x - A^{-1}b$, and compose as $(A, b)(A^{\prime}, b^{\prime}) = (AA^{\prime}, Ab^{\prime} + b)$,
+which is the multiplication of $\RR^n \rtimes \mathrm{O}(n)$. For a similarity $f$ of ratio $\lambda$, apply Step 1 to $\lambda^{-1}f$.
+\end{proof}
+
+An isometry $x \mapsto Ax + b$ is \emph{direct} (orientation-preserving) if $\det A = 1$, and \emph{opposite} if $\det A = -1$. For a unit vector $u$ and $c \in \RR$, the
+\emph{reflection} in the hyperplane $\{x : \langle x, u\rangle = c\}$ is $x \mapsto x - 2(\langle x, u\rangle - c)u$; it is an opposite isometry fixing the hyperplane pointwise.
+
+\begin{theorem}[Cartan--Dieudonn\'e]\label{classical-geometry:theorem-cartan-dieudonne}
+Every element of $\mathrm{O}(n)$ is a product of at most $n$ reflections in hyperplanes through $0$, and every isometry of $\mathbb{E}^n$ is a product of at most $n + 1$ reflections.
+\end{theorem}
+
+\begin{proof}
+By induction on $n$; for $n = 0$ there is nothing to prove. Let $A \in \mathrm{O}(n)$, $n \geq 1$. If $A = \mathrm{id}$ it is the empty product. Otherwise choose $v$ with
+$Av \neq v$ and let $u = (Av - v)/|Av - v|$. As $|Av| = |v|$, the reflection $s_u$ in $u^\perp$ exchanges $v$ and $Av$: indeed $\langle Av - v, Av + v\rangle = 0$, so
+$s_u(Av - v) = v - Av$ and $s_u(Av + v) = Av + v$. Then $s_uA$ fixes $v$ and preserves $v^\perp$, on which it acts as an element of $\mathrm{O}(n - 1)$. By induction it is a
+product of at most $n - 1$ reflections of $v^\perp$, each of which extends to a reflection of $\RR^n$ fixing $v$. So $A = s_u(s_uA)$ is a product of at most $n$ reflections. For an
+isometry $f$ with $f(0) \neq 0$, the reflection $s$ in the perpendicular bisector hyperplane of $0$ and $f(0)$ gives $sf(0) = 0$, so $sf \in \mathrm{O}(n)$ by
+Theorem~\ref{classical-geometry:theorem-isometries-affine}.
+\end{proof}
+
+\begin{theorem}\label{classical-geometry:theorem-plane-isometries}
+Every isometry of the plane is of exactly one of the following kinds: the identity; a translation $z \mapsto z + b$, $b \neq 0$; a rotation $z \mapsto a(z - p) + p$ about a point
+$p$, with $|a| = 1$, $a \neq 1$; a reflection in a line; a \emph{glide reflection}, a reflection in a line followed by a nonzero translation along that line. In complex notation
+the direct isometries are $z \mapsto az + b$ and the opposite ones $z \mapsto a\bar{z} + b$, with $|a| = 1$.
+\end{theorem}
+
+\begin{proof}
+A real-linear map $\CC \to \CC$ is $z \mapsto az + c\bar{z}$; it preserves $|z|$ for all $z$ if and only if $|a|^2 + |c|^2 = 1$ and $\operatorname{Re}(a\bar{c}z^2) = 0$ for all $z$,
+that is, $ac = 0$. So the elements of $\mathrm{O}(2)$ are $z \mapsto az$ and $z \mapsto a\bar{z}$ with $|a| = 1$, of determinants $1$ and $-1$, and by
+Theorem~\ref{classical-geometry:theorem-isometries-affine} every isometry is $z \mapsto az + b$ or $z \mapsto a\bar{z} + b$.
+
+If $f(z) = az + b$ with $a \neq 1$, then $p = b/(1 - a)$ is the unique fixed point and $f(z) = a(z - p) + p$. If $f(z) = a\bar{z} + b$, choose $u$ with $u^2 = a$, $|u| = 1$
+(Proposition~\ref{number-systems:proposition-complex-square-roots}). Then $z \mapsto a\bar{z}$ fixes every $tu$, $t \in \RR$, since $u^2\overline{tu} = tu$, and sends $iu$ to $-iu$. Write $b = \beta u + \gamma iu$
+with $\beta, \gamma \in \RR$. The map $z \mapsto a\bar{z} + \gamma iu$ is the reflection in the line $\{tu + \tfrac{\gamma}{2}iu : t \in \RR\}$ (it fixes this line pointwise and is
+opposite), and $f$ is this reflection followed by the translation by $\beta u$, along the line. The kinds are distinguished by their fixed points and by being direct or opposite.
+\end{proof}
+
+\begin{theorem}[Euler]\label{classical-geometry:theorem-euler-rotation}
+Every $A \in \mathrm{SO}(3)$ is a rotation about an axis: there is a unit vector $v$ with $Av = v$, and $A$ acts on the plane $v^\perp$ as an element of $\mathrm{SO}(2)$.
+\end{theorem}
+
+\begin{proof}
+$\det(A - I) = \det(A - AA^{\mathsf{T}}) = \det A\,\det(I - A^{\mathsf{T}}) = \det(I - A) = -\det(A - I)$, using $\det A = 1$ and that $3$ is odd. So $\det(A - I) = 0$ and $A$
+has a fixed unit vector $v$. Then $A$ preserves $v^\perp$, and its restriction there is orthogonal of determinant $\det A = 1$.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-space-isometries}
+By similar arguments every isometry of $\mathbb{E}^3$ is a translation, a rotation about a line, a \emph{screw motion} (rotation followed by a translation along the axis), a
+reflection in a plane, a glide reflection, or a \emph{rotatory reflection} (rotation followed by reflection in a plane perpendicular to the axis), the last including the point
+reflection $x \mapsto -x$ \cite[Chapter 7]{coxeter-introduction-geometry}. Composition of two rotations of $\mathbb{E}^3$ about axes through $0$ is again such a rotation, by
+Euler's theorem; the axis and angle of the composite are computed most easily with quaternions (Chapter~\ref{linear-algebra}).
+\end{remark}
+
+\subsection{Angles}\label{classical-geometry:subsection-angles}
+
+\begin{definition}\label{classical-geometry:definition-angle}
+For nonzero vectors $u, v \in \mathbb{E}^n$ the \emph{cosine of the angle} between them is $\cos\angle(u, v) = \langle u, v\rangle/(|u||v|)$, which lies in $[-1, 1]$ by the
+Cauchy--Schwarz inequality (Proposition~\ref{linear-algebra:proposition-cauchy-schwarz}), and its \emph{sine} is $\sin\angle(u, v) = (1 - \cos^2\angle(u, v))^{1/2} \geq 0$. Two angles
+are \emph{equal} if their cosines are; the angle is \emph{right} if the cosine is $0$. For a triangle $ABC$ (three non-collinear points) the angle at $A$ is $\angle A = \angle(B - A, C - A)$.
+In the plane, the \emph{oriented angle} from $u$ to $v$ is the unit complex number $\widehat{(u, v)} = \frac{v/|v|}{u/|u|}$.
+\end{definition}
+
+Once the trigonometric functions are available, the angle becomes the number $\theta \in [0, \pi]$ with $\cos\theta = \cos\angle(u, v)$, and the oriented angle becomes $e^{i\theta}$.
+Oriented angles add by multiplication: $\widehat{(u, v)}\,\widehat{(v, w)} = \widehat{(u, w)}$, and a rotation $z \mapsto az$ turns every vector by the oriented angle $a$. Isometries
+preserve angles, and direct isometries preserve oriented angles.
+
+\begin{proposition}[Angle sum]\label{classical-geometry:proposition-angle-sum}
+For a triangle $ABC$ in the plane, the oriented angles $\widehat{(B - A, C - A)}$, $\widehat{(C - B, A - B)}$ and $\widehat{(A - C, B - C)}$ multiply to $-1$, the oriented angle of a
+half turn.
+\end{proposition}
+
+\begin{proof}
+The product is the unit complex number in the direction of
+\[
+\frac{C - A}{B - A}\cdot\frac{A - B}{C - B}\cdot\frac{B - C}{A - C} = \frac{(C - A)(A - B)(B - C)}{-(A - B)(B - C)(C - A)} = -1. \qedhere
+\]
+\end{proof}
+
+This is the statement that the angles of a triangle add up to two right angles. Its proof uses the commutativity of multiplication in $\CC$, which encodes the parallel postulate
+(Section~\ref{classical-geometry:section-axiomatics}); on the sphere and in the hyperbolic plane the statement fails.
+
+\section{Finite symmetry groups}\label{classical-geometry:section-symmetry}
+
+\begin{proposition}\label{classical-geometry:proposition-finite-o2}
+Every finite subgroup $G$ of $\mathrm{O}(2)$ is either the cyclic group $C_n = \{z \mapsto \zeta z : \zeta^n = 1\}$ of order $n$, or a dihedral group $D_n$ of order $2n$, consisting of
+$C_n$ and $n$ reflections in lines through $0$. Every finite group of isometries of the plane fixes a point, and is conjugate to one of these.
+\end{proposition}
+
+\begin{proof}
+$H = G \cap \mathrm{SO}(2)$ is a finite subgroup of the unit circle in $\CC^\times$, hence cyclic (Lemma~\ref{fields:lemma-cyclic}); if $|H| = n$, its elements satisfy $\zeta^n = 1$, and
+as there are at most $n$ such complex numbers, $H = C_n$. If $G \neq H$, then $H$ has index $2$ in $G$ (it is the kernel of $\det$), and $G \setminus H$ consists of $n$ opposite
+isometries fixing $0$, which are reflections in lines through $0$ (Theorem~\ref{classical-geometry:theorem-plane-isometries}). For a finite group $G$ of isometries, the centroid
+$c = \frac{1}{|G|}\sum_{g \in G}g(0)$ is fixed by every $h \in G$, since $h$ is affine and permutes the points $g(0)$; conjugating by the translation by $c$ reduces to
+$G \subseteq \mathrm{O}(2)$.
+\end{proof}
+
+$D_n$ is the symmetry group of the regular $n$-gon with vertices the $n$-th roots of unity (Example~\ref{groups:example-dihedral}). In space there are three more possibilities.
+
+\begin{theorem}\label{classical-geometry:theorem-finite-so3}
+Let $G \subseteq \mathrm{SO}(3)$ be a finite group of order $N \geq 2$. Then one of the following holds, where the \emph{poles} of $G$ are the points of the unit sphere fixed by some
+element $g \neq 1$, and the triples list the orders of the stabilisers of the $G$-orbits of poles:
 \begin{enumerate}
-\item Axiomatics: Hilbert's axioms, the parallel postulate and its equivalents, models; coordinates from axioms (fields from Desargues and Pappus).
-\item The Euclidean plane and space: isometries and their classification (reflections generate), similarities; finite subgroups of $\mathrm{O}(2)$ and $\mathrm{O}(3)$ and the Platonic solids.
-\item Triangle geometry: centres (centroid, circumcentre, incentre, orthocentre), Euler line, nine-point circle and Feuerbach's theorem, Ceva and Menelaus, Stewart, Ptolemy, Morley's theorem, Heron's
-formula, Napoleon's theorem, the Fermat point; trigonometry (laws of sines and cosines).
-\item Circles and inversion: power of a point, radical axis, inversion and its properties, Apollonius' problem, Steiner chains, Möbius transformations and the inversive plane.
-\item Affine geometry: affine spaces and maps, barycentric coordinates, affine classification of conics and quadrics.
-\item Projective geometry: projective spaces and transformations, homogeneous coordinates, duality, Desargues and Pappus, the cross-ratio, the fundamental theorem of projective geometry, conics
-(Pascal, Brianchon, pole and polar), finite projective planes.
-\item Spherical geometry: spherical triangles, Girard's theorem on the area, spherical trigonometry.
-\item Hyperbolic geometry: the hyperboloid, Poincaré disc, upper half plane and Klein models; isometries ($\mathrm{PSL}_2(\RR)$), geodesics, area of triangles, tilings, hyperbolic trigonometry.
-\item Ruler-and-compass constructions revisited (Mohr--Mascheroni, Poncelet--Steiner, origami), with pointers to Chapter~\ref{fields}.
-\item Exercises with solutions.
+\item there are two poles, both fixed by all of $G$, and $G$ is cyclic;
+\item there are three orbits of poles, with stabiliser orders $(2, 2, N/2)$;
+\item there are three orbits with stabiliser orders $(2, 3, 3)$ and $N = 12$, or $(2, 3, 4)$ and $N = 24$, or $(2, 3, 5)$ and $N = 60$.
 \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: counting.} Each $g \neq 1$ is a rotation (Theorem~\ref{classical-geometry:theorem-euler-rotation}) with exactly two poles on the sphere. Count the pairs $(g, p)$ with
+$g \neq 1$ and $p$ a pole of $g$: there are $2(N - 1)$ of them, and also $\sum_p(|G_p| - 1)$, the sum over all poles. $G$ permutes the poles ($hgh^{-1}$ fixes $hp$). Grouping the
+poles into orbits $O_1, \ldots, O_k$, with stabilisers of order $n_i \geq 2$ and $|O_i| = N/n_i$ (Theorem~\ref{groups:theorem-orbit-stabiliser}),
+\[
+2(N - 1) = \sum_{i=1}^{k}\frac{N}{n_i}(n_i - 1), \qquad\text{that is,}\qquad 2 - \frac{2}{N} = \sum_{i=1}^{k}\Bigl(1 - \frac{1}{n_i}\Bigr).
+\]
+
+\emph{Step 2: solving.} Each term on the right is at least $1/2$ and the left side lies in $[1, 2)$, so $k = 2$ or $k = 3$. If $k = 2$, then $2/N = 1/n_1 + 1/n_2$ with
+$n_i \leq N$, so $n_1 = n_2 = N$: two poles, each fixed by all of $G$; then $G$ consists of rotations about one axis, and is cyclic by
+Proposition~\ref{classical-geometry:proposition-finite-o2}. If $k = 3$, order $n_1 \leq n_2 \leq n_3$; then $1 + 2/N = 1/n_1 + 1/n_2 + 1/n_3$ forces $n_1 = 2$ (otherwise the right
+side is at most $1$), and $1/2 + 2/N = 1/n_2 + 1/n_3$. If $n_2 = 2$, then $n_3 = N/2$. If $n_2 = 3$, then $1/n_3 = 1/6 + 2/N > 1/6$, so $n_3 \in \{3, 4, 5\}$ with $N = 12, 24, 60$.
+If $n_2 \geq 4$, the right side is at most $1/2$, impossible.
+\end{proof}
+
+\begin{example}\label{classical-geometry:example-platonic-coordinates}
+The five Platonic solids, whose combinatorial types were found in Example~\ref{graph-theory:example-platonic}, are realised by the convex hulls of the following points, where
+$\varphi = (1 + \sqrt{5})/2$ is the golden ratio and ``cyclic'' means all cyclic permutations of the coordinates:
+\begin{enumerate}
+\item tetrahedron: $(1, 1, 1)$, $(1, -1, -1)$, $(-1, 1, -1)$, $(-1, -1, 1)$;
+\item cube: $(\pm 1, \pm 1, \pm 1)$; octahedron: $(\pm 1, 0, 0)$ cyclic;
+\item icosahedron: $(0, \pm 1, \pm\varphi)$ cyclic; dodecahedron: $(\pm 1, \pm 1, \pm 1)$ and $(0, \pm\varphi^{-1}, \pm\varphi)$ cyclic.
+\end{enumerate}
+For instance the twelve icosahedron vertices all have $|x|^2 = 1 + \varphi^2$, and each has exactly five nearest neighbours at distance $2$, using $\varphi^2 = \varphi + 1$.
+\end{example}
+
+\begin{remark}\label{classical-geometry:remark-platonic-groups}
+The rotation groups of these solids realise case (3) of Theorem~\ref{classical-geometry:theorem-finite-so3}: the tetrahedral group of order $12$, which acts faithfully on the four
+vertices as the even permutations, so is isomorphic to $A_4$; the octahedral group of order $24$, the rotation group of the cube, acting faithfully on its four long diagonals,
+hence isomorphic to $S_4$; and the icosahedral group of order $60$, acting on the five cubes inscribed in a dodecahedron, isomorphic to $A_5$. Case (2) is realised by the dihedral
+groups $D_n \subseteq \mathrm{SO}(3)$, the rotations of a regular $n$-gonal prism. One shows moreover that every finite subgroup of $\mathrm{SO}(3)$ is conjugate to one of these:
+the poles of the orbit of stabiliser order $n_3$ are the vertices of the corresponding solid \cite[Chapter 4]{berger-geometry}. Representation theory sees $A_5$ in this way
+(Chapter~\ref{representation-theory}).
+\end{remark}
+
+\begin{proposition}[Crystallographic restriction]\label{classical-geometry:proposition-crystallographic}
+Let $\Lambda = \ZZ v_1 + \ZZ v_2$ be a lattice in $\mathbb{E}^2$ ($v_1, v_2$ a basis of $\RR^2$). If a rotation $z \mapsto az$ maps $\Lambda$ onto itself and has finite order $n$,
+then $n \in \{1, 2, 3, 4, 6\}$.
+\end{proposition}
+
+\begin{proof}
+In the basis $v_1, v_2$ the rotation has an integer matrix, so its trace is an integer. In an orthonormal basis its matrix is $\begin{pmatrix}\alpha & -\beta\\ \beta & \alpha\end{pmatrix}$
+with $a = \alpha + i\beta$, and the trace, which does not depend on the basis, is $2\alpha$. So $2\alpha \in \{-2, -1, 0, 1, 2\}$, and $a \in \{1, -1, \pm i, \tfrac{1}{2} \pm
+\tfrac{\sqrt{3}}{2}i, -\tfrac{1}{2} \pm \tfrac{\sqrt{3}}{2}i\}$, of orders $1, 2, 4, 6, 3$.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-wallpaper}
+So crystals, whose atoms form lattices, have no five-fold rotational symmetry; the \emph{quasicrystals} discovered in 1982 have five-fold diffraction patterns precisely because they are
+not periodic. The groups of isometries of the plane that preserve a lattice and contain all its translations are the $17$ \emph{wallpaper groups}; in space there are $230$
+crystallographic groups \cite[Chapter 4]{coxeter-introduction-geometry}.
+\end{remark}
+
+\section{Triangle geometry}\label{classical-geometry:section-triangles}
+
+Throughout this section $ABC$ is a triangle in $\mathbb{E}^2$, with side lengths $a = |B - C|$, $b = |C - A|$, $c = |A - B|$, semiperimeter $s = (a + b + c)/2$ and area
+$\Delta = \frac{1}{2}|\det(B - A, C - A)|$ (the area of the parallelogram spanned by two sides, halved; this is the definition of area used here).
+
+\subsection{Metric relations}\label{classical-geometry:subsection-metric-relations}
+
+\begin{proposition}\label{classical-geometry:proposition-triangle-laws}
+\begin{enumerate}
+\item (\emph{Law of cosines}) $a^2 = b^2 + c^2 - 2bc\cos\angle A$.
+\item $\Delta = \frac{1}{2}bc\sin\angle A$.
+\item (\emph{Heron's formula}) $\Delta^2 = s(s - a)(s - b)(s - c)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Expand $a^2 = |(B - A) - (C - A)|^2$. (2) For $u, v \in \RR^2$, $\det(u, v)^2 + \langle u, v\rangle^2 = |u|^2|v|^2$, as one checks in coordinates
+($(u_1v_2 - u_2v_1)^2 + (u_1v_1 + u_2v_2)^2 = (u_1^2 + u_2^2)(v_1^2 + v_2^2)$). With $u = B - A$, $v = C - A$ this gives $4\Delta^2 = b^2c^2(1 - \cos^2\angle A)$. (3) By (1) and (2),
+\[\begin{aligned}
+16\Delta^2 &= 4b^2c^2 - (b^2 + c^2 - a^2)^2\\
+&= \bigl(a^2 - (b - c)^2\bigr)\bigl((b + c)^2 - a^2\bigr)\\
+&= (a - b + c)(a + b - c)(b + c - a)(a + b + c) = 16\,s(s - a)(s - b)(s - c). \qedhere
+\end{aligned}\]
+\end{proof}
+
+\begin{proposition}\label{classical-geometry:proposition-stewart}
+(\emph{Stewart's theorem}) Let $D$ be the point of the segment $BC$ with $|D - B| = m$, $|C - D| = n$, and let $d = |A - D|$. Then $b^2m + c^2n = a(d^2 + mn)$. In particular the median
+from $A$ has length $m_a$ with $4m_a^2 = 2b^2 + 2c^2 - a^2$ (\emph{Apollonius}).
+\end{proposition}
+
+\begin{proof}
+$D = (nB + mC)/a$, so $a(A - D) = n(A - B) + m(A - C)$ and, by the law of cosines in the form $2\langle B - A, C - A\rangle = b^2 + c^2 - a^2$,
+\[
+a^2d^2 = n^2c^2 + m^2b^2 + mn(b^2 + c^2 - a^2) = a(nc^2 + mb^2) - mna^2,
+\]
+using $m + n = a$. Divide by $a$. For the median, $m = n = a/2$.
+\end{proof}
+
+\subsection{Centres and circles}\label{classical-geometry:subsection-centres}
+
+\begin{proposition}\label{classical-geometry:proposition-circumcircle}
+The perpendicular bisectors of the sides of $ABC$ meet in one point $O$, the \emph{circumcentre}; the circle with centre $O$ through $A$ is the unique circle through $A$, $B$, $C$,
+and its radius, the \emph{circumradius}, is $R = abc/(4\Delta)$. Consequently (\emph{law of sines})
+\[
+\frac{a}{\sin\angle A} = \frac{b}{\sin\angle B} = \frac{c}{\sin\angle C} = 2R.
+\]
+\end{proposition}
+
+\begin{proof}
+The perpendicular bisector of $AB$ is the set of points equidistant from $A$ and $B$. The bisectors of $AB$ and $AC$ are not parallel, as $AB$ and $AC$ are not; their intersection $O$ is
+equidistant from $A$, $B$, $C$, hence on the bisector of $BC$. A circle through the three points has its centre on all three bisectors, so it is this one.
+
+For the radius, choose coordinates with $O = 0$, $B = (-a/2, h)$ and $C = (a/2, h)$, so $R^2 = a^2/4 + h^2$, and let $A = (x, y)$ with $x^2 + y^2 = R^2$. Then $\Delta = \frac{1}{2}a|y - h|$,
+and with $P = x^2 + a^2/4 + (y - h)^2 = 2R^2 - 2yh$,
+\[\begin{aligned}
+b^2c^2 &= (P - ax)(P + ax) = 4(R^2 - yh)^2 - 4(R^2 - h^2)(R^2 - y^2)\\
+&= 4R^2(y - h)^2 = 16R^2\Delta^2/a^2.
+\end{aligned}\]
+So $abc = 4R\Delta$. Finally $\sin\angle A = 2\Delta/(bc)$ by Proposition~\ref{classical-geometry:proposition-triangle-laws}(2), so $a/\sin\angle A = abc/(2\Delta) = 2R$, and similarly
+for $B$, $C$.
+\end{proof}
+
+\begin{theorem}[Euler line and nine-point circle]\label{classical-geometry:theorem-euler-line}
+Place the origin at the circumcentre $O$ and let $H = A + B + C$. Then:
+\begin{enumerate}
+\item $H$ lies on the three altitudes (the lines through a vertex perpendicular to the opposite side), so they meet at $H$, the \emph{orthocentre};
+\item the centroid $G = (A + B + C)/3$, intersection of the medians, satisfies $G = H/3$, so $O$, $G$, $H$ lie on a line, the \emph{Euler line}, with $|H - O| = 3|G - O|$;
+\item the circle with centre $N = H/2$ and radius $R/2$, the \emph{nine-point circle}, passes through the midpoints of the three sides, the feet of the three altitudes, and the
+midpoints of $AH$, $BH$, $CH$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $\langle H - A, B - C\rangle = \langle B + C, B - C\rangle = |B|^2 - |C|^2 = 0$, as $|A| = |B| = |C| = R$; similarly for the other altitudes.
+
+(2) $G$ lies on the median from $A$, since $G = \frac{1}{3}A + \frac{2}{3}\cdot\frac{B + C}{2}$, and similarly on the others.
+
+(3) $\bigl|\frac{B + C}{2} - N\bigr| = \frac{|A|}{2} = \frac{R}{2}$ and $\bigl|\frac{A + H}{2} - N\bigr| = \frac{|A|}{2} = \frac{R}{2}$, and similarly for the other midpoints. The
+points $M = \frac{B + C}{2}$ and $M^{\prime} = \frac{A + H}{2} = A + \frac{B + C}{2}$ are diametrically opposite on the nine-point circle, as $\frac{M + M^{\prime}}{2} = N$. The foot $D$ of the
+altitude from $A$ lies on $BC$ and on the altitude $AH$, which contains $M^{\prime}$; so $D - M$ is parallel to $BC$ and $D - M^{\prime}$ is perpendicular to it. Hence
+$\langle D - M, D - M^{\prime}\rangle = 0$, which says that $D$ lies on the circle with diameter $MM^{\prime}$: indeed
+$|D - N|^2 - |M - N|^2 = \langle D - M, D - M^{\prime}\rangle$, as one sees by writing $D - N = (D - M) + (M - N)$ and $D - M^{\prime} = (D - M) + 2(M - N)$, using $M^{\prime} - N = N - M$.
+\end{proof}
+
+\begin{proposition}\label{classical-geometry:proposition-incircle}
+The point $I = (aA + bB + cC)/(2s)$ lies on the three internal angle bisectors (the rays from $A$ in the direction $(B - A)/c + (C - A)/b$, and similarly), and is at distance
+$r = \Delta/s$ from the three side lines; the circle with centre $I$ and radius $r$ is the \emph{incircle}. Similarly $I_a = (-aA + bB + cC)/(2(s - a))$ is at distance
+$r_a = \Delta/(s - a)$ from the three side lines (the \emph{excircle} opposite $A$).
+\end{proposition}
+
+\begin{proof}
+$I - A = \frac{b(B - A) + c(C - A)}{2s} = \frac{bc}{2s}\Bigl(\frac{B - A}{c} + \frac{C - A}{b}\Bigr)$, on the bisector from $A$; similarly for $B$, $C$. If $P = \lambda A + \mu B + \nu C$
+with $\lambda + \mu + \nu = 1$, then $P - B = \lambda(A - B) + \nu(C - B)$, so $\det(C - B, P - B) = \lambda\det(C - B, A - B)$, and the distance from $P$ to the line $BC$ is
+$|\det(C - B, P - B)|/a = |\lambda| \cdot 2\Delta/a$. For $P = I$, $\lambda = a/(2s)$ and the distance is $\Delta/s$; likewise for the other sides. For $I_a$ the coefficients have absolute
+values $a/(2(s - a))$, $b/(2(s - a))$, $c/(2(s - a))$, giving the distance $\Delta/(s - a)$ to each side.
+\end{proof}
+
+\begin{lemma}\label{classical-geometry:lemma-barycentric-distance}
+With the origin at $O$, let $P = \lambda_1A + \lambda_2B + \lambda_3C$ with $\lambda_1 + \lambda_2 + \lambda_3 = m$. Then
+\[
+|P|^2 = m^2R^2 - (\lambda_2\lambda_3a^2 + \lambda_3\lambda_1b^2 + \lambda_1\lambda_2c^2).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $A_1, A_2, A_3$ for $A, B, C$ and $d_{ij} = |A_i - A_j|$. From $d_{ij}^2 = 2R^2 - 2\langle A_i, A_j\rangle$ we get $\langle A_i, A_j\rangle = R^2 - d_{ij}^2/2$ for all $i, j$, so
+$|P|^2 = \sum_{i,j}\lambda_i\lambda_j(R^2 - d_{ij}^2/2) = m^2R^2 - \sum_{i<j}\lambda_i\lambda_jd_{ij}^2$.
+\end{proof}
+
+\begin{theorem}[Euler]\label{classical-geometry:theorem-euler-oi}
+$|I - O|^2 = R^2 - 2Rr$ and $|H - O|^2 = 9R^2 - (a^2 + b^2 + c^2)$. In particular $R \geq 2r$.
+\end{theorem}
+
+\begin{proof}
+For $I$, $\lambda = (a, b, c)/(2s)$ and the subtracted term is $(bc\,a^2 + ca\,b^2 + ab\,c^2)/(4s^2) = abc/(2s)$. Now $abc = 4R\Delta$
+(Proposition~\ref{classical-geometry:proposition-circumcircle}) and $\Delta = rs$, so $abc/(2s) = 2Rr$. For $G$, $\lambda = (1, 1, 1)/3$ gives $|G|^2 = R^2 - (a^2 + b^2 + c^2)/9$,
+and $H = 3G$.
+\end{proof}
+
+\begin{theorem}[Feuerbach]\label{classical-geometry:theorem-feuerbach}
+The nine-point circle is tangent to the incircle: $|N - I| = R/2 - r$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the distance.} With the origin at $O$, $N - I = \sum_i\mu_iA_i$ with $\mu_i = \frac{1}{2} - \lambda_i$, $\lambda = (a, b, c)/(2s)$, and $\sum\mu_i = \frac{1}{2}$. By
+Lemma~\ref{classical-geometry:lemma-barycentric-distance}, $|N - I|^2 = R^2/4 - \sum_{i<j}\mu_i\mu_jd_{ij}^2$, and expanding
+$\mu_i\mu_j = \frac{1}{4} - \frac{1}{2}(\lambda_i + \lambda_j) + \lambda_i\lambda_j$,
+\[
+\sum_{i<j}\mu_i\mu_jd_{ij}^2 = \frac{a^2 + b^2 + c^2}{4} - \frac{a^2(b + c) + b^2(c + a) + c^2(a + b)}{4s} + \frac{abc}{2s}.
+\]
+
+\emph{Step 2: comparison.} We must show this equals $Rr - r^2 = \frac{abc}{4s} - \frac{(s - a)(s - b)(s - c)}{s}$, using $abc = 4Rrs$ and $r^2 = \Delta^2/s^2$ with Heron's formula.
+Multiply both sides by $4s$ and write $p = a + b + c$, $q = ab + bc + ca$, $t = abc$; then $a^2 + b^2 + c^2 = p^2 - 2q$, $a^2(b + c) + b^2(c + a) + c^2(a + b) = pq - 3t$ and
+$8(s - a)(s - b)(s - c) = -p^3 + 4pq - 8t$. The left side becomes $\frac{p}{2}(p^2 - 2q) - (pq - 3t) + 2t = \frac{p^3}{2} - 2pq + 5t$, and the right side
+$t + \frac{1}{2}(p^3 - 4pq + 8t) = \frac{p^3}{2} - 2pq + 5t$.
+
+\emph{Step 3: tangency.} So $|N - I|^2 = (R/2 - r)^2$, and $R/2 - r \geq 0$ by Theorem~\ref{classical-geometry:theorem-euler-oi}. Two circles of radii $\rho_1 \geq \rho_2$ whose centres are
+at distance $\rho_1 - \rho_2$ meet in exactly one point (the point at distance $\rho_1$ from the first centre on the ray through the second), so they are tangent; if $\rho_1 = \rho_2$
+they coincide, which happens only for $R = 2r$.
+\end{proof}
+
+The same computation with $I_a$ in place of $I$ shows that the nine-point circle is tangent to the three excircles from outside (Exercise~\ref{classical-geometry:exercise-feuerbach-excircle}).
+The point of contact with the incircle is the \emph{Feuerbach point}.
+
+\subsection{Ceva, Menelaus and Napoleon}\label{classical-geometry:subsection-ceva}
+
+For points $D \neq C$ on the line $BC$ we write $BD/DC$ for the real number $x$ with $D - B = x(C - D)$, the \emph{signed ratio}; it is positive exactly when $D$ lies between $B$ and $C$.
+
+\begin{theorem}[Ceva, Menelaus]\label{classical-geometry:theorem-ceva-menelaus}
+Let $D$, $E$, $F$ be points on the lines $BC$, $CA$, $AB$, different from the vertices, with signed ratios $x = BD/DC$, $y = CE/EA$, $z = AF/FB$.
+\begin{enumerate}
+\item (\emph{Menelaus}) $D$, $E$, $F$ are collinear if and only if $xyz = -1$.
+\item (\emph{Ceva}) The lines $AD$, $BE$, $CF$ meet in a point or are parallel if and only if $xyz = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+$(1 + x)D = B + xC$, $(1 + y)E = C + yA$, $(1 + z)F = A + zB$ (the ratios are not $-1$). Every point of the plane is uniquely $\lambda A + \mu B + \nu C$ with $\lambda + \mu + \nu = 1$, as
+$B - A$, $C - A$ form a basis.
+
+(1) $D$, $E$, $F$ are collinear if and only if $\alpha D + \beta E + \gamma F = 0$ for some $(\alpha, \beta, \gamma) \neq 0$ with $\alpha + \beta + \gamma = 0$. Put $\alpha^{\prime} = \alpha/(1 + x)$,
+$\beta^{\prime} = \beta/(1 + y)$, $\gamma^{\prime} = \gamma/(1 + z)$. The coefficients of $A$, $B$, $C$ in $\alpha D + \beta E + \gamma F$ are $y\beta^{\prime} + \gamma^{\prime}$, $\alpha^{\prime} + z\gamma^{\prime}$ and
+$x\alpha^{\prime} + \beta^{\prime}$, whose sum is $\alpha + \beta + \gamma$; and $A$, $B$, $C$ are affinely independent. So collinearity means a nonzero solution of three linear equations
+whose determinant is
+\[
+\det\begin{pmatrix}0 & y & 1\\ 1 & 0 & z\\ x & 1 & 0\end{pmatrix} = xyz + 1.
+\]
+
+(2) A point $P = \lambda A + \mu B + \nu C$ lies on $AD$ if and only if $P - A = \mu(B - A) + \nu(C - A)$ is parallel to $(1 + x)(D - A) = (B - A) + x(C - A)$, that is, $\nu = x\mu$. So
+the three lines pass through $P$ if and only if $\nu = x\mu$, $\lambda = y\nu$, $\mu = z\lambda$. These equations have a nonzero solution if and only if $xyz = 1$, namely
+$(\lambda, \mu, \nu) = (1, z, xz)$. If $1 + z + xz \neq 0$, dividing by it gives the common point. If $1 + z + xz = 0$, the vector $w = A + zB + xzC$ equals
+$z\bigl((B - A) + x(C - A)\bigr)$, the direction of $AD$, and by the same computation with the roles of the vertices permuted it is also parallel to $BE$ and $CF$; and conversely three
+parallel lines give a nonzero solution with $\lambda + \mu + \nu = 0$ in the same way.
+\end{proof}
+
+\begin{example}\label{classical-geometry:example-ceva}
+The medians ($x = y = z = 1$) meet, in $G$. The internal bisectors meet: the bisector from $A$ divides $BC$ in the ratio $c/b$, as $I$ shows (its $B$, $C$ coefficients are $b$, $c$), and
+$\frac{c}{b}\cdot\frac{a}{c}\cdot\frac{b}{a} = 1$. The points where the incircle touches the sides give the \emph{Gergonne point}.
+\end{example}
+
+\begin{theorem}[Napoleon]\label{classical-geometry:theorem-napoleon}
+If equilateral triangles are erected outwards on the sides of a triangle, their centres form an equilateral triangle.
+\end{theorem}
+
+\begin{proof}
+Let $ABC$ be counterclockwise ($\det(B - A, C - A) > 0$) and $\rho = \frac{1}{2} + \frac{\sqrt{3}}{2}i$, so that $\rho^2 = \rho - 1$, $\rho^3 = -1$, $\bar{\rho} = 1 - \rho = \rho^{-1}$.
+Turning $C - B$ by $\bar\rho$ about $B$ gives the third vertex $X_a = B + \bar{\rho}(C - B) = \rho B + \bar{\rho}C$ of the outward equilateral triangle on $BC$; its centre is
+$N_a = \frac{1}{3}\bigl((1 + \rho)B + (1 + \bar{\rho})C\bigr)$, and cyclically $N_b$, $N_c$. Let $\omega = \rho^2$, a primitive cube root of unity, with $\omega^2 = -\rho$. In
+$3(N_a + \omega N_b + \omega^2N_c)$ the coefficient of $A$ is $\omega(1 + \bar{\rho}) + \omega^2(1 + \rho) = \rho^2 - \rho^4 - \rho - \rho^2 = 0$, that of $B$ is
+$(1 + \rho) + \omega^2(1 + \bar{\rho}) = 1 + \rho - \rho + \rho^3 = 0$, and that of $C$ is $(1 + \bar{\rho}) + \omega(1 + \rho) = 1 - \rho^2 + \rho^2 + \rho^3 = 0$ (using
+$\bar{\rho} = -\rho^2$ and $\rho^4 = -\rho$). So $N_a + \omega N_b + \omega^2N_c = 0$. With $1 + \omega + \omega^2 = 0$ this reads $N_a - N_c = -\omega(N_b - N_c)$, and $-\omega$ is a unit
+with $|{-\omega} - 1| = |\omega^2| = 1$; hence $|N_a - N_c| = |N_b - N_c| = |N_a - N_b|$.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-more-triangle}
+Other classical results a reader meets here: the three lines joining each vertex to the far vertex of the opposite Napoleon triangle meet at the \emph{Fermat point}, which
+minimises the sum of the distances to the vertices when all angles are less than $120^\circ$; \emph{Morley's theorem} states that the adjacent angle trisectors of any triangle meet
+in the vertices of an equilateral triangle; the feet of the perpendiculars from a point $P$ to the sides are collinear if and only if $P$ lies on the circumcircle (the \emph{Simson
+line}). For these see \cite{coxeter-greitzer} and \cite{coxeter-introduction-geometry}. Thousands of named triangle centres are catalogued today.
+\end{remark}
+
+\section{Circles, inversion and M\"obius transformations}\label{classical-geometry:section-inversion}
+
+\begin{definition}\label{classical-geometry:definition-power}
+The \emph{power} of a point $P$ with respect to the circle $\Gamma$ with centre $c$ and radius $\rho$ is $\mathrm{pow}_\Gamma(P) = |P - c|^2 - \rho^2$; it is negative inside, zero on and
+positive outside $\Gamma$.
+\end{definition}
+
+\begin{proposition}\label{classical-geometry:proposition-power}
+\begin{enumerate}
+\item If a line through $P$ with unit direction $u$ meets $\Gamma$ in $P + t_1u$ and $P + t_2u$, then $t_1t_2 = \mathrm{pow}_\Gamma(P)$ (\emph{intersecting chords and secants}).
+\item For two circles with distinct centres, the points with equal powers form a line perpendicular to the line of the centres, the \emph{radical axis}; for three circles with
+non-collinear centres the three radical axes meet in a point, the \emph{radical centre}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $|P + tu - c|^2 = \rho^2$ is the equation $t^2 + 2t\langle u, P - c\rangle + \mathrm{pow}_\Gamma(P) = 0$, whose roots have product $\mathrm{pow}_\Gamma(P)$. (2)
+$\mathrm{pow}_1(P) - \mathrm{pow}_2(P) = -2\langle P, c_1 - c_2\rangle + |c_1|^2 - |c_2|^2 - \rho_1^2 + \rho_2^2$ is a non-constant affine function of $P$, vanishing on a line perpendicular to
+$c_1 - c_2$. A point on two of the radical axes has equal powers with respect to all three circles, so lies on the third; the axes are not parallel as the centres are not collinear.
+\end{proof}
+
+\begin{definition}\label{classical-geometry:definition-generalised-circle}
+The \emph{extended plane} is $\hat{\CC} = \CC \cup \{\infty\}$. A \emph{generalised circle} is a set
+\[
+\{z \in \CC : \alpha z\bar{z} + \bar{\beta}z + \beta\bar{z} + \gamma = 0\}, \qquad \alpha, \gamma \in \RR,\ \beta \in \CC,\ |\beta|^2 > \alpha\gamma,
+\]
+to which $\infty$ is added when $\alpha = 0$. For $\alpha \neq 0$ it is the circle with centre $-\beta/\alpha$ and radius $(|\beta|^2 - \alpha\gamma)^{1/2}/|\alpha|$; for $\alpha = 0$ it is a line
+together with $\infty$. The \emph{inversion} in the circle with centre $c$ and radius $\rho$ is the map of $\hat{\CC}$ given by $z \mapsto c + \rho^2/(\bar{z} - \bar{c})$, $c \mapsto \infty$,
+$\infty \mapsto c$: it sends $z \neq c$ to the point $z^{\prime}$ on the ray from $c$ through $z$ with $|z^{\prime} - c||z - c| = \rho^2$.
+\end{definition}
+
+An inversion is an involution fixing its circle pointwise and exchanging inside and outside.
+
+\begin{definition}\label{classical-geometry:definition-mobius}
+A \emph{M\"obius transformation} is a map $\hat{\CC} \to \hat{\CC}$, $z \mapsto (az + b)/(cz + d)$ with $a, b, c, d \in \CC$, $ad - bc \neq 0$, where $-d/c \mapsto \infty$ and $\infty \mapsto a/c$ (with
+the usual conventions if $c = 0$). They form a group isomorphic to $\mathrm{PGL}_2(\CC) = \mathrm{GL}_2(\CC)/\CC^\times$: composition corresponds to matrix multiplication. For distinct
+$z_1, z_2, z_3, z_4 \in \hat{\CC}$ the \emph{cross-ratio} is
+\[
+[z_1, z_2, z_3, z_4] = \frac{(z_4 - z_1)(z_2 - z_3)}{(z_4 - z_3)(z_2 - z_1)},
+\]
+with the obvious meaning when one of them is $\infty$ (omit the two factors containing it).
+\end{definition}
+
+\begin{theorem}\label{classical-geometry:theorem-mobius}
+\begin{enumerate}
+\item Inversions and M\"obius transformations map generalised circles to generalised circles.
+\item For distinct $z_1, z_2, z_3$ there is exactly one M\"obius transformation with $z_1, z_2, z_3 \mapsto 0, 1, \infty$, namely $z \mapsto [z_1, z_2, z_3, z]$. Consequently M\"obius
+transformations preserve cross-ratios.
+\item Four distinct points of $\hat{\CC}$ lie on a generalised circle if and only if their cross-ratio is real.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Substituting $z = 1/\bar{w}$ in the equation of a generalised circle and multiplying by $w\bar{w}$ gives $\gamma w\bar{w} + \beta\bar{w} + \bar{\beta}w + \alpha = 0$, the equation of a generalised
+circle (with $\alpha$, $\gamma$ exchanged; the inequality is unchanged); the points $0$ and $\infty$ correspond correctly. So the inversion $z \mapsto 1/\bar{z}$ in the unit circle maps
+generalised circles to generalised circles, and so do complex conjugation, translations $z \mapsto z + b$ and maps $z \mapsto az$, $a \neq 0$, by direct substitution. Every inversion
+is a composite of these, and so is every M\"obius transformation: for $c \neq 0$,
+$\frac{az + b}{cz + d} = \frac{a}{c} - \frac{ad - bc}{c(cz + d)}$, and $z \mapsto 1/z$ is $z \mapsto \overline{1/\bar{z}}$.
+
+(2) $z \mapsto [z_1, z_2, z_3, z]$ is a M\"obius transformation (its determinant is a nonzero multiple of $(z_2 - z_3)(z_2 - z_1)(z_3 - z_1)$) with the required values. A M\"obius
+transformation fixing $0$, $1$, $\infty$ has $c = 0$ (fixing $\infty$), $b = 0$ (fixing $0$) and $a = d$ (fixing $1$), so it is the identity; this gives uniqueness. If $M$ is M\"obius, then
+$z \mapsto [z_1, z_2, z_3, M^{-1}z]$ sends $Mz_1, Mz_2, Mz_3$ to $0, 1, \infty$, so it is $z \mapsto [Mz_1, Mz_2, Mz_3, z]$; evaluating at $Mz_4$ gives
+$[Mz_1, Mz_2, Mz_3, Mz_4] = [z_1, z_2, z_3, z_4]$.
+
+(3) Three distinct points lie on exactly one generalised circle: the line through them if they are collinear (with $\infty$), their circumcircle otherwise
+(Proposition~\ref{classical-geometry:proposition-circumcircle}), and the line through the other two if one is $\infty$. The map $T(z) = [z_1, z_2, z_3, z]$ sends the generalised circle
+through $z_1, z_2, z_3$ to a generalised circle through $0$, $1$, $\infty$, which is $\RR \cup \{\infty\}$. So $z_4$ lies on it if and only if $T(z_4) \in \RR$.
+\end{proof}
+
+\begin{theorem}[Ptolemy]\label{classical-geometry:theorem-ptolemy}
+For four distinct points $A, B, C, D$ of the plane,
+\[
+|A - B|\,|C - D| + |B - C|\,|A - D| \geq |A - C|\,|B - D|,
+\]
+with equality if and only if $q = \frac{(A - B)(C - D)}{(A - D)(B - C)}$ is a positive real number; in that case $A, B, C, D$ lie on a circle or a line.
+\end{theorem}
+
+\begin{proof}
+For complex numbers, $(a - b)(c - d) + (a - d)(b - c) = (a - c)(b - d)$, as one checks by expanding. The triangle inequality gives the inequality, with equality if and only if the two
+nonzero summands on the left are positive multiples of each other, that is, $q > 0$. Finally $q = -[B, C, D, A]$, so if $q$ is real the four points lie on a generalised circle by
+Theorem~\ref{classical-geometry:theorem-mobius}.
+\end{proof}
+
+For four points on a circle, $q > 0$ means that $A$, $B$, $C$, $D$ occur in this cyclic order, so that $ABCD$ is an inscribed quadrilateral with diagonals $AC$ and $BD$: the classical
+statement is that \emph{in a cyclic quadrilateral the product of the diagonals is the sum of the products of opposite sides}.
+
+\begin{remark}\label{classical-geometry:remark-inversive}
+\begin{enumerate}
+\item Inversions and M\"obius transformations preserve angles between curves (they are \emph{conformal}; M\"obius transformations are holomorphic, Chapter~\ref{complex-analysis}). Hence
+the angle between two circles is an invariant of inversive geometry, whose group is generated by inversions.
+\item \emph{Apollonius' problem}, to construct the circles tangent to three given circles, has up to eight solutions; inverting in a circle centred at an intersection point of two
+of them turns these into lines and simplifies the problem.
+\item \emph{Steiner's porism}: if a chain of circles, each tangent to the next and to two fixed nested circles, closes up for one starting circle, it closes up for every starting
+circle. Inversion maps the two fixed circles to concentric ones, where the statement is clear by rotational symmetry \cite[Section 5.8]{coxeter-greitzer}.
+\end{enumerate}
+\end{remark}
+
+\section{Affine geometry}\label{classical-geometry:section-affine}
+
+\begin{definition}\label{classical-geometry:definition-affine-space}
+Let $K$ be a field. An \emph{affine space} over a $K$-vector space $V$ is a nonempty set $X$ with a simply transitive action $(x, v) \mapsto x + v$ of the additive group $V$; for
+$x, y \in X$, $y - x$ is the unique $v$ with $x + v = y$. Its dimension is $\dim V$. For points $x_0, \ldots, x_k$ and scalars with $\sum\lambda_i = 1$, the \emph{affine combination}
+$\sum\lambda_ix_i = x_0 + \sum_i\lambda_i(x_i - x_0)$ does not depend on the choice of $x_0$. A map $f \colon X \to Y$ of affine spaces is \emph{affine} if it preserves affine
+combinations, equivalently if $f(x) = f(x_0) + L(x - x_0)$ for a linear map $L$. The bijective affine maps $X \to X$ form the \emph{affine group} $\mathrm{Aff}(X) \cong V \rtimes \mathrm{GL}(V)$.
+Points $x_0, \ldots, x_n$ are \emph{affinely independent} if the vectors $x_i - x_0$ are linearly independent; $n + 1$ such points in an $n$-dimensional space form an \emph{affine frame}.
+\end{definition}
+
+\begin{proposition}\label{classical-geometry:proposition-affine-frames}
+Let $x_0, \ldots, x_n$ be an affine frame of $X$. Every $x \in X$ is uniquely $x = \sum\lambda_ix_i$ with $\sum\lambda_i = 1$ (\emph{barycentric coordinates}), and for any points
+$y_0, \ldots, y_n$ of an affine space $Y$ there is a unique affine map with $x_i \mapsto y_i$. In particular $\mathrm{Aff}(X)$ acts simply transitively on affine frames. Affine maps preserve
+parallelism and the ratio $(z - x)/(y - x)$ of three collinear points.
+\end{proposition}
+
+\begin{proof}
+Write $x - x_0 = \sum_{i \geq 1}\lambda_i(x_i - x_0)$ uniquely and put $\lambda_0 = 1 - \sum_{i\geq 1}\lambda_i$. The affine map is $x \mapsto y_0 + L(x - x_0)$, where $L$ is the
+linear map with $L(x_i - x_0) = y_i - y_0$; it is unique since an affine map is determined by its values on a frame. Parallel lines $x + Kv$, $x^{\prime} + Kv$ go to $f(x) + K\,Lv$ and
+$f(x^{\prime}) + K\,Lv$, and $z - x = t(y - x)$ implies $f(z) - f(x) = t(f(y) - f(x))$.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-affine-theorems}
+So Ceva's and Menelaus' theorems, the concurrence of the medians and the fact that the centroid divides them in the ratio $2 : 1$ are \emph{affine} theorems: they survive affine maps,
+and every triangle is the affine image of an equilateral one (Proposition~\ref{classical-geometry:proposition-affine-frames}). By contrast circles, angles and the orthocentre are not
+affine notions.
+\end{remark}
+
+\begin{theorem}\label{classical-geometry:theorem-affine-conics}
+Let $C \subseteq \RR^2$ be the zero set of a polynomial of degree $2$. If $C$ is not empty, not a point, and not contained in a union of two lines, then there is an affine bijection of
+$\RR^2$ carrying $C$ onto exactly one of the \emph{ellipse} $x^2 + y^2 = 1$, the \emph{hyperbola} $x^2 - y^2 = 1$, the \emph{parabola} $y = x^2$.
+\end{theorem}
+
+\begin{proof}
+Write the polynomial as $q(v) + \ell(v) + c$ with $q$ a nonzero quadratic form, $\ell$ linear and $c \in \RR$. By Sylvester's law of inertia (Theorem~\ref{linear-algebra:theorem-sylvester})
+a linear change of coordinates gives $q = \varepsilon_1x^2 + \varepsilon_2y^2$ with $\varepsilon_i \in \{1, -1, 0\}$, $\varepsilon_1 = 1$ after multiplying the polynomial by $\pm 1$.
+
+\emph{Rank $2$.} Completing squares (a translation) gives $x^2 \pm y^2 + c^{\prime} = 0$. For $x^2 + y^2 + c^{\prime} = 0$: empty if $c^{\prime} > 0$, a point if $c^{\prime} = 0$, and an ellipse,
+scaled to $x^2 + y^2 = 1$, if $c^{\prime} < 0$. For $x^2 - y^2 + c^{\prime} = 0$: two lines if $c^{\prime} = 0$, and otherwise, after scaling and possibly exchanging $x$ and $y$,
+$x^2 - y^2 = 1$.
+
+\emph{Rank $1$.} The polynomial is $x^2 + \beta x + \gamma y + c$; completing the square in $x$ gives $x^2 + \gamma y + c^{\prime}$. If $\gamma \neq 0$, the affine change
+$y^{\prime} = -(\gamma y + c^{\prime})$ gives $y^{\prime} = x^2$. If $\gamma = 0$, $C$ is empty or one or two lines.
+
+\emph{The three cases are distinct.} Call a direction (a one-dimensional subspace of $\RR^2$) \emph{special} for $C$ if every line with that direction meets $C$ in at most one point.
+Affine bijections map lines to lines, preserve parallelism and induce a bijection on directions, so the number of special directions is an affine invariant. For the ellipse there is
+none: the line through $0$ with direction $u$, $|u| = 1$, meets it in $\pm u$. For the parabola, the vertical lines $x = t$ meet it once, and the line $y = mx + k$ meets it where
+$x^2 - mx - k = 0$, in two points as soon as $m^2 + 4k > 0$; so there is exactly one special direction. For the hyperbola, the line $x - y = k$ meets it where $(x - y)(x + y) = 1$, that is,
+in the single point with $x + y = 1/k$ if $k \neq 0$ and nowhere if $k = 0$, and likewise for $x + y = k$; any other direction is spanned by some $u = (1, m)$ with $m^2 \neq 1$ or by
+$(0, 1)$, and the line $\{(t, 0) + s u\}$, $t > 1$, meets it where $(1 - m^2)s^2 + 2ts + t^2 - 1 = 0$ (respectively $s^2 = t^2 - 1$), whose discriminant
+$4(m^2t^2 + 1 - m^2) > 0$ gives two points. So the hyperbola has exactly two special directions.
+\end{proof}
+
+\section{Projective geometry}\label{classical-geometry:section-projective}
+
+Two lines of the affine plane meet in one point unless they are parallel. Projective geometry adds a point at infinity for each direction, so that any two lines meet, and the
+resulting theorems are simpler and more symmetric.
+
+\begin{definition}\label{classical-geometry:definition-projective-space}
+For a vector space $V$ over a field $K$, the \emph{projective space} $\mathbb{P}(V)$ is the set of one-dimensional subspaces of $V$, and $\dim\mathbb{P}(V) = \dim V - 1$. We write $[v]$ for
+the line spanned by $v \neq 0$, and $\mathbb{P}^n(K) = \mathbb{P}(K^{n+1})$, with \emph{homogeneous coordinates} $[x_0 : \cdots : x_n]$. The \emph{projective subspaces} are the
+$\mathbb{P}(W)$ for subspaces $W \subseteq V$: points, lines ($\dim W = 2$), planes, \ldots, hyperplanes. A \emph{projective transformation} is a map $\mathbb{P}(V) \to \mathbb{P}(V)$,
+$[v] \mapsto [Lv]$, with $L \in \mathrm{GL}(V)$; they form the group $\mathrm{PGL}(V) = \mathrm{GL}(V)/K^\times$. Points are \emph{in general position} if any $\dim V$ of them span $V$
+(as lines); a \emph{projective frame} of $\mathbb{P}(V)$ is a set of $\dim V + 1$ points in general position.
+\end{definition}
+
+The points $[1 : x_1 : \cdots : x_n]$ form a copy of $K^n$, and the remaining points $[0 : x_1 : \cdots : x_n]$ form a hyperplane $\mathbb{P}^{n-1}(K)$ \emph{at infinity}: the
+affine line $\{a + tv\}$ acquires the single point $[0 : v]$ at infinity, shared by all lines parallel to it. Since $\dim(W_1 \cap W_2) \geq \dim W_1 + \dim W_2 - \dim V$, two distinct
+lines of a projective plane meet in exactly one point, and two distinct points lie on exactly one line.
+
+\begin{theorem}\label{classical-geometry:theorem-projective-frames}
+For any two projective frames $(p_0, \ldots, p_{n+1})$ and $(q_0, \ldots, q_{n+1})$ of $\mathbb{P}(V)$, $\dim V = n + 1$, there is exactly one projective transformation with $p_i \mapsto q_i$ for
+all $i$.
+\end{theorem}
+
+\begin{proof}
+Choose representatives $v_i$ of $p_i$. Then $v_0, \ldots, v_n$ is a basis and $v_{n+1} = \sum_{i \leq n}a_iv_i$ with all $a_i \neq 0$ (if $a_j = 0$, the $n + 1$ points other than $p_j$ would
+not span). Replacing $v_i$ by $a_iv_i$ we get $v_{n+1} = v_0 + \cdots + v_n$; such \emph{normalised} representatives are unique up to a common factor. With normalised representatives
+$w_i$ of the $q_i$, the linear map with $v_i \mapsto w_i$ ($i \leq n$) also sends $v_{n+1}$ to $w_{n+1}$. Conversely, if $L$ induces a transformation fixing all $p_i$, then $Lv_i = c_iv_i$
+and $L(\sum v_i) = c\sum v_i$, so all $c_i = c$ and $L$ is scalar.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-duality}
+\emph{Duality.} The map $W \mapsto W^\perp = \{\xi \in V^* : \xi|_W = 0\}$ is an inclusion-reversing bijection between subspaces of $V$ and of $V^*$, with $\dim W^\perp = \dim V - \dim W$
+(Section~\ref{linear-algebra:section-duality}). In a projective plane it exchanges points and lines and preserves incidence. Hence every theorem about points and lines of
+$\mathbb{P}^2(K)$ has a valid \emph{dual}, obtained by exchanging ``point'' and ``line'', ``lie on'' and ``pass through''.
+\end{remark}
+
+\begin{theorem}[Desargues]\label{classical-geometry:theorem-desargues}
+In a projective space of dimension at least $2$, let $abc$ and $a^{\prime}b^{\prime}c^{\prime}$ be triangles with distinct vertices such that the lines $aa^{\prime}$, $bb^{\prime}$, $cc^{\prime}$ pass through a point $o$
+different from all six vertices (the triangles are \emph{in perspective from $o$}), and such that corresponding sides are distinct lines. Then the three points $ab \cap a^{\prime}b^{\prime}$,
+$bc \cap b^{\prime}c^{\prime}$, $ca \cap c^{\prime}a^{\prime}$ are collinear.
+\end{theorem}
+
+\begin{proof}
+Let $o = [w]$. As $o$, $a$, $a^{\prime}$ are collinear and $o \neq a, a^{\prime}$, we can choose representatives $\alpha$, $\alpha^{\prime}$ of $a$, $a^{\prime}$ with $w = \alpha - \alpha^{\prime}$; similarly
+$w = \beta - \beta^{\prime} = \gamma - \gamma^{\prime}$. Then $\alpha - \beta = \alpha^{\prime} - \beta^{\prime}$ is nonzero (as $a \neq b$) and lies in the planes representing $ab$ and $a^{\prime}b^{\prime}$, so
+represents their intersection point; likewise $\beta - \gamma$ and $\gamma - \alpha$. Since $(\alpha - \beta) + (\beta - \gamma) + (\gamma - \alpha) = 0$, the three vectors are linearly dependent, and
+the three points lie on a line.
+\end{proof}
+
+\begin{theorem}[Pappus]\label{classical-geometry:theorem-pappus}
+Let $\ell \neq m$ be lines of $\mathbb{P}^2(K)$ meeting at $o$, let $A, B, C$ be distinct points of $\ell$ and $A^{\prime}, B^{\prime}, C^{\prime}$ distinct points of $m$, all different from $o$. Then
+the points $AB^{\prime} \cap A^{\prime}B$, $BC^{\prime} \cap B^{\prime}C$, $CA^{\prime} \cap C^{\prime}A$ are collinear.
+\end{theorem}
+
+\begin{proof}
+Choose a basis consisting of a representative of $o$ (third vector), one of another point of $\ell$ (first) and one of another point of $m$ (second). Then the points of $\ell$ other
+than $o$ are $[1 : 0 : t]$ and those of $m$ are $[0 : 1 : t]$; write $A = [1 : 0 : a]$, $A^{\prime} = [0 : 1 : a^{\prime}]$, and so on. The line $XY^{\prime}$ is $-xu - y^{\prime}v + w = 0$ (in coordinates
+$[u : v : w]$) and $X^{\prime}Y$ is $-yu - x^{\prime}v + w = 0$; for $x \neq y$ they are distinct, and their intersection is
+\[
+P(X, Y) = [x^{\prime} - y^{\prime} : x - y : xx^{\prime} - yy^{\prime}],
+\]
+as one checks by substituting, using $xy^{\prime} = y^{\prime}x$ and $yx^{\prime} = x^{\prime}y$. The three points of the theorem are $P(A, B)$, $P(B, C)$, $P(C, A)$, and the sum of these three vectors is
+$0$. So they are collinear.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-desargues-pappus}
+The proof of Desargues' theorem works verbatim over a division ring, but the proof of Pappus' theorem used the commutativity of $K$, and indeed Pappus' theorem fails in
+$\mathbb{P}^2(\mathbb{H})$ over the quaternions (Chapter~\ref{linear-algebra}). Conversely, an abstract projective plane, defined by incidence axioms alone, can be coordinatised by a
+division ring if and only if Desargues' theorem holds in it, and by a field if and only if Pappus' theorem holds; and Pappus implies Desargues (Hessenberg)
+\cite{artin-geometric-algebra, hartshorne-geometry}. So these two incidence theorems encode the algebraic laws of the coordinates.
+\end{remark}
+
+\subsection{The cross-ratio}\label{classical-geometry:subsection-cross-ratio}
+
+Identify $\mathbb{P}^1(K)$ with $K \cup \{\infty\}$ by $[x_0 : x_1] \leftrightarrow x_1/x_0$, with $[0 : 1] \leftrightarrow \infty$. Projective
+transformations of $\mathbb{P}^1(K)$ are then the maps $t \mapsto (at + b)/(ct + d)$, $ad - bc \neq 0$, and the proof of Theorem~\ref{classical-geometry:theorem-mobius}(2) works over any
+field: $\mathrm{PGL}_2(K)$ acts simply transitively on ordered triples of distinct points, and preserves the \emph{cross-ratio} $[t_1, t_2, t_3, t_4]$ of
+Definition~\ref{classical-geometry:definition-mobius}. The cross-ratio of four distinct collinear points of $\mathbb{P}^n(K)$ is defined through any projective identification of their line
+with $\mathbb{P}^1(K)$; by invariance it does not depend on the identification. Four collinear points are \emph{harmonic} if their cross-ratio is $-1$.
+
+\begin{proposition}\label{classical-geometry:proposition-cross-ratio}
+Projective transformations, and \emph{perspectivities} between two lines of a plane (projection of one line onto another from a point on neither), preserve cross-ratios. Four distinct
+points of $\mathbb{P}^1(K)$ can be mapped to four others by a projective transformation if and only if the two cross-ratios are equal.
+\end{proposition}
+
+\begin{proof}
+A perspectivity from $o$ between lines $\mathbb{P}(W_1)$ and $\mathbb{P}(W_2)$ is induced by the linear isomorphism $W_1 \to W_2$ given by projection along the line $o$ (as $V = W_2 \oplus o$);
+so both statements reduce to the invariance and the simple transitivity of $\mathrm{PGL}_2(K)$: if the cross-ratios agree, the transformation sending the first three points to the other
+three sends the fourth to the point with the same cross-ratio, which is the fourth.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-fundamental-theorem}
+\emph{The fundamental theorem of projective geometry.} For $n \geq 2$, every bijection of $\mathbb{P}^n(K)$ that maps lines onto lines is induced by a bijective map $L$ of $K^{n+1}$ that is
+additive and satisfies $L(\lambda v) = \sigma(\lambda)L(v)$ for an automorphism $\sigma$ of $K$ \cite{artin-geometric-algebra}. As the only automorphism of $\RR$ is the identity, the
+collinearity-preserving bijections of $\mathbb{P}^n(\RR)$ are exactly the projective transformations; over $\CC$, complex conjugation gives others.
+\end{remark}
+
+\subsection{Conics}\label{classical-geometry:subsection-conics}
+
+In this subsection $K$ is a field of characteristic $\neq 2$ and $V$ a three-dimensional $K$-vector space. A \emph{conic} is the set $\mathcal{C} = \{[v] : Q(v) = 0\}$ of a nonzero quadratic
+form $Q$ on $V$, with associated symmetric bilinear form $B(v, w) = \frac{1}{2}(Q(v + w) - Q(v) - Q(w))$; it is \emph{nondegenerate} if $B$ is.
+
+\begin{lemma}\label{classical-geometry:lemma-conic-normal-form}
+If $Q$ is nondegenerate and $\mathcal{C}$ is not empty, there is a basis in which $\mathcal{C}$ is the conic $xz = y^2$. This conic is the image of the bijection
+$\mathbb{P}^1(K) \to \mathcal{C}$, $[s : t] \mapsto [s^2 : st : t^2]$. A line meets a nondegenerate conic in at most two points.
+\end{lemma}
+
+\begin{proof}
+Let $[v] \in \mathcal{C}$. As $B$ is nondegenerate there is $w$ with $B(v, w) = 1$; replacing $w$ by $w - \frac{1}{2}Q(w)v$ we may assume $Q(w) = 0$. On $H = \mathrm{span}(v, w)$ the form has
+matrix $\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}$, nondegenerate, so $V = H \oplus H^\perp$ with $H^\perp = Ku$ ($H \cap H^\perp = 0$ and $\dim H^\perp \geq 1$), and $Q(u) = d \neq 0$. In
+coordinates $xv + yu + zw$, $Q = 2xz + dy^2$, which vanishes exactly where $x(-2z/d) = y^2$; rescaling the third coordinate gives $xz = y^2$.
+
+If $xz = y^2$ and $x \neq 0$, then $[x : y : z] = [x^2 : xy : xz] = [x^2 : xy : y^2]$ is the image of $[x : y]$; if $x = 0$ then $y = 0$ and the point is $[0 : 0 : 1]$, the image of $[0 : 1]$.
+Injectivity is clear from the first two coordinates (or the last two). Finally, if a line $\mathbb{P}(W)$ met $\mathcal{C}$ in three points, $Q|_W$, a quadratic form in two variables
+vanishing at three points of $\mathbb{P}(W)$, would vanish identically; then $B|_W = 0$ and $W \subseteq W^\perp$, impossible as $\dim W^\perp = 1$.
+\end{proof}
+
+Over $\RR$, the ellipse, hyperbola and parabola of Theorem~\ref{classical-geometry:theorem-affine-conics} are therefore all projectively the same conic; they differ in the way the
+line at infinity meets it (in $0$, $2$ or $1$ points), which is why they look different in the affine plane.
+
+\begin{theorem}[Pascal]\label{classical-geometry:theorem-pascal}
+Let $K$ have more than five elements, and let $p_1, \ldots, p_6$ be distinct points of a nondegenerate conic. Then the three points $p_1p_2 \cap p_4p_5$, $p_2p_3 \cap p_5p_6$ and
+$p_3p_4 \cap p_6p_1$ are collinear.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: normalisation.} By Lemma~\ref{classical-geometry:lemma-conic-normal-form} we may take the conic $xz = y^2$, with points $P(t) = [1 : t : t^2]$ and $P(\infty) = [0 : 0 : 1]$. The
+projective transformations $[x : y : z] \mapsto [x : y + cx : z + 2cy + c^2x]$ and $[x : y : z] \mapsto [z : y : x]$ preserve the conic and act on parameters as $t \mapsto t + c$ and
+$t \mapsto 1/t$. If some $p_i$ is $P(\infty)$, translate by a $c$ different from minus the five other parameters (possible as $|K| > 5$) and then apply $t \mapsto 1/t$: afterwards all
+six parameters $a_1, \ldots, a_6$ are finite and distinct.
+
+\emph{Step 2: chords.} The line through $P(a)$ and $P(b)$, $a \neq b$, is $ab\,x - (a + b)\,y + z = 0$, since $ab - (a + b)t + t^2 = (t - a)(t - b)$. For $\{a, b\} \cap \{c, d\} = \emptyset$
+the chords $P(a)P(b)$ and $P(c)P(d)$ are distinct and meet at
+\[
+Q(a, b; c, d) = \bigl[a + b - c - d : ab - cd : ab(c + d) - cd(a + b)\bigr],
+\]
+as one checks by substituting into both equations; the vector is nonzero, since $a + b = c + d$ and $ab = cd$ would give $\{a, b\} = \{c, d\}$.
+
+\emph{Step 3: collinearity.} Let $X = Q(a_1, a_2; a_4, a_5)$, $Y = Q(a_2, a_3; a_5, a_6)$, $Z = Q(a_3, a_4; a_6, a_1)$. Expanding each of the three coordinates shows
+\[
+(a_3 - a_6)X - (a_1 - a_4)Y - (a_2 - a_5)Z = 0;
+\]
+for instance the first coordinates give $(a_3 - a_6)(a_1 + a_2 - a_4 - a_5) - (a_1 - a_4)(a_2 + a_3 - a_5 - a_6) - (a_2 - a_5)(a_3 + a_4 - a_6 - a_1) = 0$. As $a_3 \neq a_6$, the three vectors are
+linearly dependent, and the points are collinear.
+\end{proof}
+
+\begin{proposition}\label{classical-geometry:proposition-polar}
+For a nondegenerate conic and a point $p = [v]$, the \emph{polar} of $p$ is the line $\{[w] : B(v, w) = 0\}$. If $p \in \mathcal{C}$, its polar is the unique line through $p$ meeting $\mathcal{C}$
+only at $p$, the \emph{tangent} at $p$. The map $p \mapsto \text{polar of } p$ is a projective isomorphism $\mathbb{P}(V) \to \mathbb{P}(V^*)$ carrying $\mathcal{C}$ onto the set of its tangent
+lines, which is a nondegenerate conic of the dual plane.
+\end{proposition}
+
+\begin{proof}
+For $[w] \neq p$, the points of the line $pw$ are $[sv + tw]$ and $Q(sv + tw) = 2stB(v, w) + t^2Q(w)$ (as $Q(v) = 0$). If $B(v, w) = 0$, then $Q(w) \neq 0$ (otherwise the whole line would lie on
+$\mathcal{C}$, contradicting Lemma~\ref{classical-geometry:lemma-conic-normal-form}), and the only zero is $t = 0$, the point $p$; if $B(v, w) \neq 0$ there is a second zero
+$[s : t] = [-Q(w) : 2B(v, w)]$, distinct from $p$. The map $v \mapsto B(v, \cdot)$ is a linear isomorphism $V \to V^*$ since $B$ is nondegenerate; it maps $\mathcal{C}$ onto the zero set of the
+nondegenerate quadratic form $\xi \mapsto Q(\beta^{-1}\xi)$ on $V^*$, where $\beta(v) = B(v, \cdot)$.
+\end{proof}
+
+\begin{corollary}[Brianchon]\label{classical-geometry:corollary-brianchon}
+Let $K$ have more than five elements. If a hexagon is circumscribed about a nondegenerate conic, its three main diagonals are concurrent: for six distinct tangent lines $L_1, \ldots, L_6$ and $v_i = L_i \cap L_{i+1}$ (indices
+mod $6$), the lines $v_1v_4$, $v_2v_5$, $v_3v_6$ pass through one point.
+\end{corollary}
+
+\begin{proof}
+The tangent lines are the points of a nondegenerate conic of $\mathbb{P}(V^*)$ (Proposition~\ref{classical-geometry:proposition-polar}). Pascal's theorem in $\mathbb{P}(V^*)$, translated by the
+duality of Remark~\ref{classical-geometry:remark-duality} (the line through two points of $\mathbb{P}(V^*)$ corresponds to the intersection point of the two lines of $\mathbb{P}(V)$, and
+collinear points of $\mathbb{P}(V^*)$ to concurrent lines), says exactly that the lines joining $L_1 \cap L_2$ to $L_4 \cap L_5$, $L_2 \cap L_3$ to $L_5 \cap L_6$ and $L_3 \cap L_4$ to
+$L_6 \cap L_1$ are concurrent.
+\end{proof}
+
+\subsection{Finite projective planes}\label{classical-geometry:subsection-finite-planes}
+
+\begin{definition}\label{classical-geometry:definition-projective-plane}
+An \emph{(abstract) projective plane} is a set of \emph{points} with a collection of subsets called \emph{lines} such that any two distinct points lie on exactly one line, any two
+distinct lines meet in exactly one point, and there are four points no three of which are collinear.
+\end{definition}
+
+\begin{proposition}\label{classical-geometry:proposition-finite-plane}
+In a finite projective plane there is $n \geq 2$, the \emph{order}, such that every line has $n + 1$ points, every point lies on $n + 1$ lines, and there are $n^2 + n + 1$ points and
+$n^2 + n + 1$ lines. For every prime power $q$, $\mathbb{P}^2(\mathbb{F}_q)$ is a projective plane of order $q$.
+\end{proposition}
+
+\begin{proof}
+Let $a, b, c, d$ be four points no three of which are collinear; a line contains at most two of them. If $P$ is a point not on a line $\ell$, joining $P$ to the points of $\ell$ is a
+bijection between the points of $\ell$ and the lines through $P$.
+
+\emph{All lines have the same number of points.} Given lines $\ell \neq m$, we find a point on neither. If one of $a, b, c, d$ is on neither, take it. Otherwise each line contains two of
+them, say $\ell = ab$ and $m = cd$; let $x = ac \cap bd$. If $x \in ab$, then $x = a$ (the lines $ab$ and $ac$ meet only in $a$), so $a \in bd$ and $a, b, d$ are collinear, which is
+impossible; similarly $x \in cd$ would give $x = c \in bd$. A point on neither line is joined bijectively to the points of each, so $|\ell| = |m|$; write $n + 1$ for this number.
+
+\emph{Counting.} Every point $Q$ lies off one of the lines $ab$, $cd$, $ac$ (as $ab \cap ac = \{a\}$ and $a \notin cd$), so $Q$ lies on $n + 1$ lines. The lines through
+a point cover the plane and pairwise meet only in that point, so there are $1 + (n + 1)n$ points. Dually, counting the lines meeting a fixed line $\ell$, there are $1 + (n + 1)n$ lines.
+Finally, a line $\ell$ misses one of $a, b, c, d$, say $a$, and the lines $ab$, $ac$, $ad$ through $a$ are distinct, so $n + 1 \geq 3$. For $\mathbb{P}^2(\mathbb{F}_q)$ the
+axioms hold by the dimension count above (the four points $[1:0:0]$, $[0:1:0]$, $[0:0:1]$, $[1:1:1]$ are in general position), and a line $\mathbb{P}(W)$ has $(q^2 - 1)/(q - 1) = q + 1$
+points.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-finite-planes}
+The plane of order $2$, $\mathbb{P}^2(\mathbb{F}_2)$, is the \emph{Fano plane} with $7$ points and $7$ lines. Every known finite projective plane has prime power order. By the
+Bruck--Ryser theorem, if a plane of order $n \equiv 1, 2 \pmod 4$ exists, $n$ is a sum of two squares \cite{bruck-ryser-1949}, which excludes $6$ and $14$; a massive computer search
+excluded order $10$ \cite{lam-thiel-swiercz-1989}; order $12$ is open. Projective planes of order $n$ are equivalent to complete sets of $n - 1$ mutually orthogonal Latin squares of
+order $n$ (Chapter~\ref{combinatorics}).
+\end{remark}
+
+\section{Spherical geometry}\label{classical-geometry:section-spherical}
+
+\begin{definition}\label{classical-geometry:definition-sphere}
+The \emph{sphere} is $S^2 = \{x \in \mathbb{E}^3 : |x| = 1\}$. Its \emph{great circles} are its intersections with planes through $0$; they play the role of lines. A \emph{spherical triangle}
+is given by three linearly independent points $A, B, C \in S^2$. Its sides have cosines $\cos a = \langle B, C\rangle$, $\cos b = \langle C, A\rangle$, $\cos c = \langle A, B\rangle$ (the
+side $a$ is the angle subtended at the centre), with $\sin a = (1 - \cos^2a)^{1/2} > 0$, and its angle at $A$ is the angle between the tangent vectors $u = B - \langle A, B\rangle A$ and
+$v = C - \langle A, C\rangle A$ pointing along the sides, that is, the angle between the planes $OAB$ and $OAC$.
+\end{definition}
+
+Two distinct great circles meet in two antipodal points; so in spherical geometry there are no parallel lines. Two points that are not antipodal lie on exactly one great circle. The
+isometries of $S^2$ for the chordal distance $|x - y|$, equivalently for $\langle x, y\rangle = 1 - |x - y|^2/2$, are exactly the restrictions of elements of $\mathrm{O}(3)$: the proof of
+Theorem~\ref{classical-geometry:theorem-isometries-affine} applies, with $g$ preserving $\langle\cdot, \cdot\rangle$ on $S^2$ and $g(x) = \sum_i\langle x, e_i\rangle g(e_i)$.
+
+\begin{theorem}[Spherical law of cosines]\label{classical-geometry:theorem-spherical-cosines}
+For a spherical triangle, $\cos a = \cos b\cos c + \sin b\sin c\cos\angle A$. If $\angle A$ is right, $\cos a = \cos b\cos c$ (\emph{spherical Pythagoras}).
+\end{theorem}
+
+\begin{proof}
+$|u|^2 = 1 - \langle A, B\rangle^2 = \sin^2c$, $|v|^2 = \sin^2b$, and $\langle u, v\rangle = \langle B, C\rangle - \langle A, B\rangle\langle A, C\rangle = \cos a - \cos b\cos c$. Divide by
+$|u||v|$.
+\end{proof}
+
+For small triangles, $\cos a \approx 1 - a^2/2$ and $\sin b \approx b$, and the formula reduces to the Euclidean law of cosines; the sphere looks Euclidean at small scales.
+
+\begin{proposition}[Polar triangle]\label{classical-geometry:proposition-polar-triangle}
+Let $A^{\prime} = B \times C/|B \times C|$, $B^{\prime} = C \times A/|C \times A|$, $C^{\prime} = A \times B/|A \times B|$, where $\times$ is the cross product. Then the sides of $A^{\prime}B^{\prime}C^{\prime}$ satisfy
+$\cos c^{\prime} = -\cos\angle C$, and cyclically: the sides of the polar triangle are the supplements of the angles of $ABC$, and conversely.
+\end{proposition}
+
+\begin{proof}
+The identity $\langle x \times y, z \times w\rangle = \langle x, z\rangle\langle y, w\rangle - \langle x, w\rangle\langle y, z\rangle$ holds since both sides are multilinear and agree on basis vectors. It gives
+$|B \times C| = \sin a$, $|C \times A| = \sin b$ and $\langle B \times C, C \times A\rangle = \cos a\cos b - \cos c$. So
+$\cos c^{\prime} = \langle A^{\prime}, B^{\prime}\rangle = (\cos a\cos b - \cos c)/(\sin a\sin b) = -\cos\angle C$ by Theorem~\ref{classical-geometry:theorem-spherical-cosines} applied at $C$. The
+polar of the polar triangle is $ABC$ again, which gives the converse.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-girard}
+Applying the law of cosines to the polar triangle gives the dual law $\cos\angle A = -\cos\angle B\cos\angle C + \sin\angle B\sin\angle C\cos a$: on the sphere, unlike the plane, the angles
+determine the triangle up to isometry. With angles measured in radians, \emph{Girard's theorem} says that the area of a spherical triangle is $\angle A + \angle B + \angle C - \pi$; in
+particular the angle sum exceeds two right angles \cite[Chapter 18]{berger-geometry}. Identifying antipodal points gives the \emph{elliptic plane} $\mathbb{P}^2(\RR)$, in which any
+two lines meet in exactly one point.
+\end{remark}
+
+\section{Hyperbolic geometry}\label{classical-geometry:section-hyperbolic}
+
+\begin{definition}\label{classical-geometry:definition-hyperboloid}
+On $\RR^3$ let $\langle x, y\rangle_1 = -x_0y_0 + x_1y_1 + x_2y_2$ (the \emph{Minkowski form}). The \emph{hyperbolic plane} (hyperboloid model) is
+$\mathbb{H}^2 = \{x : \langle x, x\rangle_1 = -1,\ x_0 > 0\}$; its \emph{lines} are its nonempty intersections with planes through $0$. For $x, y \in \mathbb{H}^2$ put
+$\cosh d(x, y) = -\langle x, y\rangle_1$; the function $\cosh$, and with it the \emph{hyperbolic distance} $d$, is introduced in Chapter~\ref{real-analysis}, and here we use only the
+quantity $-\langle x, y\rangle_1$.
+\end{definition}
+
+\begin{lemma}\label{classical-geometry:lemma-reverse-cauchy-schwarz}
+For $x, y \in \mathbb{H}^2$, $-\langle x, y\rangle_1 \geq 1$, with equality if and only if $x = y$.
+\end{lemma}
+
+\begin{proof}
+Write $x = (x_0, x^{\prime})$, $y = (y_0, y^{\prime})$ with $x_0 = (1 + |x^{\prime}|^2)^{1/2}$, $y_0 = (1 + |y^{\prime}|^2)^{1/2}$. Then $(x_0y_0)^2 = (1 + |x^{\prime}|^2)(1 + |y^{\prime}|^2) \geq (1 + |x^{\prime}||y^{\prime}|)^2$, so
+$-\langle x, y\rangle_1 = x_0y_0 - \langle x^{\prime}, y^{\prime}\rangle \geq x_0y_0 - |x^{\prime}||y^{\prime}| \geq 1$. Equality forces $|x^{\prime}| = |y^{\prime}|$ and $\langle x^{\prime}, y^{\prime}\rangle = |x^{\prime}||y^{\prime}|$, so
+$x^{\prime} = y^{\prime}$ and $x = y$.
+\end{proof}
+
+\begin{theorem}[Hyperbolic law of cosines]\label{classical-geometry:theorem-hyperbolic-cosines}
+For three points $A, B, C$ of $\mathbb{H}^2$ not on a line, put $\cosh a = -\langle B, C\rangle_1$, etc., and $\sinh a = (\cosh^2a - 1)^{1/2}$, and let $\angle A$ be the angle, for the
+positive definite restriction of $\langle\cdot, \cdot\rangle_1$ to $A^\perp$, between $u = B + \langle A, B\rangle_1A$ and $v = C + \langle A, C\rangle_1A$. Then
+\[
+\cosh a = \cosh b\cosh c - \sinh b\sinh c\cos\angle A.
+\]
+\end{theorem}
+
+\begin{proof}
+$\langle u, A\rangle_1 = \langle B, A\rangle_1 + \langle A, B\rangle_1\langle A, A\rangle_1 = 0$, so $u \in A^\perp$, and similarly $v$. The restriction of the form to $A^\perp$ is positive definite: it
+has signature $(1, 2)$ on $\RR^3$ and is negative on $A$. Now $\langle u, u\rangle_1 = -1 + 2\langle A, B\rangle_1^2 - \langle A, B\rangle_1^2 = \cosh^2c - 1 = \sinh^2c$, similarly
+$\langle v, v\rangle_1 = \sinh^2b$, and $\langle u, v\rangle_1 = \langle B, C\rangle_1 + \langle A, B\rangle_1\langle A, C\rangle_1 = -\cosh a + \cosh b\cosh c$. Divide by $\sinh b\sinh c$.
+\end{proof}
+
+\begin{proposition}[Klein model; failure of the parallel postulate]\label{classical-geometry:proposition-klein-model}
+The central projection $x \mapsto (x_1/x_0, x_2/x_0)$ is a bijection from $\mathbb{H}^2$ onto the open unit disc $D$, mapping the lines of $\mathbb{H}^2$ onto the chords of $D$ (intersections of
+$D$ with Euclidean lines). Consequently, through a point not on a line there pass infinitely many lines that do not meet it.
+\end{proposition}
+
+\begin{proof}
+For $(p_1, p_2) \in D$ the ray through $(1, p_1, p_2)$ meets $\mathbb{H}^2$ exactly once, at $(1, p_1, p_2)/(1 - p_1^2 - p_2^2)^{1/2}$; rays through points with $p_1^2 + p_2^2 \geq 1$ do not meet
+it. A plane through $0$ meets the plane $x_0 = 1$ in a line, and the plane meets $\mathbb{H}^2$ exactly when that line meets $D$. For the last statement, take the line $\ell$ given by the chord
+$p_2 = 0$ and the point $(0, \tfrac{1}{2})$: the chords $p_2 = mp_1 + \tfrac{1}{2}$ with $|m| \leq \tfrac{1}{2}$ meet the line $p_2 = 0$ at $|p_1| = 1/(2|m|) \geq 1$, outside $D$, so they do not
+meet $\ell$.
+\end{proof}
+
+\begin{definition}\label{classical-geometry:definition-upper-half-plane}
+The \emph{upper half-plane model} is $\mathcal{H} = \{z \in \CC : \operatorname{Im}z > 0\}$ with the action of $\mathrm{PSL}_2(\RR) = \mathrm{SL}_2(\RR)/\{\pm 1\}$ by
+$z \mapsto (az + b)/(cz + d)$. Its lines are the vertical half-lines and the half-circles centred on $\RR$. For $z, w \in \mathcal{H}$ put
+$\delta(z, w) = 1 + \frac{|z - w|^2}{2\operatorname{Im}z\operatorname{Im}w}$ (this is $\cosh d(z, w)$).
+\end{definition}
+
+\begin{proposition}\label{classical-geometry:proposition-upper-half-plane}
+For $g \in \mathrm{SL}_2(\RR)$, $\operatorname{Im}(gz) = \operatorname{Im}z/|cz + d|^2$, so $g$ maps $\mathcal{H}$ to itself, and $\delta(gz, gw) = \delta(z, w)$. The group $\mathrm{PSL}_2(\RR)$ acts
+transitively on $\mathcal{H}$ and maps lines to lines.
+\end{proposition}
+
+\begin{proof}
+A direct computation gives $gz - gw = \frac{(ad - bc)(z - w)}{(cz + d)(cw + d)} = \frac{z - w}{(cz + d)(cw + d)}$. As the entries of $g$ are real, $\overline{gz} = g\bar{z}$, and taking
+$w = \bar{z}$ gives $2i\operatorname{Im}(gz) = 2i\operatorname{Im}z/|cz + d|^2$. Hence both $|gz - gw|^2$ and $\operatorname{Im}(gz)\operatorname{Im}(gw)$ are the corresponding
+quantities for $z$, $w$ divided by $|cz + d|^2|cw + d|^2$, and $\delta(gz, gw) = \delta(z, w)$. The maps $z \mapsto \alpha z + \beta$ ($\alpha > 0$, $\beta \in \RR$, from upper triangular matrices) send $i$ to any point of $\mathcal{H}$. A real M\"obius
+transformation maps generalised circles to generalised circles (Theorem~\ref{classical-geometry:theorem-mobius}) and commutes with complex conjugation, so it maps generalised circles
+symmetric under conjugation, which are the lines and circles meeting $\RR$ at right angles or equal to $\RR$, to such circles; intersected with $\mathcal{H}$ these are the lines.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-hyperbolic-models}
+The Cayley transform $z \mapsto (z - i)/(z + i)$ maps $\mathcal{H}$ onto the unit disc, the lines going to diameters and arcs of circles orthogonal to the boundary: the \emph{Poincar\'e disc
+model}. All these models are isometric. In hyperbolic geometry the angle sum of a triangle is less than two right angles, and the area of a triangle, in radians, is
+$\pi - (\angle A + \angle B + \angle C)$; there is a regular tiling of $\mathcal{H}$ by $p$-gons meeting $q$ at each vertex whenever $1/p + 1/q < 1/2$ (Escher's ``Circle limit'' woodcuts
+show such tilings) \cite[Chapter 7]{beardon-discrete-groups}. The hyperbolic plane is the model space of constant curvature $-1$ (Chapter~\ref{riemannian-geometry}).
+\end{remark}
+
+\section{Axiomatics and the parallel postulate}\label{classical-geometry:section-axiomatics}
+
+\begin{remark}\label{classical-geometry:remark-hilbert-axioms}
+Euclid's \emph{Elements} derive plane geometry from five postulates; the fifth, the \emph{parallel postulate}, is equivalent (given the others) to \emph{Playfair's axiom}: through a
+point not on a line there is exactly one line not meeting it. Hilbert (1899) made Euclid's system rigorous with axioms of incidence, order (betweenness), congruence, continuity and
+parallels; the Cartesian plane $\RR^2$ is a model, and every model satisfying the full continuity axiom is isomorphic to it \cite{hartshorne-geometry}.
+\end{remark}
+
+\begin{remark}\label{classical-geometry:remark-parallel-independence}
+For two millennia mathematicians tried to deduce the parallel postulate from the others. Statements found to be equivalent to it include: the angle sum of every triangle is two right
+angles; there exist similar triangles that are not congruent (Wallis); the points equidistant from a line on one side form a line; every triangle has a circumcircle. Gauss, Bolyai
+and Lobachevsky developed a geometry in which the postulate fails, and Beltrami and Klein showed that it is consistent relative to Euclidean geometry by exhibiting models: the Klein model
+(Proposition~\ref{classical-geometry:proposition-klein-model}), interpreted inside $\RR^2$, satisfies all of Hilbert's axioms except the parallel axiom \cite{hartshorne-geometry}. So the
+parallel postulate is independent of the other axioms: a first, geometric instance of the independence phenomena of Chapter~\ref{logic}.
+\end{remark}
+
+\section{Ruler-and-compass constructions}\label{classical-geometry:section-constructions}
+
+\begin{definition}\label{classical-geometry:definition-constructible}
+Start with the points $0$ and $1$ of $\CC$. Given a set of points, we may draw the line through two of them and the circle with centre one of them through another; a point is obtained
+in one step if it is an intersection of two distinct such lines or circles. A complex number is \emph{constructible} if it is obtained from $0$, $1$ in finitely many steps.
+\end{definition}
+
+\begin{theorem}\label{classical-geometry:theorem-constructible}
+The constructible numbers form a subfield $\mathcal{K}$ of $\CC$, closed under complex conjugation and square roots. A complex number $z$ is constructible if and only if there is a tower
+of fields $\QQ = K_0 \subseteq K_1 \subseteq \cdots \subseteq K_r \subseteq \CC$ with $[K_{j+1} : K_j] = 2$ and $z \in K_r$. In particular a constructible number is algebraic over
+$\QQ$ of degree a power of $2$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: elementary constructions.} Two circles with centres $P \neq Q$ through each other meet in two points whose joining line is the perpendicular bisector of $PQ$; so midpoints
+are constructible, and so is the perpendicular to a line through a given point (draw a circle around the point meeting the line twice, and bisect), and hence the parallel. The real axis
+is the line through $0$, $1$, the imaginary axis its perpendicular at $0$, and $i$ lies on it (circle around $0$ through $1$). Projecting to the axes and back, $z$ is constructible if and
+only if $\operatorname{Re}z$ and $\operatorname{Im}z$ (as points of the real axis) are.
+
+\emph{Step 2: field operations.} For constructible real $x, y$: $x + y$ and $-x$ are obtained with circles; for $xy$ and $x/y$ ($x, y \neq 0$; the point $iy$ is constructible with
+the circle around $0$ through $y$), the parallel through $x$ to the line through $1$ and $iy$ is $\{x + s(-1 + iy)\}$, which meets the imaginary axis at $s = x$, in the point $ixy$; and
+the parallel through $x$ to the line through $y$ and $i$ is $\{x + s(-y + i)\}$, which meets it at $s = x/y$, in the point $ix/y$. For $x > 0$, the circle with diameter from $-1$ to $x$ meets the imaginary axis at
+$\pm i\sqrt{x}$, by Proposition~\ref{classical-geometry:proposition-power} (the power of $0$ is $-x$). So the constructible reals form a field closed under square roots of positive elements.
+By Step 1 the constructible complex numbers form a field closed under conjugation, and under square roots, since
+$\sqrt{z} = \bigl(\tfrac{|z| + \operatorname{Re}z}{2}\bigr)^{1/2} \pm i\bigl(\tfrac{|z| - \operatorname{Re}z}{2}\bigr)^{1/2}$ (with the sign of $\operatorname{Im}z$), and $|z| = ((\operatorname{Re}z)^2 + (\operatorname{Im}z)^2)^{1/2}$.
+
+\emph{Step 3: towers give constructible numbers.} If $K_j \subseteq \mathcal{K}$ and $[K_{j+1} : K_j] = 2$, then $K_{j+1} = K_j(\sqrt{d})$ for some $d \in K_j$ (complete the square in the minimal
+polynomial; the characteristic is $0$), so $K_{j+1} \subseteq \mathcal{K}$ by Step 2. By induction $K_r \subseteq \mathcal{K}$.
+
+\emph{Step 4: constructible numbers lie in towers.} Let $F \subseteq \RR$ be a field containing the real and imaginary parts of the points constructed so far. A line through two such points
+has an equation $\alpha x + \beta y = \gamma$ with coefficients in $F$, and a circle an equation $x^2 + y^2 + \alpha x + \beta y + \gamma = 0$ with coefficients in $F$. Two lines meet in a point
+with coordinates in $F$; a line and a circle in points whose coordinates satisfy a quadratic equation over $F$, so lie in $F(\sqrt{\delta})$ for some $\delta \in F$, $\delta \geq 0$; and two circles
+meet where one circle meets the line obtained by subtracting the equations. By induction on the number of steps, the real and imaginary parts of a constructible $z$ lie in a field $F_r$
+at the top of a tower of quadratic (or trivial) extensions of $\QQ$ inside $\RR$, and $z \in F_r(i)$, which adds one more step of degree at most $2$. Deleting trivial steps gives the
+tower. Finally $[\QQ(z) : \QQ]$ divides $[K_r : \QQ] = 2^r$ by the tower law (Theorem~\ref{fields:theorem-tower}).
+\end{proof}
+
+\begin{corollary}[Wantzel]\label{classical-geometry:corollary-classical-problems}
+\begin{enumerate}
+\item The cube cannot be doubled: $\sqrt[3]{2}$ is not constructible.
+\item The angle of $60^\circ$ cannot be trisected: there is no constructible $v$ with $v^3 = \rho = \frac{1}{2} + \frac{\sqrt{3}}{2}i$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) $x^3 - 2$ is irreducible over $\QQ$ (it has no rational root), so $[\QQ(\sqrt[3]{2}) : \QQ] = 3$. (2) $\rho$ is constructible. If $v^3 = \rho$ with $v$ constructible, then $|v| = 1$ and
+$u = v + \bar{v} = v + v^{-1}$ is constructible, and $u^3 = v^3 + v^{-3} + 3u = \rho + \bar{\rho} + 3u = 1 + 3u$. But $u^3 - 3u - 1$ has no rational root ($\pm 1$ are not roots), so it is
+irreducible and $[\QQ(u) : \QQ] = 3$, contradicting Theorem~\ref{classical-geometry:theorem-constructible}.
+\end{proof}
+
+This settles Exercise~\ref{fields:exercise-constructible} and two of the three classical problems of Greek geometry \cite{wantzel-1837}. The third, \emph{squaring the circle}, asks for
+$\sqrt{\pi}$, and is impossible because $\pi$ is transcendental \cite{lindemann-1882}.
+
+\begin{theorem}[Gauss--Wantzel]\label{classical-geometry:theorem-gauss-wantzel}
+The regular $n$-gon is constructible (that is, $\zeta_n = $ a primitive $n$-th root of unity is constructible) if and only if $\varphi(n)$ is a power of $2$, if and only if
+$n = 2^kp_1\cdots p_r$ with $k \geq 0$ and $p_1, \ldots, p_r$ distinct \emph{Fermat primes}, primes of the form $2^{2^j} + 1$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1.} By Theorem~\ref{fields:theorem-cyclotomic}, $\QQ(\zeta_n)/\QQ$ is Galois of degree $\varphi(n)$ with abelian Galois group $G \cong (\ZZ/n\ZZ)^\times$. If $\zeta_n$ is
+constructible, $\varphi(n)$ is a power of $2$ by Theorem~\ref{classical-geometry:theorem-constructible}. Conversely let $|G| = 2^m$. There is a chain $G = H_0 \supset H_1 \supset \cdots \supset H_m = 1$ of
+subgroups with $[H_j : H_{j+1}] = 2$, by induction on $m$: if $m \geq 1$, Cauchy's theorem (Theorem~\ref{groups:theorem-cauchy}) gives an element of order $2$, generating a subgroup $N$
+of order $2$; it is normal as $G$ is abelian, the induction hypothesis gives such a chain in $G/N$, and its preimages in $G$ followed by $N \supset 1$ form the chain for $G$. The fixed fields form a tower of quadratic extensions from $\QQ$ to $\QQ(\zeta_n)$ by the fundamental theorem of Galois theory (Theorem~\ref{fields:theorem-fundamental}), so
+$\zeta_n$ is constructible.
+
+\emph{Step 2.} By Proposition~\ref{number-theory:proposition-euler-function}, $\varphi(n) = \prod p^{k_p - 1}(p - 1)$ over the primes $p \mid n$ with exponents $k_p$. This is a power of $2$ if and
+only if every odd prime divides $n$ only once and has $p - 1$ a power of $2$. If $2^e + 1$ is prime then $e$ is a power of $2$: if $e = fg$ with $g > 1$ odd, then $2^f + 1$ divides
+$(2^f)^g + 1$ and is a proper divisor.
+\end{proof}
+
+\begin{remark}\label{classical-geometry:remark-constructions}
+The known Fermat primes are $3, 5, 17, 257, 65537$; Gauss found the construction of the regular $17$-gon in 1796. Every ruler-and-compass construction can be carried out with the compass
+alone (\emph{Mohr--Mascheroni}), and with the ruler alone once a single circle and its centre are drawn (\emph{Poncelet--Steiner}); paper folding (origami) is strictly more powerful, as it
+solves cubic equations and in particular trisects angles and doubles the cube \cite{martin-constructions}.
+\end{remark}
+
+\section{Exercises}\label{classical-geometry:section-exercises}
+
+\begin{exercise}\label{classical-geometry:exercise-two-reflections}
+Show that the composite of the reflections in two lines through a point $p$ is a rotation about $p$, and that the composite of the reflections in two parallel lines is a translation.
+Deduce that every direct isometry of the plane is a product of two reflections.
+\end{exercise}
+
+\begin{solution}
+Take $p = 0$; the reflection in the line $\RR u$ ($|u| = 1$) is $z \mapsto u^2\bar{z}$, so reflecting in $\RR u$ and then in $\RR w$ gives $z \mapsto w^2\overline{u^2\bar{z}} = (w/u)^2z$, a rotation.
+The reflection in the line $\{\operatorname{Re}z = t\}$ is $z \mapsto -\bar{z} + 2t$, and composing those for $t_1$ and then $t_2$ gives $z \mapsto z + 2(t_2 - t_1)$. Conversely every rotation
+$z \mapsto a(z - p) + p$ and every translation arise this way (choose $w/u$ with $(w/u)^2 = a$, respectively $t_2 - t_1$ suitably after rotating coordinates), and so does the identity.
+\end{solution}
+
+\begin{exercise}\label{classical-geometry:exercise-cube-group}
+Show with the orbit-stabiliser theorem that the rotation group of the cube $[-1, 1]^3$ has order $24$ and the full symmetry group order $48$.
+\end{exercise}
+
+\begin{solution}
+Rotations permute the $6$ faces transitively (rotations by a quarter turn about the coordinate axes move any face to any other), and the stabiliser of a face consists of the $4$ rotations
+about its axis; so the order is $6 \cdot 4 = 24$. The map $x \mapsto -x$ is a symmetry of determinant $-1$, and every opposite symmetry is its product with a rotation; so the full group
+has order $48$.
+\end{solution}
+
+\begin{exercise}\label{classical-geometry:exercise-orthocentre-reflection}
+With the origin at $O$, show that the reflection of $H$ in the midpoint of $BC$ is the point $-A$ of the circumcircle diametrically opposite to $A$, and deduce that the reflection of $H$
+in the line $BC$ also lies on the circumcircle.
+\end{exercise}
+
+\begin{solution}
+The reflection of $H$ in $M = (B + C)/2$ is $2M - H = B + C - (A + B + C) = -A$. The reflection of $H$ in the line $BC$ is the reflection of $-A$ in the perpendicular bisector of $BC$
+(compose the point reflection in $M$ with the reflection in the line through $M$ perpendicular to $BC$, which together give the reflection in $BC$); that perpendicular bisector passes
+through $O$, so the reflection preserves the circumcircle, and maps $-A$ to a point of it.
+\end{solution}
+
+\begin{exercise}\label{classical-geometry:exercise-feuerbach-excircle}
+Show that $|N - I_a| = R/2 + r_a$, so that the nine-point circle touches the excircle opposite $A$ from outside.
+\end{exercise}
+
+\begin{solution}
+As in the proof of Theorem~\ref{classical-geometry:theorem-feuerbach}, with $\lambda = (-a, b, c)/(2(s - a))$ and $\mu_i = \frac{1}{2} - \lambda_i$ (again $\sum\mu_i = \frac{1}{2}$), Lemma~\ref{classical-geometry:lemma-barycentric-distance} gives $|N - I_a|^2 = R^2/4 - \sum_{i<j}\mu_i\mu_jd_{ij}^2$.
+Using $abc = 4R\Delta$, $r_a = \Delta/(s - a)$ and $\Delta^2 = s(s - a)(s - b)(s - c)$, the claim $|N - I_a|^2 = R^2/4 + Rr_a + r_a^2$ becomes
+\[
+\sum_{i<j}\mu_i\mu_jd_{ij}^2 = -\frac{abc}{4(s - a)} - \frac{s(s - b)(s - c)}{s - a}.
+\]
+Steps 1 and 2 of the proof of Feuerbach's theorem established, as an identity of rational functions in independent variables $a, b, c$, that
+$\sum_{i<j}\mu_i\mu_jd_{ij}^2 = \frac{abc}{4s} - \frac{(s - a)(s - b)(s - c)}{s}$ for $\lambda = (a, b, c)/(2s)$. Substitute $-a$ for $a$: then $\lambda$ becomes $(-a, b, c)/(2(s - a))$, the
+$d_{ij}^2$ do not change, and $s$, $s - a$, $s - b$, $s - c$ become $s - a$, $s$, $-(s - c)$, $-(s - b)$. The identity turns into the displayed one. Two circles whose centres are at distance
+equal to the sum of the radii meet in exactly one point, the point on the segment joining the centres, and lie outside each other.
+\end{solution}
+
+\begin{exercise}\label{classical-geometry:exercise-pentagon}
+Use Ptolemy's theorem to show that in a regular pentagon with side $1$ the diagonal $d$ satisfies $d^2 = d + 1$, so $d = \varphi$ is the golden ratio.
+\end{exercise}
+
+\begin{solution}
+Four consecutive vertices $A, B, C, D$ lie on the circumcircle in this order, with $AB = BC = CD = 1$ and $AC = BD = DA = d$ ($DA$ is a diagonal, skipping the fifth vertex). Ptolemy gives
+$AC \cdot BD = AB \cdot CD + BC \cdot DA$, that is, $d^2 = 1 + d$, and $d > 0$ gives $d = (1 + \sqrt{5})/2$.
+\end{solution}
+
+\begin{exercise}\label{classical-geometry:exercise-inversion-circle}
+Show that the inversion in the unit circle maps the circle $|z - 1| = 1$ (minus $0$) onto the line $\operatorname{Re}z = \frac{1}{2}$.
+\end{exercise}
+
+\begin{solution}
+$|z - 1|^2 = 1$ reads $z\bar{z} - z - \bar{z} = 0$. With $z = 1/\bar{w}$ and multiplying by $w\bar{w}$: $1 - \bar{w} - w = 0$, that is, $\operatorname{Re}w = \frac{1}{2}$.
+\end{solution}
+
+\begin{exercise}\label{classical-geometry:exercise-fano}
+In $\mathbb{P}^2(K)$ let $e_1 = [1 : 0 : 0]$, $e_2 = [0 : 1 : 0]$, $e_3 = [0 : 0 : 1]$, $e_4 = [1 : 1 : 1]$. Show that the three \emph{diagonal points} $e_1e_2 \cap e_3e_4$, $e_1e_3 \cap e_2e_4$,
+$e_1e_4 \cap e_2e_3$ are collinear if and only if $K$ has characteristic $2$. Count the points and lines of the Fano plane.
+\end{exercise}
+
+\begin{solution}
+The line $e_1e_2$ is $z = 0$ and $e_3e_4$ is $x = y$, meeting at $[1 : 1 : 0]$; similarly the other diagonal points are $[1 : 0 : 1]$ and $[0 : 1 : 1]$. They are collinear if and only if
+$\det\begin{pmatrix}1 & 1 & 0\\ 1 & 0 & 1\\ 0 & 1 & 1\end{pmatrix} = -2$ vanishes in $K$. The Fano plane $\mathbb{P}^2(\mathbb{F}_2)$ has $2^2 + 2 + 1 = 7$ points and $7$ lines with $3$ points each
+(Proposition~\ref{classical-geometry:proposition-finite-plane}).
+\end{solution}
+
+\begin{exercise}\label{classical-geometry:exercise-polygons}
+Decide which regular $n$-gons with $3 \leq n \leq 20$ are constructible.
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{classical-geometry:theorem-gauss-wantzel}, exactly those with $n = 3, 4, 5, 6, 8, 10, 12, 15, 16, 17, 20$: here $\varphi(n)$ is $2, 2, 4, 2, 4, 4, 4, 8, 8, 16, 8$. The others,
+$n = 7, 9, 11, 13, 14, 18, 19$, have $\varphi(n) = 6, 6, 10, 12, 6, 6, 18$.
+\end{solution}
+
+\begin{exercise}\label{classical-geometry:exercise-trirectangular}
+Show that a spherical triangle with three right angles has three sides with $\cos a = \cos b = \cos c = 0$ (the octant triangle).
+\end{exercise}
+
+\begin{solution}
+By the law of cosines with $\cos\angle A = \cos\angle B = 0$: $\cos a = \cos b\cos c$ and $\cos b = \cos a\cos c$. Substituting, $\cos a = \cos a\cos^2c$, so $\cos a\sin^2c = 0$ and
+$\cos a = 0$, as $\sin c > 0$. Then $\cos b = 0$, and $\cos c = \cos a\cos b = 0$ from the third equation.
+\end{solution}
+
+\begin{exercise}\label{classical-geometry:exercise-half-plane-distance}
+Show that $\delta(i, iy) = \frac{1}{2}(y + y^{-1})$ for $y > 0$, and that the map $z \mapsto -1/z$ preserves $\delta$ and exchanges $i\,y$ and $i/y$.
+\end{exercise}
+
+\begin{solution}
+$\delta(i, iy) = 1 + \frac{(y - 1)^2}{2y} = \frac{2y + y^2 - 2y + 1}{2y} = \frac{y^2 + 1}{2y}$. The map $z \mapsto -1/z$ comes from $\begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix} \in \mathrm{SL}_2(\RR)$,
+so it preserves $\delta$ by Proposition~\ref{classical-geometry:proposition-upper-half-plane}, and $-1/(iy) = i/y$. (Once $\cosh$ is available, $d(i, iy) = |\log y|$.)
+\end{solution}

@@ -90,10 +90,12 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   testing (Miller–Rabin, AKS), LLL, streaming algorithms, Christofides.
 
 ### III bis. Classical and Discrete Geometry (new part, 2026-11-08)
-- `classical-geometry` (planned, new): axiomatics, Euclidean isometries and Platonic solids,
-  triangle geometry (Euler line, Feuerbach, Ceva, Menelaus, Ptolemy, Morley), inversion, affine
-  and projective geometry (Desargues, Pappus, Pascal, cross-ratio), spherical and hyperbolic
-  geometry, constructions.
+- `classical-geometry` (draft 2026-12-06, see Done). To deepen: Morley's theorem with proof,
+  Simson line, Brocard points, isogonal conjugation, Apollonius' problem in full, conics in
+  Euclidean geometry (foci, directrices, reflective properties), quadrics in space, the
+  fundamental theorem of projective geometry with proof, Hilbert's axioms in detail, hyperbolic
+  area and trigonometry once analysis is available, Girard's theorem with proof, wallpaper
+  groups classification.
 - `discrete-geometry` (planned, new): Carathéodory/Radon/Helly, polytopes and Euler's formula,
   regular polytopes, Cauchy rigidity, Hilbert's third problem, Brunn–Minkowski and the
   isoperimetric inequality, Ehrhart, Szemerédi–Trotter, packings and tilings.
@@ -669,6 +671,19 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-06: `classical-geometry` brought to draft: Euclidean space, isometries are
+  affine, Cartan-Dieudonne, plane isometries via complex numbers, Euler's rotation theorem,
+  angles via cosines; finite subgroups of O(2) and SO(3) (pole counting), Platonic solids,
+  crystallographic restriction; triangle laws, Heron, Stewart, circumcircle, Euler line and
+  nine-point circle, incircle and excircles, Euler's OI formula, Feuerbach (incircle and
+  excircles), Ceva, Menelaus, Napoleon; power of a point, radical axis, generalised circles,
+  inversion, Moebius transformations, cross-ratio and concyclicity, Ptolemy's inequality;
+  affine spaces, barycentric coordinates, affine classification of real conics; projective
+  spaces, projective frames, duality, Desargues, Pappus, cross-ratio, conics (normal form,
+  parametrisation), Pascal, poles and polars, Brianchon, finite projective planes; spherical
+  law of cosines, polar triangle; hyperboloid model, reverse Cauchy-Schwarz, hyperbolic law of
+  cosines, Klein model and failure of the parallel postulate, upper half-plane and PSL2(R);
+  axiomatics; constructible numbers, doubling the cube and trisection, Gauss-Wantzel.
 - [x] 2026-12-05: `computability-and-complexity` brought to draft: primitive recursive
   functions, sequence coding, course-of-values recursion, Ackermann (not primitive recursive,
   but recursive via tables); partial recursive functions; register machines, Kleene normal
