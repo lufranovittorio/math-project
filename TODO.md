@@ -18,7 +18,7 @@ Topics in *italics* belong in that chapter even though one might look for them e
 notion is developed twice). This list supersedes the chapter lists of Phase 1 below.
 
 ### I. Foundations
-- `forcing` (planned 2026-12-06, coverage review): absoluteness, L and GCH, forcing and the independence of CH and AC, Martin's axiom and Suslin's problem, large cardinals, descriptive set theory and determinacy.
+- `forcing` (draft 2026-12-06, see Done). To deepen: full proof of the forcing theorem and of condensation, symmetric models and the independence of AC, iterated forcing and Con(MA + not CH), diamond and Suslin trees in L, Easton's theorem, Solovay's model, 0-sharp, proof of Suslin's theorem Borel = analytic and coanalytic.
 - `proof-theory` (planned 2026-12-06, coverage review): sequent calculus and cut elimination, Herbrand, Gentzen's consistency proof and epsilon_0, Goodstein, hydra, Paris-Harrington, intuitionistic logic and Kripke models, Curry-Howard, reverse mathematics.
 - `logic` (complete, 1300): natural deduction and sequent calculus with cut elimination (Gentzen);
   Gödel's incompleteness theorems with full proofs (arithmetisation, diagonal lemma, Löb, Tarski's
@@ -694,6 +694,16 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-06: `forcing` brought to draft: relativisation, Delta_0 absoluteness, absolute notions and
+  recursions, non-absoluteness and Skolem's paradox; well-founded recursion, Mostowski collapse,
+  the universe is a model of ZFC, existence of countable transitive models, reflection; L, Def,
+  L is a model of ZF, absoluteness of L, definable well-order, condensation (sketch), GCH in L;
+  posets, generic filters, Rasiowa-Sikorski, names, generic extensions, forcing theorem (sketch),
+  M[G] satisfies ZFC (sketch); approximation lemma, ccc preserves cardinals, Delta-system lemma,
+  Cohen's theorem, Con(not CH), collapse, Koenig's theorem; MA, almost disjoint coding, MA implies
+  2^kappa = 2^aleph_0 and regularity of the continuum, MA_aleph_1 kills Suslin trees; inaccessibles
+  unprovable, measurable implies inaccessible, Scott's theorem (sketch); Cantor-Bendixson, Suslin's
+  perfect set theorem (sketch), Gale-Stewart, a non-determined set under AC.
 - [x] 2026-12-06: `classical-geometry` brought to draft: Euclidean space, isometries are
   affine, Cartan-Dieudonne, plane isometries via complex numbers, Euler's rotation theorem,
   angles via cosines; finite subgroups of O(2) and SO(3) (pole counting), Platonic solids,

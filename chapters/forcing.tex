@@ -1,29 +1,1094 @@
 \chapter{Constructibility and Forcing}\label{forcing}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
 The independence results of set theory: G\"odel's constructible universe, which shows that the axiom of choice and the generalised continuum hypothesis are consistent with
-ZF, and Cohen's method of forcing, which shows that their negations are consistent too. Around them: absoluteness, Martin's axiom and Suslin's problem, large cardinals, and a first
-look at descriptive set theory and determinacy.
+ZF, and Cohen's method of forcing, which shows that the negation of the continuum hypothesis is consistent too. Around them: absoluteness, reflection, Martin's axiom and Suslin's
+problem, large cardinals, and a first look at descriptive set theory and infinite games.
 
 \noindent\textbf{Prerequisites.} Chapter~\ref{logic} (Logic), Chapter~\ref{sets} (Sets) and Chapter~\ref{model-theory} (Model Theory).
 
-\noindent\textbf{Planned contents.}
+\section{Introduction}\label{forcing:section-introduction}
+
+The continuum hypothesis (CH) says that $2^{\aleph_0} = \aleph_1$ (Remark~\ref{sets:remark-continuum-hypothesis}). It was the first of Hilbert's problems of 1900. Its status was
+settled in two steps.
 \begin{enumerate}
-\item Models of set theory: transitive models, $\Delta_0$ formulas and absoluteness, the reflection principle, the Mostowski collapse, why one cannot prove the existence of a model of
-ZFC in ZFC (the second incompleteness theorem).
-\item The constructible universe: the hierarchy $L_\alpha$, $L$ is a model of ZF, the axiom of constructibility, $L \models \mathrm{AC} + \mathrm{GCH}$ (condensation), so
-$\mathrm{Con}(\mathrm{ZF}) \Rightarrow \mathrm{Con}(\mathrm{ZFC} + \mathrm{GCH})$.
-\item Forcing: partial orders, dense sets and generic filters, names and the generic extension $M[G]$, the forcing relation and the truth and definability lemmas, preservation of
-ZFC.
-\item Independence of the continuum hypothesis: adding Cohen reals, the countable chain condition and preservation of cardinals, $\mathrm{Con}(\mathrm{ZFC} + 2^{\aleph_0} = \aleph_2)$;
-Easton's theorem (statement); collapsing cardinals.
-\item Independence of the axiom of choice: symmetric extensions, a model of ZF with an infinite Dedekind-finite set of reals; models where every set of reals is Lebesgue measurable
-(Solovay, statement) and the role of the inaccessible cardinal.
-\item Martin's axiom: statement, consistency with $\neg\mathrm{CH}$ (iterated forcing, sketch), consequences (additivity of the null ideal, Suslin's hypothesis); Suslin's problem and
-the Suslin tree in $L$ via $\diamondsuit$.
-\item Large cardinals: inaccessible, Mahlo, weakly compact and measurable cardinals, ultrapowers of $V$, Scott's theorem (a measurable cardinal implies $V \neq L$), the consistency
-strength hierarchy (survey).
-\item Descriptive set theory: Borel and analytic sets, Suslin's theorem, the perfect set property for analytic sets, projective sets, Borel and projective determinacy (Martin, statement),
-the axiom of determinacy and its incompatibility with choice.
-\item Exercises with solutions.
+\item G\"odel (1938) built inside any model of ZF a smaller model, the \emph{constructible universe} $L$, in which the axiom of choice and the generalised continuum hypothesis
+$2^\kappa = \kappa^+$ hold \cite{godel-1938, godel-1940}. So CH cannot be refuted in ZFC (unless ZFC is inconsistent): Section~\ref{forcing:section-constructible}.
+\item Cohen (1963) invented \emph{forcing}, a method for enlarging a model of ZFC by a new ``generic'' object, and used it to add $\aleph_2$ new real numbers to a model
+\cite{cohen-1963, cohen-1964}. So CH cannot be proved in ZFC either: Sections~\ref{forcing:section-forcing} and~\ref{forcing:section-cohen}.
 \end{enumerate}
+Both steps produce models of set theory from other models, so we first study how a formula can change meaning between a model and the universe
+(Section~\ref{forcing:section-absoluteness}) and how to obtain models at all (Section~\ref{forcing:section-models}). The last three sections show what the methods give beyond CH:
+Martin's axiom and the independence of Suslin's hypothesis (Section~\ref{forcing:section-martin}), large cardinals (Section~\ref{forcing:section-large-cardinals}), and the
+regularity properties of definable sets of reals together with infinite games (Section~\ref{forcing:section-descriptive}).
+
+\begin{remark}\label{forcing:remark-metamathematics}
+\emph{The metamathematical setting.} By the second incompleteness theorem (Remark~\ref{logic:remark-incompleteness-set-theory}), ZFC cannot prove that a model of ZFC exists.
+This project, however, works in ZFC together with the axiom that there is a Grothendieck universe $\mathcal{U}$ containing $\omega$ (Remark~\ref{sets:remark-universe-axiom}).
+We show in Section~\ref{forcing:section-models} that $(\mathcal{U}, \in)$ is a model of ZFC, and deduce that there is a \emph{countable transitive} model of ZFC. All the
+constructions of this chapter start from such a model $M$ and produce new countable transitive models $L^M$ and $M[G]$. A reader who prefers to work in ZFC alone obtains, by the
+same arguments applied to finite fragments of ZFC, relative consistency statements such as $\Con(\mathrm{ZF}) \Rightarrow \Con(\mathrm{ZFC} + \neg\mathrm{CH})$
+(Remark~\ref{forcing:remark-relative-consistency}).
+\end{remark}
+
+\begin{notation}\label{forcing:notation-conventions}
+Formulas are formulas of the language $\{\in\}$ of set theory (Chapter~\ref{logic}), with the usual abbreviations ($x \subseteq y$, $\exists x \in y$, \ldots). A \emph{class} is a
+formula $\psi(x)$, possibly with parameters, identified with $\{x : \psi(x)\}$; $V$ is the class of all sets and $\mathrm{Ord}$ the class of ordinals. Ordinals are written
+$\alpha, \beta, \gamma, \delta$ and cardinals $\kappa, \lambda, \mu$; $\kappa^+$ is the least cardinal greater than $\kappa$, $\omega_1 = \aleph_1$ the least uncountable ordinal,
+and $\rk(x)$ the rank of $x$ (Definition~\ref{sets:definition-rank}). For a function $f$ and a set $A$, $f|_A$ is its restriction. We write ${}^{A}B$ for the set of functions
+$A \to B$, $\kappa^\lambda = |{}^{\lambda}\kappa|$ and $2^\kappa = |\mathcal{P}(\kappa)|$.
+\end{notation}
+
+\section{Relativisation and absoluteness}\label{forcing:section-absoluteness}
+
+\begin{definition}\label{forcing:definition-relativisation}
+Let $M$ be a class. The \emph{relativisation} $\varphi^M$ of a formula $\varphi$ to $M$ is obtained by replacing each quantifier $\exists x$ by $\exists x \in M$ and each
+$\forall x$ by $\forall x \in M$. We say $M$ \emph{satisfies} $\varphi$, written $M \models \varphi$, if $\varphi^M$ holds for all values in $M$ of the free variables, and
+$M \models T$ for a set of sentences $T$ if $M \models \varphi$ for each $\varphi \in T$. A formula $\varphi(x_1, \ldots, x_n)$ is \emph{absolute} for $M$ if
+\[
+\forall x_1, \ldots, x_n \in M\ \bigl(\varphi^M(x_1, \ldots, x_n) \leftrightarrow \varphi(x_1, \ldots, x_n)\bigr);
+\]
+it is \emph{upward absolute} if only $\to$ holds and \emph{downward absolute} if only $\leftarrow$ holds. A class $M$ is \emph{transitive} if every element of $M$ is a subset of $M$.
+\end{definition}
+
+When $M$ is a set, $\varphi^M(a_1, \ldots, a_n)$ holds exactly when the structure $(M, \in)$ satisfies $\varphi$ under the assignment $x_i \mapsto a_i$ in the sense of
+Definition~\ref{logic:definition-satisfaction}: both are defined by the same induction on $\varphi$. So for sets the two meanings of $M \models \varphi$ agree.
+
+\begin{example}\label{forcing:example-relativisation}
+\begin{enumerate}
+\item For $M = \omega$, the pairing axiom $\forall x \forall y \exists z\,(x \in z \wedge y \in z)$ holds in $M$: given $m, n \in \omega$, take $z = \max(m, n) + 1$. But the formula
+``$z = \{x, y\}$'', that is $x \in z \wedge y \in z \wedge \forall w\,(w \in z \to w = x \vee w = y)$, is satisfied in $M$ by no $z$ when $x = 0$ and $y = 2$; so $M$ satisfies pairing
+without containing pairs. By contrast, in the transitive set $V_\omega$ the pair $\{x, y\}$ exists and is the true pair, and all axioms of ZF except infinity hold there
+(Exercise~\ref{forcing:exercise-hereditarily-finite}).
+\item For the non-transitive set $M = \{1\}$, where $1 = \{0\}$, the formula ``$x$ is empty'', that is $\forall z\,(z \notin x)$, is not absolute: its relativisation
+$\forall z \in M\,(z \notin 1)$ holds for $x = 1$, because the only element of $M$ is $1$ and $1 \notin 1$, although $1$ is not empty. The element $0$ of $1$ is invisible from $M$.
+\end{enumerate}
+\end{example}
+
+\begin{definition}\label{forcing:definition-delta-zero}
+The $\Delta_0$ \emph{formulas} are the smallest class of formulas containing the atomic formulas $x \in y$, $x = y$ and closed under $\neg$, $\wedge$ (hence all connectives) and
+\emph{bounded quantification}: if $\varphi$ is $\Delta_0$, so are $\exists x \in y\, \varphi$ and $\forall x \in y\, \varphi$, where $y$ is a variable different from $x$. A
+formula is $\Sigma_1$ if it has the form $\exists y\, \varphi$ with $\varphi$ a $\Delta_0$ formula.
+\end{definition}
+
+\begin{lemma}\label{forcing:lemma-delta-zero-absolute}
+Every $\Delta_0$ formula is absolute for every transitive class, and every $\Sigma_1$ formula is upward absolute for every transitive class.
+\end{lemma}
+
+\begin{proof}
+By induction on the $\Delta_0$ formula $\varphi$. Atomic formulas are unchanged by relativisation, and the connectives commute with it. Let $\varphi = \exists x \in y\, \psi$ with
+$\psi$ absolute, and let $y$ and the other free variables have values in $M$. If $(\exists x\,(x \in y \wedge \psi))^M$ holds, there is $x \in M$ with $x \in y$ and $\psi^M$, hence
+$\psi$; so $\varphi$ holds. Conversely if $x \in y$ and $\psi$ hold, then $x \in M$ because $y \in M$ and $M$ is transitive, and $\psi^M$ holds by the induction hypothesis; so
+$\varphi^M$ holds. The universal case follows by negation. For $\Sigma_1$: if $(\exists y\, \varphi)^M$ holds, there is $y \in M$ with $\varphi^M$, hence $\varphi$ by the first part,
+so $\exists y\,\varphi$ holds. (The converse fails: the witness $y$ need not lie in $M$.)
+\end{proof}
+
+Many notions are expressed by $\Delta_0$ formulas, and so mean the same thing in every transitive class. Others are absolute only in classes satisfying some axioms, which
+guarantee that an object defined in $V$ exists in $M$. The theory $\mathrm{ZF} - \mathrm{P}$ is ZF without the power set axiom.
+
+\begin{proposition}\label{forcing:proposition-absolute-notions}
+Let $M$ be a transitive class with $M \models \mathrm{ZF} - \mathrm{P}$. The following formulas and operations are absolute for $M$ (for an operation $F$, this means that the
+formula $y = F(x_1, \ldots, x_n)$ is absolute, so that $M$ is closed under $F$ and computes it correctly):
+\begin{enumerate}
+\item $x \subseteq y$, $x = \emptyset$, $\{x, y\}$, $\{x\}$, $(x, y)$, $x \cup y$, $x \cap y$, $x \setminus y$, $\bigcup x$, $x \cup \{x\}$, ``$x$ is transitive'';
+\item ``$x$ is an ordinal'', ``$x$ is a successor ordinal'', ``$x$ is a limit ordinal'', ``$x \in \omega$'', $\omega$;
+\item ``$z$ is an ordered pair'', $x \times y$, ``$R$ is a relation'', $\dom(R)$, $\ran(R)$, ``$f$ is a function'', $f(x)$, $f|_x$, ``$f$ is an injection, a surjection, a
+bijection from $x$ to $y$''.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In each case we write the formula, possibly using already treated notions, as a $\Delta_0$ formula, and use Lemma~\ref{forcing:lemma-delta-zero-absolute}. The axioms of
+$\mathrm{ZF} - \mathrm{P}$ in $M$ ensure that the defined set exists in $M$ (for instance $M \models$ pairing and separation gives $\{x, y\}^M \in M$, and then the formula
+$z = \{x, y\}$ is $\forall w \in z\,(w = x \vee w = y) \wedge x \in z \wedge y \in z$, which is $\Delta_0$, so $\{x, y\}^M = \{x, y\}$). Some typical formulas:
+\begin{itemize}
+\item $x \subseteq y$: $\forall z \in x\,(z \in y)$; $z = \bigcup x$: $\forall w \in z\, \exists y \in x\,(w \in y) \wedge \forall y \in x\, \forall w \in y\,(w \in z)$.
+\item ``$x$ is an ordinal'': since Foundation holds in $V$, a set is an ordinal if and only if it is transitive and linearly ordered by $\in$ (every nonempty subset then has an
+$\in$-least element by Foundation), and this is $\forall y \in x\, \forall z \in y\,(z \in x) \wedge \forall y \in x\, \forall z \in x\,(y \in z \vee y = z \vee z \in y)$.
+\item $x = \omega$: $x$ is a limit ordinal, and every element of $x$ is zero or a successor ordinal, all of whose elements are zero or successors.
+\item $z = x \times y$: $\forall w \in z\, \exists a \in x\, \exists b \in y\,(w = (a, b)) \wedge \forall a \in x\, \forall b \in y\, \exists w \in z\,(w = (a, b))$, where
+$w = (a, b)$ is itself $\Delta_0$ (Definition~\ref{sets:definition-ordered-pair}).
+\item ``$f$ is a function'': every element of $f$ is an ordered pair and $\forall u \in f\, \forall v \in f\,(\ldots)$ expresses single-valuedness, with the components of
+$u$ found inside $\bigcup\bigcup f$; bounded quantifiers over $\bigcup\bigcup f$ are allowed because $y = \bigcup\bigcup f$ is absolute.
+\end{itemize}
+The remaining cases are similar and are left to the reader. That $M$ contains $\omega$ uses the axiom of infinity in $M$: $M$ contains a set $x$ such that
+$(\emptyset \in x \wedge \forall y \in x\,(y \cup \{y\} \in x))^M$, which is absolute, and then $\omega^M = \omega$ is obtained by separation.
+\end{proof}
+
+Absoluteness is preserved by definitions by recursion. We state it for recursion on ordinals (Theorem~\ref{sets:theorem-transfinite-recursion}); the same proof works for recursion
+on $\in$ and on any well-founded relation that is absolute and set-like.
+
+\begin{proposition}\label{forcing:proposition-recursion-absolute}
+Let $M$ be a transitive class with $M \models \mathrm{ZF} - \mathrm{P}$, and let $G$ be a class function that is absolute for $M$ ($M$ is closed under $G$ and
+$G^M = G|_M$). Let $F$ be defined by $F(\alpha) = G(F|_\alpha)$ for all ordinals $\alpha$. Then $F$ is absolute for $M$: for $\alpha \in M$, $F(\alpha) \in M$ and
+$F^M(\alpha) = F(\alpha)$.
+\end{proposition}
+
+\begin{proof}
+Theorem~\ref{sets:theorem-transfinite-recursion} applied inside $M$ (which satisfies the axioms its proof uses, namely $\mathrm{ZF} - \mathrm{P}$) gives a class function $F^M$ on
+$\mathrm{Ord} \cap M$ with $F^M(\alpha) = G^M(F^M|_\alpha)$, where ``$F^M|_\alpha$'' is computed in $M$; by Proposition~\ref{forcing:proposition-absolute-notions} it is the true
+restriction. By induction on $\alpha \in M$: if $F^M(\beta) = F(\beta)$ for all $\beta < \alpha$, then $F^M|_\alpha = F|_\alpha$, and
+$F^M(\alpha) = G^M(F|_\alpha) = G(F|_\alpha) = F(\alpha)$.
+\end{proof}
+
+\begin{corollary}\label{forcing:corollary-absolute-recursive}
+For transitive $M \models \mathrm{ZF} - \mathrm{P}$, the following are absolute: ordinal addition and multiplication, ``$x$ is finite'', the set ${}^{<\omega}x$ of finite
+sequences in $x$, $V_n$ for $n \in \omega$, $V_\omega$, the rank function, the transitive closure, and the coding of formulas of set theory by natural numbers together with the
+satisfaction relation ``$(A, \in) \models \varphi[s]$'' for sets $A$, formulas $\varphi$ and assignments $s$.
+\end{corollary}
+
+\begin{proof}[Sketch of proof]
+Each is defined by a recursion on $\omega$, on the ordinals or on $\in$ whose step function is absolute by Proposition~\ref{forcing:proposition-absolute-notions}; apply
+Proposition~\ref{forcing:proposition-recursion-absolute}. For instance $x$ is finite if there are $n \in \omega$ and a bijection $n \to x$; the existential quantifier over the bijection
+is harmless because, when $x \in M$ is finite, all bijections $n \to x$ belong to ${}^{n}x$, a set computed correctly in $M$. Satisfaction is defined by recursion on the code of the
+formula, the step for $\exists$ quantifying over the set $A$ itself. The omitted verifications are the explicit $\Delta_0$ forms of the step functions; see
+\cite[Chapter 12]{jech-set-theory}.
+\end{proof}
+
+\begin{example}\label{forcing:example-non-absolute}
+The power set, cardinality and countability are \emph{not} absolute. Let $M$ be a countable transitive set with $M \models \mathrm{ZFC}$ (such a set exists by
+Theorem~\ref{forcing:theorem-ctm}). Then $\mathcal{P}(\omega)^M = \mathcal{P}(\omega) \cap M$ is countable, while $M \models$ ``$\mathcal{P}(\omega)$ is uncountable''. Similarly
+$\omega_1^M$, the ordinal that $M$ believes to be the least uncountable ordinal, is an element of the countable transitive set $M$, hence a countable ordinal. There is no
+contradiction: the bijections $\omega \to \omega_1^M$ that exist in $V$ are not elements of $M$. This is the resolution of \emph{Skolem's paradox}
+(Remark~\ref{logic:remark-skolem-paradox}).
+\end{example}
+
+\begin{proposition}\label{forcing:proposition-cardinals-downward}
+Let $M$ be a transitive model of $\mathrm{ZF} - \mathrm{P}$. The formula ``$\kappa$ is a cardinal'' is downward absolute for $M$, and so is ``$\kappa$ is a regular cardinal''. The
+formula ``$x$ is countable'' is upward absolute.
+\end{proposition}
+
+\begin{proof}
+``$\kappa$ is not a cardinal'' says that $\kappa$ is an ordinal and there are $\alpha < \kappa$ and a bijection $f \colon \alpha \to \kappa$: a $\Sigma_1$ formula, upward absolute by
+Lemma~\ref{forcing:lemma-delta-zero-absolute}. So if $\kappa \in M$ is a cardinal in $V$, it is a cardinal in $M$. Likewise ``$\kappa$ is singular'' is $\Sigma_1$ (there is a
+cofinal map from a smaller ordinal). ``$x$ is countable'' is $\Sigma_1$ (there is a surjection from $\omega$ onto $x$, or $x = \emptyset$).
+\end{proof}
+
+\section{Reflection and countable transitive models}\label{forcing:section-models}
+
+\subsection{The Mostowski collapse}\label{forcing:subsection-collapse}
+
+\begin{definition}\label{forcing:definition-well-founded}
+A relation $E$ on a set $A$ is \emph{well-founded} if every nonempty subset of $A$ has an $E$-minimal element, and \emph{extensional} if for all $a, b \in A$,
+$\{c : c \mathrel{E} a\} = \{c : c \mathrel{E} b\}$ implies $a = b$.
+\end{definition}
+
+By Foundation, $\in$ is well-founded on every set, and it is extensional on every transitive set.
+
+\begin{lemma}[Well-founded recursion]\label{forcing:lemma-well-founded-recursion}
+Let $E$ be a well-founded relation on a set $A$ and $G$ a class function. There is a unique function $\pi$ on $A$ such that
+$\pi(a) = G(a, \pi|_{\{c \,:\, c E a\}})$ for all $a \in A$.
+\end{lemma}
+
+\begin{proof}
+Call $B \subseteq A$ \emph{closed} if $c \mathrel{E} b \in B$ implies $c \in B$, and call an \emph{attempt} a function $h$ on a closed set satisfying the recursion at every point of
+its domain. Two attempts $h, h^{\prime}$ agree on $\dom h \cap \dom h^{\prime}$: otherwise take an $E$-minimal point $a$ of disagreement; all $c \mathrel{E} a$ lie in both domains (which
+are closed) and there $h$ and $h^{\prime}$ agree, so $h(a) = G(a, h|_{\{c E a\}}) = h^{\prime}(a)$. The union $\pi$ of all attempts (a set, by separation from a set of functions
+contained in $\mathcal{P}(A \times V_\gamma)$ for suitable $\gamma$, using replacement) is an attempt. If $\dom\pi \neq A$, let $a$ be $E$-minimal in $A \setminus \dom\pi$; then
+$\{c : c \mathrel{E} a\} \subseteq \dom\pi$ and $\pi \cup \{(a, G(a, \pi|_{\{c E a\}}))\}$ is an attempt (its domain is closed), contradicting the definition of $\pi$. Uniqueness is the
+agreement of attempts.
+\end{proof}
+
+\begin{theorem}[Mostowski collapse]\label{forcing:theorem-mostowski-collapse}
+Let $E$ be a well-founded extensional relation on a set $A$. There are a unique transitive set $M$ and a unique isomorphism $\pi \colon (A, E) \to (M, \in)$. If $X \subseteq A$ is a
+transitive set such that $E$ agrees with $\in$ on $\{(c, x) : x \in X,\ c \in A\}$ (that is, for $x \in X$ the $E$-predecessors of $x$ are its elements), then $\pi(x) = x$ for all
+$x \in X$.
+\end{theorem}
+
+\begin{proof}
+Define $\pi(a) = \{\pi(c) : c \mathrel{E} a\}$ by Lemma~\ref{forcing:lemma-well-founded-recursion} and let $M = \pi[A]$. Then $M$ is transitive: an element of $\pi(a)$ is some
+$\pi(c) \in M$. By definition $c \mathrel{E} a$ implies $\pi(c) \in \pi(a)$, and conversely $\pi(c) \in \pi(a)$ means $\pi(c) = \pi(c^{\prime})$ for some $c^{\prime} \mathrel{E} a$. So
+it suffices to show that $\pi$ is injective. If not, take $a$ $E$-minimal such that $\pi(a) = \pi(b)$ for some $b \neq a$. Then for $c \mathrel{E} a$, $\pi(c) \in \pi(b)$, so
+$\pi(c) = \pi(c^{\prime})$ with $c^{\prime} \mathrel{E} b$, and $c = c^{\prime}$ by minimality of $a$; so every $E$-predecessor of $a$ is one of $b$. Symmetrically, if $c^{\prime} \mathrel{E} b$
+then $\pi(c^{\prime}) = \pi(c)$ for some $c \mathrel{E} a$, and $c^{\prime} = c$ by minimality again. By extensionality $a = b$, a contradiction.
+
+Uniqueness: if $\pi^{\prime} \colon (A, E) \to (M^{\prime}, \in)$ is another isomorphism onto a transitive set, then $\pi^{\prime}(a) = \{\pi^{\prime}(c) : c \mathrel{E} a\}$ (an element of
+$\pi^{\prime}(a)$ lies in $M^{\prime}$ by transitivity, so is some $\pi^{\prime}(c)$, and then $c \mathrel{E} a$), so $\pi^{\prime} = \pi$ by the uniqueness in
+Lemma~\ref{forcing:lemma-well-founded-recursion}. Finally, for $x \in X$, by $\in$-induction on $X$, $\pi(x) = \{\pi(c) : c \in x\} = \{c : c \in x\} = x$.
+\end{proof}
+
+\subsection{Models of ZFC}\label{forcing:subsection-models}
+
+\begin{proposition}\label{forcing:proposition-universe-model}
+Let $\mathcal{U}$ be a Grothendieck universe with $\omega \in \mathcal{U}$. Then $(\mathcal{U}, \in)$ is a transitive model of ZFC.
+\end{proposition}
+
+\begin{proof}
+$\mathcal{U}$ is transitive (Definition~\ref{sets:definition-universe}), so by Lemma~\ref{forcing:lemma-delta-zero-absolute} all $\Delta_0$ formulas are absolute for it. We
+use Lemma~\ref{sets:lemma-universe-closure}: $\mathcal{U}$ is closed under subsets, pairs, products, power sets and unions of families indexed by elements of $\mathcal{U}$.
+\emph{Extensionality} and \emph{Foundation} are $\Delta_0$-like statements true in $V$: for extensionality, if $x, y \in \mathcal{U}$ have the same elements in $\mathcal{U}$, they
+have the same elements, since all their elements lie in $\mathcal{U}$; foundation is the $\Delta_0$ statement $\exists y \in x\,(\ldots) \to \exists y \in x\, \forall z \in y\,(z \notin x)$.
+\emph{Pairing}, \emph{Union} and \emph{Infinity}: $\{x, y\}$, $\bigcup x$ and $\omega$ lie in $\mathcal{U}$, and the axioms in $\mathcal{U}$ assert $\Delta_0$ properties of them.
+\emph{Separation}: for $x \in \mathcal{U}$ and a formula $\varphi$ with parameters in $\mathcal{U}$, the set $\{z \in x : \varphi^{\mathcal{U}}\}$ is a subset of $x$, so it lies in
+$\mathcal{U}$, and it witnesses the axiom in $\mathcal{U}$. \emph{Power set}: $\mathcal{P}(x) \in \mathcal{U}$ contains every subset of $x$ in $\mathcal{U}$.
+\emph{Replacement}: if $A \in \mathcal{U}$ and for every $x \in A$ there is exactly one $y \in \mathcal{U}$ with $\varphi^{\mathcal{U}}(x, y)$, call it $F(x)$; then
+$B = \bigcup_{x \in A}\{F(x)\}$ is a union of a family of elements of $\mathcal{U}$ indexed by $A \in \mathcal{U}$, so $B \in \mathcal{U}$. \emph{Choice}: if $A \in \mathcal{U}$ is a
+set of nonempty sets, a choice function $f \subseteq A \times \bigcup A$ exists in $V$, and $f$ is a subset of $A \times \bigcup A \in \mathcal{U}$, so $f \in \mathcal{U}$, and
+``$f$ is a choice function on $A$'' is absolute.
+\end{proof}
+
+Together with Theorem~\ref{sets:theorem-inaccessible-universe}, this proves the first statement of Remark~\ref{sets:remark-universe-axiom}: $V_\kappa \models \mathrm{ZFC}$ for every
+strongly inaccessible $\kappa$.
+
+\begin{definition}\label{forcing:definition-ctm}
+A \emph{countable transitive model} (ctm) of a theory $T$ is a countable transitive set $M$ with $(M, \in) \models T$. Its \emph{height} is the ordinal $o(M) = M \cap \mathrm{Ord}$.
+\end{definition}
+
+For a transitive set $M$, $M \cap \mathrm{Ord}$ is a transitive set of ordinals, hence an ordinal; it is countable if $M$ is.
+
+\begin{theorem}\label{forcing:theorem-ctm}
+There is a countable transitive model of ZFC. More precisely, for every countable set $X \subseteq \mathcal{U}$ there is a ctm $M$ of ZFC and an elementary embedding
+$j \colon (M, \in) \to (\mathcal{U}, \in)$ such that $j(x) = x$ for every $x$ in the transitive closure of $X$, provided this transitive closure is countable.
+\end{theorem}
+
+\begin{proof}
+Let $Y$ be the transitive closure of $X$ (Lemma~\ref{sets:lemma-transitive-closure}), assumed countable; $Y \subseteq \mathcal{U}$ since $\mathcal{U}$ is transitive. The language
+$\{\in\}$ is countable, so by the downward L\"owenheim--Skolem theorem (Theorem~\ref{model-theory:theorem-downward-lowenheim-skolem}, with $\kappa = \aleph_0$) there is a countable
+elementary substructure $(N, \in) \preceq (\mathcal{U}, \in)$ with $Y \subseteq N$. The relation $\in$ on $N$ is well-founded (by Foundation) and extensional (because $N$ satisfies
+the extensionality axiom, which holds in $\mathcal{U}$, and $\in$ on $N$ is the restriction of $\in$). Let $\pi \colon (N, \in) \to (M, \in)$ be the Mostowski collapse
+(Theorem~\ref{forcing:theorem-mostowski-collapse}). Then $M$ is countable and transitive, $(M, \in) \cong (N, \in) \equiv (\mathcal{U}, \in) \models \mathrm{ZFC}$
+(Proposition~\ref{forcing:proposition-universe-model}), and $j = \pi^{-1}$ is elementary. For $y \in Y$ the elements of $y$ lie in $Y \subseteq N$, so the $\in$-predecessors of $y$
+in $N$ are its elements, and $\pi(y) = y$ by the last part of Theorem~\ref{forcing:theorem-mostowski-collapse}.
+\end{proof}
+
+From now on, $M$ denotes a countable transitive model of ZFC unless said otherwise. All the results of Section~\ref{forcing:section-absoluteness} apply to it.
+
+\begin{theorem}[Reflection]\label{forcing:theorem-reflection}
+Let $(W_\alpha)_{\alpha \in \mathrm{Ord}}$ be a class function with sets as values such that $W_\alpha \subseteq W_\beta$ for $\alpha \leq \beta$ and
+$W_\lambda = \bigcup_{\alpha < \lambda}W_\alpha$ for limit $\lambda$, and let $W = \bigcup_\alpha W_\alpha$. For finitely many formulas $\varphi_1, \ldots, \varphi_n$ and every
+ordinal $\beta$ there is a limit ordinal $\alpha > \beta$ such that each $\varphi_i$ is absolute between $W_\alpha$ and $W$: for all values in $W_\alpha$ of the free variables,
+$\varphi_i^{W_\alpha} \leftrightarrow \varphi_i^W$.
+\end{theorem}
+
+\begin{proof}
+Enlarge the list to contain all subformulas of the $\varphi_i$; we may assume that the only quantifier is $\exists$. For each formula $\exists x\, \psi(x, \bar{y})$ of the list, define
+a class function $F_\psi$ on ordinals: $F_\psi(\gamma)$ is the least ordinal $\delta$ such that for all tuples $\bar{y}$ in $W_\gamma$, if there is $x \in W$ with $\psi^W(x, \bar{y})$, then
+there is such an $x$ in $W_\delta$. (For each $\bar{y}$ the least $\delta$ with a witness in $W_\delta$ exists; the supremum over the set of tuples in $W_\gamma$ exists by
+replacement.) Let $F(\gamma) = \max(\gamma + 1, F_\psi(\gamma) \text{ for } \psi \text{ in the list})$, put $\alpha_0 = \beta + 1$, $\alpha_{k+1} = F(\alpha_k)$ and
+$\alpha = \sup_k \alpha_k$, a limit ordinal $> \beta$. If $\bar{y}$ lies in $W_\alpha$, it lies in some $W_{\alpha_k}$, and a witness in $W$ for $\exists x\,\psi$ exists, if at all, in
+$W_{\alpha_{k+1}} \subseteq W_\alpha$. Now show by induction on the formulas $\chi$ of the list that $\chi^{W_\alpha} \leftrightarrow \chi^W$ for values in $W_\alpha$: atomic formulas and
+connectives are clear; for $\chi = \exists x\,\psi$, $\chi^{W_\alpha}$ gives $x \in W_\alpha$ with $\psi^{W_\alpha}$, hence $\psi^W$ by induction, hence $\chi^W$; and $\chi^W$ gives a
+witness $x \in W_\alpha$ with $\psi^W$, hence $\psi^{W_\alpha}$, hence $\chi^{W_\alpha}$.
+\end{proof}
+
+Applied to $W_\alpha = V_\alpha$, this is the \emph{L\'evy--Montague reflection principle}: every true sentence of set theory is already true in some set $V_\alpha$. Combined with the
+argument of Theorem~\ref{forcing:theorem-ctm}, it shows in ZFC alone that every \emph{finite} set of axioms of ZFC has a countable transitive model; by the second incompleteness
+theorem, this cannot be improved to all of ZFC. In particular ZFC is not finitely axiomatisable, if consistent: a finite axiomatisation would prove its own consistency.
+
+\begin{remark}\label{forcing:remark-relative-consistency}
+\emph{Relative consistency in ZFC.} To prove $\Con(\mathrm{ZFC}) \Rightarrow \Con(\mathrm{ZFC} + \sigma)$ in ZFC alone, where $\sigma$ is for instance $\neg\mathrm{CH}$, one argues:
+if $\mathrm{ZFC} + \sigma$ were inconsistent, a finite set $\Phi$ of its axioms would prove a contradiction. The constructions below need only finitely many axioms $\Psi$ of ZFC
+in the ground model $M$ to verify each axiom of $\Phi$ in the extension; by reflection there is a ctm of $\Psi$, and the construction gives a ctm of $\Phi$, which is impossible.
+The bookkeeping is routine and is carried out in \cite{kunen-set-theory}. With a universe at our disposal we avoid it, and simply produce ctms of $\mathrm{ZFC} + \sigma$.
+\end{remark}
+
+\section{The constructible universe}\label{forcing:section-constructible}
+
+The constructible universe is built like the cumulative hierarchy $V_\alpha$ (Definition~\ref{sets:definition-cumulative-hierarchy}), but at successor stages only the subsets that are
+\emph{definable} from the previous stage are added.
+
+\begin{definition}\label{forcing:definition-definable-power-set}
+For a set $A$, $\mathrm{Def}(A)$ is the set of subsets of $A$ of the form $\{a \in A : (A, \in) \models \varphi[a, b_1, \ldots, b_n]\}$ for a formula $\varphi(x, y_1, \ldots, y_n)$
+and parameters $b_1, \ldots, b_n \in A$. The \emph{constructible hierarchy} is defined by $L_0 = \emptyset$, $L_{\alpha+1} = \mathrm{Def}(L_\alpha)$ and
+$L_\lambda = \bigcup_{\alpha < \lambda}L_\alpha$ for limit $\lambda$; the \emph{constructible universe} is the class $L = \bigcup_{\alpha}L_\alpha$, and the \emph{axiom of
+constructibility} is the sentence $V = L$, that is, $\forall x \exists\alpha\,(x \in L_\alpha)$.
+\end{definition}
+
+By Corollary~\ref{forcing:corollary-absolute-recursive}, $A \mapsto \mathrm{Def}(A)$ is defined in ZF (formulas are coded by natural numbers and satisfaction for set structures is
+defined by recursion), and it is absolute for transitive models of $\mathrm{ZF} - \mathrm{P}$; by Proposition~\ref{forcing:proposition-recursion-absolute}, so is
+$\alpha \mapsto L_\alpha$.
+
+\begin{lemma}\label{forcing:lemma-constructible-hierarchy}
+For all ordinals $\alpha \leq \beta$:
+\begin{enumerate}
+\item $L_\alpha$ is transitive, $L_\alpha \subseteq L_\beta$, and $L_\alpha \subseteq V_\alpha$;
+\item $L_\alpha \cap \mathrm{Ord} = \alpha$, and $\alpha \in L_{\alpha+1}$;
+\item $L_n = V_n$ for $n \in \omega$ and $L_\omega = V_\omega$;
+\item $|L_\alpha| = |\alpha|$ for $\alpha \geq \omega$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By induction on $\alpha$. If $L_\alpha$ is transitive, every $a \in L_\alpha$ satisfies $a = \{x \in L_\alpha : x \in a\} \in \mathrm{Def}(L_\alpha)$ (using the formula
+$x \in y$ with parameter $a$, and $a \subseteq L_\alpha$), so $L_\alpha \subseteq L_{\alpha+1}$; and elements of $L_{\alpha+1}$ are subsets of $L_\alpha \subseteq L_{\alpha+1}$, so
+$L_{\alpha+1}$ is transitive. Limits are unions. $\mathrm{Def}(A) \subseteq \mathcal{P}(A)$ gives $L_\alpha \subseteq V_\alpha$ inductively.
+
+(2) By induction: $L_\alpha \cap \mathrm{Ord} \subseteq V_\alpha \cap \mathrm{Ord} = \alpha$. Conversely, if $L_\alpha \cap \mathrm{Ord} = \alpha$, then
+$\alpha = \{x \in L_\alpha : x \text{ is an ordinal}\} \in \mathrm{Def}(L_\alpha)$, since ``$x$ is an ordinal'' is absolute for the transitive set $L_\alpha$
+(Lemma~\ref{forcing:lemma-delta-zero-absolute}, with the $\Delta_0$ formula of Proposition~\ref{forcing:proposition-absolute-notions}); so $\alpha + 1 \subseteq L_{\alpha+1}$, and
+$L_{\alpha+1} \cap \mathrm{Ord} \subseteq \alpha + 1$. Limits are clear.
+
+(3) If $A$ is finite, every subset $\{a_1, \ldots, a_k\}$ of $A$ is defined by $x = y_1 \vee \cdots \vee x = y_k$, so $\mathrm{Def}(A) = \mathcal{P}(A)$. Induction gives $L_n = V_n$,
+and $L_\omega = V_\omega$.
+
+(4) For infinite $A$, $|\mathrm{Def}(A)| \leq |\omega \times {}^{<\omega}A| = |A|$ (Corollary~\ref{sets:corollary-cardinal-arithmetic}), since a definable set is determined by a
+formula code and a finite tuple of parameters. By induction $|L_{\alpha+1}| = |L_\alpha|$ for $\alpha \geq \omega$ (with $\geq$ from (1)), and for limits
+$|L_\lambda| \leq |\lambda| \cdot \sup_{\alpha<\lambda}|L_\alpha| = |\lambda|$. With (2), $|L_\alpha| \geq |\alpha|$.
+\end{proof}
+
+\begin{theorem}\label{forcing:theorem-l-model}
+$L$ is a transitive class containing all ordinals, and $L \models \mathrm{ZF}$.
+\end{theorem}
+
+\begin{proof}
+Transitivity and $\mathrm{Ord} \subseteq L$ follow from Lemma~\ref{forcing:lemma-constructible-hierarchy}. Extensionality and Foundation hold in every transitive class (as in the
+proof of Proposition~\ref{forcing:proposition-universe-model}). For $x, y \in L$, say $x, y \in L_\alpha$, the sets $\{x, y\}$ and $\bigcup x$ are definable over $L_\alpha$, so they lie in
+$L_{\alpha+1}$; this gives pairing and union, and infinity holds as $\omega \in L$.
+
+\emph{Separation.} Let $x \in L$, $\varphi(z, \bar{p})$ a formula and $\bar{p}$ parameters in $L$. By Theorem~\ref{forcing:theorem-reflection} applied to the hierarchy $(L_\alpha)$,
+there is $\alpha$ with $x, \bar{p} \in L_\alpha$ such that $\varphi$ is absolute between $L_\alpha$ and $L$. Then
+$\{z \in x : \varphi^L(z, \bar{p})\} = \{z \in L_\alpha : z \in x \wedge \varphi^{L_\alpha}(z, \bar{p})\} \in \mathrm{Def}(L_\alpha) \subseteq L$, using $x \subseteq L_\alpha$.
+
+\emph{Replacement.} If $A \in L$ and for every $a \in A$ there is exactly one $y \in L$ with $\varphi^L(a, y)$, then by replacement in $V$ the ordinals
+$\min\{\beta : y \in L_\beta\}$ for these $y$ form a set, bounded by some $\alpha$; so all the $y$ lie in $L_\alpha \in L$, and $B = L_\alpha$ witnesses the axiom in $L$ (in the form
+``there is $B$ containing all values''; the exact image is then obtained by separation in $L$).
+
+\emph{Power set.} Let $x \in L$. By replacement in $V$ there is $\alpha$ with $\mathcal{P}(x) \cap L \subseteq L_\alpha$. Then $y = \{z \in L_\alpha : z \subseteq x\}$ belongs to
+$\mathrm{Def}(L_\alpha) \subseteq L$, and $y = \mathcal{P}(x) \cap L$, which is $\mathcal{P}(x)^L$ since ``$z \subseteq x$'' is absolute.
+\end{proof}
+
+\begin{proposition}\label{forcing:proposition-l-absolute}
+Let $N$ be a transitive class with $N \models \mathrm{ZF}$. Then $L_\alpha^N = L_\alpha$ for every ordinal $\alpha \in N$. Consequently:
+\begin{enumerate}
+\item if $N$ contains all ordinals (for instance $N = L$), then $L^N = L$; in particular $L \models V = L$, and $L$ is the smallest transitive class model of ZF containing all
+ordinals;
+\item if $N$ is a set, then $L^N = L_{o(N)}$; in particular, for a ctm $M$ of ZF, $L^M = L_{o(M)}$ is a ctm of $\mathrm{ZF} + V = L$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The first statement is the absoluteness of $\alpha \mapsto L_\alpha$ (Proposition~\ref{forcing:proposition-recursion-absolute} and Corollary~\ref{forcing:corollary-absolute-recursive}).
+Then $L^N = \bigcup_{\alpha \in N}L_\alpha^N = \bigcup_{\alpha \in N \cap \mathrm{Ord}}L_\alpha$. For $N = L$: $(V = L)^L$ says that every $x \in L$ lies in some $L^L_\alpha = L_\alpha$, which
+is true. If $N$ contains all ordinals and $N \models \mathrm{ZF}$, then $L = L^N \subseteq N$. In (2), $L_{o(N)}$ is a model of ZF because $L^N$ is the relativisation to $N$ of the
+class $L$, and Theorem~\ref{forcing:theorem-l-model} holds inside $N$; and $(V = L)^{L^N}$ holds by the same argument as for $L$.
+\end{proof}
+
+\begin{theorem}\label{forcing:theorem-l-choice}
+There is a formula $\theta(x, y)$ without parameters which, in ZF, defines a well-order $<_L$ of $L$ (a strict linear order of $L$ such that every nonempty subset of $L$ has a least
+element). Hence $\mathrm{ZF} + V = L$ proves the axiom of choice, and $L \models \mathrm{AC}$.
+\end{theorem}
+
+\begin{proof}
+Fix the coding of formulas by natural numbers. By recursion on $\alpha$ define a well-order $<_\alpha$ of $L_\alpha$, increasing in the sense that $<_\beta$ extends $<_\alpha$ and $L_\alpha$
+is an initial segment of $(L_\beta, <_\beta)$ for $\alpha < \beta$. At limits take the union. Given $<_\alpha$, order the finite tuples of elements of $L_\alpha$ by length and then
+lexicographically; this is a well-order. Each $a \in L_{\alpha+1} \setminus L_\alpha$ is defined by some pair (formula code, tuple of parameters); let $c(a)$ be the least such pair in the
+lexicographic order of $\omega \times (\text{tuples})$. Put $a <_{\alpha+1} b$ if $a, b \in L_\alpha$ and $a <_\alpha b$; or $a \in L_\alpha$ and $b \notin L_\alpha$; or neither lies in
+$L_\alpha$ and $c(a) < c(b)$ (the map $c$ is injective as different sets have different definitions). The order $x <_L y$ is ``$x <_\alpha y$ for the least $\alpha$ with
+$x, y \in L_\alpha$''. Since the recursion uses only absolute operations, the same formula defines $<_L$ inside $L$. Every set $x$ in $L$ is a subset of some $L_\alpha$, which is well-ordered
+by $<_\alpha$; this well-order lies in $L$ (its restriction to $x$ is definable in $L$) and is a well-order there. So $L \models$ ``every set can be well-ordered'', which implies AC
+in $L$ by Theorem~\ref{sets:theorem-choice-equivalents} applied in $L$.
+\end{proof}
+
+The key to the continuum hypothesis in $L$ is that the constructible hierarchy is \emph{rigid}: an elementary substructure of a level $L_\delta$ collapses to a level again.
+
+\begin{lemma}[Condensation]\label{forcing:lemma-condensation}
+Let $\delta$ be a limit ordinal and $X \subseteq L_\delta$ with $(X, \in) \preceq (L_\delta, \in)$. Then the Mostowski collapse of $(X, \in)$ is $L_\gamma$ for some
+$\gamma \leq \delta$.
+\end{lemma}
+
+\begin{proof}[Sketch of proof]
+There is a single sentence $\sigma$ of set theory, consisting of finitely many axioms of $\mathrm{ZF} - \mathrm{P}$ sufficient for the construction of the hierarchy $(L_\beta)$ and
+for its absoluteness, together with the axiom $V = L$, with the following property: for every transitive set $N$, $(N, \in) \models \sigma$ if and only if $N = L_\gamma$ for a limit
+ordinal $\gamma$. (One direction: $L_\gamma$ satisfies the finitely many axioms for limit $\gamma$, and $V = L$ holds there as $L_\beta^{L_\gamma} = L_\beta$ for $\beta < \gamma$. The other: if
+$N \models \sigma$, absoluteness gives $N = \bigcup_{\beta < o(N)}L_\beta = L_{o(N)}$.) Now $L_\delta \models \sigma$, so $X \models \sigma$ by elementarity, and so does its collapse
+$\pi[X]$, which is transitive; hence $\pi[X] = L_\gamma$, and $\gamma = o(\pi[X]) \leq \delta$ because the collapse maps ordinals to ordinals not exceeding them. The omitted
+verifications are the choice of the finitely many axioms and the proof of absoluteness from them alone; see \cite[Chapter 13]{jech-set-theory}.
+\end{proof}
+
+\begin{theorem}[G\"odel]\label{forcing:theorem-gch-in-l}
+Assume $V = L$. Then for every infinite cardinal $\kappa$, $\mathcal{P}(\kappa) \subseteq L_{\kappa^+}$, and hence $2^\kappa = \kappa^+$: the generalised continuum hypothesis holds.
+\end{theorem}
+
+\begin{proof}
+Let $x \subseteq \kappa$. Since $V = L$, $x \in L_\delta$ for some ordinal $\delta$, which we may take to be a limit ordinal greater than $\kappa$. By the downward L\"owenheim--Skolem
+theorem there is $X \preceq (L_\delta, \in)$ with $\kappa \cup \{x\} \subseteq X$ and $|X| = \kappa$. By condensation the collapse $\pi$ maps $X$ onto some $L_\gamma$, and
+$|\gamma| \leq |L_\gamma| = |X| = \kappa$ (Lemma~\ref{forcing:lemma-constructible-hierarchy}), so $\gamma < \kappa^+$. Since $\kappa \subseteq X$ is transitive, $\pi$ is the identity on
+$\kappa$ (Theorem~\ref{forcing:theorem-mostowski-collapse}), and then $\pi(x) = \{\pi(\xi) : \xi \in x\} = x$, as $x \subseteq \kappa \subseteq X$. So
+$x \in L_\gamma \subseteq L_{\kappa^+}$. Hence $2^\kappa \leq |L_{\kappa^+}| = \kappa^+$, and $2^\kappa \geq \kappa^+$ by Cantor's theorem (Theorem~\ref{sets:theorem-cantor}).
+\end{proof}
+
+\begin{corollary}\label{forcing:corollary-con-gch}
+$L \models \mathrm{ZFC} + \mathrm{GCH}$. If $M$ is a countable transitive model of ZF, then $L^M = L_{o(M)}$ is a countable transitive model of
+$\mathrm{ZFC} + \mathrm{GCH} + V = L$. In particular there is a ctm of $\mathrm{ZFC} + \mathrm{GCH}$, and $\Con(\mathrm{ZF}) \Rightarrow \Con(\mathrm{ZFC} + \mathrm{GCH})$.
+\end{corollary}
+
+\begin{proof}
+By Proposition~\ref{forcing:proposition-l-absolute}, $L \models \mathrm{ZF} + V = L$ and $L^M \models \mathrm{ZF} + V = L$. Theorems~\ref{forcing:theorem-l-choice}
+and~\ref{forcing:theorem-gch-in-l} are theorems of $\mathrm{ZF} + V = L$ (for the second, AC is first obtained from the first; condensation and L\"owenheim--Skolem are used inside the
+model), so they hold relativised to any model of $\mathrm{ZF} + V = L$. A ctm of ZF exists by Theorem~\ref{forcing:theorem-ctm}. The last statement follows from
+Remark~\ref{forcing:remark-relative-consistency}.
+\end{proof}
+
+\begin{remark}\label{forcing:remark-l-further}
+\begin{enumerate}
+\item The axiom $V = L$ decides many questions left open by ZFC: besides GCH, it implies Jensen's combinatorial principle $\diamondsuit$ and the existence of a Suslin tree
+(Section~\ref{forcing:section-martin}), and gives a definable well-order of the real numbers, from which one constructs definable sets of reals without the regularity properties of
+Section~\ref{forcing:section-descriptive} \cite{jensen-1972, jech-set-theory}.
+\item Most set theorists do not accept $V = L$ as an axiom: it is incompatible with measurable cardinals (Theorem~\ref{forcing:theorem-scott}), and it makes the universe as small as
+possible rather than as rich as possible.
+\item G\"odel's theorem also shows that the axiom of choice cannot be refuted in ZF: $\Con(\mathrm{ZF}) \Rightarrow \Con(\mathrm{ZFC})$.
+\end{enumerate}
+\end{remark}
+
+\section{Forcing}\label{forcing:section-forcing}
+
+To show that CH is not provable, we must produce a model in which it fails. Cohen's idea is to add to a ctm $M$ a new set $G$, chosen ``generically'' so that it has no special
+properties that $M$ could detect, and to form the smallest model $M[G]$ containing $M$ and $G$. The elements of $M[G]$ are described in $M$ by \emph{names}, and the truth of a
+statement in $M[G]$ is decided by conditions that $M$ can describe: this is the \emph{forcing relation}. In this section $M$ is a countable transitive model of ZFC.
+
+\subsection{Forcing posets and generic filters}\label{forcing:subsection-generic}
+
+\begin{definition}\label{forcing:definition-forcing-poset}
+A \emph{forcing poset} is a triple $(\mathbb{P}, \leq, \mathbb{1})$ where $\leq$ is a reflexive and transitive relation on the set $\mathbb{P}$ and $\mathbb{1}$ is a largest element.
+The elements of $\mathbb{P}$ are \emph{conditions}; $p \leq q$ is read ``$p$ is stronger than $q$'' or ``$p$ extends $q$''. Conditions $p, q$ are \emph{compatible} if there is
+$r$ with $r \leq p$ and $r \leq q$, and \emph{incompatible}, $p \perp q$, otherwise; an \emph{antichain} is a set of pairwise incompatible conditions. A set $D \subseteq \mathbb{P}$
+is \emph{dense} if for every $p$ there is $q \in D$ with $q \leq p$, and \emph{dense below} $p$ if this holds for every $p^{\prime} \leq p$. A \emph{filter} is a nonempty set
+$G \subseteq \mathbb{P}$ such that $q \geq p \in G$ implies $q \in G$, and any two elements of $G$ have a common extension in $G$. If $\mathbb{P} \in M$, a filter $G$ is
+$\mathbb{P}$-\emph{generic over} $M$ if $G \cap D \neq \emptyset$ for every dense set $D \subseteq \mathbb{P}$ with $D \in M$.
+\end{definition}
+
+\begin{notation}\label{forcing:notation-poset}
+We write $\mathbb{P}$ for $(\mathbb{P}, \leq, \mathbb{1})$. A condition is thought of as a finite piece of information about the object to be added, and a stronger condition carries
+more information; with this convention ``smaller'' means ``more information''.
+\end{notation}
+
+\begin{example}\label{forcing:example-cohen-poset}
+For sets $I$, $J$, let $\mathrm{Fn}(I, J)$ be the set of finite partial functions from $I$ to $J$ (functions $p$ with $\dom p$ a finite subset of $I$ and values in $J$), ordered by
+$p \leq q$ if $p \supseteq q$, with $\mathbb{1} = \emptyset$. Two conditions are compatible if and only if they agree on $\dom p \cap \dom q$, and then $p \cup q$ is their largest
+common extension. The poset $\mathrm{Fn}(\omega, 2)$ approximates a new function $\omega \to 2$ by its finite restrictions; it is called \emph{Cohen forcing}. Since ``finite partial
+function'' is absolute, $\mathrm{Fn}(I, J)^M = \mathrm{Fn}(I, J)$ for $I, J \in M$.
+\end{example}
+
+\begin{lemma}\label{forcing:lemma-generic-exists}
+Let $\mathbb{P} \in M$ and $p \in \mathbb{P}$. There is a $\mathbb{P}$-generic filter $G$ over $M$ with $p \in G$. More generally, for every countable family $\mathcal{D}$ of dense
+subsets of a poset $\mathbb{P}$ and every $p \in \mathbb{P}$ there is a filter containing $p$ and meeting every member of $\mathcal{D}$ (the \emph{Rasiowa--Sikorski lemma}).
+\end{lemma}
+
+\begin{proof}
+The first statement is the second for $\mathcal{D} = \{D \in M : D \text{ dense in } \mathbb{P}\}$, which is countable as $M$ is. Enumerate $\mathcal{D} = \{D_0, D_1, \ldots\}$ (repeating
+if finite). Put $p_0 = p$ and choose $p_{n+1} \in D_n$ with $p_{n+1} \leq p_n$. Then $G = \{q \in \mathbb{P} : q \geq p_n \text{ for some } n\}$ is a filter (two elements
+$q \geq p_m$, $q^{\prime} \geq p_n$ have the common extension $p_{\max(m, n)} \in G$), it contains $p$, and it meets each $D_n$ in $p_{n+1}$.
+\end{proof}
+
+\begin{lemma}\label{forcing:lemma-generic-not-in-ground}
+Let $\mathbb{P} \in M$ be a poset in which every condition has two incompatible extensions. If $G$ is $\mathbb{P}$-generic over $M$, then $G \notin M$.
+\end{lemma}
+
+\begin{proof}
+If $G \in M$, then $D = \mathbb{P} \setminus G$ belongs to $M$. It is dense: given $p$, let $q, r \leq p$ be incompatible; elements of a filter are pairwise compatible, so $q$ and $r$
+are not both in $G$, and one of them lies in $D$. So $G$ meets $D$, which is absurd.
+\end{proof}
+
+So a generic filter is a genuinely new object; this is why generic filters over $V$ itself do not exist (for such $\mathbb{P}$), and why we work over countable models.
+
+\subsection{Names and generic extensions}\label{forcing:subsection-names}
+
+\begin{definition}\label{forcing:definition-names}
+By recursion on rank, a set $\tau$ is a $\mathbb{P}$-\emph{name} if every element of $\tau$ is an ordered pair $(\sigma, p)$ with $\sigma$ a $\mathbb{P}$-name and $p \in \mathbb{P}$; its
+\emph{domain} is $\dom\tau = \{\sigma : \exists p\, (\sigma, p) \in \tau\}$. Let $M^{\mathbb{P}}$ be the set of $\mathbb{P}$-names that belong to $M$. For a filter $G$, the
+\emph{valuation} of $\tau$ is defined by recursion on rank:
+\[
+\tau_G = \{\sigma_G : \exists p \in G\ (\sigma, p) \in \tau\}.
+\]
+The \emph{generic extension} is $M[G] = \{\tau_G : \tau \in M^{\mathbb{P}}\}$. The \emph{canonical names} are $\check{x} = \{(\check{y}, \mathbb{1}) : y \in x\}$ for sets $x$, and
+$\dot{G} = \{(\check{p}, p) : p \in \mathbb{P}\}$.
+\end{definition}
+
+A name $\tau$ is a recipe: $(\sigma, p) \in \tau$ says ``the object named by $\sigma$ belongs to the object named by $\tau$, provided $p$ is in the generic filter''. Since ``$\tau$ is a
+$\mathbb{P}$-name'' and $\tau \mapsto \tau_G$ are defined by recursions with absolute steps, $M^{\mathbb{P}}$ is the set of names in the sense of $M$, and the valuation is absolute for
+transitive models of $\mathrm{ZF} - \mathrm{P}$ containing $\tau$ and $G$ (Proposition~\ref{forcing:proposition-recursion-absolute}).
+
+\begin{lemma}\label{forcing:lemma-generic-extension-basic}
+Let $\mathbb{P} \in M$ and let $G$ be a filter on $\mathbb{P}$.
+\begin{enumerate}
+\item $M[G]$ is a countable transitive set.
+\item $\check{x}_G = x$ for $x \in M$, so $M \subseteq M[G]$; and $\dot{G}_G = G$, so $G \in M[G]$.
+\item $\rk(\tau_G) \leq \rk(\tau)$; hence $M[G] \cap \mathrm{Ord} = M \cap \mathrm{Ord}$.
+\item If $N$ is a transitive model of $\mathrm{ZF} - \mathrm{P}$ with $M \subseteq N$ and $G \in N$, then $M[G] \subseteq N$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) An element of $\tau_G$ is some $\sigma_G$ with $\sigma \in \dom\tau \subseteq M$ (as $M$ is transitive), so it lies in $M[G]$; and $M[G]$ is the image of the countable set
+$M^{\mathbb{P}}$. (2) By $\in$-induction, $\check{x}_G = \{\check{y}_G : y \in x\} = x$ because $\mathbb{1} \in G$; and $\dot{G}_G = \{\check{p}_G : p \in G\} = G$. The names $\check{x}$
+and $\dot{G}$ lie in $M$ because they are defined in $M$ by absolute recursions. (3) By induction on rank, every element $\sigma_G$ of $\tau_G$ has rank $\leq \rk(\sigma) < \rk(\tau)$.
+An ordinal $\alpha = \tau_G \in M[G]$ satisfies $\alpha = \rk(\alpha) \leq \rk(\tau)$, and $\rk(\tau) \in M$ by absoluteness of rank, so $\alpha \in M$; conversely
+$M \subseteq M[G]$. (4) The valuation is absolute for $N$, so $\tau_G \in N$ for every $\tau \in M^{\mathbb{P}}$.
+\end{proof}
+
+So $M[G]$ is the smallest transitive model containing $M$ and $G$, once we know it is a model of ZFC (Theorem~\ref{forcing:theorem-generic-extension-zfc}); and it has the same
+ordinals as $M$, but possibly new subsets of them.
+
+\subsection{The forcing relation}\label{forcing:subsection-forcing-relation}
+
+\begin{definition}\label{forcing:definition-forcing-relation}
+Let $\mathbb{P} \in M$, $\varphi(x_1, \ldots, x_n)$ a formula, $\tau_1, \ldots, \tau_n \in M^{\mathbb{P}}$ and $p \in \mathbb{P}$. Then $p$ \emph{forces} $\varphi(\tau_1, \ldots, \tau_n)$,
+written $p \Vdash \varphi(\tau_1, \ldots, \tau_n)$, if for every $\mathbb{P}$-generic filter $G$ over $M$ with $p \in G$,
+$M[G] \models \varphi((\tau_1)_G, \ldots, (\tau_n)_G)$.
+\end{definition}
+
+\begin{theorem}[The forcing theorem]\label{forcing:theorem-forcing}
+Let $\mathbb{P} \in M$ and let $\varphi(x_1, \ldots, x_n)$ be a formula.
+\begin{enumerate}
+\item (\emph{Definability}) There is a formula $\mathrm{Force}_\varphi(\mathbb{P}, \leq, \mathbb{1}, p, \tau_1, \ldots, \tau_n)$ such that for all $p \in \mathbb{P}$ and
+$\tau_i \in M^{\mathbb{P}}$: $p \Vdash \varphi(\tau_1, \ldots, \tau_n)$ if and only if $M \models \mathrm{Force}_\varphi(\mathbb{P}, \leq, \mathbb{1}, p, \tau_1, \ldots, \tau_n)$.
+\item (\emph{Truth}) For every $\mathbb{P}$-generic $G$ over $M$: $M[G] \models \varphi((\tau_1)_G, \ldots, (\tau_n)_G)$ if and only if there is $p \in G$ with
+$p \Vdash \varphi(\tau_1, \ldots, \tau_n)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+One defines inside $M$ a relation $p \Vdash^* \varphi(\vec{\tau})$ by recursion, and proves that it agrees with $\Vdash$ and satisfies the truth lemma, by induction on $\varphi$.
+\begin{itemize}
+\item $p \Vdash^* \tau_1 = \tau_2$ if for every $(\pi_1, s_1) \in \tau_1$ the set of $q \leq p$ such that $q \leq s_1$ implies the existence of $(\pi_2, s_2) \in \tau_2$ with
+$q \leq s_2$ and $q \Vdash^* \pi_1 = \pi_2$ is dense below $p$, and symmetrically with $\tau_1$ and $\tau_2$ exchanged;
+\item $p \Vdash^* \tau_1 \in \tau_2$ if the set of $q \leq p$ for which there is $(\pi, s) \in \tau_2$ with $q \leq s$ and $q \Vdash^* \pi = \tau_1$ is dense below $p$;
+\item $p \Vdash^* \neg\varphi$ if no $q \leq p$ satisfies $q \Vdash^* \varphi$; $p \Vdash^* \varphi \wedge \psi$ if $p \Vdash^* \varphi$ and $p \Vdash^* \psi$;
+\item $p \Vdash^* \exists x\, \varphi$ if the set of $q \leq p$ such that $q \Vdash^* \varphi(\sigma)$ for some $\sigma \in M^{\mathbb{P}}$ is dense below $p$.
+\end{itemize}
+The atomic clauses are a simultaneous recursion on pairs of names, well-founded by rank, and are absolute for $M$; the other clauses are first-order over $M$. This gives
+$\mathrm{Force}_\varphi$. The two facts to be checked, by induction on $\varphi$, are: (a) if $G$ is generic and $p \in G$ with $p \Vdash^* \varphi$, then $M[G] \models \varphi$; (b) if
+$M[G] \models \varphi$, then some $p \in G$ satisfies $p \Vdash^* \varphi$. For the negation step of (b) one uses that the set $\{q : q \Vdash^* \varphi \text{ or } q \Vdash^* \neg\varphi\}$
+belongs to $M$ and is dense, by the clause for $\neg$, so $G$ meets it. Then (a), (b) and Lemma~\ref{forcing:lemma-generic-exists} give $\Vdash\ = \ \Vdash^*$. The omitted verifications
+are the atomic cases of (a) and (b), proved by induction on the ranks of the names; see \cite[Chapter 14]{jech-set-theory} and \cite{kunen-set-theory}.
+\end{proof}
+
+\begin{lemma}\label{forcing:lemma-forcing-basic}
+Let $\mathbb{P} \in M$, $\varphi$ a formula with names as parameters, and $p \in \mathbb{P}$.
+\begin{enumerate}
+\item If $p \Vdash \varphi$ and $q \leq p$, then $q \Vdash \varphi$.
+\item $p \Vdash \neg\varphi$ if and only if no $q \leq p$ forces $\varphi$.
+\item The set of conditions that force $\varphi$ or force $\neg\varphi$ is dense, and belongs to $M$.
+\item $p \Vdash \varphi$ if and only if the set of $q$ forcing $\varphi$ is dense below $p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) A generic filter containing $q$ contains $p$. (2) If $p \Vdash \neg\varphi$ and $q \leq p$ forced $\varphi$, a generic $G \ni q$ (Lemma~\ref{forcing:lemma-generic-exists}) would give
+$M[G] \models \varphi \wedge \neg\varphi$. Conversely, suppose no $q \leq p$ forces $\varphi$, and let $G \ni p$ be generic. If $M[G] \models \varphi$, the truth lemma gives $r \in G$
+forcing $\varphi$, and a common extension $q \in G$ of $p$ and $r$ forces $\varphi$ by (1), which is excluded. So $M[G] \models \neg\varphi$. (3) Given $p$, either some $q \leq p$
+forces $\varphi$, or $p$ forces $\neg\varphi$ by (2); the set is in $M$ by definability. (4) If $p \Vdash \varphi$, every $q \leq p$ forces $\varphi$. Conversely, let $G \ni p$ be
+generic; the set of $q$ that force $\varphi$ or are incompatible with $p$ is dense and in $M$, so $G$ meets it in some $q$, which is compatible with $p$ (both lie in $G$); so $q$
+forces $\varphi$ and $M[G] \models \varphi$.
+\end{proof}
+
+\begin{theorem}\label{forcing:theorem-generic-extension-zfc}
+Let $\mathbb{P} \in M$ and let $G$ be $\mathbb{P}$-generic over $M$. Then $M[G]$ is a countable transitive model of ZFC.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+$M[G]$ is countable and transitive (Lemma~\ref{forcing:lemma-generic-extension-basic}), so Extensionality and Foundation hold. In the following, $\sigma, \tau, \mu$ are names in
+$M^{\mathbb{P}}$ and the names defined lie in $M$ because $M$ satisfies ZFC and the forcing relation is definable over $M$.
+\begin{itemize}
+\item \emph{Pairing}: $\{(\sigma, \mathbb{1}), (\tau, \mathbb{1})\}$ has value $\{\sigma_G, \tau_G\}$.
+\item \emph{Union}: $\pi = \{(\rho, \mathbb{1}) : \exists (\sigma, p) \in \tau\ \exists q\ (\rho, q) \in \sigma\}$ has value $\pi_G \supseteq \bigcup\tau_G$, which suffices with separation.
+\item \emph{Infinity}: $\omega \in M \subseteq M[G]$.
+\item \emph{Separation}: given $\tau$, a formula $\varphi$ and parameters named by $\vec{\mu}$, let
+$\rho = \{(\sigma, p) : \sigma \in \dom\tau,\ p \Vdash (\sigma \in \tau \wedge \varphi(\sigma, \vec{\mu}))\}$. By the truth lemma,
+$\rho_G = \{x \in \tau_G : M[G] \models \varphi(x, \vec{\mu}_G)\}$: if $x = \sigma_G \in \tau_G$ satisfies $\varphi$, some $p \in G$ forces $\sigma \in \tau \wedge \varphi(\sigma, \vec{\mu})$,
+and then $(\sigma, p) \in \rho$.
+\item \emph{Power set}: let $S = \{\sigma \in M^{\mathbb{P}} : \dom\sigma \subseteq \dom\tau\}$, a set in $M$ (it is $\mathcal{P}(\dom\tau \times \mathbb{P}) \cap M$), and
+$\pi = S \times \{\mathbb{1}\}$. If $x \in M[G]$ and $x \subseteq \tau_G$, say $x = \mu_G$, then $\sigma = \{(\theta, p) : \theta \in \dom\tau,\ p \Vdash \theta \in \mu\}$ belongs to $S$
+and $\sigma_G = x$ by the truth lemma; so $\pi_G$ contains every subset of $\tau_G$ in $M[G]$.
+\item \emph{Replacement}: suppose $M[G] \models \forall x \in \tau_G\, \exists y\, \varphi(x, y)$. For $\sigma \in \dom\tau$ and $q \in \mathbb{P}$ such that some name $\rho$ satisfies
+$q \Vdash \varphi(\sigma, \rho)$, let $\alpha_{\sigma, q}$ be the least rank of such a $\rho$, and let $\alpha \in M$ bound all $\alpha_{\sigma, q}$ (replacement in $M$). Then
+$\pi = \{(\rho, \mathbb{1}) : \rho \in M^{\mathbb{P}},\ \rk(\rho) < \alpha\}$ has a value containing a witness $y$ for every $x \in \tau_G$: if $x = \sigma_G$ and $y = \rho_G$ with
+$\varphi(x, y)$, some $q \in G$ forces $\varphi(\sigma, \rho)$, and then some $\rho^{\prime}$ of rank $< \alpha$ satisfies $q \Vdash \varphi(\sigma, \rho^{\prime})$, so
+$\varphi(x, \rho^{\prime}_G)$ holds. This is the collection form of replacement, which with separation gives replacement.
+\item \emph{Choice}: in $M$, enumerate $\dom\tau = \{\sigma_\xi : \xi < \kappa\}$ for an ordinal $\kappa$. With a name $\mathrm{op}(\check{\xi}, \sigma_\xi)$ for the ordered pair
+(built from pairing names), $\pi = \{(\mathrm{op}(\check{\xi}, \sigma_\xi), \mathbb{1}) : \xi < \kappa\}$ has as value a function from $\kappa$ onto a set containing $\tau_G$; so every set in
+$M[G]$ is the image of an ordinal, hence can be well-ordered in $M[G]$, and AC holds by Theorem~\ref{sets:theorem-choice-equivalents}.
+\end{itemize}
+The omitted verifications are the computations of the values of these names, each a direct application of the truth lemma; see \cite[Chapter 14]{jech-set-theory}.
+\end{proof}
+
+\section{The independence of the continuum hypothesis}\label{forcing:section-cohen}
+
+\subsection{Preserving cardinals}\label{forcing:subsection-ccc}
+
+A generic extension has the same ordinals as $M$, but a cardinal of $M$ may stop being a cardinal in $M[G]$ (Example~\ref{forcing:example-collapse}). Cohen's model needs that
+$\aleph_2^M$ stays $\aleph_2$; the following combinatorial condition ensures this.
+
+\begin{definition}\label{forcing:definition-ccc}
+A poset $\mathbb{P}$ has the \emph{countable chain condition} (ccc) if every antichain in $\mathbb{P}$ is countable. A poset $\mathbb{P} \in M$ \emph{preserves cardinals} if for
+every $\mathbb{P}$-generic $G$ over $M$, every cardinal of $M$ is a cardinal of $M[G]$, and \emph{preserves cofinalities} if $\cf^{M[G]}(\alpha) = \cf^M(\alpha)$ for every limit
+ordinal $\alpha \in M$.
+\end{definition}
+
+The name is historical: the condition concerns antichains, not chains.
+
+\begin{lemma}[Approximation]\label{forcing:lemma-approximation}
+Let $\mathbb{P} \in M$ satisfy $(\mathbb{P} \text{ is ccc})^M$, let $G$ be generic, and let $f \in M[G]$ be a function $f \colon A \to B$ with $A, B \in M$. There is a function
+$F \in M$ with domain $A$ such that, for every $a \in A$, $F(a)$ is a subset of $B$, countable in $M$, and $f(a) \in F(a)$.
+\end{lemma}
+
+\begin{proof}
+Let $f = \dot{f}_G$. By the truth lemma some $p \in G$ forces ``$\dot{f}$ is a function from $\check{A}$ to $\check{B}$''. In $M$ define
+$F(a) = \{b \in B : \exists q \leq p\ (q \Vdash \dot{f}(\check{a}) = \check{b})\}$. If $f(a) = b$, some $r \in G$ forces $\dot{f}(\check{a}) = \check{b}$; a common extension $q \in G$
+of $p$ and $r$ witnesses $b \in F(a)$. In $M$, choose for each $b \in F(a)$ a condition $q_b \leq p$ forcing $\dot{f}(\check{a}) = \check{b}$. For $b \neq b^{\prime}$ the conditions
+$q_b$, $q_{b^{\prime}}$ are incompatible: a common extension would force $\dot{f}(\check{a})$ to take two values, while it extends $p$, which forces $\dot{f}$ to be a function. So
+$b \mapsto q_b$ is an injection of $F(a)$ into an antichain, and $F(a)$ is countable in $M$.
+\end{proof}
+
+\begin{theorem}\label{forcing:theorem-ccc-preserves}
+If $\mathbb{P} \in M$ and $(\mathbb{P} \text{ is ccc})^M$, then $\mathbb{P}$ preserves cofinalities and cardinals.
+\end{theorem}
+
+\begin{proof}
+\emph{Regular cardinals stay regular.} Let $\kappa$ be a regular uncountable cardinal in $M$ and suppose that in $M[G]$ there is a cofinal map $f \colon \lambda \to \kappa$ with
+$\lambda < \kappa$ (as $M$ and $M[G]$ have the same ordinals, $\lambda \in M$). By Lemma~\ref{forcing:lemma-approximation} there is $F \in M$ with $f(\xi) \in F(\xi)$ and $F(\xi)$
+countable in $M$. In $M$, $\bigcup_{\xi < \lambda}F(\xi)$ is a subset of $\kappa$ of cardinality at most $|\lambda| \cdot \aleph_0 < \kappa$, hence bounded in $\kappa$ by regularity;
+but it contains the range of $f$, which is unbounded. So $\kappa$ is regular in $M[G]$. Countable cofinality is absolute, as ``$\alpha$ has a cofinal $\omega$-sequence'' is
+$\Sigma_1$ and $\omega$ is regular everywhere.
+
+\emph{Cardinals.} Every infinite cardinal of $M$ is regular or a limit of regular cardinals (successor cardinals are regular in $M$, by AC). Regular cardinals of $M$ remain cardinals
+of $M[G]$ by the first part, and a supremum of cardinals is a cardinal. Since ``$\lambda$ is a cardinal'' is downward absolute (Proposition~\ref{forcing:proposition-cardinals-downward}),
+$M$ and $M[G]$ have exactly the same cardinals, and hence $\aleph_\alpha^M = \aleph_\alpha^{M[G]}$ for all $\alpha \in M$. For cofinalities, if $\cf^M(\alpha) = \kappa$, then
+$\kappa$ is regular in $M$, hence in $M[G]$, and a cofinal map $\kappa \to \alpha$ in $M$ shows $\cf^{M[G]}(\alpha) = \cf^{M[G]}(\kappa) = \kappa$.
+\end{proof}
+
+\begin{lemma}[$\Delta$-system lemma]\label{forcing:lemma-delta-system}
+Every uncountable family $\mathcal{A}$ of finite sets has an uncountable subfamily $\mathcal{B}$ which is a $\Delta$-\emph{system}: there is a finite set $r$, the \emph{root}, with
+$a \cap b = r$ for all distinct $a, b \in \mathcal{B}$.
+\end{lemma}
+
+\begin{proof}
+Shrinking $\mathcal{A}$, we may assume it has cardinality $\aleph_1$ and that all its members have the same size $n$ (uncountably many members have the same size, by the pigeonhole
+principle for $\aleph_1 = \bigcup_n \mathcal{A}_n$). Induction on $n$; for $n = 0$ the family has one member, so $n \geq 1$. If some element $x$ lies in uncountably many members,
+apply the induction hypothesis to $\{a \setminus \{x\} : x \in a \in \mathcal{A}\}$ and add $x$ to the root. Otherwise every element lies in only countably many members; then choose
+by recursion $a_\xi \in \mathcal{A}$ for $\xi < \omega_1$ disjoint from all $a_\eta$, $\eta < \xi$: the members meeting $\bigcup_{\eta < \xi}a_\eta$, a countable set, are countably
+many. The $a_\xi$ form a $\Delta$-system with root $\emptyset$.
+\end{proof}
+
+\begin{proposition}\label{forcing:proposition-cohen-ccc}
+For every set $I$, the poset $\mathrm{Fn}(I, 2)$ is ccc.
+\end{proposition}
+
+\begin{proof}
+Let $\{p_\xi : \xi < \omega_1\}$ be distinct conditions. By Lemma~\ref{forcing:lemma-delta-system} we may assume that their domains form a $\Delta$-system with root $r$. There are only
+finitely many functions $r \to 2$, so two of the $p_\xi$ agree on $r$; as their domains meet only in $r$, they are compatible. So no antichain is uncountable.
+\end{proof}
+
+Applied inside $M$ (which satisfies ZFC), the proposition gives $(\mathrm{Fn}(I, 2) \text{ is ccc})^M$, so Cohen forcing preserves cardinals over $M$.
+
+\begin{example}\label{forcing:example-collapse}
+\emph{Collapsing a cardinal.} Let $\mathbb{P} = \mathrm{Fn}(\omega, \omega_1^M) \in M$ and let $G$ be generic. Then $g = \bigcup G$ is a function, as elements of $G$ are compatible. For
+$n \in \omega$ and $\alpha < \omega_1^M$, the sets $\{p : n \in \dom p\}$ and $\{p : \alpha \in \ran p\}$ are dense and belong to $M$; so $g$ is a surjection from $\omega$ onto
+$\omega_1^M$, and $\omega_1^M$ is countable in $M[G]$. This $\mathbb{P}$ is not ccc in $M$: the conditions $\{(0, \alpha)\}$, $\alpha < \omega_1^M$, form an uncountable antichain.
+\end{example}
+
+\subsection{Cohen's theorem}\label{forcing:subsection-cohen-theorem}
+
+\begin{lemma}\label{forcing:lemma-nice-names}
+Let $\mathbb{P} \in M$, $G$ generic, and $x \in M[G]$ with $x \subseteq \omega$. There is a name of the form $\nu = \bigcup_{n \in \omega}\{\check{n}\} \times A_n$ in $M$, with each
+$A_n \in M$ an antichain of $\mathbb{P}$ (a \emph{nice name}), such that $\nu_G = x$.
+\end{lemma}
+
+\begin{proof}
+Let $x = \mu_G$. In $M$, choose by Zorn's lemma a maximal antichain $A_n$ among the conditions forcing $\check{n} \in \mu$. If $n \in \nu_G$, some $p \in A_n \cap G$ forces
+$\check{n} \in \mu$, so $n \in x$. Conversely let $n \in x$, so some $q \in G$ forces $\check{n} \in \mu$. The set of conditions that extend an element of $A_n$ or are incompatible with
+every element of $A_n$ is dense and lies in $M$, so $G$ contains such an $r$. If $r$ were incompatible with all of $A_n$, a common extension $r^{\prime} \in G$ of $r$ and $q$ would
+force $\check{n} \in \mu$ and be incompatible with all of $A_n$, contradicting maximality. So $r \leq a$ for some $a \in A_n$, $a \in G$, and $n \in \nu_G$.
+\end{proof}
+
+\begin{theorem}[Cohen]\label{forcing:theorem-cohen}
+Let $\kappa \in M$ be an uncountable cardinal of $M$ with $(\kappa^{\aleph_0} = \kappa)^M$, let $\mathbb{P} = \mathrm{Fn}(\kappa \times \omega, 2)$ and let $G$ be $\mathbb{P}$-generic over
+$M$. Then $M[G] \models 2^{\aleph_0} = \kappa$, and $M$ and $M[G]$ have the same cardinals.
+\end{theorem}
+
+\begin{proof}
+Cardinals are preserved by Proposition~\ref{forcing:proposition-cohen-ccc} and Theorem~\ref{forcing:theorem-ccc-preserves}.
+
+\emph{Lower bound.} $f = \bigcup G$ is a function, total on $\kappa \times \omega$ because each set $\{p : (\alpha, n) \in \dom p\}$ is dense and in $M$. Let
+$f_\alpha(n) = f(\alpha, n)$. For $\alpha \neq \beta$ the set of $p$ such that $p(\alpha, n)$ and $p(\beta, n)$ are defined and different for some $n$ is dense (extend $p$ at a fresh
+$n$) and in $M$, so $f_\alpha \neq f_\beta$. Thus $\alpha \mapsto f_\alpha$ is an injection $\kappa \to {}^{\omega}2$ in $M[G]$, and $M[G] \models 2^{\aleph_0} \geq |\kappa| = \kappa$.
+
+\emph{Upper bound.} In $M$, $|\mathbb{P}| = \kappa$, and every antichain is countable, so there are at most $\kappa^{\aleph_0} = \kappa$ antichains, and at most
+$(\kappa^{\aleph_0})^{\aleph_0} = \kappa$ nice names for subsets of $\omega$. Fix in $M$ a surjection $h$ from $\kappa$ onto the set of nice names. In $M[G]$, $\xi \mapsto h(\xi)_G$ is a
+surjection from $\kappa$ onto $\mathcal{P}(\omega)$, by Lemma~\ref{forcing:lemma-nice-names}. So $M[G] \models 2^{\aleph_0} \leq \kappa$.
+\end{proof}
+
+\begin{corollary}\label{forcing:corollary-not-ch}
+There is a countable transitive model of $\mathrm{ZFC} + 2^{\aleph_0} = \aleph_2$; hence $\Con(\mathrm{ZFC}) \Rightarrow \Con(\mathrm{ZFC} + \neg\mathrm{CH})$, and CH is independent
+of ZFC.
+\end{corollary}
+
+\begin{proof}
+By Corollary~\ref{forcing:corollary-con-gch} there is a ctm $N$ of $\mathrm{ZFC} + \mathrm{GCH}$. Let $\kappa = \aleph_2^N$. In $N$,
+$\kappa^{\aleph_0} \leq (2^{\aleph_1})^{\aleph_0} = 2^{\aleph_1 \cdot \aleph_0} = 2^{\aleph_1} = \aleph_2 = \kappa$, using GCH and Exercise~\ref{sets:exercise-currying}. By
+Theorem~\ref{forcing:theorem-cohen}, $N[G] \models 2^{\aleph_0} = \kappa$, and $\kappa = \aleph_2^{N[G]}$ because cardinals are preserved. With Corollary~\ref{forcing:corollary-con-gch},
+CH is neither provable nor refutable in ZFC, if ZFC is consistent (Remark~\ref{forcing:remark-relative-consistency}).
+\end{proof}
+
+The value of $2^{\aleph_0}$ is constrained by one theorem of ZFC.
+
+\begin{proposition}[K\"onig]\label{forcing:proposition-konig}
+For every infinite cardinal $\kappa$, $\kappa^{\cf(\kappa)} > \kappa$. Consequently $\cf(2^\lambda) > \lambda$ for every infinite cardinal $\lambda$; in particular
+$2^{\aleph_0} \neq \aleph_\omega$.
+\end{proposition}
+
+\begin{proof}
+Let $\mu = \cf(\kappa)$ and let $(\kappa_i)_{i < \mu}$ be cofinal in $\kappa$. Given any family $(g_\alpha)_{\alpha < \kappa}$ of functions $\mu \to \kappa$, define $h \colon \mu \to \kappa$
+by letting $h(i)$ be an element of $\kappa$ not in $\{g_\alpha(i) : \alpha < \kappa_i\}$, a set of cardinality $< \kappa$. Every $\alpha < \kappa$ satisfies $\alpha < \kappa_i$ for some
+$i$, and then $h(i) \neq g_\alpha(i)$. So no family indexed by $\kappa$ exhausts ${}^{\mu}\kappa$, and $\kappa^\mu > \kappa$. If $\cf(2^\lambda) = \mu \leq \lambda$, then
+$(2^\lambda)^\mu = 2^{\lambda\mu} = 2^\lambda$, contradicting the first statement. Finally $\cf(\aleph_\omega) = \aleph_0$.
+\end{proof}
+
+\begin{remark}\label{forcing:remark-easton}
+K\"onig's theorem and monotonicity are the only constraints on the continuum function on regular cardinals: by forcing with $\mathrm{Fn}(\kappa \times \omega, 2)$, $2^{\aleph_0}$
+can be any $\kappa$ with $\cf(\kappa) > \aleph_0$ \cite{cohen-1964}, and Easton showed that any monotone function $F$ on regular cardinals with $\cf F(\kappa) > \kappa$ can be
+realised as $\kappa \mapsto 2^\kappa$ \cite{easton-1970}. On singular cardinals the situation is entirely different (Silver, Shelah's pcf theory) \cite{jech-set-theory}.
+\end{remark}
+
+\begin{remark}\label{forcing:remark-independence-choice}
+\emph{Further independence results.} Cohen also showed that the axiom of choice is independent of ZF: in a \emph{symmetric submodel} of a generic extension, containing only the sets
+with names invariant under a group of automorphisms of the poset, there is an infinite set of reals with no countably infinite subset \cite{cohen-1964, jech-set-theory}. Solovay built,
+assuming an inaccessible cardinal, a model of ZF plus the axiom of dependent choice in which every set of real numbers is Lebesgue measurable \cite{solovay-1970}; so the
+non-measurable sets of Chapter~\ref{measure-theory} genuinely require the axiom of choice.
+\end{remark}
+
+\section{Martin's axiom and Suslin's problem}\label{forcing:section-martin}
+
+\begin{definition}\label{forcing:definition-martin-axiom}
+For a cardinal $\kappa$, $\mathrm{MA}_\kappa$ is the statement: for every ccc poset $\mathbb{P}$ and every family $\mathcal{D}$ of at most $\kappa$ dense subsets of $\mathbb{P}$
+there is a filter on $\mathbb{P}$ meeting every member of $\mathcal{D}$. \emph{Martin's axiom} MA is the statement that $\mathrm{MA}_\kappa$ holds for every $\kappa < 2^{\aleph_0}$.
+\end{definition}
+
+Martin's axiom is a substitute, inside $V$, for generic filters: it asserts that filters meeting fewer than $2^{\aleph_0}$ dense sets exist, for ccc posets.
+
+\begin{proposition}\label{forcing:proposition-ma-basic}
+$\mathrm{MA}_{\aleph_0}$ holds, and $\mathrm{MA}_{2^{\aleph_0}}$ fails. Hence CH implies MA.
+\end{proposition}
+
+\begin{proof}
+$\mathrm{MA}_{\aleph_0}$ is Lemma~\ref{forcing:lemma-generic-exists}. For the second statement take $\mathbb{P} = \mathrm{Fn}(\omega, 2)$ (ccc by
+Proposition~\ref{forcing:proposition-cohen-ccc}) and the $2^{\aleph_0}$ dense sets $D_n = \{p : n \in \dom p\}$ and $E_g = \{p : p(n) \neq g(n) \text{ for some } n\}$ for
+$g \colon \omega \to 2$. A filter $G$ meeting them all would give a function $\bigcup G \colon \omega \to 2$ different from every $g$, which is absurd. Under CH, ``$\kappa < 2^{\aleph_0}$''
+means $\kappa \leq \aleph_0$.
+\end{proof}
+
+\begin{theorem}\label{forcing:theorem-ma-continuum}
+Assume $\mathrm{MA}_\kappa$ for an infinite cardinal $\kappa < 2^{\aleph_0}$. Then $2^\kappa = 2^{\aleph_0}$. Consequently, under MA, $2^{\aleph_0}$ is a regular cardinal.
+\end{theorem}
+
+\begin{proof}
+\emph{An almost disjoint family.} Two infinite sets $a, b \subseteq \omega$ are \emph{almost disjoint} if $a \cap b$ is finite. Fix a bijection $e \colon {}^{<\omega}2 \to \omega$; for
+$g \colon \omega \to 2$ put $a_g = \{e(g|_n) : n \in \omega\}$. For $g \neq h$ the restrictions $g|_n$, $h|_n$ differ for large $n$, so $a_g \cap a_h$ is finite. Since
+$\kappa < 2^{\aleph_0}$, choose almost disjoint infinite sets $a_\alpha \subseteq \omega$ for $\alpha < \kappa$.
+
+\emph{Coding a subset of $\kappa$.} Let $A \subseteq \kappa$. Let $\mathbb{P}_A$ consist of the pairs $(s, F)$ with $s \subseteq \omega$ finite and $F \subseteq A$ finite, with
+$(s^{\prime}, F^{\prime}) \leq (s, F)$ if $s \subseteq s^{\prime}$, $F \subseteq F^{\prime}$ and $(s^{\prime} \setminus s) \cap a_\alpha = \emptyset$ for all $\alpha \in F$, and
+$\mathbb{1} = (\emptyset, \emptyset)$. Two conditions $(s, F)$, $(s, F^{\prime})$ with the same first coordinate have the common extension $(s, F \cup F^{\prime})$; as there are only countably
+many finite $s$, every uncountable set of conditions contains two compatible ones, so $\mathbb{P}_A$ is ccc. The sets $D_\alpha = \{(s, F) : \alpha \in F\}$ for $\alpha \in A$, and
+$E_{\beta, n} = \{(s, F) : s \cap a_\beta \not\subseteq n\}$ for $\beta \in \kappa \setminus A$ and $n \in \omega$, are dense: for $E_{\beta, n}$, given $(s, F)$, the set
+$a_\beta \setminus \bigcup_{\alpha \in F}a_\alpha$ is infinite because $\beta \notin F$ and the family is almost disjoint, so it contains some $m \geq n$, and
+$(s \cup \{m\}, F) \leq (s, F)$ lies in $E_{\beta, n}$. These are $\kappa$ dense sets, so $\mathrm{MA}_\kappa$ gives a filter $G$ meeting all of them. Let
+$x = \bigcup\{s : (s, F) \in G\}$.
+
+If $\alpha \in A$, pick $(s, F) \in G \cap D_\alpha$; for any $(s^{\prime}, F^{\prime}) \in G$, a common extension $(t, H) \in G$ satisfies $s^{\prime} \subseteq t$ and $(t \setminus s) \cap a_\alpha = \emptyset$, so
+$s^{\prime} \cap a_\alpha \subseteq s$; hence $x \cap a_\alpha \subseteq s$ is finite. If $\beta \notin A$, $G$ meets every $E_{\beta, n}$, so $x \cap a_\beta$ is infinite. Thus
+$A = \{\alpha < \kappa : x \cap a_\alpha \text{ finite}\}$, and $A \mapsto x$ is injective: $2^\kappa \leq 2^{\aleph_0}$. The reverse inequality is clear.
+
+\emph{Regularity.} If $\cf(2^{\aleph_0}) = \kappa < 2^{\aleph_0}$, then $(2^{\aleph_0})^\kappa = 2^\kappa = 2^{\aleph_0}$, contradicting Proposition~\ref{forcing:proposition-konig}.
+\end{proof}
+
+\begin{remark}\label{forcing:remark-ma-consistency}
+By iterated forcing with ccc posets, Solovay and Tennenbaum showed that $\mathrm{MA} + 2^{\aleph_0} = \kappa$ is consistent for every regular $\kappa > \aleph_1$ with
+$2^{<\kappa} = \kappa$ \cite{solovay-tennenbaum-1971}. Under MA many consequences of CH remain true, for instance that a union of fewer than $2^{\aleph_0}$ Lebesgue null sets is null,
+and that every family of fewer than $2^{\aleph_0}$ functions $\omega \to \omega$ is dominated by a single function (Exercise~\ref{forcing:exercise-dominating}). MA is therefore a
+convenient alternative to CH in analysis and topology \cite[Chapter 16]{jech-set-theory}.
+\end{remark}
+
+\subsection{Suslin's problem}\label{forcing:subsection-suslin}
+
+The real line is, up to isomorphism, the unique dense linear order without endpoints that is complete (every bounded nonempty subset has a supremum) and \emph{separable} (it has a
+countable dense subset). Suslin asked in 1920 whether separability can be replaced by the weaker \emph{countable chain condition}: every family of pairwise disjoint open intervals is
+countable. \emph{Suslin's hypothesis} (SH) asserts that it can. The problem turns out to be equivalent to a question about trees.
+
+\begin{definition}\label{forcing:definition-tree}
+A \emph{tree} is a partially ordered set $(T, <_T)$ such that for every $t \in T$ the set $\{s : s <_T t\}$ is well-ordered by $<_T$; its order type is the \emph{height} of $t$, and
+the $\alpha$-th \emph{level} is the set of elements of height $\alpha$. A \emph{branch} is a maximal chain, and an \emph{antichain} is a set of pairwise $<_T$-incomparable elements. A
+\emph{Suslin tree} is a tree of height $\omega_1$ (all levels $\alpha < \omega_1$ nonempty, no element of height $\omega_1$) in which every chain and every antichain is countable.
+\end{definition}
+
+There is a Suslin line, that is, a counterexample to SH, if and only if there is a Suslin tree \cite[Chapter 9]{jech-set-theory}.
+
+\begin{theorem}\label{forcing:theorem-ma-suslin}
+$\mathrm{MA}_{\aleph_1}$ implies that there are no Suslin trees. Hence $\mathrm{MA} + \neg\mathrm{CH}$ implies Suslin's hypothesis.
+\end{theorem}
+
+\begin{proof}
+Let $T$ be a Suslin tree. In a tree, two elements with a common upper bound are comparable, since the predecessors of that bound form a chain.
+
+\emph{Pruning.} Let $T^{\prime}$ be the set of $t \in T$ with uncountably many elements above $t$. Then $T \setminus T^{\prime}$ is upward closed. Its minimal elements form an
+antichain, hence a countable set, each with countably many elements above it, and every element of $T \setminus T^{\prime}$ lies above or equals a minimal one; so
+$T \setminus T^{\prime}$ is countable. For $t \in T^{\prime}$, all but countably many of the uncountably many elements above $t$ lie in $T^{\prime}$; as each level is countable (a level is an
+antichain), there are elements of $T^{\prime}$ above $t$ of arbitrarily large countable height.
+
+\emph{Forcing with the tree.} Order $\mathbb{P} = T^{\prime}$ by $p \leq q$ if $q \leq_T p$ (going up the tree gives more information), adding a top element $\mathbb{1}$. Compatible
+conditions are comparable in $T$, so antichains of $\mathbb{P}$ are antichains of $T$, and $\mathbb{P}$ is ccc. For $\alpha < \omega_1$ the set $D_\alpha$ of elements of $T^{\prime}$ of
+height $\geq \alpha$ is dense, by pruning. $\mathrm{MA}_{\aleph_1}$ gives a filter $G$ meeting every $D_\alpha$. Elements of $G$ are pairwise compatible, hence comparable: $G$ is a
+chain of $T$, containing elements of every countable height, hence uncountable. This contradicts the definition of a Suslin tree. Under $\neg\mathrm{CH}$, $\aleph_1 < 2^{\aleph_0}$, so
+MA gives $\mathrm{MA}_{\aleph_1}$.
+\end{proof}
+
+\begin{remark}\label{forcing:remark-diamond}
+Jensen isolated the principle $\diamondsuit$: there are sets $A_\alpha \subseteq \alpha$ ($\alpha < \omega_1$) such that for every $A \subseteq \omega_1$ the set of $\alpha$ with
+$A \cap \alpha = A_\alpha$ is stationary. He proved that $V = L$ implies $\diamondsuit$ and that $\diamondsuit$ implies the existence of a Suslin tree \cite{jensen-1972}. With
+Theorem~\ref{forcing:theorem-ma-suslin} and Remark~\ref{forcing:remark-ma-consistency}, Suslin's hypothesis is independent of ZFC \cite[Chapters 15 and 16]{jech-set-theory}.
+\end{remark}
+
+\section{Large cardinals}\label{forcing:section-large-cardinals}
+
+A large cardinal axiom asserts the existence of a cardinal so large that its existence cannot be proved in ZFC. The simplest is an inaccessible cardinal
+(Definition~\ref{sets:definition-inaccessible}); the universe axiom of this project is equivalent to the existence of one (Theorem~\ref{sets:theorem-universes-inaccessibles}).
+
+\begin{proposition}\label{forcing:proposition-inaccessible-unprovable}
+If ZFC is consistent, then ZFC does not prove that a strongly inaccessible cardinal exists. If $\kappa$ is strongly inaccessible, then $\kappa$ is strongly inaccessible in $L$.
+\end{proposition}
+
+\begin{proof}
+If $\kappa$ is strongly inaccessible, $V_\kappa$ is a model of ZFC (Theorem~\ref{sets:theorem-inaccessible-universe} and Proposition~\ref{forcing:proposition-universe-model}). So
+$\mathrm{ZFC} + {}$``there is an inaccessible cardinal'' proves $\Con(\mathrm{ZFC})$, by the soundness theorem (Theorem~\ref{logic:theorem-soundness}). If ZFC proved that an inaccessible
+exists, it would prove its own consistency, contradicting the second incompleteness theorem (Remark~\ref{logic:remark-incompleteness-set-theory}).
+
+For the second statement: $\kappa$ is an uncountable regular cardinal in $L$ by Proposition~\ref{forcing:proposition-cardinals-downward}. If $\lambda < \kappa$ is a cardinal, then
+$\lambda^+$ is a cardinal in $V$, hence in $L$, so $(\lambda^+)^L \leq \lambda^+ < \kappa$; thus $\kappa$ is a limit cardinal in $L$, and by GCH in $L$
+(Corollary~\ref{forcing:corollary-con-gch}), $(2^\lambda)^L = (\lambda^+)^L < \kappa$.
+\end{proof}
+
+\begin{definition}\label{forcing:definition-measurable}
+Let $\kappa$ be an uncountable cardinal. An ultrafilter $U$ on $\kappa$ (Definition~\ref{model-theory:definition-ultrafilter}) is $\kappa$-\emph{complete} if the intersection of fewer
+than $\kappa$ members of $U$ belongs to $U$. The cardinal $\kappa$ is \emph{measurable} if there is a $\kappa$-complete nonprincipal ultrafilter on $\kappa$.
+\end{definition}
+
+The name comes from measure theory: such a $U$ gives a two-valued measure $\mu(X) = 1$ for $X \in U$, $0$ otherwise, defined on all subsets of $\kappa$, vanishing on points and
+additive for fewer than $\kappa$ disjoint sets. Ulam introduced measurable cardinals while studying which sets carry such measures.
+
+\begin{proposition}\label{forcing:proposition-measurable-inaccessible}
+Every measurable cardinal is strongly inaccessible.
+\end{proposition}
+
+\begin{proof}
+Let $U$ be a $\kappa$-complete nonprincipal ultrafilter on $\kappa$. \emph{Members of $U$ have cardinality $\kappa$}: no singleton $\{\alpha\}$ lies in $U$ (else $U$ would be the principal
+ultrafilter at $\alpha$), so $\kappa \setminus \{\alpha\} \in U$; if $X \in U$ had $|X| < \kappa$, then $X \cap \bigcap_{\alpha \in X}(\kappa \setminus \{\alpha\}) = \emptyset$ would lie in $U$.
+\emph{Regularity}: if $\kappa = \bigcup_{i < \lambda}X_i$ with $\lambda < \kappa$ and $|X_i| < \kappa$, then all $\kappa \setminus X_i$ lie in $U$, and their intersection, which is empty,
+lies in $U$. \emph{Strong limit}: suppose $2^\lambda \geq \kappa$ for some $\lambda < \kappa$, and let $f \colon \kappa \to {}^{\lambda}2$ be injective. For each $i < \lambda$, exactly one
+of the sets $\{\alpha : f(\alpha)(i) = 0\}$, $\{\alpha : f(\alpha)(i) = 1\}$ lies in $U$; call it $X_i$, and let $\varepsilon(i)$ be the corresponding value. Then
+$\bigcap_{i < \lambda}X_i \in U$, but it contains only those $\alpha$ with $f(\alpha) = \varepsilon$, at most one. This contradicts the first step.
+\end{proof}
+
+\begin{theorem}[Scott]\label{forcing:theorem-scott}
+If there is a measurable cardinal, then $V \neq L$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+Let $\kappa$ be the least measurable cardinal and $U$ a witness. Form the ultrapower of $V$ by $U$: the class of functions $\kappa \to V$ modulo equality on a set in $U$, with
+$[f] \mathrel{E} [g]$ if $\{\alpha : f(\alpha) \in g(\alpha)\} \in U$ (each equivalence class is cut down to its members of least rank, to obtain sets). \L{}o\'s's theorem holds with the
+proof of Theorem~\ref{model-theory:theorem-los}. Since $U$ is closed under countable intersections, $E$ is well-founded: a descending sequence, with $[f_{n+1}] \mathrel{E} [f_n]$ for all $n$,
+would give a set in $U$ (a countable intersection) on which $f_{n+1}(\alpha) \in f_n(\alpha)$ for all $n$, an infinite descending $\in$-chain. So the ultrapower collapses to a transitive class $M_U$, and
+$j(x) = [\text{constant function } x]$ is an elementary embedding $j \colon V \to M_U$. The class of the identity function is an ordinal $\geq \kappa$ and $< j(\kappa)$, so
+$j(\kappa) > \kappa$. If $V = L$, then $M_U \models V = L$ by elementarity, and $M_U$ contains all ordinals, so $M_U = L = V$ by Proposition~\ref{forcing:proposition-l-absolute}. By
+elementarity $j(\kappa)$ is the least measurable cardinal of $M_U = V$, so $j(\kappa) = \kappa$, a contradiction. The omitted verifications are \L{}o\'s's theorem for this class
+ultrapower and the properties of $[\mathrm{id}]$; see \cite{scott-1961} and \cite[Chapter 1]{kanamori-higher-infinite}.
+\end{proof}
+
+\begin{remark}\label{forcing:remark-large-cardinal-hierarchy}
+Beyond measurable cardinals lie strong, Woodin, supercompact and huge cardinals, each defined by elementary embeddings $j \colon V \to M$ with increasingly strong closure properties of
+$M$. Empirically, the large cardinal axioms are linearly ordered by consistency strength, and every natural theory studied so far is equiconsistent with one of them. Large
+cardinals have consequences low down: a measurable cardinal implies that every $\Sigma^1_2$ set of reals is Lebesgue measurable, and infinitely many Woodin cardinals imply the
+determinacy of all projective sets (Section~\ref{forcing:section-descriptive}) \cite{kanamori-higher-infinite}.
+\end{remark}
+
+\section{Descriptive set theory and determinacy}\label{forcing:section-descriptive}
+
+The continuum hypothesis fails to be decided by ZFC, but it holds for simple sets of reals: Cantor himself proved that every uncountable closed set of reals has the cardinality of
+the continuum. We work in the \emph{Baire space} $\mathcal{N} = {}^{\omega}\omega$, which is a convenient model of the real line (it is homeomorphic to the irrational numbers, by the
+continued fraction expansion of Chapter~\ref{continued-fractions}, and the topology mentioned below is studied in Chapter~\ref{general-topology}).
+
+\begin{definition}\label{forcing:definition-baire-space}
+Let ${}^{<\omega}\omega$ be the set of finite sequences of natural numbers; for $s \in {}^{<\omega}\omega$ and $x \in \mathcal{N}$ write $s \sqsubseteq x$ if $s$ is an initial segment
+of $x$. A \emph{tree} on $\omega$ is a set $T \subseteq {}^{<\omega}\omega$ closed under initial segments, and $[T] = \{x \in \mathcal{N} : x|_n \in T \text{ for all } n\}$ is its set of
+\emph{branches}. A set $C \subseteq \mathcal{N}$ is \emph{closed} if $C = [T]$ for a tree $T$. A tree is \emph{perfect} if it is nonempty and every $s \in T$ has two incomparable
+extensions in $T$. A set $A \subseteq \mathcal{N}$ has the \emph{perfect set property} if it is countable or contains $[T]$ for a perfect tree $T$.
+\end{definition}
+
+These closed sets are those of the product topology on $\mathcal{N}$; we use only the definition by trees. For $s \in {}^{<\omega}\omega$ let $N_s = \{x : s \sqsubseteq x\}$.
+
+\begin{lemma}\label{forcing:lemma-perfect-continuum}
+If $T$ is a perfect tree, then $|[T]| = 2^{\aleph_0}$.
+\end{lemma}
+
+\begin{proof}
+Choose $s_u \in T$ for $u \in {}^{<\omega}2$ by recursion: $s_\emptyset = \emptyset$ (which lies in $T$, as $T$ is nonempty and closed under initial segments), and $s_{u0}$, $s_{u1}$
+incomparable extensions of $s_u$ in $T$; they properly extend $s_u$. For $z \in {}^{\omega}2$, $x_z = \bigcup_n s_{z|_n}$ is an element of $[T]$, and $z \neq z^{\prime}$ gives
+$x_z \neq x_{z^{\prime}}$, as they extend incomparable $s_{u0}$, $s_{u1}$ where $u$ is the longest common initial segment. So $|[T]| \geq 2^{\aleph_0}$, and $|\mathcal{N}| = \aleph_0^{\aleph_0} = 2^{\aleph_0}$.
+\end{proof}
+
+\begin{theorem}[Cantor--Bendixson]\label{forcing:theorem-cantor-bendixson}
+Every closed subset of $\mathcal{N}$ has the perfect set property. In particular, every uncountable closed set has cardinality $2^{\aleph_0}$.
+\end{theorem}
+
+\begin{proof}
+Let $C = [T]$ be uncountable and let $S = \{s \in T : [T] \cap N_s \text{ is uncountable}\}$; it is closed under initial segments and contains $\emptyset$. Let $s \in S$. If the
+elements of $S$ extending $s$ were pairwise comparable, they would all be initial segments of one sequence $x$ (finite or infinite). Every $y \in [T] \cap N_s$ other than $x$ has an
+initial segment $y|_n \sqsupseteq s$ outside $S$, so $[T] \cap N_s \subseteq \{x\} \cup \bigcup_{t \in T \setminus S}([T] \cap N_t)$, a countable union of countable sets, contradicting
+$s \in S$. So $S$ is a perfect tree, and $[S] \subseteq [T]$. Lemma~\ref{forcing:lemma-perfect-continuum} gives the last statement.
+\end{proof}
+
+\begin{definition}\label{forcing:definition-analytic}
+A set $A \subseteq \mathcal{N}$ is \emph{analytic} if there is a tree $T$ of pairs, that is, a set of pairs $(s, t)$ of finite sequences of the same length closed under taking initial
+segments of the same length, such that $A = p[T] = \{x : \exists y\ \forall n\ (x|_n, y|_n) \in T\}$. A set is \emph{coanalytic} if its complement is analytic.
+\end{definition}
+
+Analytic sets are the projections of closed subsets of $\mathcal{N} \times \mathcal{N}$; every closed set is analytic. Lebesgue believed in 1905 that projections of Borel sets are Borel;
+Suslin found the error in 1917 and created the theory of analytic sets: there are analytic sets that are not Borel, and a set is Borel if and only if it is both analytic and
+coanalytic \cite{kechris-1995}.
+
+\begin{theorem}[Suslin]\label{forcing:theorem-analytic-perfect}
+Every analytic set has the perfect set property.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+Let $A = p[T]$ be uncountable, and let $T^{\prime}$ be the set of $(s, t) \in T$ such that $p[T_{(s, t)}]$ is uncountable, where $T_{(s, t)}$ consists of the elements of $T$ comparable
+with $(s, t)$. As in the proof of Theorem~\ref{forcing:theorem-cantor-bendixson}, $A \setminus p[T^{\prime}]$ is countable, and for every $(s, t) \in T^{\prime}$ there are extensions
+$(s_0, t_0), (s_1, t_1) \in T^{\prime}$ with $s_0$ and $s_1$ incomparable (two distinct points of $p[T^{\prime}_{(s, t)}]$, with witnesses, separate at some level). Building
+$(s_u, t_u) \in T^{\prime}$ for $u \in {}^{<\omega}2$ as in Lemma~\ref{forcing:lemma-perfect-continuum}, each branch gives $x_z = \bigcup s_{z|_n}$ and a witness $\bigcup t_{z|_n}$, so the perfect
+tree generated by the $s_u$ has all its branches in $A$. The omitted verifications are the countability of $A \setminus p[T^{\prime}]$ and the splitting step; see
+\cite[Theorem 29.1]{kechris-1995}.
+\end{proof}
+
+So no analytic set is a counterexample to CH. One cannot go much further in ZFC: if $V = L$, there is an uncountable coanalytic set with no perfect subset (G\"odel), while if there is a
+measurable cardinal, all $\Sigma^1_2$ sets (projections of coanalytic sets) have the perfect set property (Solovay) \cite[Chapters 25 and 26]{jech-set-theory}. The natural framework for
+these regularity properties is that of infinite games.
+
+\begin{definition}\label{forcing:definition-game}
+For $A \subseteq \mathcal{N}$, the game $G(A)$ is played by two players I and II, who alternately choose natural numbers $x(0), x(1), x(2), \ldots$, I choosing $x(2k)$ and II choosing
+$x(2k+1)$; I wins the play $x \in \mathcal{N}$ if $x \in A$, and II wins otherwise. A \emph{strategy} for I is a function $\sigma$ from the finite sequences of even length to
+$\omega$; a play $x$ is \emph{compatible} with $\sigma$ if $x(2k) = \sigma(x|_{2k})$ for all $k$. Strategies for II are defined with sequences of odd length. A strategy is
+\emph{winning} if every play compatible with it is won by its player. The game, or the set $A$, is \emph{determined} if one of the players has a winning strategy.
+\end{definition}
+
+\begin{theorem}[Gale--Stewart]\label{forcing:theorem-gale-stewart}
+If $A$ is closed or the complement of a closed set, then $G(A)$ is determined.
+\end{theorem}
+
+\begin{proof}
+Let $A = [T]$ be closed and suppose that II has no winning strategy. For a position $u$ (a finite sequence) define the game from $u$, in which the players continue $u$ and I wins if
+the resulting $x \sqsupseteq u$ lies in $A$. Call a position of even length \emph{safe} if II has no winning strategy in the game from it; $\emptyset$ is safe.
+
+\emph{If $u$ is safe, there is $n$ such that $u n m$ is safe for every $m$.} Otherwise for every $n$ there is $m_n$ such that II has a winning strategy $\tau_n$ from $u n m_n$; then II
+wins from $u$ by answering $n$ with $m_n$ and following $\tau_n$ afterwards, so $u$ is not safe.
+
+Let I play, at a safe position $u$, the least $n$ as above. Following this strategy, all positions of even length are safe. A safe position $u$ lies in $T$: if $u \notin T$, no extension
+of $u$ lies in $A$, and every strategy of II wins from $u$. So every initial segment of the play lies in $T$ (odd ones being initial segments of even ones), the play lies in $[T] = A$,
+and I wins. If $A$ is the complement of a closed set, the same argument with the roles of the players exchanged applies.
+\end{proof}
+
+\begin{theorem}\label{forcing:theorem-not-determined}
+Assuming the axiom of choice, there is a set $A \subseteq \mathcal{N}$ such that $G(A)$ is not determined.
+\end{theorem}
+
+\begin{proof}
+A strategy is a function from the countable set ${}^{<\omega}\omega$ to $\omega$, so there are $2^{\aleph_0}$ strategies for each player; enumerate them as $(\sigma_\alpha)_{\alpha < \mathfrak{c}}$
+for I and $(\tau_\alpha)_{\alpha < \mathfrak{c}}$ for II, where $\mathfrak{c} = 2^{\aleph_0}$ (well-ordering theorem). For a strategy $\tau$ of II, the plays compatible with $\tau$ are in
+bijection with the sequences of moves of I, so there are $2^{\aleph_0}$ of them; similarly for strategies of I. By recursion on $\alpha < \mathfrak{c}$ choose a play $b_\alpha$ compatible
+with $\sigma_\alpha$ and different from all $a_\beta$, $\beta < \alpha$, and then a play $a_\alpha$ compatible with $\tau_\alpha$ and different from all $b_\beta$, $\beta \leq \alpha$; this is
+possible since fewer than $\mathfrak{c}$ plays have been chosen. Let $A = \{a_\alpha : \alpha < \mathfrak{c}\}$. The $b_\beta$ are not in $A$, by construction. So no $\sigma_\alpha$ is
+winning for I ($b_\alpha \notin A$ is compatible with it), and no $\tau_\alpha$ is winning for II ($a_\alpha \in A$ is compatible with it).
+\end{proof}
+
+\begin{remark}\label{forcing:remark-determinacy}
+Martin proved that every Borel set is determined \cite{martin-1975}, and Martin and Steel that, if there are infinitely many Woodin cardinals, every projective set is determined
+\cite{martin-steel-1989}. The \emph{axiom of determinacy} (AD), that every $A \subseteq \mathcal{N}$ is determined, contradicts the axiom of choice by
+Theorem~\ref{forcing:theorem-not-determined}, but is consistent with ZF relative to large cardinals; under AD every set of reals is Lebesgue measurable and has the perfect set property,
+and $\aleph_1$ is a measurable cardinal. Determinacy hypotheses thus give a coherent picture of definable sets of reals, which large cardinals justify \cite{kanamori-higher-infinite}.
+Games with closed winning sets go back to \cite{gale-stewart-1953}.
+\end{remark}
+
+\section{Exercises}\label{forcing:section-exercises}
+
+\begin{exercise}\label{forcing:exercise-hereditarily-finite}
+Show that $V_\omega$ satisfies all axioms of ZFC except infinity, and that it satisfies the negation of the axiom of infinity.
+\end{exercise}
+
+\begin{solution}
+$V_\omega$ is transitive, its elements are finite sets whose elements lie in $V_\omega$, and every finite subset of $V_\omega$ lies in $V_\omega$ (its elements have ranks bounded by
+some $n$, so it lies in $V_{n+1}$). Extensionality and foundation hold in transitive sets. Pairs, unions, power sets and subsets of elements of $V_\omega$ are finite subsets of
+$V_\omega$, so they lie in $V_\omega$, which gives pairing, union, power set and separation as in Proposition~\ref{forcing:proposition-universe-model}. Replacement: the image of a finite set
+under a function with values in $V_\omega$ is a finite subset of $V_\omega$. Choice: a finite set of nonempty sets has a choice function, which is a finite subset of $V_\omega$. If the axiom of
+infinity held in $V_\omega$, there would be $x \in V_\omega$ with $\emptyset \in x$ and $y \cup \{y\} \in x$ for all $y \in x$ (absolute formulas); then $\omega \subseteq x$, but $x$ is finite.
+\end{solution}
+
+\begin{exercise}\label{forcing:exercise-height}
+Let $M$ be a countable transitive model of ZFC. Show that $o(M)$ is a countable limit ordinal not in $M$, and that $\omega < \omega_1^M < o(M) < \omega_1$.
+\end{exercise}
+
+\begin{solution}
+$o(M) = M \cap \mathrm{Ord}$ is a transitive set of ordinals, so an ordinal; if $o(M) \in M$ then $o(M) \in o(M)$, impossible. If $\alpha \in M$ then $\alpha + 1 \in M$ (absoluteness of
+successor), so $o(M)$ is a limit. It is countable as $M$ is, so $o(M) < \omega_1$. $\omega_1^M \in M$, so $\omega_1^M < o(M)$, and $\omega < \omega_1^M$ since $\omega \in M$ is countable in
+$M$ and $\omega_1^M$ is not.
+\end{solution}
+
+\begin{exercise}\label{forcing:exercise-l-omega-plus-one}
+Show that $L_{\omega+1} \neq V_{\omega+1}$, and that if $V = L$ then every subset of $\omega$ belongs to $L_{\omega_1}$.
+\end{exercise}
+
+\begin{solution}
+$|L_{\omega+1}| = \aleph_0$ by Lemma~\ref{forcing:lemma-constructible-hierarchy}, while $V_{\omega+1} = \mathcal{P}(V_\omega)$ is uncountable by Cantor's theorem. The second statement is
+Theorem~\ref{forcing:theorem-gch-in-l} for $\kappa = \aleph_0$.
+\end{solution}
+
+\begin{exercise}\label{forcing:exercise-cohen-real}
+Let $G$ be $\mathrm{Fn}(\omega, 2)$-generic over $M$ and $c = \bigcup G$. Show that $c \colon \omega \to 2$ is a function not in $M$, that $c \neq x$ for every $x \in M \cap {}^{\omega}2$,
+and that $c(n) = 1$ for infinitely many $n$.
+\end{exercise}
+
+\begin{solution}
+$c$ is a function since conditions in $G$ are compatible, and total since $\{p : n \in \dom p\}$ is dense. For $x \in M \cap {}^{\omega}2$, the set $\{p : p(n) \neq x(n) \text{ for some } n\}$
+belongs to $M$ and is dense (extend $p$ at a new $n$), so $c \neq x$; in particular $c \notin M$. For each $k$, the set $\{p : p(n) = 1 \text{ for some } n \geq k\}$ is dense and in
+$M$.
+\end{solution}
+
+\begin{exercise}\label{forcing:exercise-mostowski-order-type}
+Let $(A, <)$ be a well-ordered set. Show that the Mostowski collapse of $(A, <)$ is its order type (Theorem~\ref{sets:theorem-order-type}).
+\end{exercise}
+
+\begin{solution}
+The relation $<$ is well-founded and extensional (if $a \neq b$, say $a < b$, then $a$ is a predecessor of $b$ but not of $a$). The collapse $\pi(a) = \{\pi(c) : c < a\}$ is an
+isomorphism onto a transitive set $M$. $M$ is linearly ordered by $\in$ (image of $<$) and transitive, so it is an ordinal (Proposition~\ref{forcing:proposition-absolute-notions}, the
+characterisation of ordinals using Foundation), and $(A, <) \cong (M, \in)$; so $M$ is the order type.
+\end{solution}
+
+\begin{exercise}\label{forcing:exercise-ultrafilter-size}
+Show that every nonprincipal ultrafilter on $\omega$ is $\aleph_0$-complete, so that the requirement ``uncountable'' in Definition~\ref{forcing:definition-measurable} is needed. Show that a
+$\kappa$-complete ultrafilter on $\kappa$ containing a set of cardinality $< \kappa$ is principal.
+\end{exercise}
+
+\begin{solution}
+$\aleph_0$-completeness means closure under finite intersections, which every filter has. Nonprincipal ultrafilters on $\omega$ exist (Lemma~\ref{model-theory:lemma-ultrafilters}). The
+second statement is the first step of the proof of Proposition~\ref{forcing:proposition-measurable-inaccessible}: if some $\{\alpha\}$ lies in $U$ then $U$ is principal; otherwise no set of
+cardinality $< \kappa$ lies in $U$.
+\end{solution}
+
+\begin{exercise}\label{forcing:exercise-dominating}
+Assume $\mathrm{MA}_\kappa$ with $\kappa < 2^{\aleph_0}$, and let $F$ be a set of at most $\kappa$ functions $\omega \to \omega$. Show that there is $g \colon \omega \to \omega$ with
+$f(n) < g(n)$ for all $f \in F$ and all but finitely many $n$.
+\end{exercise}
+
+\begin{solution}
+Let $\mathbb{P}$ be the set of pairs $(s, E)$ with $s \in {}^{<\omega}\omega$ and $E \subseteq F$ finite, with $(s^{\prime}, E^{\prime}) \leq (s, E)$ if $s \sqsubseteq s^{\prime}$, $E \subseteq E^{\prime}$
+and $s^{\prime}(n) > f(n)$ for all $f \in E$ and $n \in \dom s^{\prime} \setminus \dom s$ (Hechler forcing). Conditions with the same $s$ are compatible, so $\mathbb{P}$ is ccc. The sets
+$D_f = \{(s, E) : f \in E\}$ and $D_n = \{(s, E) : n \in \dom s\}$ are dense ($s$ can be extended by values larger than the finitely many $f(n)$, $f \in E$). Let $G$ meet them all and
+$g = \bigcup\{s : (s, E) \in G\}$, a function $\omega \to \omega$. For $f \in F$ take $(s, E) \in G \cap D_f$, so $f \in E$; comparing with any $(s^{\prime}, E^{\prime}) \in G$ through a
+common extension $(t, H) \leq (s, E)$ shows that $t(n) > f(n)$ for $n \in \dom t \setminus \dom s$, hence $g(n) > f(n)$ for all $n \geq |s|$.
+\end{solution}
+
+\begin{exercise}\label{forcing:exercise-not-aleph-omega}
+Show that $2^{\aleph_0} \neq \aleph_{\omega}$ and $2^{\aleph_1} \neq \aleph_{\omega_1}$, but that $2^{\aleph_0} = \aleph_{\omega_1}$ is not excluded by K\"onig's theorem.
+\end{exercise}
+
+\begin{solution}
+$\cf(\aleph_\omega) = \aleph_0$ and $\cf(\aleph_{\omega_1}) = \aleph_1$, so Proposition~\ref{forcing:proposition-konig} excludes the first two equalities. $\cf(\aleph_{\omega_1}) = \aleph_1 > \aleph_0$,
+so the theorem does not exclude $2^{\aleph_0} = \aleph_{\omega_1}$, and indeed it holds in a Cohen extension with $\kappa = \aleph_{\omega_1}$ of a model of GCH (Remark~\ref{forcing:remark-easton}).
+\end{solution}
