@@ -1,24 +1,1512 @@
 \chapter{Algebraic Combinatorics}\label{algebraic-combinatorics}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Combinatorics with algebraic structure: symmetric functions and Young tableaux, the Robinson--Schensted--Knuth correspondence, the representations of the symmetric groups,
-and the theory of designs, finite geometries, Latin squares, Hadamard matrices and strongly regular graphs.
+\section{Introduction}\label{algebraic-combinatorics:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{combinatorics} (Combinatorics), Chapter~\ref{generating-functions} (Generating Functions), Chapter~\ref{graph-theory} (Graph Theory),
-Chapter~\ref{representation-theory} (Representation Theory) and Chapter~\ref{fields} (Fields, for finite fields).
+Algebraic combinatorics uses algebra to count, and counting to understand algebraic objects. This chapter treats two of its main branches.
 
-\noindent\textbf{Planned contents.}
+The first is the theory of \emph{symmetric functions and Young tableaux}. Symmetric polynomials have several natural bases indexed by partitions; the most important,
+the Schur functions, are generating functions of tableaux. The Robinson--Schensted--Knuth correspondence turns identities between symmetric functions into bijections between
+matrices and pairs of tableaux, and gives Schensted's theorem on longest increasing subsequences and the hook length formula. The same combinatorics describes the irreducible
+representations of the symmetric groups (Specht modules), whose characters are encoded by Schur functions.
+
+The second branch is the theory of \emph{designs and their relatives}: block designs and Fisher's inequality, symmetric designs and the Bruck--Ryser--Chowla theorem, Latin squares
+and projective planes, Hadamard matrices, and strongly regular graphs, where eigenvalue arguments prove the friendship theorem and the Hoffman--Singleton theorem on Moore graphs.
+
+References are \cite{macdonald-symmetric}, \cite{stanley-ec2}, \cite{sagan-symmetric-group} and \cite{fulton-young-tableaux} for the first part, and \cite{van-lint-wilson} for the
+second.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{combinatorics} (Combinatorics), Chapter~\ref{order-and-lattices} (Orders and Lattices), Chapter~\ref{generating-functions}
+(Generating Functions), Chapter~\ref{graph-theory} (Graph Theory), Chapter~\ref{representation-theory} (Representation Theory), Chapter~\ref{fields} (Fields),
+Chapter~\ref{number-theory} (Number Theory) and Chapter~\ref{finite-groups} (Finite Groups).
+
+\begin{notation}\label{algebraic-combinatorics:notation-partitions}
+Partitions, their Ferrers diagrams and conjugates $\lambda^{\prime}$ are as in Section~\ref{combinatorics:section-partitions}; we write $\lambda \vdash n$, $|\lambda| = n$ and
+$\ell(\lambda)$ for the length, and we set $\lambda_i = 0$ for $i > \ell(\lambda)$. In this chapter the diagram is drawn with boxes instead of dots, in English notation (row $1$ on
+top), and its boxes are called \emph{cells}; the cell $(i, j)$ is in row $i$ and column $j$. For a partition $\lambda$ with $m_i$ parts equal to $i$ we put
+$z_\lambda = \prod_i i^{m_i}m_i!$ and $\varepsilon_\lambda = (-1)^{|\lambda| - \ell(\lambda)}$. A \emph{composition} (weak composition) of $n$ is a sequence
+$\alpha = (\alpha_1, \alpha_2, \ldots)$ of nonnegative integers with finitely many nonzero terms and sum $n$, and $x^\alpha = x_1^{\alpha_1}x_2^{\alpha_2}\cdots$.
+\end{notation}
+
+\section{Symmetric functions}\label{algebraic-combinatorics:section-symmetric-functions}
+
+\subsection{The ring of symmetric functions}\label{algebraic-combinatorics:subsection-ring}
+
+The elementary symmetric polynomials appear as the coefficients of a polynomial in terms of its roots, and the fundamental theorem says that every symmetric polynomial is a
+polynomial in them. It is convenient to work with infinitely many variables at once, so that identities need not mention the number of variables.
+
+\begin{definition}\label{algebraic-combinatorics:definition-symmetric-functions}
+Let $x = (x_1, x_2, \ldots)$ be countably many variables. For $k \geq 0$ let $\Lambda^k$ be the set of formal power series $f \in \ZZ[[x_1, x_2, \ldots]]$ that are homogeneous of
+degree $k$ and satisfy $f(x_{\sigma(1)}, x_{\sigma(2)}, \ldots) = f(x_1, x_2, \ldots)$ for every permutation $\sigma$ of the positive integers. The \emph{ring of symmetric
+functions} is $\Lambda = \bigoplus_{k \geq 0}\Lambda^k$, with the product of power series. For $n \geq 1$, $\Lambda_n = \ZZ[x_1, \ldots, x_n]^{S_n}$ is the ring of symmetric
+polynomials in $n$ variables, and $\Lambda \to \Lambda_n$ is the ring homomorphism setting $x_i = 0$ for $i > n$.
+\end{definition}
+
+The elements of $\Lambda$ are not polynomials (for instance $x_1 + x_2 + \cdots$), but each has bounded degree.
+
+\begin{definition}\label{algebraic-combinatorics:definition-classical-bases}
+For a partition $\lambda$ define:
 \begin{enumerate}
-\item Symmetric functions: monomial, elementary, complete and power-sum bases, the fundamental theorem, Newton's identities, the involution $\omega$, the Hall inner product.
-\item Young tableaux and Schur functions: semistandard tableaux, the bialternant formula, the Jacobi--Trudi identities, the Cauchy identity, the Littlewood--Richardson rule
-(statement, with the jeu de taquin).
-\item The Robinson--Schensted--Knuth correspondence: insertion, Schensted's theorem on longest increasing subsequences, symmetry, the hook length formula with the
-Greene--Nijenhuis--Wilf proof.
-\item Representations of the symmetric groups: Specht modules, irreducibility and completeness, the Frobenius characteristic map, the Murnaghan--Nakayama rule, Schur--Weyl duality.
-\item Designs: block designs, Fisher's inequality, symmetric designs and the Bruck--Ryser--Chowla theorem, Steiner systems and the Witt designs, Kirkman's schoolgirl problem.
-\item Latin squares: orthogonal Latin squares and projective planes, Euler's $36$ officers problem, MacNeish's construction and the Bose--Shrikhande--Parker theorem (statement).
-\item Hadamard matrices and codes: Sylvester and Paley constructions, the Hadamard conjecture, the Golay code and the Leech lattice (survey).
-\item Strongly regular graphs and association schemes: eigenvalue conditions, the Hoffman--Singleton theorem on Moore graphs of diameter $2$, the friendship theorem, the Bose--Mesner
-algebra and Delsarte's linear programming bound (survey).
-\item Exercises with solutions.
+\item the \emph{monomial symmetric function} $m_\lambda = \sum_\alpha x^\alpha$, the sum over all distinct compositions $\alpha$ obtained by permuting the entries of
+$(\lambda_1, \lambda_2, \ldots)$;
+\item the \emph{elementary symmetric functions} $e_k = m_{(1^k)} = \sum_{i_1 < \cdots < i_k}x_{i_1}\cdots x_{i_k}$ and $e_\lambda = e_{\lambda_1}e_{\lambda_2}\cdots$;
+\item the \emph{complete homogeneous symmetric functions} $h_k = \sum_{\lambda \vdash k}m_\lambda = \sum_{i_1 \leq \cdots \leq i_k}x_{i_1}\cdots x_{i_k}$ and
+$h_\lambda = h_{\lambda_1}h_{\lambda_2}\cdots$;
+\item the \emph{power sums} $p_k = m_{(k)} = \sum_ix_i^k$ and $p_\lambda = p_{\lambda_1}p_{\lambda_2}\cdots$;
 \end{enumerate}
+with $e_0 = h_0 = p_0 = 1$ and $e_k = h_k = 0$ for $k < 0$.
+\end{definition}
+
+\begin{example}\label{algebraic-combinatorics:example-bases-degree-two}
+In degree $2$: $m_{(2)} = p_2 = \sum x_i^2$, $m_{(1,1)} = e_2 = \sum_{i<j}x_ix_j$, $h_2 = m_{(2)} + m_{(1,1)}$, $p_{(1,1)} = e_1^2 = h_1^2 = m_{(2)} + 2m_{(1,1)}$. In three
+variables, $m_{(2,1)} = x_1^2x_2 + x_1^2x_3 + x_2^2x_1 + x_2^2x_3 + x_3^2x_1 + x_3^2x_2$.
+\end{example}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-monomial-basis}
+$\{m_\lambda : \lambda \vdash k\}$ is a $\ZZ$-basis of $\Lambda^k$, so $\Lambda^k$ is free of rank $p(k)$. Similarly $\{m_\lambda(x_1, \ldots, x_n) : \lambda \vdash k,\
+\ell(\lambda) \leq n\}$ is a basis of the degree-$k$ part of $\Lambda_n$, and $\Lambda^k \to \Lambda_n^k$ is an isomorphism for $k \leq n$.
+\end{proposition}
+
+\begin{proof}
+A symmetric $f$ has the same coefficient on $x^\alpha$ and $x^\beta$ whenever $\beta$ is a permutation of $\alpha$, and every composition is a permutation of exactly one partition.
+So $f = \sum_\lambda c_\lambda m_\lambda$, with $c_\lambda$ the coefficient of $x^\lambda$, uniquely. In $n$ variables $m_\lambda(x_1, \ldots, x_n) = 0$ iff $\ell(\lambda) > n$,
+and for $k \leq n$ every $\lambda \vdash k$ has $\ell(\lambda) \leq n$.
+\end{proof}
+
+\subsection{The fundamental theorem}\label{algebraic-combinatorics:subsection-fundamental}
+
+\begin{definition}\label{algebraic-combinatorics:definition-dominance}
+For partitions $\lambda, \mu \vdash n$, $\lambda$ \emph{dominates} $\mu$, written $\lambda \trianglerighteq \mu$, if $\lambda_1 + \cdots + \lambda_i \geq \mu_1 + \cdots + \mu_i$
+for all $i \geq 1$.
+\end{definition}
+
+Dominance is a partial order on the partitions of $n$ (Definition~\ref{order-and-lattices:definition-poset}); antisymmetry holds because the partial sums determine the parts. It
+is not total for $n \geq 6$: $(3, 1, 1, 1)$ and $(2, 2, 2)$ are incomparable. The maximum is $(n)$ and the minimum $(1^n)$, and conjugation reverses it:
+$\lambda \trianglerighteq \mu$ iff $\mu^{\prime} \trianglerighteq \lambda^{\prime}$ (Exercise~\ref{algebraic-combinatorics:exercise-dominance-conjugate}).
+
+\begin{lemma}\label{algebraic-combinatorics:lemma-e-triangular}
+For $\lambda \vdash k$, $e_{\lambda^{\prime}} = m_\lambda + \sum_{\mu \triangleleft \lambda}a_{\lambda\mu}m_\mu$ with $a_{\lambda\mu} \in \ZZ_{\geq 0}$.
+\end{lemma}
+
+\begin{proof}
+Expanding $e_{\lambda^{\prime}} = \prod_je_{\lambda^{\prime}_j}$, a monomial is obtained by choosing, for each $j$, a set of $\lambda^{\prime}_j$ distinct variables. Record the
+choice as a $0$-$1$ matrix with rows indexed by the variables $x_1, x_2, \ldots$ and column $j$ having its $1$s in the chosen rows. So the coefficient of $x^\alpha$ is the number of
+$0$-$1$ matrices with column sums $\lambda^{\prime}_1, \lambda^{\prime}_2, \ldots$ and row sums $\alpha_1, \alpha_2, \ldots$. Column $j$ has at most $\min(i, \lambda^{\prime}_j)$
+ones in the first $i$ rows, and $\sum_j\min(i, \lambda^{\prime}_j)$ is the number of cells of the diagram of $\lambda$ in its first $i$ rows, $\lambda_1 + \cdots + \lambda_i$. So if
+the coefficient of $x^\mu$ is nonzero, $\mu_1 + \cdots + \mu_i \leq \lambda_1 + \cdots + \lambda_i$ for all $i$, that is $\mu \trianglelefteq \lambda$. For $\mu = \lambda$ equality
+holds for every $i$, which forces column $j$ to have its $1$s exactly in rows $1, \ldots, \lambda^{\prime}_j$: the matrix is unique and $a_{\lambda\lambda} = 1$.
+\end{proof}
+
+\begin{theorem}[Fundamental theorem on symmetric functions]\label{algebraic-combinatorics:theorem-fundamental}
+\begin{enumerate}
+\item $\{e_\lambda : \lambda \vdash k\}$ is a $\ZZ$-basis of $\Lambda^k$; equivalently, $\Lambda = \ZZ[e_1, e_2, \ldots]$ with $e_1, e_2, \ldots$ algebraically independent.
+\item $\Lambda_n = \ZZ[e_1, \ldots, e_n]$ with $e_1, \ldots, e_n$ (in $n$ variables) algebraically independent. More generally, for every commutative ring $R$, every symmetric
+polynomial in $R[x_1, \ldots, x_n]$ is a polynomial in $e_1, \ldots, e_n$ with coefficients in $R$, in a unique way.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Choose a total order on the partitions of $k$ extending dominance (Theorem~\ref{order-and-lattices:theorem-szpilrajn}). By Lemma~\ref{algebraic-combinatorics:lemma-e-triangular}
+the matrix expressing $(e_{\lambda^{\prime}})_\lambda$ in the basis $(m_\lambda)_\lambda$ is unitriangular with integer entries, hence invertible over $\ZZ$; so the
+$e_{\lambda^{\prime}}$, that is the $e_\lambda$ (as $\lambda \mapsto \lambda^{\prime}$ is a bijection), form a basis. The $e_\lambda$ are the monomials in the $e_i$, so their
+independence is the algebraic independence of the $e_i$, and their spanning property says $\Lambda = \ZZ[e_1, e_2, \ldots]$.
+
+In $n$ variables, $m_\mu = 0$ for $\ell(\mu) > n$, and the lemma still holds. For $\ell(\lambda) \leq n$, $e_{\lambda^{\prime}}$ involves only $e_j$ with
+$j \leq \lambda^{\prime}_1 = \ell(\lambda) \leq n$; the same triangularity shows that these products, which are exactly the monomials in $e_1, \ldots, e_n$ of degree $k$, form a basis
+of $\Lambda_n^k$. The argument uses only integer unitriangular matrices, so it works over any commutative ring $R$.
+\end{proof}
+
+\begin{remark}\label{algebraic-combinatorics:remark-fundamental-applications}
+The fundamental theorem is behind many classical facts: the discriminant of a polynomial is a polynomial in its coefficients; if $\alpha$ is an algebraic integer, then so is every
+symmetric expression in its conjugates; the coefficients of the characteristic polynomial of $A$ determine $\operatorname{tr}(A^k)$ for all $k$. It is used in this way in the proof of
+the transcendence of $\pi$ (Chapter~\ref{continued-fractions}).
+\end{remark}
+
+\subsection{Generating functions and the involution \texorpdfstring{$\omega$}{omega}}\label{algebraic-combinatorics:subsection-generating}
+
+In $\Lambda[[t]]$ consider
+\[
+E(t) = \sum_{k \geq 0}e_kt^k = \prod_{i \geq 1}(1 + x_it), \qquad H(t) = \sum_{k \geq 0}h_kt^k = \prod_{i \geq 1}\frac{1}{1 - x_it} .
+\]
+The products make sense as in Section~\ref{generating-functions:subsection-infinite-sums}: each coefficient of $t^k$ is determined by finitely many factors in each degree. Since
+$E(-t)H(t) = 1$,
+\begin{equation}\label{algebraic-combinatorics:equation-e-h}
+\sum_{i=0}^k(-1)^ie_ih_{k-i} = 0 \qquad (k \geq 1).
+\end{equation}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-omega}
+There is a unique ring homomorphism $\omega \colon \Lambda \to \Lambda$ with $\omega(e_k) = h_k$ for all $k$. It is an involution, $\omega(h_k) = e_k$, and consequently
+$\{h_\lambda : \lambda \vdash k\}$ is a $\ZZ$-basis of $\Lambda^k$ and $\Lambda = \ZZ[h_1, h_2, \ldots]$.
+\end{proposition}
+
+\begin{proof}
+Existence and uniqueness follow from Theorem~\ref{algebraic-combinatorics:theorem-fundamental}. The relations \eqref{algebraic-combinatorics:equation-e-h} are symmetric under
+exchanging the $e$'s and the $h$'s (multiply by $(-1)^k$ and reindex $i \mapsto k - i$). Applying $\omega$ to them gives $\sum_i(-1)^ih_i\omega(h_{k-i}) = 0$, which determines
+$\omega(h_k)$ recursively from $\omega(h_0) = 1$; since $e_k$ satisfies the same recursion, $\omega(h_k) = e_k$. So $\omega^2$ fixes every $e_k$, and $\omega^2 = \id$. An
+automorphism maps the basis $(e_\lambda)$ to a basis, $(h_\lambda)$.
+\end{proof}
+
+\begin{proposition}[Newton's identities]\label{algebraic-combinatorics:proposition-newton}
+For $k \geq 1$,
+\[
+kh_k = \sum_{i=1}^kp_ih_{k-i}, \qquad ke_k = \sum_{i=1}^k(-1)^{i-1}p_ie_{k-i} .
+\]
+Consequently $\Lambda \otimes \QQ = \QQ[p_1, p_2, \ldots]$, $\{p_\lambda : \lambda \vdash k\}$ is a $\QQ$-basis of $\Lambda^k \otimes \QQ$, and $\omega(p_k) = (-1)^{k-1}p_k$.
+\end{proposition}
+
+\begin{proof}
+Let $P(t) = \sum_{k \geq 1}p_kt^{k-1} = \sum_i x_i/(1 - x_it)$. Then $P(t) = \frac{d}{dt}\log H(t) = H^{\prime}(t)/H(t)$ (Section~\ref{generating-functions:subsection-exp-log}),
+so $H^{\prime}(t) = P(t)H(t)$; comparing coefficients of $t^{k-1}$ gives the first identity. Similarly $\sum_i x_i/(1 + x_it) = E^{\prime}(t)/E(t)$ equals $P(-t)$, giving the second.
+By the first identity, $h_k \in \QQ[p_1, \ldots, p_k]$ and $p_k \in \ZZ[h_1, \ldots, h_k]$ by induction, so $\QQ[p_1, p_2, \ldots] = \Lambda \otimes \QQ$; since $\Lambda^k \otimes \QQ$
+has dimension $p(k)$ and is spanned by the $p(k)$ elements $p_\lambda$, they form a basis. Applying $\omega$ to the first identity and comparing with the second gives
+$\omega(p_k) = (-1)^{k-1}p_k$ by induction on $k$.
+\end{proof}
+
+\begin{counterexample}\label{algebraic-combinatorics:counterexample-power-sums-integers}
+The power sums are not a $\ZZ$-basis: $h_2 = \frac12(p_1^2 + p_2)$ is not an integer combination of $p_1^2$ and $p_2$. In characteristic $p$ the power sums do not determine the
+elementary symmetric functions: over $\mathbb{F}_2$, the pairs of values $(x_1, x_2) = (0, 0)$ and $(1, 1)$ give $p_k = 0$ for every $k \geq 1$, but $e_2 = 0$ and $e_2 = 1$
+respectively; Newton's identity $2e_2 = p_1e_1 - p_2$ cannot be divided by $2$.
+\end{counterexample}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-h-in-p}
+\[
+h_n = \sum_{\lambda \vdash n}\frac{p_\lambda}{z_\lambda}, \qquad e_n = \sum_{\lambda \vdash n}\varepsilon_\lambda\frac{p_\lambda}{z_\lambda} .
+\]
+\end{proposition}
+
+\begin{proof}
+$\log H(t) = \sum_i\sum_{k \geq 1}x_i^kt^k/k = \sum_k p_kt^k/k$, so $H(t) = \prod_{k \geq 1}\exp(p_kt^k/k) = \prod_k\sum_{m \geq 0}p_k^mt^{km}/(k^mm!)$. The coefficient of $t^n$ is
+the sum over the choices of $m_1, m_2, \ldots$ with $\sum km_k = n$, that is over $\lambda \vdash n$, of $p_\lambda/z_\lambda$. Apply $\omega$ for the second formula, using
+$\omega(p_\lambda) = \varepsilon_\lambda p_\lambda$.
+\end{proof}
+
+Since $n!/z_\lambda$ is the number of permutations in $S_n$ of cycle type $\lambda$ (Exercise~\ref{algebraic-combinatorics:exercise-centraliser-order}), the first formula says that
+$h_n = \frac{1}{n!}\sum_{\sigma \in S_n}p_{\mathrm{type}(\sigma)}$: it is P\'olya's cycle index of $S_n$ (Section~\ref{combinatorics:subsection-polya}).
+
+\subsection{The Hall inner product}\label{algebraic-combinatorics:subsection-hall}
+
+\begin{definition}\label{algebraic-combinatorics:definition-hall-inner-product}
+The \emph{Hall inner product} is the bilinear form $\langle\ ,\ \rangle$ on $\Lambda$ for which $\langle h_\lambda, m_\mu\rangle = \delta_{\lambda\mu}$ (and different degrees are
+orthogonal); it extends to $\Lambda \otimes \QQ$.
+\end{definition}
+
+\begin{proposition}[Cauchy kernel]\label{algebraic-combinatorics:proposition-cauchy-kernel}
+In two sets of variables $x$ and $y$,
+\[
+\prod_{i, j \geq 1}\frac{1}{1 - x_iy_j} = \sum_\lambda h_\lambda(x)m_\lambda(y) = \sum_\lambda\frac{p_\lambda(x)p_\lambda(y)}{z_\lambda} .
+\]
+If $(u_\lambda)$ and $(v_\lambda)$, $\lambda \vdash k$, are $\QQ$-bases of $\Lambda^k \otimes \QQ$, then $\langle u_\lambda, v_\mu\rangle = \delta_{\lambda\mu}$ if and only if
+$\sum_{\lambda \vdash k}u_\lambda(x)v_\lambda(y)$ is the degree-$k$ part of the Cauchy kernel.
+\end{proposition}
+
+\begin{proof}
+The product is $\prod_jH(y_j)$ with $H$ in the variables $x$, which is $\prod_j\sum_kh_k(x)y_j^k = \sum_\alpha h_\alpha(x)y^\alpha$, and grouping the compositions $\alpha$ by the
+partition they permute gives $\sum_\lambda h_\lambda(x)m_\lambda(y)$. Its logarithm is $\sum_{i,j}\sum_k(x_iy_j)^k/k = \sum_kp_k(x)p_k(y)/k$, and exponentiating as in
+Proposition~\ref{algebraic-combinatorics:proposition-h-in-p} gives the second expression.
+
+Write $u_\lambda = \sum_\rho A_{\lambda\rho}h_\rho$ and $v_\mu = \sum_\sigma B_{\mu\sigma}m_\sigma$. Then $\langle u_\lambda, v_\mu\rangle = (AB^T)_{\lambda\mu}$, while
+$\sum_\lambda u_\lambda(x)v_\lambda(y) = \sum_{\rho,\sigma}(A^TB)_{\rho\sigma}h_\rho(x)m_\sigma(y)$, which equals $\sum_\rho h_\rho(x)m_\rho(y)$ iff $A^TB = I$. For square
+matrices $AB^T = I$ iff $B^TA = I$ iff $A^TB = I$.
+\end{proof}
+
+\begin{corollary}\label{algebraic-combinatorics:corollary-hall-symmetric}
+$\langle p_\lambda, p_\mu\rangle = z_\lambda\delta_{\lambda\mu}$. Hence the Hall inner product is symmetric and positive definite on $\Lambda \otimes \RR$, and $\omega$ is an
+isometry.
+\end{corollary}
+
+\begin{proof}
+By the proposition, the bases $(p_\lambda)$ and $(p_\lambda/z_\lambda)$ are dual. In the orthogonal basis $(p_\lambda)$ the form is diagonal with positive entries $z_\lambda$, and
+$\omega(p_\lambda) = \pm p_\lambda$.
+\end{proof}
+
+\section{Schur functions}\label{algebraic-combinatorics:section-schur}
+
+\subsection{Tableaux and Schur functions}\label{algebraic-combinatorics:subsection-tableaux}
+
+\begin{definition}\label{algebraic-combinatorics:definition-tableau}
+Let $\lambda$ be a partition. A \emph{semistandard Young tableau} (SSYT) of shape $\lambda$ is a filling $T$ of the cells of the diagram of $\lambda$ with positive integers that
+weakly increase along each row (left to right) and strictly increase down each column. Its \emph{content} is the composition $\alpha$ with $\alpha_i$ the number of entries equal to
+$i$, and $x^T = x^\alpha$. A \emph{standard Young tableau} (SYT) of shape $\lambda \vdash n$ is an SSYT with content $(1^n)$, that is a filling with $1, \ldots, n$ each used once; their
+number is $f^\lambda$.
+\end{definition}
+
+For example, the SSYT of shape $(2, 1)$ with entries in $\{1, 2\}$ are
+\[
+\begin{array}{cc}1 & 1\\ 2 & \end{array}\qquad \begin{array}{cc}1 & 2\\ 2 & \end{array},
+\]
+and the SYT of shape $(2, 1)$ are $\begin{array}{cc}1 & 2\\ 3 & \end{array}$ and $\begin{array}{cc}1 & 3\\ 2 & \end{array}$, so $f^{(2,1)} = 2$.
+
+\begin{definition}\label{algebraic-combinatorics:definition-schur-function}
+The \emph{Schur function} of $\lambda$ is $s_\lambda = \sum_Tx^T$, the sum over all SSYT of shape $\lambda$. The \emph{Kostka number} $K_{\lambda\alpha}$ is the number of SSYT of
+shape $\lambda$ and content $\alpha$.
+\end{definition}
+
+\begin{example}\label{algebraic-combinatorics:example-schur}
+$s_{(k)} = h_k$ (a one-row tableau is a weakly increasing sequence) and $s_{(1^k)} = e_k$ (a one-column tableau is a strictly increasing sequence). In two variables,
+$s_{(2,1)}(x_1, x_2) = x_1^2x_2 + x_1x_2^2$, from the two tableaux above.
+\end{example}
+
+\begin{theorem}\label{algebraic-combinatorics:theorem-schur-symmetric}
+$s_\lambda$ is a symmetric function, and
+\[
+s_\lambda = m_\lambda + \sum_{\mu \triangleleft \lambda}K_{\lambda\mu}m_\mu .
+\]
+Consequently $\{s_\lambda : \lambda \vdash k\}$ is a $\ZZ$-basis of $\Lambda^k$.
+\end{theorem}
+
+\begin{proof}
+\emph{Symmetry (Bender--Knuth involution).} It suffices to show $K_{\lambda\alpha} = K_{\lambda\beta}$ when $\beta$ is $\alpha$ with $\alpha_i$ and $\alpha_{i+1}$ exchanged,
+since adjacent transpositions generate all permutations of finitely many variables. Let $T$ have content $\alpha$. In each column, an entry $i$ directly above an entry $i + 1$
+forms a \emph{locked} pair; the other entries equal to $i$ or $i + 1$ are \emph{free}. In each row the free entries are consecutive (the locked $i$'s are at the left end of the block of
+$i$'s and the locked $(i+1)$'s at the right end of the block of $(i+1)$'s), say $a$ free $i$'s followed by $b$ free $(i+1)$'s. Replace them by $b$ entries $i$ followed by $a$
+entries $i + 1$, in every row. Rows remain weakly increasing, and columns strictly increasing, because free entries have no $i$ or $i + 1$ directly above or below them that could
+conflict. The result has content $\beta$, and applying the operation twice gives back $T$ (the locked pairs do not change). So it is a bijection.
+
+\emph{Triangularity.} In an SSYT, the entries $\leq i$ lie in the first $i$ rows (columns strictly increase). So if $T$ has shape $\lambda$ and content a partition $\mu$, then
+$\mu_1 + \cdots + \mu_i \leq \lambda_1 + \cdots + \lambda_i$. If $\mu = \lambda$, all entries $i$ must fill row $i$: $K_{\lambda\lambda} = 1$. By the first part,
+$s_\lambda = \sum_\mu K_{\lambda\mu}m_\mu$, and the basis property follows as in Theorem~\ref{algebraic-combinatorics:theorem-fundamental}.
+\end{proof}
+
+\subsection{The Jacobi--Trudi identity}\label{algebraic-combinatorics:subsection-jacobi-trudi}
+
+The Jacobi--Trudi identity expresses $s_\lambda$ as a determinant in the $h_k$. Its cleanest proof counts families of nonintersecting lattice paths.
+
+\begin{lemma}[Lindstr\"om--Gessel--Viennot]\label{algebraic-combinatorics:lemma-lgv}
+Let $D$ be a directed acyclic graph with finitely many paths between any two vertices, each edge $e$ carrying a weight $w(e)$ in a commutative ring; the weight of a path is the product
+of the weights of its edges, and $e(A, B)$ is the sum of the weights of all paths from $A$ to $B$. Let $A_1, \ldots, A_n$ and $B_1, \ldots, B_n$ be vertices. Then
+\[
+\det\bigl(e(A_i, B_j)\bigr)_{i,j=1}^n = \sum_{(\sigma, P_1, \ldots, P_n)}\mathrm{sgn}(\sigma)\,w(P_1)\cdots w(P_n),
+\]
+the sum over all permutations $\sigma$ and families of pairwise vertex-disjoint paths $P_i \colon A_i \to B_{\sigma(i)}$.
+\end{lemma}
+
+\begin{proof}
+Expanding the determinant, the left side is the sum of $\mathrm{sgn}(\sigma)\prod_iw(P_i)$ over all $\sigma$ and all families of paths $P_i \colon A_i \to B_{\sigma(i)}$. We define a
+sign-reversing, weight-preserving involution on the families in which two paths meet. Given such a family, let $i$ be the smallest index such that $P_i$ meets another path, $v$ the
+first vertex of $P_i$ lying on another path, and $j$ the smallest index $j \neq i$ with $v \in P_j$. Exchange the parts of $P_i$ and $P_j$ after $v$. The new family has the same
+multiset of edges (hence the same weight), the permutation $\sigma \circ (i\,j)$ (hence the opposite sign), and the same set of vertices on each path up to $v$, so the same $i$,
+$v$, $j$ are chosen and the operation is an involution. The contributions of intersecting families cancel in pairs.
+\end{proof}
+
+\begin{theorem}[Jacobi--Trudi]\label{algebraic-combinatorics:theorem-jacobi-trudi}
+For a partition $\lambda$ and $n \geq \ell(\lambda)$,
+\[
+s_\lambda = \det\bigl(h_{\lambda_i - i + j}\bigr)_{i,j=1}^n, \qquad s_{\lambda^{\prime}} = \det\bigl(e_{\lambda_i - i + j}\bigr)_{i,j=1}^n .
+\]
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+The only verifications we do not write out are the checks, line by line, that disjointness of consecutive paths corresponds to the column condition on tableaux.
+It suffices to prove the identities in $N$ variables for every $N$, since an element of $\Lambda^k$ is determined by its images in $\Lambda_N$ for $N \geq k$
+(Proposition~\ref{algebraic-combinatorics:proposition-monomial-basis}).
+
+\emph{The lattice.} Let $D$ be the graph on $\ZZ \times \{1, \ldots, N\}$ with east steps $(a, y) \to (a + 1, y)$ of weight $x_y$ and north steps $(a, y) \to (a, y + 1)$ of
+weight $1$. A path from $(a, 1)$ to $(b, N)$ with $b \geq a$ has $b - a$ east steps at heights $1 \leq y_1 \leq \cdots \leq y_{b-a} \leq N$, which determine it; so
+$e((a, 1), (b, N)) = h_{b-a}(x_1, \ldots, x_N)$, also for $b < a$ (no path, $h_{b-a} = 0$).
+
+\emph{Applying the lemma.} Let $A_i = (-i, 1)$ and $B_j = (\lambda_j - j, N)$. Then $e(A_i, B_j) = h_{\lambda_j - j + i}$, and the determinant of this matrix is the transpose of the
+one in the statement. The points $A_1, \ldots, A_n$ lie from right to left, and so do the $B_j$ (as $\lambda_j - j$ strictly decreases). Two lattice paths in the plane made of unit
+east and north steps that cross share a vertex, so in a vertex-disjoint family $P_i$ must end at $B_i$: $\sigma = \id$. Thus $\det(h_{\lambda_i - i + j})$ is the sum of the weights
+of the families of vertex-disjoint paths $P_i \colon A_i \to B_i$.
+
+\emph{Paths and tableaux.} Let row $i$ of a filling $T$ list the heights of the $\lambda_i$ east steps of $P_i$; it is weakly increasing, with entries in $\{1, \ldots, N\}$, and
+$\prod w(P_i) = x^T$. The $c$-th east step of $P_i$ goes from $x$-coordinate $c - i - 1$ to $c - i$, at height $T_{i,c}$, while $P_{i+1}$ reaches the vertical line through
+$c - i - 1$ by its $c$-th east step, at height $T_{i+1,c}$. Following both paths along that vertical line one checks that $P_i$ and $P_{i+1}$ are disjoint if and only if
+$T_{i,c} < T_{i+1,c}$ for every $c \leq \lambda_{i+1}$; and if consecutive paths are disjoint, all are, since $P_{i+1}$ separates $P_i$ from $P_{i+2}$. So the families correspond to
+the SSYT of shape $\lambda$ with entries $\leq N$, and the determinant is $s_\lambda(x_1, \ldots, x_N)$.
+
+\emph{The dual identity.} Change the graph so that the east steps go diagonally, $(a, y) \to (a + 1, y + 1)$ with weight $x_{y+1}$, keeping the north steps of weight
+$1$, and start the paths at height $0$. A path from $(a, 0)$ to $(b, N)$ has $b - a$ diagonal steps at strictly increasing heights, so $e((a, 0), (b, N)) = e_{b-a}$. The same
+argument, now with rows of the filling strictly increasing and columns weakly increasing, identifies $\det(e_{\lambda_i - i + j})$ with the generating function of the transposes of the
+SSYT of shape $\lambda^{\prime}$, which is $s_{\lambda^{\prime}}$.
+\end{proof}
+
+\begin{corollary}\label{algebraic-combinatorics:corollary-omega-schur}
+$\omega(s_\lambda) = s_{\lambda^{\prime}}$.
+\end{corollary}
+
+\begin{proof}
+Apply the ring homomorphism $\omega$ to the first Jacobi--Trudi identity and compare with the second (Proposition~\ref{algebraic-combinatorics:proposition-omega}).
+\end{proof}
+
+\begin{example}\label{algebraic-combinatorics:example-jacobi-trudi}
+$s_{(2,1)} = \det\begin{pmatrix}h_2 & h_3\\ h_0 & h_1\end{pmatrix} = h_2h_1 - h_3$. In two variables this is
+$(x_1^2 + x_1x_2 + x_2^2)(x_1 + x_2) - (x_1^3 + x_1^2x_2 + x_1x_2^2 + x_2^3) = x_1^2x_2 + x_1x_2^2$, as in Example~\ref{algebraic-combinatorics:example-schur}.
+\end{example}
+
+\begin{theorem}[Bialternant formula]\label{algebraic-combinatorics:theorem-bialternant}
+For $\ell(\lambda) \leq n$, with $\delta = (n - 1, n - 2, \ldots, 0)$ and $a_\alpha = \det(x_j^{\alpha_i})_{i,j=1}^n$,
+\[
+s_\lambda(x_1, \ldots, x_n) = \frac{a_{\lambda + \delta}}{a_\delta} = \frac{\det(x_j^{\lambda_i + n - i})}{\prod_{i<j}(x_i - x_j)} .
+\]
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+The denominator is the Vandermonde determinant. Let $e_k^{(j)}$ be the elementary symmetric functions of the $n - 1$ variables other than $x_j$. From
+$\bigl(\sum_k h_kt^k\bigr)\bigl(\sum_k(-1)^ke_k^{(j)}t^k\bigr) = (1 - x_jt)^{-1}$ one gets the matrix identity
+$\bigl(h_{\alpha_i - n + k}\bigr)_{i,k}\bigl((-1)^{n-k}e^{(j)}_{n-k}\bigr)_{k,j} = \bigl(x_j^{\alpha_i}\bigr)_{i,j}$ for every $\alpha$ with distinct parts. Taking determinants
+for $\alpha = \lambda + \delta$ and for $\alpha = \delta$ and dividing gives the formula, by the Jacobi--Trudi identity. The omitted verifications are the matrix identity and the
+computation of $\det((-1)^{n-k}e^{(j)}_{n-k})$, which cancels in the quotient \cite{macdonald-symmetric}.
+\end{proof}
+
+The bialternant formula is the Weyl character formula for $\GL_n(\CC)$: $s_\lambda(x_1, \ldots, x_n)$ is the character of the irreducible polynomial representation of highest weight
+$\lambda$, evaluated at a diagonal matrix with entries $x_1, \ldots, x_n$ (Remark~\ref{algebraic-combinatorics:remark-schur-weyl}). Setting all $x_i = 1$ gives the
+\emph{hook-content formula} $s_\lambda(1^n) = \prod_{c \in \lambda}(n + c(c))/h(c)$, where for the cell $c = (i, j)$, $c(c) = j - i$ is its content and $h(c)$ its hook length
+(Definition~\ref{algebraic-combinatorics:definition-hook}) \cite{stanley-ec2}.
+
+\begin{remark}\label{algebraic-combinatorics:remark-littlewood-richardson}
+The product of two Schur functions is $s_\mu s_\nu = \sum_\lambda c^\lambda_{\mu\nu}s_\lambda$ with nonnegative integers $c^\lambda_{\mu\nu}$, the
+\emph{Littlewood--Richardson coefficients}: $c^\lambda_{\mu\nu}$ counts the SSYT of skew shape $\lambda/\mu$ and content $\nu$ whose reverse reading word is a lattice word
+(the \emph{Littlewood--Richardson rule}); equivalently, those that rectify to the superstandard tableau of shape $\nu$ under Sch\"utzenberger's \emph{jeu de taquin}. The
+special case $\nu = (k)$ is \emph{Pieri's rule}: $s_\mu h_k$ is the sum of $s_\lambda$ over the $\lambda$ obtained from $\mu$ by adding $k$ cells, no two in the same column. The
+same coefficients govern tensor products of representations of $\GL_n$, induction from $S_m \times S_n$ to $S_{m+n}$, and intersections of Schubert cycles in Grassmannians
+\cite{fulton-young-tableaux}, \cite{macdonald-symmetric}.
+\end{remark}
+
+\section{The Robinson--Schensted--Knuth correspondence}\label{algebraic-combinatorics:section-rsk}
+
+\subsection{Row insertion}\label{algebraic-combinatorics:subsection-insertion}
+
+\begin{definition}\label{algebraic-combinatorics:definition-row-insertion}
+Let $T$ be an SSYT and $x$ a positive integer. The \emph{row insertion} $T \leftarrow x$ is computed as follows: if $x$ is at least every entry of row $1$, append $x$ at the end of
+row $1$ and stop; otherwise let $y$ be the leftmost entry of row $1$ that is larger than $x$, replace $y$ by $x$ (we say $x$ \emph{bumps} $y$), and insert $y$ into row $2$ by the same
+rule, and so on. The process stops when an entry is appended at the end of a row (possibly a new empty row). The cells whose entries change form the \emph{bumping route}, and the
+new cell is the cell added at the end.
+\end{definition}
+
+\begin{example}\label{algebraic-combinatorics:example-insertion}
+Inserting $2$ into
+\[
+T = \begin{array}{cccc}1 & 2 & 3 & 3\\ 2 & 4 & 4 & \\ 5 & & & \end{array}
+\]
+$2$ bumps the first $3$ from row $1$, $3$ bumps the first $4$ from row $2$, and $4$ is appended to row $3$:
+$T \leftarrow 2 = \begin{array}{cccc}1 & 2 & 2 & 3\\ 2 & 3 & 4 & \\ 5 & 4 & & \end{array}$, with new cell $(3, 2)$.
+\end{example}
+
+\begin{lemma}\label{algebraic-combinatorics:lemma-insertion}
+\begin{enumerate}
+\item $T \leftarrow x$ is an SSYT, whose shape is that of $T$ plus one cell at the end of some row (a corner of the new shape).
+\item The bumping route moves weakly to the left as it goes down.
+\item (Row bumping lemma) If $x \leq x^{\prime}$, then in $(T \leftarrow x) \leftarrow x^{\prime}$ the new cell of the second insertion is strictly to the right of, and weakly above, the
+new cell of the first. If $x > x^{\prime}$, it is weakly to the left of and strictly below it.
+\item Given $T \leftarrow x$ and its new cell, $T$ and $x$ can be recovered.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(2)} Suppose $y$ is bumped from column $j$ of row $r$. If row $r + 1$ has a cell in column $j$, its entry is larger than $y$ (columns of $T$ strictly increase), so the leftmost
+entry of row $r + 1$ larger than $y$ is in a column $\leq j$. If row $r + 1$ has fewer than $j$ cells, $y$ is placed in a column $\leq j$ in any case.
+
+\emph{(1)} Let $z$ be the element inserted into row $r$ (so $z = x$ if $r = 1$), placed in column $k$. \emph{Rows:} $z$ replaces the leftmost entry larger than $z$, or is appended,
+so its left neighbour is $\leq z$ and its right neighbour (if any) is larger than $z$. \emph{Above:} if $r > 1$, $z$ was bumped from column $j \geq k$ of row $r - 1$ by an element
+$z^{\prime} < z$, and every entry of row $r - 1$ in a column $\leq j$ is $\leq z^{\prime}$ after that step; so the entry above $z$ is $< z$. \emph{Below:} if row $r + 1$ has a cell in
+column $k$, its entry is larger than the old entry of cell $(r, k)$, which was larger than $z$. So $T \leftarrow x$ is an SSYT. \emph{Shape:} the new cell is appended at the end of a
+row $r$, in column $k \leq j$, and row $r - 1$ has at least $j$ cells; so the new shape is a partition and the new cell is a corner of it.
+
+\emph{(3)} Let the first insertion pass the element $y_{r-1}$ to row $r$ (with $y_0 = x$) and the second the element $y^{\prime}_{r-1}$ (with $y^{\prime}_0 = x^{\prime}$).
+
+\emph{Case $x \leq x^{\prime}$.} We show by induction on $r$: if both routes reach row $r$ with $y_{r-1} \leq y^{\prime}_{r-1}$, then in row $r$ the second route lands strictly to the right
+of the first. Indeed after the first insertion all entries of row $r$ up to the column $c$ where $y_{r-1}$ landed are $\leq y_{r-1} \leq y^{\prime}_{r-1}$, so $y^{\prime}_{r-1}$ lands
+in a column $> c$. If the first route was appended in row $r$, so is the second (there is nothing larger to its right). Otherwise, if the second bumps an element, that element is an
+entry of the original row $r$ in a column $> c$, so it is $\geq y_r$, the element bumped from column $c$; the hypothesis passes to row $r + 1$. Hence the second route stops no lower
+than the first. If it stops in the same row, its new cell is strictly to the right; if it stops in a higher row $r$, its new cell is strictly right of the first route's cell in row $r$,
+which by (2) is weakly right of the first new cell.
+
+\emph{Case $x > x^{\prime}$.} Now we show: if $y_{r-1} > y^{\prime}_{r-1}$, then $y^{\prime}_{r-1}$ lands in row $r$ weakly to the left of $y_{r-1}$ and bumps an element
+$y^{\prime}_r < y_r$ (whenever the first route continues below row $r$). After the first insertion, row $r$ contains $y_{r-1}$ in some column $c$,
+and $y_{r-1} > y^{\prime}_{r-1}$; so the leftmost entry larger than $y^{\prime}_{r-1}$ is in a column $\leq c$, and $y^{\prime}_{r-1}$ bumps it: it is not appended. The bumped element
+is $\leq y_{r-1}$ (entries left of column $c$ are $\leq y_{r-1}$), and if the first route continued, $y_{r-1} < y_r$; so $y^{\prime}_r < y_r$ and the hypothesis passes on. When the first
+route stops in row $r$ (by appending), the second still bumps in row $r$, so it goes at least one row further down; and by (2) its new cell is weakly left of the column where it landed
+in row $r$, which is weakly left of the first new cell.
+
+(4) Reverse bumping: the entry $z$ in the new cell, in row $r$, was bumped from row $r - 1$, where it replaced the rightmost entry smaller than $z$; remove that entry and continue
+upwards. Each step undoes one step of the insertion, by the rule defining it, and the entry removed from row $1$ is $x$.
+\end{proof}
+
+\subsection{The correspondence}\label{algebraic-combinatorics:subsection-rsk}
+
+A \emph{two-line array} is a finite sequence of pairs $\binom{u_1\ u_2\ \cdots\ u_m}{v_1\ v_2\ \cdots\ v_m}$ of positive integers, ordered lexicographically: $u_1 \leq u_2 \leq \cdots$,
+and $v_k \leq v_{k+1}$ when $u_k = u_{k+1}$. Such arrays correspond bijectively to matrices $A = (a_{ij})$ of nonnegative integers with finitely many nonzero entries: $a_{ij}$ is the
+number of pairs $\binom{i}{j}$.
+
+\begin{theorem}[Robinson--Schensted--Knuth]\label{algebraic-combinatorics:theorem-rsk}
+Given a two-line array, insert $v_1, v_2, \ldots, v_m$ successively into the empty tableau, obtaining $P$, and let $Q$ be the tableau of the same shape whose cell created at step $k$
+contains $u_k$. Then $A \mapsto (P, Q)$ is a bijection from matrices of nonnegative integers with finite support to pairs of SSYT of the same shape. The content of $P$ is the vector
+of column sums of $A$, and the content of $Q$ the vector of row sums.
+\end{theorem}
+
+\begin{proof}
+\emph{$P$ is an SSYT} by Lemma~\ref{algebraic-combinatorics:lemma-insertion}(1). \emph{$Q$ is an SSYT}: its entries are placed at corners of a growing shape in weakly increasing order,
+so rows and columns weakly increase; two equal entries $u_k = u_{k+1}$ have $v_k \leq v_{k+1}$, and by the row bumping lemma the cell of step $k + 1$ is strictly right of and weakly
+above that of step $k$, so equal entries never lie in the same column. \emph{Inverse.} Given $(P, Q)$, the largest entry of $Q$ that is rightmost among its equal entries marks the
+last cell created (equal entries of $Q$ were created from left to right). Reverse-bump that cell of $P$ to recover $v_m$ and the previous $P$, set $u_m$ to that entry of $Q$, and
+remove it. The row bumping lemma shows that the resulting array is lexicographically ordered, so the two procedures are inverse. The statement about contents is clear.
+\end{proof}
+
+\begin{corollary}[Cauchy identity]\label{algebraic-combinatorics:corollary-cauchy}
+\[
+\prod_{i, j \geq 1}\frac{1}{1 - x_iy_j} = \sum_\lambda s_\lambda(x)s_\lambda(y) .
+\]
+Consequently the Schur functions form an orthonormal basis of $\Lambda$ for the Hall inner product, $h_\mu = \sum_\lambda K_{\lambda\mu}s_\lambda$, and $\omega$ maps $s_\lambda$ to
+$s_{\lambda^{\prime}}$ isometrically.
+\end{corollary}
+
+\begin{proof}
+The left side is $\sum_A\prod_{i,j}(x_iy_j)^{a_{ij}} = \sum_A x^{\mathrm{row}(A)}y^{\mathrm{col}(A)}$. By RSK this is $\sum_{(P,Q)}x^Qy^P$ over pairs of SSYT of equal shape, which is
+the right side. By Proposition~\ref{algebraic-combinatorics:proposition-cauchy-kernel}, $(s_\lambda)$ is self-dual, that is orthonormal. Then
+$h_\mu = \sum_\lambda\langle h_\mu, s_\lambda\rangle s_\lambda$, and $\langle h_\mu, s_\lambda\rangle$ is the coefficient of $m_\mu$ in $s_\lambda$, namely $K_{\lambda\mu}$
+(Theorem~\ref{algebraic-combinatorics:theorem-schur-symmetric}). The last statement is Corollary~\ref{algebraic-combinatorics:corollary-omega-schur} and
+Corollary~\ref{algebraic-combinatorics:corollary-hall-symmetric}.
+\end{proof}
+
+\begin{corollary}[Robinson--Schensted]\label{algebraic-combinatorics:corollary-rs}
+RSK restricts to a bijection between $S_n$ and pairs $(P, Q)$ of standard Young tableaux of the same shape $\lambda \vdash n$. Hence
+\[
+\sum_{\lambda \vdash n}(f^\lambda)^2 = n! .
+\]
+\end{corollary}
+
+\begin{proof}
+Permutation matrices are the matrices with all row and column sums $1$, and the corresponding two-line arrays are $\binom{1\ 2\ \cdots\ n}{w(1)\ w(2)\ \cdots\ w(n)}$. Their images are
+the pairs of SSYT of content $(1^n)$, that is of SYT.
+\end{proof}
+
+\begin{remark}\label{algebraic-combinatorics:remark-rs-symmetry}
+Sch\"utzenberger's symmetry theorem says that if $w \mapsto (P, Q)$ then $w^{-1} \mapsto (Q, P)$; more generally the transpose of a matrix corresponds to the swapped pair. So
+involutions correspond to single standard tableaux, and the number of involutions in $S_n$ is $\sum_{\lambda \vdash n}f^\lambda$ \cite{knuth-1970}, \cite{stanley-ec2}.
+\end{remark}
+
+\subsection{Longest increasing subsequences}\label{algebraic-combinatorics:subsection-schensted}
+
+\begin{theorem}[Schensted]\label{algebraic-combinatorics:theorem-schensted}
+Let $w = w_1 \cdots w_n$ be a sequence of positive integers and $P$ its insertion tableau (with shape $\lambda$). Then $\lambda_1$ is the length of a longest weakly increasing
+subsequence of $w$.
+\end{theorem}
+
+\begin{proof}
+Only row $1$ matters: inserting $x$ changes row $1$ by putting $x$ in the leftmost column $j$ whose entry is larger than $x$ (replacing that entry), or at the end. For a sequence $u$
+and $i \geq 1$ let $m_i(u)$ be the smallest possible last element of a weakly increasing subsequence of $u$ of length $i$ ($m_i(u) = \infty$ if there is none). We show by induction on
+$k$ that row $1$ of the insertion tableau of $w_1 \cdots w_k$ is $(m_1, m_2, \ldots, m_L)$ for $u = w_1 \cdots w_k$, where $L$ is the largest $i$ with $m_i < \infty$; this gives the
+theorem.
+
+For $k = 0$ both are empty. Let $u = w_1 \cdots w_k$, $x = w_{k+1}$, and suppose row $1$ is $(m_1(u), \ldots, m_L(u))$. A weakly increasing subsequence of $ux$ of length $i$ either
+avoids $x$, or ends with $x$; the second is possible exactly when $i = 1$ or $m_{i-1}(u) \leq x$. So $m_i(ux) = \min(m_i(u), x)$ if $i = 1$ or $m_{i-1}(u) \leq x$, and $m_i(ux) = m_i(u)$
+otherwise. The $m_i(u)$ weakly increase in $i$ (dropping the first element of an optimal subsequence of length $i + 1$ gives one of length $i$ with the same last element); let $j$ be the
+leftmost column with $m_j(u) > x$ (or $j = L + 1$). Then for $i < j$, $m_i(ux) = m_i(u)$ as $m_i(u) \leq x$; for $i = j$, $m_{j-1}(u) \leq x < m_j(u)$ and $m_j(ux) = x$; for $i > j$,
+$m_{i-1}(u) \geq m_j(u) > x$ and $m_i(ux) = m_i(u)$. This is exactly the effect of inserting $x$ on row $1$.
+\end{proof}
+
+\begin{remark}\label{algebraic-combinatorics:remark-schensted}
+\begin{enumerate}
+\item The proof shows more: the entry in column $j$ of row $1$ is the smallest possible end of an increasing subsequence of length $j$, so the algorithm computes the longest
+increasing subsequence in $O(n\log n)$ steps (patience sorting).
+\item Schensted also proved that, for a permutation, $\ell(\lambda)$ is the length of a longest decreasing subsequence; this follows from the fact, proved with Knuth's relations, that
+reversing $w$ transposes $P$ \cite{schensted-1961}, \cite{sagan-symmetric-group}. Since $|\lambda| = mn + 1$ forces $\lambda_1 > m$ or $\ell(\lambda) > n$, this gives a second proof of the
+Erd\H{o}s--Szekeres theorem (Section~\ref{combinatorics:subsection-erdos-szekeres}). Greene's theorem generalises both statements: $\lambda_1 + \cdots + \lambda_k$ is the largest size of a
+union of $k$ increasing subsequences \cite{sagan-symmetric-group}.
+\item For a uniformly random permutation of $n$ the longest increasing subsequence has length close to $2\sqrt n$, with fluctuations of order $n^{1/6}$ governed by the Tracy--Widom
+distribution of random matrix theory \cite{baik-deift-johansson-1999}.
+\end{enumerate}
+\end{remark}
+
+\subsection{The hook length formula}\label{algebraic-combinatorics:subsection-hook}
+
+\begin{definition}\label{algebraic-combinatorics:definition-hook}
+The \emph{hook} of a cell $(i, j)$ of $\lambda$ consists of the cell itself, the cells to its right in row $i$ and the cells below it in column $j$; its \emph{hook length} is
+$h(i, j) = (\lambda_i - j) + (\lambda^{\prime}_j - i) + 1$. A \emph{corner} of $\lambda$ is a cell $(\alpha, \beta)$ with $\lambda_\alpha = \beta$ and $\lambda^{\prime}_\beta = \alpha$, that
+is, whose removal leaves a partition.
+\end{definition}
+
+\begin{theorem}[Frame--Robinson--Thrall hook length formula]\label{algebraic-combinatorics:theorem-hook-length}
+For $\lambda \vdash n$,
+\[
+f^\lambda = \frac{n!}{\prod_{c \in \lambda}h(c)} .
+\]
+\end{theorem}
+
+\begin{proof}
+We follow Greene, Nijenhuis and Wilf \cite{greene-nijenhuis-wilf-1979}. Let $F(\lambda) = n!/\prod_ch(c)$, with $F(\emptyset) = 1$.
+
+\emph{Step 1: a recursion.} In an SYT the entry $n$ sits in a corner, and removing it gives an SYT of shape $\lambda - c$. So $f^\lambda = \sum_cf^{\lambda - c}$ over corners $c$,
+and by induction on $n$ it suffices to show $\sum_cF(\lambda - c)/F(\lambda) = 1$.
+
+\emph{Step 2: the ratio.} Removing the corner $c = (\alpha, \beta)$ removes a hook of length $1$ and decreases by one the hook lengths of the cells $(i, \beta)$, $i < \alpha$, and
+$(\alpha, j)$, $j < \beta$, leaving the others unchanged. Hence
+\[
+\frac{F(\lambda - c)}{F(\lambda)} = \frac1n\prod_{i < \alpha}\frac{h(i, \beta)}{h(i, \beta) - 1}\prod_{j < \beta}\frac{h(\alpha, j)}{h(\alpha, j) - 1}
+= \frac1n\prod_{i < \alpha}\Bigl(1 + \frac{1}{h(i, \beta) - 1}\Bigr)\prod_{j < \beta}\Bigl(1 + \frac{1}{h(\alpha, j) - 1}\Bigr) .
+\]
+
+\emph{Step 3: the hook walk.} Choose a cell uniformly at random among the $n$ cells; from a cell, move to a uniformly chosen cell among the $h - 1$ other cells of its hook; stop at a
+corner (the only cells with $h = 1$). The walk ends at some corner with probability $1$, so it suffices to show that it ends at $c = (\alpha, \beta)$ with probability
+$F(\lambda - c)/F(\lambda)$.
+
+\emph{Step 4: an identity.} For $i < \alpha$ and $j < \beta$, since $\lambda_\alpha = \beta$ and $\lambda^{\prime}_\beta = \alpha$,
+\[
+h(i, j) - 1 = \bigl(h(i, \beta) - 1\bigr) + \bigl(h(\alpha, j) - 1\bigr),
+\]
+as both sides equal $\lambda_i + \lambda^{\prime}_j - i - j$.
+
+\emph{Step 5: walks with prescribed projections.} A walk ending at $c$ moves down or right; let $I$ be the set of rows it visits other than $\alpha$, and $J$ the set of columns
+other than $\beta$. Given $I \subseteq \{1, \ldots, \alpha - 1\}$ and $J \subseteq \{1, \ldots, \beta - 1\}$, the walk starts at $(\min(I \cup \{\alpha\}), \min(J \cup \{\beta\}))$.
+We claim that, given this start, the probability that the walk visits exactly the rows $I \cup \{\alpha\}$ and columns $J \cup \{\beta\}$ and ends at $c$ is
+\[
+\prod_{i \in I}\frac{1}{h(i, \beta) - 1}\prod_{j \in J}\frac{1}{h(\alpha, j) - 1} .
+\]
+Induction on $|I| + |J|$: if both are empty the walk starts at $c$. Otherwise, from the start $(a, b)$ the first step goes to the next row of $I \cup \{\alpha\}$ in column $b$, or to
+the next column of $J \cup \{\beta\}$ in row $a$, each with probability $1/(h(a, b) - 1)$. By induction the total is
+\[
+\frac{1}{h(a, b) - 1}\Bigl(\bigl(h(a, \beta) - 1\bigr) + \bigl(h(\alpha, b) - 1\bigr)\Bigr)\prod_{i \in I}\frac{1}{h(i, \beta) - 1}\prod_{j \in J}\frac{1}{h(\alpha, j) - 1},
+\]
+where the first factor is $1$ by Step 4 when $a \in I$ and $b \in J$; when $a = \alpha$ or $b = \beta$ only one move is possible and the computation is the same with one term.
+
+\emph{Step 6: conclusion.} Summing over all $I$ and $J$, and multiplying by the probability $1/n$ of each starting cell,
+\[
+P(\text{the walk ends at } c) = \frac1n\sum_{I, J}\prod_{i \in I}\frac{1}{h(i, \beta) - 1}\prod_{j \in J}\frac{1}{h(\alpha, j) - 1}
+= \frac1n\prod_{i < \alpha}\Bigl(1 + \frac{1}{h(i, \beta) - 1}\Bigr)\prod_{j < \beta}\Bigl(1 + \frac{1}{h(\alpha, j) - 1}\Bigr),
+\]
+which is $F(\lambda - c)/F(\lambda)$ by Step 2.
+\end{proof}
+
+\begin{example}\label{algebraic-combinatorics:example-hook}
+For $\lambda = (3, 2)$ the hook lengths are $4, 3, 1$ in row $1$ and $2, 1$ in row $2$, so $f^{(3,2)} = 120/24 = 5$. For the staircase $(2, 1)$, $f = 6/3 = 2$. For the $2 \times n$
+rectangle the hook lengths are $n + 1, n, \ldots, 2$ and $n, n - 1, \ldots, 1$, so $f^{(n,n)} = (2n)!/((n+1)!\,n!)$ is the Catalan number
+(Section~\ref{generating-functions:section-catalan}); indeed an SYT of shape $(n, n)$ is a ballot sequence. Checking Corollary~\ref{algebraic-combinatorics:corollary-rs} for $n = 4$:
+$1^2 + 3^2 + 2^2 + 3^2 + 1^2 = 24$.
+\end{example}
+
+\section{Representations of the symmetric groups}\label{algebraic-combinatorics:section-specht}
+
+In this section representations are complex and finite-dimensional, as in Section~\ref{representation-theory:section-characters}. Since the conjugacy classes of $S_n$ are the cycle
+types, that is the partitions of $n$, $S_n$ has $p(n)$ irreducible representations (Theorem~\ref{representation-theory:theorem-number-irreducibles}). Young's construction attaches one to
+each partition.
+
+\subsection{Tabloids and Specht modules}\label{algebraic-combinatorics:subsection-specht}
+
+\begin{definition}\label{algebraic-combinatorics:definition-tabloid}
+Let $\lambda \vdash n$. A \emph{Young tableau} of shape $\lambda$ (here: a bijective filling of the diagram with $1, \ldots, n$, not necessarily standard) is denoted $t$; $S_n$ acts on
+tableaux by acting on the entries. The \emph{row group} $R_t$ and \emph{column group} $C_t$ are the subgroups of permutations preserving each row, respectively each column, of $t$. A
+\emph{tabloid} $\{t\}$ is the equivalence class of $t$ under $R_t$, that is, the sequence of the sets of entries of the rows. The \emph{permutation module} $M^\lambda$ is the vector space
+with basis the tabloids of shape $\lambda$, with $\sigma\{t\} = \{\sigma t\}$.
+\end{definition}
+
+$M^\lambda$ is the permutation representation on $S_n/S_\lambda$, where $S_\lambda = S_{\lambda_1} \times S_{\lambda_2} \times \cdots$ is a \emph{Young subgroup}; its dimension is the
+multinomial coefficient $n!/(\lambda_1!\lambda_2!\cdots)$. For example $M^{(n)}$ is trivial and $M^{(1^n)}$ is the regular representation.
+
+\begin{definition}\label{algebraic-combinatorics:definition-specht}
+For a tableau $t$ let $\kappa_t = \sum_{\pi \in C_t}\mathrm{sgn}(\pi)\pi \in \CC[S_n]$, and let the \emph{polytabloid} be $e_t = \kappa_t\{t\} \in M^\lambda$. The \emph{Specht module}
+$S^\lambda$ is the subspace of $M^\lambda$ spanned by the polytabloids $e_t$.
+\end{definition}
+
+Since $\sigma C_t\sigma^{-1} = C_{\sigma t}$, we have $\sigma\kappa_t\sigma^{-1} = \kappa_{\sigma t}$ and $\sigma e_t = e_{\sigma t}$; so $S^\lambda$ is a subrepresentation, generated by
+any single polytabloid.
+
+\begin{example}\label{algebraic-combinatorics:example-specht}
+\begin{enumerate}
+\item $S^{(n)} = M^{(n)}$ is the trivial representation.
+\item For $\lambda = (1^n)$, there is one tabloid per tableau, $C_t = S_n$, and $e_t = \sum_\pi\mathrm{sgn}(\pi)\{\pi t\}$ spans the sign representation.
+\item For $\lambda = (n - 1, 1)$, a tabloid is determined by the entry $i$ of its second row, so $M^{(n-1,1)} = \CC^n$; the polytabloids are $e_i - e_j$, and $S^{(n-1,1)}$ is the
+$(n - 1)$-dimensional standard representation $\{x \in \CC^n : \sum x_i = 0\}$.
+\end{enumerate}
+\end{example}
+
+\subsection{Irreducibility and completeness}\label{algebraic-combinatorics:subsection-james}
+
+Give $M^\lambda$ the inner product for which the tabloids are orthonormal; it is $S_n$-invariant, and $\pi^{-1}$ is the adjoint of $\pi$, so $\kappa_t$ is self-adjoint
+($\mathrm{sgn}(\pi^{-1}) = \mathrm{sgn}(\pi)$).
+
+\begin{lemma}\label{algebraic-combinatorics:lemma-dominance-tableaux}
+Let $t$ have shape $\lambda$ and $s$ shape $\mu$ (both partitions of $n$). If for every row of $s$ its entries lie in distinct columns of $t$, then $\lambda \trianglerighteq \mu$.
+\end{lemma}
+
+\begin{proof}
+Fix $i$ and count the entries of rows $1, \ldots, i$ of $s$ column by column in $t$. Column $j$ of $t$ has $\lambda^{\prime}_j$ cells, and each of the $i$ rows of $s$ has at most
+one entry in it; so column $j$ contains at most $\min(i, \lambda^{\prime}_j)$ of these entries. Summing over $j$,
+\[
+\mu_1 + \cdots + \mu_i \leq \sum_j\min(i, \lambda^{\prime}_j) = \lambda_1 + \cdots + \lambda_i,
+\]
+where the last equality counts the cells of the first $i$ rows of $\lambda$ by columns.
+\end{proof}
+
+\begin{lemma}\label{algebraic-combinatorics:lemma-kappa}
+Let $t$ have shape $\lambda$ and let $\{s\}$ be a tabloid of shape $\mu$.
+\begin{enumerate}
+\item If two entries in the same row of $s$ lie in the same column of $t$, then $\kappa_t\{s\} = 0$.
+\item If $\kappa_t\{s\} \neq 0$, then $\lambda \trianglerighteq \mu$; and if moreover $\lambda = \mu$, then $\kappa_t\{s\} = \pm e_t$.
+\item For every $u \in M^\lambda$, $\kappa_tu$ is a multiple of $e_t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $b, c$ be such entries and $\tau = (b\ c) \in C_t$. Choosing coset representatives $\pi_k$ of $\{1, \tau\}$ in $C_t$, $\kappa_t = \sum_k\mathrm{sgn}(\pi_k)\pi_k(1 - \tau)$, and
+$(1 - \tau)\{s\} = \{s\} - \{s\} = 0$ because $\tau \in R_s$.
+(2) By (1) the entries of each row of $s$ lie in distinct columns of $t$, so $\lambda \trianglerighteq \mu$ by Lemma~\ref{algebraic-combinatorics:lemma-dominance-tableaux}. If $\lambda = \mu$,
+all the inequalities in that proof are equalities, so for every $i$ and $j$ column $j$ of $t$ contains exactly $\min(i, \lambda^{\prime}_j)$ entries of rows $1, \ldots, i$ of $s$.
+Subtracting the counts for $i - 1$ and $i$: row $i$ of $s$ has an entry in column $j$ of $t$ if and only if $i \leq \lambda^{\prime}_j$. So the $\lambda^{\prime}_j$ entries of column $j$
+of $t$ belong to the rows $1, \ldots, \lambda^{\prime}_j$ of $s$, one to each. Let $\pi \in C_t$ move, in every column $j$, the entry belonging to row $i$ of $s$ to the cell $(i, j)$.
+Then row $i$ of $\pi t$ consists of the entries of row $i$ of $s$, that is $\{\pi t\} = \{s\}$, and $\kappa_t\{s\} = \kappa_t\pi\{t\} = \mathrm{sgn}(\pi)\kappa_t\{t\} = \mathrm{sgn}(\pi)e_t$, using $\kappa_t\pi = \mathrm{sgn}(\pi)\kappa_t$ for $\pi \in C_t$.
+(3) Write $u$ as a combination of tabloids of shape $\lambda$ and apply (2).
+\end{proof}
+
+\begin{theorem}[James's submodule theorem]\label{algebraic-combinatorics:theorem-submodule}
+If $U \subseteq M^\lambda$ is a subrepresentation, then $U \supseteq S^\lambda$ or $U \subseteq (S^\lambda)^\perp$.
+\end{theorem}
+
+\begin{proof}
+If $\kappa_tu \neq 0$ for some $u \in U$ and some $t$, then $\kappa_tu = ce_t$ with $c \neq 0$ by Lemma~\ref{algebraic-combinatorics:lemma-kappa}(3), so $e_t \in U$ and
+$S^\lambda = \CC[S_n]e_t \subseteq U$. Otherwise, for all $u \in U$ and all $t$, $\langle u, e_t\rangle = \langle u, \kappa_t\{t\}\rangle = \langle\kappa_tu, \{t\}\rangle = 0$, so
+$U \subseteq (S^\lambda)^\perp$.
+\end{proof}
+
+\begin{theorem}\label{algebraic-combinatorics:theorem-specht-irreducible}
+The Specht modules $S^\lambda$, $\lambda \vdash n$, are irreducible and pairwise nonisomorphic, and every irreducible representation of $S_n$ is isomorphic to exactly one of them.
+\end{theorem}
+
+\begin{proof}
+\emph{Irreducibility.} If $U \subseteq S^\lambda$ is a subrepresentation, then by Theorem~\ref{algebraic-combinatorics:theorem-submodule} either $U = S^\lambda$ or
+$U \subseteq S^\lambda \cap (S^\lambda)^\perp = 0$ (the inner product is positive definite). $S^\lambda \neq 0$ as $e_t$ has coefficient $1$ on $\{t\}$ (the only $\pi \in C_t$ with
+$\{\pi t\} = \{t\}$ is $1$, as $C_t \cap R_t = 1$).
+
+\emph{Nonisomorphism.} Suppose $\theta \colon S^\lambda \to M^\mu$ is a nonzero homomorphism. Extend it to $M^\lambda = S^\lambda \oplus (S^\lambda)^\perp$ by $0$ on the second
+summand. Some $\theta(e_t) \neq 0$, and $\theta(e_t) = \theta(\kappa_t\{t\}) = \kappa_t\theta(\{t\})$, where $\theta(\{t\})$ is a combination of tabloids of shape $\mu$; so some
+$\kappa_t\{s\} \neq 0$ and $\lambda \trianglerighteq \mu$ by Lemma~\ref{algebraic-combinatorics:lemma-kappa}(2). If $S^\lambda \cong S^\mu$, then $S^\mu \subseteq M^\mu$ gives a nonzero map
+$S^\lambda \to M^\mu$, so $\lambda \trianglerighteq \mu$, and symmetrically $\mu \trianglerighteq \lambda$; hence $\lambda = \mu$.
+
+\emph{Completeness.} We have found $p(n)$ pairwise nonisomorphic irreducible representations, as many as there are conjugacy classes.
+\end{proof}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-specht-basis}
+The polytabloids $e_t$ with $t$ standard form a basis of $S^\lambda$; in particular $\dim S^\lambda = f^\lambda$.
+\end{proposition}
+
+\begin{proof}
+\emph{Independence.} Order the tabloids of shape $\lambda$ as follows: to $\{t\}$ associate, for each $k$, the composition $c_k(\{t\})$ whose $i$-th entry counts the entries $\leq k$
+in row $i$; say $\{s\} \trianglelefteq \{t\}$ if $c_k(\{s\})$ is dominated by $c_k(\{t\})$ (partial sums) for every $k$. If $t$ has increasing columns and $\pi \in C_t$, then
+$\{\pi t\} \trianglelefteq \{t\}$. Indeed fix $k$ and let $a_j$ be the number of entries $\leq k$ in column $j$ of $t$; as columns increase, they fill the top $a_j$ cells, so rows
+$1, \ldots, i$ of $t$ contain $\sum_j\min(i, a_j)$ entries $\leq k$. The tableau $\pi t$ has the same columns as sets, so its column $j$ still contains $a_j$ entries $\leq k$, of which at
+most $\min(i, a_j)$ lie in rows $1, \ldots, i$. So the partial sums of $c_k(\{\pi t\})$ are at most those of $c_k(\{t\})$. (The relation $\trianglelefteq$ is a partial order: if
+$\{s\} \trianglelefteq \{t\} \trianglelefteq \{s\}$, all the $c_k$ agree, and they determine the row of every entry.) So for standard $t$, $\{t\}$ is the largest tabloid occurring in $e_t$, with coefficient $1$. A standard tableau is determined by its tabloid (sort each row). If
+$\sum c_te_t = 0$ with not all $c_t = 0$, take $t_0$ with $c_{t_0} \neq 0$ and $\{t_0\}$ maximal among these; $\{t_0\}$ occurs in $e_{t_0}$ but in no other $e_t$ with $c_t \neq 0$ (it
+would be $\trianglelefteq \{t\}$, against maximality), a contradiction. So $\dim S^\lambda \geq f^\lambda$.
+
+\emph{Dimension.} By Theorem~\ref{algebraic-combinatorics:theorem-specht-irreducible} and Theorem~\ref{representation-theory:theorem-number-irreducibles},
+$\sum_\lambda(\dim S^\lambda)^2 = n! = \sum_\lambda(f^\lambda)^2$ (Corollary~\ref{algebraic-combinatorics:corollary-rs}). With $\dim S^\lambda \geq f^\lambda$ for all $\lambda$,
+equality holds everywhere.
+\end{proof}
+
+So the dimensions of the irreducible representations of $S_n$ are given by the hook length formula: for $S_5$ they are $1, 4, 5, 6, 5, 4, 1$ for the partitions
+$(5), (4,1), (3,2), (3,1,1), (2,2,1), (2,1,1,1), (1^5)$.
+
+\subsection{Characters and symmetric functions}\label{algebraic-combinatorics:subsection-frobenius-characteristic}
+
+\begin{definition}\label{algebraic-combinatorics:definition-characteristic}
+Let $R^n$ be the space of complex class functions on $S_n$. The \emph{Frobenius characteristic} is the linear map $\mathrm{ch} \colon R^n \to \Lambda^n \otimes \CC$,
+\[
+\mathrm{ch}(\chi) = \frac{1}{n!}\sum_{\sigma \in S_n}\chi(\sigma)p_{\mathrm{type}(\sigma)} = \sum_{\mu \vdash n}\frac{\chi(\mu)}{z_\mu}p_\mu,
+\]
+where $\chi(\mu)$ is the value on permutations of cycle type $\mu$.
+\end{definition}
+
+\begin{theorem}[Frobenius]\label{algebraic-combinatorics:theorem-frobenius-characteristic}
+\begin{enumerate}
+\item $\mathrm{ch}$ is an isometry from the class functions with the inner product of Section~\ref{representation-theory:section-characters} to $\Lambda^n \otimes \CC$ with the Hall inner
+product.
+\item $\mathrm{ch}(\chi_{M^\mu}) = h_\mu$, $\mathrm{ch}(1) = h_n$ and $\mathrm{ch}(\mathrm{sgn}) = e_n$.
+\item $\mathrm{ch}(\chi^\lambda) = s_\lambda$, where $\chi^\lambda$ is the character of $S^\lambda$. Equivalently, $p_\mu = \sum_\lambda\chi^\lambda(\mu)s_\lambda$, and $M^\mu$ contains
+$S^\lambda$ with multiplicity $K_{\lambda\mu}$ (\emph{Young's rule}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+(1) $\langle\mathrm{ch}\chi, \mathrm{ch}\psi\rangle = \sum_\mu\chi(\mu)\overline{\psi(\mu)}/z_\mu$ by Corollary~\ref{algebraic-combinatorics:corollary-hall-symmetric}, and $n!/z_\mu$
+permutations have type $\mu$, so this is $\frac{1}{n!}\sum_\sigma\chi(\sigma)\overline{\psi(\sigma)}$. (2) By the formula for induced characters
+(Proposition~\ref{representation-theory:proposition-frobenius}), $\chi_{M^\mu}(\sigma)$ is the number of fixed cosets, and a computation gives
+$\mathrm{ch}(\chi_{M^\mu}) = \prod_i\mathrm{ch}(1_{S_{\mu_i}}) = h_\mu$, using Proposition~\ref{algebraic-combinatorics:proposition-h-in-p}; similarly for the sign. (3) The
+characters $\mathrm{ch}^{-1}(s_\lambda)$ are orthonormal by (1) and Corollary~\ref{algebraic-combinatorics:corollary-cauchy}, and by (2) and
+$h_\mu = \sum_\lambda K_{\lambda\mu}s_\lambda$ they are integer combinations of characters; a triangularity argument with the dominance order identifies them with the $\chi^\lambda$.
+The omitted verifications are the multiplicativity of $\mathrm{ch}$ under induction from Young subgroups in (2) and the triangularity argument in (3) \cite{macdonald-symmetric},
+\cite{sagan-symmetric-group}.
+\end{proof}
+
+\begin{example}\label{algebraic-combinatorics:example-character-s3}
+For $S_3$: $p_{(1^3)} = s_{(3)} + 2s_{(2,1)} + s_{(1^3)}$, $p_{(2,1)} = s_{(3)} - s_{(1^3)}$, $p_{(3)} = s_{(3)} - s_{(2,1)} + s_{(1^3)}$. Reading off coefficients, the character of
+$S^{(2,1)}$ takes the values $2, 0, -1$ on the identity, the transpositions and the $3$-cycles, as in Example~\ref{representation-theory:example-s3}.
+\end{example}
+
+\begin{remark}[Murnaghan--Nakayama rule]\label{algebraic-combinatorics:remark-murnaghan-nakayama}
+Expanding $p_kp_\mu$ in Schur functions gives a recursive rule for the character values: $\chi^\lambda(\mu) = \sum_\xi(-1)^{\mathrm{ht}(\xi)}\chi^{\lambda - \xi}(\mu - \mu_1)$, the sum
+over the \emph{border strips} $\xi$ of size $\mu_1$ in $\lambda$ (connected skew shapes containing no $2 \times 2$ square whose removal leaves a partition), where $\mathrm{ht}(\xi)$ is
+the number of rows of $\xi$ minus one \cite{macdonald-symmetric}, \cite{stanley-ec2}. For example, $\chi^\lambda$ on an $n$-cycle is $(-1)^k$ if $\lambda = (n - k, 1^k)$ is a hook, and
+$0$ otherwise.
+\end{remark}
+
+\begin{remark}[Schur--Weyl duality]\label{algebraic-combinatorics:remark-schur-weyl}
+$\GL_m(\CC)$ and $S_n$ act on $(\CC^m)^{\otimes n}$, by $g(v_1 \otimes \cdots \otimes v_n) = gv_1 \otimes \cdots \otimes gv_n$ and by permuting the factors, and the two actions commute.
+Schur--Weyl duality says that each is the full commutant of the other, and
+\[
+(\CC^m)^{\otimes n} \cong \bigoplus_{\lambda \vdash n,\ \ell(\lambda) \leq m}V_\lambda \otimes S^\lambda,
+\]
+where the $V_\lambda$ are pairwise nonisomorphic irreducible representations of $\GL_m(\CC)$ whose characters, on a diagonal matrix with eigenvalues $x_1, \ldots, x_m$, are the Schur
+polynomials $s_\lambda(x_1, \ldots, x_m)$. Taking $\lambda = (n)$ and $(1^n)$ gives the symmetric and exterior powers \cite{fulton-young-tableaux}, \cite{fulton-harris}.
+\end{remark}
+
+\section{Designs}\label{algebraic-combinatorics:section-designs}
+
+Design theory asks for families of subsets that are ``balanced'': every small set of points is covered equally often. It began with experimental design in statistics (compare
+$v$ varieties in blocks of $k$ plots so that every pair of varieties is compared equally often), and it is tied to finite geometry, coding theory and the sporadic simple groups. In this
+section and the next, $\lambda$ denotes a nonnegative integer, not a partition.
+
+\subsection{Block designs}\label{algebraic-combinatorics:subsection-block-designs}
+
+\begin{definition}\label{algebraic-combinatorics:definition-design}
+Let $t \leq k \leq v$ and $\lambda \geq 1$ be integers. A \emph{$t$-$(v, k, \lambda)$ design} is a set $X$ of $v$ \emph{points} together with a family $\mathcal{B}$ of $k$-element subsets of $X$,
+the \emph{blocks}, such that every $t$-element subset of $X$ is contained in exactly $\lambda$ blocks. Blocks may a priori be repeated; a design without repeated blocks is \emph{simple}.
+The design is \emph{trivial} if $\mathcal{B}$ consists of all $k$-subsets (each with the same multiplicity) or $k = v$. A $t$-$(v, k, 1)$ design is a Steiner system $S(t, k, v)$
+(Definition~\ref{finite-groups:definition-steiner-system}).
+\end{definition}
+
+\begin{notation}\label{algebraic-combinatorics:notation-designs}
+We write $b = |\mathcal{B}|$ for the number of blocks and $r$ for the number of blocks through a point (shown below to be constant). For a $2$-design these are the classical
+parameters $(v, b, r, k, \lambda)$. The \emph{incidence matrix} is the $v \times b$ matrix $N$ with $N_{xB} = 1$ if $x \in B$ and $0$ otherwise; $I$ is an identity matrix and $J$ an all-ones
+matrix, of sizes determined by the context.
+\end{notation}
+
+\begin{example}\label{algebraic-combinatorics:example-designs}
+\begin{enumerate}
+\item The Fano plane: the $7$ lines of $\mathbb{P}^2(\mathbb{F}_2)$, as subsets of its $7$ points, form a $2$-$(7, 3, 1)$ design. Labelling the points by $\ZZ/7$, the blocks are the translates
+$\{i + 1, i + 2, i + 4\}$ of the set $\{1, 2, 4\}$ of nonzero squares modulo $7$.
+\item The lines of the affine plane $\mathbb{F}_q^2$ form a $2$-$(q^2, q, 1)$ design, and the lines of $\mathbb{P}^2(\mathbb{F}_q)$ a $2$-$(q^2 + q + 1, q + 1, 1)$ design: two points lie on
+exactly one line.
+\item The planes (affine $2$-dimensional subspaces) of $\mathbb{F}_2^3$ form a $3$-$(8, 4, 1)$ design: three distinct points of $\mathbb{F}_2^3$ are affinely independent and span exactly one
+plane, which has $4$ points.
+\item The complement of a design (replace every block by its complement) of a $2$-$(v, k, \lambda)$ design with $k \leq v - 2$ is a $2$-$(v, v - k, b - 2r + \lambda)$ design: a pair of points
+misses a block if and only if neither point is in it, and inclusion-exclusion gives $b - 2r + \lambda$ blocks missing both. The complement of the Fano plane is a $2$-$(7, 4, 2)$ design.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-design-parameters}
+Let $(X, \mathcal{B})$ be a $t$-$(v, k, \lambda)$ design and $0 \leq s \leq t$. Then every $s$-subset of $X$ lies in exactly
+\[
+\lambda_s = \lambda\binom{v - s}{t - s}\Big/\binom{k - s}{t - s}
+\]
+blocks; so $(X, \mathcal{B})$ is also an $s$-$(v, k, \lambda_s)$ design. In particular $b = \lambda_0$ and $r = \lambda_1$, and for $t = 2$
+\[
+bk = vr, \qquad r(k - 1) = \lambda(v - 1) .
+\]
+\end{proposition}
+
+\begin{proof}
+Fix an $s$-subset $S$ and count the pairs $(T, B)$ with $S \subseteq T \subseteq B$, $|T| = t$, $B \in \mathcal{B}$. There are $\binom{v - s}{t - s}$ choices for $T$, each in $\lambda$ blocks.
+On the other hand, each of the $m$ blocks containing $S$ contains $\binom{k - s}{t - s}$ such $T$. So $m\binom{k - s}{t - s} = \lambda\binom{v - s}{t - s}$, which does not depend on $S$. The two
+displayed identities are the cases $s = 0, 1$ for $t = 2$: $b = \lambda v(v - 1)/(k(k - 1))$ and $r = \lambda(v - 1)/(k - 1)$.
+\end{proof}
+
+So the numbers $\lambda_s$ must be integers: these are the \emph{divisibility conditions}. They are not sufficient: there is no $2$-$(43, 7, 1)$ design, although $\lambda_1 = 7$ and
+$\lambda_0 = 43$ (Corollary~\ref{algebraic-combinatorics:corollary-bruck-ryser} below, as such a design would be a projective plane of order $6$).
+
+\subsection{Fisher's inequality and symmetric designs}\label{algebraic-combinatorics:subsection-fisher}
+
+\begin{lemma}\label{algebraic-combinatorics:lemma-incidence-matrix}
+A $v \times b$ matrix $N$ with entries in $\{0, 1\}$ is the incidence matrix of a $2$-$(v, k, \lambda)$ design (with $2 \leq k$) if and only if
+\[
+NN^T = (r - \lambda)I + \lambda J \quad\text{and}\quad JN = kJ,
+\]
+where $r = \lambda(v - 1)/(k - 1)$. Moreover $\det(NN^T) = (r - \lambda)^{v-1}rk$.
+\end{lemma}
+
+\begin{proof}
+$(NN^T)_{xy}$ is the number of blocks containing both $x$ and $y$, and $(JN)_{xB} = |B|$. So the two equations say that pairs lie in $\lambda$ blocks, points in $r$ blocks (the diagonal), and
+blocks have size $k$. For the determinant: the matrix $(r - \lambda)I + \lambda J$ has eigenvalue $r - \lambda + \lambda v$ on the all-ones vector and $r - \lambda$ on its orthogonal
+complement (where $J$ vanishes), with multiplicity $v - 1$; and $r - \lambda + \lambda v = r + \lambda(v - 1) = r + r(k - 1) = rk$.
+\end{proof}
+
+\begin{theorem}[Fisher's inequality]\label{algebraic-combinatorics:theorem-fisher}
+In a $2$-$(v, k, \lambda)$ design with $k < v$, $b \geq v$.
+\end{theorem}
+
+\begin{proof}
+From $r(k - 1) = \lambda(v - 1)$ and $k < v$ we get $r > \lambda$. By Lemma~\ref{algebraic-combinatorics:lemma-incidence-matrix}, $\det(NN^T) = (r - \lambda)^{v-1}rk \neq 0$, so the
+$v \times v$ matrix $NN^T$ has rank $v$. Hence $v = \operatorname{rank}(NN^T) \leq \operatorname{rank}N \leq b$.
+\end{proof}
+
+\begin{counterexample}\label{algebraic-combinatorics:counterexample-fisher}
+\begin{enumerate}
+\item \emph{The hypothesis $k < v$ is needed}: for $k = v$, one block repeated $\lambda$ times is a $2$-$(v, v, \lambda)$ design with $b = \lambda$, which may be smaller than $v$.
+\item \emph{Balance on pairs is needed}: a family of $k$-sets in which every point lies in the same number of blocks (a $1$-design) can have
+$b < v$; for instance two disjoint triples form a $1$-$(6, 3, 1)$ design with $b = 2$. For $t$-designs with $t = 2s$ the analogue of Fisher's inequality is $b \geq \binom vs$
+(Ray-Chaudhuri--Wilson) \cite{van-lint-wilson}.
+\end{enumerate}
+\end{counterexample}
+
+\begin{definition}\label{algebraic-combinatorics:definition-symmetric-design}
+A $2$-$(v, k, \lambda)$ design with $k < v$ is \emph{symmetric} if $b = v$, equivalently $r = k$. Its \emph{order} is $n = k - \lambda$.
+\end{definition}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-symmetric-design}
+In a symmetric $2$-$(v, k, \lambda)$ design:
+\begin{enumerate}
+\item $\lambda(v - 1) = k(k - 1)$;
+\item $N^TN = (k - \lambda)I + \lambda J$, that is, any two distinct blocks meet in exactly $\lambda$ points;
+\item the \emph{dual} design, whose points are the blocks and whose blocks are the sets of blocks through a point, is again a symmetric $2$-$(v, k, \lambda)$ design.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) is $r(k - 1) = \lambda(v - 1)$ with $r = k$. (2) $N$ is square, and invertible by the proof of Theorem~\ref{algebraic-combinatorics:theorem-fisher}. From $JN = kJ$ and $NJ = rJ = kJ$
+(row sums are $r$) we get $N^{-1}J = k^{-1}J$, so
+\[
+N^TN = N^{-1}(NN^T)N = N^{-1}\bigl((k - \lambda)I + \lambda J\bigr)N = (k - \lambda)I + \lambda k^{-1}JN = (k - \lambda)I + \lambda J .
+\]
+(3) The incidence matrix of the dual is $N^T$, and (2) with $JN^T = (NJ)^T = kJ$ is the condition of Lemma~\ref{algebraic-combinatorics:lemma-incidence-matrix}.
+\end{proof}
+
+\begin{example}\label{algebraic-combinatorics:example-symmetric-designs}
+\begin{enumerate}
+\item The projective planes $\mathbb{P}^2(\mathbb{F}_q)$ are symmetric $2$-$(q^2 + q + 1, q + 1, 1)$ designs of order $q$. More generally the hyperplanes of $\mathbb{P}^d(\mathbb{F}_q)$ form a symmetric
+design with $v = (q^{d+1} - 1)/(q - 1)$, $k = (q^d - 1)/(q - 1)$ and $\lambda = (q^{d-1} - 1)/(q - 1)$.
+\item \emph{Difference sets.} A $k$-subset $D$ of an abelian group $G$ of order $v$ is a $(v, k, \lambda)$ \emph{difference set} if every nonzero $g \in G$ is a difference $d - d^{\prime}$ of
+elements of $D$ in exactly $\lambda$ ways. Then the translates $D + g$ form a symmetric $2$-$(v, k, \lambda)$ design: the points $x \neq y$ lie in $D + g$ if and only if $x - g$, $y - g \in D$,
+and the pairs $(x - g, y - g)$ are exactly the pairs in $D$ with difference $x - y$. The squares $\{1, 2, 4\}$ modulo $7$ give the Fano plane, and the nonzero squares modulo a prime
+$p \equiv 3 \pmod 4$ give a $(p, \frac{p-1}{2}, \frac{p-3}{4})$ difference set (Exercise~\ref{algebraic-combinatorics:exercise-paley-difference-set}).
+\item A symmetric $2$-$(4m - 1, 2m - 1, m - 1)$ design is a \emph{Hadamard design}; they correspond to Hadamard matrices
+(Proposition~\ref{algebraic-combinatorics:proposition-hadamard-design} below).
+\end{enumerate}
+\end{example}
+
+\begin{theorem}[Bruck--Ryser--Chowla]\label{algebraic-combinatorics:theorem-brc}
+Suppose a symmetric $2$-$(v, k, \lambda)$ design exists, and let $n = k - \lambda$.
+\begin{enumerate}
+\item If $v$ is even, then $n$ is a perfect square.
+\item If $v$ is odd, then the equation $x^2 = ny^2 + (-1)^{(v-1)/2}\lambda z^2$ has a solution in integers $x, y, z$, not all zero.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of (1); sketch of (2)]
+(1) By Lemma~\ref{algebraic-combinatorics:lemma-incidence-matrix} with $r = k$, $(\det N)^2 = \det(NN^T) = n^{v-1}k^2$. So $n^{v-1}$ is the square of the rational number $\det N/k$, and as
+$v - 1$ is odd, $n$ is a square of a rational number, hence of an integer.
+
+(2) The identity $NN^T = nI + \lambda J$ says that the quadratic form $nQ + \lambda L^2$, with $Q = \sum_ix_i^2$ and $L = \sum_ix_i$, becomes a sum of $v$ squares after the rational linear
+change of variables given by $N^T$. One adds a variable, writes $n$ as a sum of four squares (Lagrange) to replace $n(x_1^2 + \cdots + x_4^2)$ by a sum of four squares of rational linear
+forms, and then eliminates variables one at a time by choosing them so that the corresponding squares cancel. What is left after all but one variable has been eliminated is the
+displayed equation. The omitted verifications are the elimination steps, which use only rational linear algebra \cite{chowla-ryser-1950}, \cite{van-lint-wilson}.
+\end{proof}
+
+\subsection{Steiner triple systems}\label{algebraic-combinatorics:subsection-steiner-triple}
+
+A \emph{Steiner triple system} of order $v$, written $\mathrm{STS}(v)$, is a $2$-$(v, 3, 1)$ design: every pair of points lies in exactly one triple.
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-sts-necessary}
+If an $\mathrm{STS}(v)$ exists, then $v \equiv 1$ or $3 \pmod 6$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{algebraic-combinatorics:proposition-design-parameters}, $r = (v - 1)/2$ and $b = v(v - 1)/6$ are integers. The first forces $v$ odd, the second $3 \mid v(v - 1)$, that is
+$v \equiv 0$ or $1 \pmod 3$. Odd numbers that are $0$ or $1$ modulo $3$ are $3$ or $1$ modulo $6$.
+\end{proof}
+
+\begin{theorem}[Bose's construction]\label{algebraic-combinatorics:theorem-bose}
+Let $v = 6m + 3$. On the point set $X = \ZZ/(2m + 1) \times \ZZ/3$ define $x \circ y = (m + 1)(x + y)$ in $\ZZ/(2m + 1)$, and take the triples
+\[
+\{(x, 0), (x, 1), (x, 2)\} \quad (x \in \ZZ/(2m + 1)), \qquad \{(x, i), (y, i), (x \circ y, i + 1)\} \quad (x \neq y,\ i \in \ZZ/3).
+\]
+These form an $\mathrm{STS}(v)$.
+\end{theorem}
+
+\begin{proof}
+Since $2(m + 1) = 1$ in $\ZZ/(2m + 1)$, $x \circ y$ is ``$(x + y)/2$'': $x \circ y = y \circ x$, $x \circ x = x$, and for fixed $x$ the map $y \mapsto x \circ y$ is a bijection, with inverse
+$z \mapsto 2z - x$. Each triple of the second kind consists of three distinct points (two distinct points at level $i$, one at level $i + 1$), and it is the same for $(x, y)$ and $(y, x)$,
+so there are $(2m + 1) + 3\binom{2m+1}{2} = (2m + 1)(3m + 1)$ triples.
+
+\emph{Every pair is covered.} Two points at the same level, $(x, i)$ and $(y, i)$ with $x \neq y$, lie in $\{(x, i), (y, i), (x \circ y, i + 1)\}$. Points $(x, i)$ and $(z, i + 1)$: if $z = x$,
+they lie in the vertical triple of $x$; if $z \neq x$, put $y = 2z - x$, so that $y \neq x$ and $x \circ y = z$, and they lie in $\{(x, i), (y, i), (z, i + 1)\}$. Since the levels are
+$\ZZ/3$, every pair of points at different levels is of this form.
+
+\emph{Every pair is covered once.} There are $b = (2m + 1)(3m + 1)$ triples, containing $3b$ pairs counted with multiplicity, and $\binom v2 = (6m + 3)(6m + 2)/2 = 3(2m + 1)(3m + 1) = 3b$
+pairs of points. As every pair is covered, none is covered twice.
+\end{proof}
+
+\begin{remark}\label{algebraic-combinatorics:remark-kirkman}
+\begin{enumerate}
+\item \emph{Kirkman's theorem} (1847): an $\mathrm{STS}(v)$ exists if and only if $v \equiv 1, 3 \pmod 6$. Theorem~\ref{algebraic-combinatorics:theorem-bose} gives the case $v \equiv 3$;
+Skolem's construction, with a similar but more delicate quasigroup, gives $v \equiv 1$ \cite{van-lint-wilson}. For $v = 7$ and $9$ the systems are unique up to isomorphism
+(the Fano plane and the affine plane $\mathbb{F}_3^2$), while for large $v$ there are enormously many \cite{van-lint-wilson}.
+\item \emph{Kirkman's schoolgirl problem} (1850): fifteen schoolgirls walk out in five rows of three on each of seven days; arrange them so that no two walk together twice. This asks for
+an $\mathrm{STS}(15)$ whose $35$ triples split into $7$ \emph{parallel classes}, each a partition of the points. Such \emph{resolvable} systems exist exactly for $v \equiv 3 \pmod 6$
+\cite{ray-chaudhuri-wilson-1971}; the necessity is Exercise~\ref{algebraic-combinatorics:exercise-kirkman}.
+\item \emph{Existence of designs.} For a long time it was unknown whether nontrivial $t$-designs exist for large $t$. Teirlinck constructed simple ones for every $t$
+\cite{teirlinck-1987}, and Keevash proved that for fixed $t$, $k$, $\lambda$ the divisibility conditions of Proposition~\ref{algebraic-combinatorics:proposition-design-parameters} are
+sufficient for all large $v$ \cite{keevash-designs}. No Steiner system $S(t, k, v)$ with $t \geq 6$ and $k < v$ is known; the most famous Steiner systems, the Witt designs $S(5, 6, 12)$ and
+$S(5, 8, 24)$ of Example~\ref{finite-groups:example-steiner}, have the Mathieu groups as automorphism groups.
+\end{enumerate}
+\end{remark}
+
+\section{Latin squares and finite planes}\label{algebraic-combinatorics:section-latin-squares}
+
+\subsection{Orthogonal Latin squares}\label{algebraic-combinatorics:subsection-latin-squares}
+
+\begin{definition}\label{algebraic-combinatorics:definition-latin-square}
+A \emph{Latin square} of order $n$ is an $n \times n$ array $L = (L(i, j))$ with entries in an $n$-element set of \emph{symbols} in which each symbol occurs exactly once in every row and every
+column. Two Latin squares $L$, $L^{\prime}$ of order $n$ are \emph{orthogonal} if the $n^2$ pairs $(L(i, j), L^{\prime}(i, j))$ are all distinct, that is, each ordered pair of symbols occurs exactly
+once when the squares are superimposed. A family of pairwise orthogonal Latin squares is a family of \emph{MOLS} (mutually orthogonal Latin squares); $N(n)$ denotes the largest size of a
+family of MOLS of order $n$.
+\end{definition}
+
+\begin{example}\label{algebraic-combinatorics:example-latin-squares}
+\begin{enumerate}
+\item The multiplication table of a group of order $n$ is a Latin square ($ax = b$ and $xa = b$ have unique solutions); so $N(n) \geq 1$ for all $n$. The table of a quasigroup is the same
+thing as a Latin square.
+\item A solved Sudoku grid is a Latin square of order $9$ with an extra condition on the $3 \times 3$ boxes.
+\item For order $3$, the squares $L(i, j) = i + j$ and $L^{\prime}(i, j) = 2i + j$ over $\ZZ/3$ are orthogonal:
+\[
+\begin{array}{ccc}0 & 1 & 2\\ 1 & 2 & 0\\ 2 & 0 & 1\end{array} \qquad \begin{array}{ccc}0 & 1 & 2\\ 2 & 0 & 1\\ 1 & 2 & 0\end{array} \qquad
+\begin{array}{ccc}00 & 11 & 22\\ 12 & 20 & 01\\ 21 & 02 & 10\end{array}
+\]
+\item For order $2$ the only Latin squares on $\{0, 1\}$ are $\bigl(\begin{smallmatrix}0 & 1\\ 1 & 0\end{smallmatrix}\bigr)$ and $\bigl(\begin{smallmatrix}1 & 0\\ 0 & 1\end{smallmatrix}\bigr)$,
+and they are not orthogonal (the pairs $(0, 1)$ and $(1, 0)$ each occur twice); so $N(2) = 1$.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-mols-bound}
+For $n \geq 2$, $N(n) \leq n - 1$.
+\end{proposition}
+
+\begin{proof}
+Permuting the symbols of one square preserves the Latin property and orthogonality to the others, so we may assume that the first row of every square of a family $L_1, \ldots, L_m$ of MOLS
+is $1, 2, \ldots, n$. Consider the entries $L_k(2, 1)$. None is $1$, since $1 = L_k(1, 1)$ is in the same column. They are pairwise distinct: if $L_k(2, 1) = L_l(2, 1) = s$ with $k \neq l$,
+then the pair $(s, s)$ occurs at $(2, 1)$ and also at $(1, s)$, contradicting orthogonality. So $m \leq n - 1$.
+\end{proof}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-mols-field}
+If $q$ is a prime power, $N(q) = q - 1$: for $a \in \mathbb{F}_q^\times$ the squares $L_a(x, y) = ax + y$, with rows and columns indexed by $\mathbb{F}_q$, are mutually orthogonal.
+\end{proposition}
+
+\begin{proof}
+For fixed $x$, $y \mapsto ax + y$ is a bijection, and for fixed $y$, $x \mapsto ax + y$ is a bijection since $a \neq 0$: so $L_a$ is Latin. For $a \neq b$ and given symbols $(s, t)$, the
+system $ax + y = s$, $bx + y = t$ has exactly one solution, $x = (s - t)/(a - b)$, $y = s - ax$. With Proposition~\ref{algebraic-combinatorics:proposition-mols-bound}, $N(q) = q - 1$.
+\end{proof}
+
+\begin{proposition}[MacNeish]\label{algebraic-combinatorics:proposition-macneish}
+$N(mn) \geq \min(N(m), N(n))$. Consequently, if $n = p_1^{a_1}\cdots p_s^{a_s}$ with distinct primes $p_i$, then $N(n) \geq \min_i p_i^{a_i} - 1$.
+\end{proposition}
+
+\begin{proof}
+For Latin squares $A$ of order $m$ and $B$ of order $n$, define the \emph{product} $A \otimes B$, of order $mn$, with rows and columns indexed by pairs: $(A \otimes B)((i, i^{\prime}), (j, j^{\prime}))
+= (A(i, j), B(i^{\prime}, j^{\prime}))$. It is Latin: in the row $(i, i^{\prime})$ the symbol $(s, s^{\prime})$ occurs only at the column $(j, j^{\prime})$ with $A(i, j) = s$, $B(i^{\prime}, j^{\prime}) = s^{\prime}$;
+similarly for columns. If $A_1, A_2$ are orthogonal and $B_1, B_2$ are orthogonal, then $A_1 \otimes B_1$ and $A_2 \otimes B_2$ are orthogonal: a pair $((s, s^{\prime}), (t, t^{\prime}))$
+occurs at the cell with $(A_1(i, j), A_2(i, j)) = (s, t)$ and $(B_1(i^{\prime}, j^{\prime}), B_2(i^{\prime}, j^{\prime})) = (s^{\prime}, t^{\prime})$, which is unique. So $k = \min(N(m), N(n))$ MOLS
+$A_1, \ldots, A_k$ and $B_1, \ldots, B_k$ give $k$ MOLS $A_l \otimes B_l$ of order $mn$. The consequence follows by induction from Proposition~\ref{algebraic-combinatorics:proposition-mols-field}.
+\end{proof}
+
+\begin{remark}[Euler's $36$ officers]\label{algebraic-combinatorics:remark-euler-officers}
+MacNeish's bound gives $N(n) \geq 2$ unless $n \equiv 2 \pmod 4$. Euler asked (1782) whether $36$ officers, of $6$ ranks and $6$ regiments, can stand in a $6 \times 6$ square with every
+row and column containing each rank and each regiment once, that is, whether $N(6) \geq 2$; he conjectured that $N(n) = 1$ for all $n \equiv 2 \pmod 4$. Tarry verified $N(6) = 1$ by
+exhaustive search in 1900, but Bose, Shrikhande and Parker disproved the conjecture in 1959: $N(n) \geq 2$ for every $n \neq 2, 6$ \cite{bose-shrikhande-parker-1960},
+\cite{van-lint-wilson}. Orthogonal Latin squares are used in the design of experiments, in which two treatments must be balanced against rows and columns at once.
+\end{remark}
+
+\subsection{Affine and projective planes}\label{algebraic-combinatorics:subsection-planes}
+
+\begin{definition}\label{algebraic-combinatorics:definition-planes}
+Let $n \geq 2$. An \emph{affine plane of order $n$} is a $2$-$(n^2, n, 1)$ design, and a \emph{projective plane of order $n$} is a $2$-$(n^2 + n + 1, n + 1, 1)$ design. Blocks are called
+\emph{lines}, and two lines of an affine plane are \emph{parallel} if they are equal or disjoint.
+\end{definition}
+
+By Proposition~\ref{algebraic-combinatorics:proposition-design-parameters}, an affine plane of order $n$ has $r = n + 1$ lines through each point and $b = n^2 + n$ lines; a projective plane
+of order $n$ has $r = n + 1$ and $b = n^2 + n + 1$, so it is a symmetric design, and by Proposition~\ref{algebraic-combinatorics:proposition-symmetric-design} any two of its lines meet in exactly
+one point. Chapter~\ref{classical-geometry} defines projective planes by incidence axioms; the finite ones are exactly these designs.
+
+\begin{lemma}\label{algebraic-combinatorics:lemma-parallel-classes}
+In an affine plane of order $n$:
+\begin{enumerate}
+\item (Playfair's axiom) for every line $\ell$ and point $P \notin \ell$ there is exactly one line through $P$ parallel to $\ell$;
+\item parallelism is an equivalence relation; each class, a \emph{parallel class}, consists of $n$ lines partitioning the points, and there are $n + 1$ classes;
+\item two lines from different parallel classes meet in exactly one point.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Each of the $n$ points $Q \in \ell$ gives the line $PQ$ through $P$, and these lines are distinct: if $PQ = PQ^{\prime}$ with $Q \neq Q^{\prime}$, this line contains $Q$ and $Q^{\prime}$, so it is
+$\ell$, and $P \in \ell$. So exactly $n$ of the $n + 1$ lines through $P$ meet $\ell$, and one does not.
+
+(2) Reflexivity and symmetry are clear. If $\ell \parallel m$ and $m \parallel k$ but $\ell$ and $k$ are distinct and meet at $P$, then $P \notin m$ (otherwise $\ell = m$ or $m = k$, as they
+would share $P$; and then $\ell \parallel k$) and $\ell$, $k$ are two parallels to $m$ through $P$, against (1). So parallelism is transitive. By (1), every point lies on exactly one line of
+each class (for $P \notin \ell$ the parallel through $P$; for $P \in \ell$ the line $\ell$ itself, and no other line of the class meets $\ell$). So a class partitions the $n^2$ points into
+lines of $n$ points, and has $n$ lines; there are $(n^2 + n)/n = n + 1$ classes.
+
+(3) Nonparallel lines are distinct and not disjoint, and two distinct lines share at most one point, as two points lie on only one line.
+\end{proof}
+
+\begin{theorem}\label{algebraic-combinatorics:theorem-planes-mols}
+For $n \geq 2$ the following are equivalent:
+\begin{enumerate}
+\item there exist $n - 1$ mutually orthogonal Latin squares of order $n$, that is $N(n) = n - 1$;
+\item there is an affine plane of order $n$;
+\item there is a projective plane of order $n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1) $\Rightarrow$ (2).} Let $L_1, \ldots, L_{n-1}$ be MOLS on the symbols $1, \ldots, n$. Take as points the $n^2$ cells $(i, j)$, and as lines the $n$ rows, the $n$ columns and, for
+each $k$ and each symbol $s$, the set of cells $(i, j)$ with $L_k(i, j) = s$; each line has $n$ cells, and there are $n^2 + n$ lines. Two distinct cells lie on at most one line: they cannot
+share a row and a column; they cannot share a row (or a column) and have the same symbol in some $L_k$, since $L_k$ is Latin; and they cannot have equal symbols in both $L_k$ and $L_l$,
+$k \neq l$, since that pair of symbols would occur twice. Each line contains $\binom n2$ pairs of cells, so the lines contain $(n^2 + n)\binom n2 = \binom{n^2}{2}$ pairs in all, counted with
+multiplicity; as no pair is counted twice, every pair of cells lies on exactly one line.
+
+\emph{(2) $\Rightarrow$ (1).} By Lemma~\ref{algebraic-combinatorics:lemma-parallel-classes} there are $n + 1$ parallel classes $\mathcal{R}, \mathcal{C}, \mathcal{K}_1, \ldots, \mathcal{K}_{n-1}$
+of $n$ lines each; number the lines of each class $1, \ldots, n$. A point $P$ lies on exactly one line $R_i \in \mathcal{R}$ and one $C_j \in \mathcal{C}$, and $R_i \cap C_j$ is a single point by
+(3) of the lemma; so $P \mapsto (i, j)$ is a bijection from the points to the cells. Let $L_k(i, j)$ be the number of the line of $\mathcal{K}_k$ through the point $R_i \cap C_j$. Each line of
+$\mathcal{K}_k$ meets $R_i$ in exactly one point, so the row $i$ of $L_k$ contains every symbol once; similarly for columns. For $k \neq l$, the line $s$ of $\mathcal{K}_k$ and the line $t$ of
+$\mathcal{K}_l$ meet in exactly one point, so the pair $(s, t)$ occurs exactly once in $(L_k, L_l)$.
+
+\emph{(2) $\Rightarrow$ (3).} Add one new point $\infty_{\mathcal{K}}$ for each of the $n + 1$ parallel classes, put it on every line of the class, and add one new line $\ell_\infty$ consisting of
+the new points. There are $n^2 + n + 1$ points, every line has $n + 1$ points, and two points lie on exactly one line: two old points on their old line; an old point $P$ and $\infty_{\mathcal{K}}$
+on the unique line of $\mathcal{K}$ through $P$ (and on no other, as an old line contains only the new point of its own class); two new points on $\ell_\infty$ only.
+
+\emph{(3) $\Rightarrow$ (2).} Remove a line $\ell_\infty$ and its $n + 1$ points. Every other line meets $\ell_\infty$ in exactly one point, so it keeps $n$ points; two remaining points still lie on
+exactly one line, which is not $\ell_\infty$. This gives a $2$-$(n^2, n, 1)$ design.
+\end{proof}
+
+\begin{corollary}[Bruck--Ryser]\label{algebraic-combinatorics:corollary-bruck-ryser}
+If a projective plane (equivalently an affine plane, or $n - 1$ MOLS) of order $n \equiv 1$ or $2 \pmod 4$ exists, then $n$ is a sum of two squares. So there are no planes of orders $6$, $14$,
+$21$, $22$, $30$, \ldots, and $N(6) \leq 4$.
+\end{corollary}
+
+\begin{proof}
+A projective plane of order $n$ is a symmetric $2$-$(n^2 + n + 1, n + 1, 1)$ design of order $n$, with $v$ odd and $(v - 1)/2 = n(n + 1)/2$, which is odd exactly when $n \equiv 1, 2 \pmod 4$. By
+Theorem~\ref{algebraic-combinatorics:theorem-brc}(2) there are integers, not all zero, with $x^2 = ny^2 - z^2$, that is $x^2 + z^2 = ny^2$. If $y = 0$, then $x = z = 0$; so $y \neq 0$ and $ny^2$
+is a sum of two squares. By Theorem~\ref{number-theory:theorem-two-squares}, every prime $q \equiv 3 \pmod 4$ occurs in $ny^2$, hence in $n$, with an even exponent, and $n$ is a sum of two
+squares by the same theorem. The orders listed are $1$ or $2$ modulo $4$ and divisible by a prime $q \equiv 3 \pmod 4$ to the first power.
+\end{proof}
+
+\begin{remark}\label{algebraic-combinatorics:remark-plane-orders}
+Every known projective plane has prime power order, but not every plane is a $\mathbb{P}^2(\mathbb{F}_q)$: \emph{non-Desarguesian} planes, in which Desargues'
+theorem fails, exist already in order $9$ \cite{hughes-piper}. Order $10$, the smallest not excluded by Bruck--Ryser, was excluded by a massive computer search \cite{lam-thiel-swiercz-1989}; order $12$ is open. For
+$n \equiv 0, 3 \pmod 4$ the equation of Theorem~\ref{algebraic-combinatorics:theorem-brc}(2) reads $x^2 = ny^2 + z^2$, which has the solution $(1, 0, 1)$, so Bruck--Ryser says nothing.
+\end{remark}
+
+\section{Hadamard matrices}\label{algebraic-combinatorics:section-hadamard}
+
+\begin{definition}\label{algebraic-combinatorics:definition-hadamard}
+A \emph{Hadamard matrix} of order $n$ is an $n \times n$ matrix $H$ with entries $\pm 1$ such that $HH^T = nI$, that is, whose rows are pairwise orthogonal. It is \emph{normalised} if its
+first row and first column consist of $1$'s.
+\end{definition}
+
+Since $H^T = nH^{-1}$, also $H^TH = nI$: the columns are orthogonal too, and $H^T$ is a Hadamard matrix. Multiplying rows or columns by $-1$ and permuting them preserves the property, so every
+Hadamard matrix can be normalised.
+
+\begin{example}\label{algebraic-combinatorics:example-hadamard}
+\[
+H_1 = (1), \qquad H_2 = \begin{pmatrix}1 & 1\\ 1 & -1\end{pmatrix}, \qquad
+H_4 = \begin{pmatrix}1 & 1 & 1 & 1\\ 1 & -1 & 1 & -1\\ 1 & 1 & -1 & -1\\ 1 & -1 & -1 & 1\end{pmatrix} .
+\]
+\end{example}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-hadamard-order}
+If a Hadamard matrix of order $n$ exists, then $n = 1$, $n = 2$ or $4 \mid n$. Moreover, in a normalised Hadamard matrix of order $n \geq 4$, any two rows other than the first agree in sign
+(both $+1$) in exactly $n/4$ columns.
+\end{proposition}
+
+\begin{proof}
+Let $n \geq 3$ and normalise $H$. Take two rows $i, i^{\prime} \geq 2$ and let $a, b, c, d$ be the numbers of columns where the pair of entries $(h_{ij}, h_{i^{\prime}j})$ is $(1, 1)$,
+$(1, -1)$, $(-1, 1)$, $(-1, -1)$. Counting columns, and expressing that row $i$ and row $i^{\prime}$ are orthogonal to the first row (of $1$'s) and to each other, gives
+\[
+a + b + c + d = n, \qquad a + b - c - d = 0, \qquad a - b + c - d = 0, \qquad a - b - c + d = 0 .
+\]
+Adding the four equations gives $4a = n$, and then $b = c = d = n/4$ as well. So $4 \mid n$.
+\end{proof}
+
+\begin{proposition}[Sylvester]\label{algebraic-combinatorics:proposition-sylvester}
+If $H$ and $K$ are Hadamard matrices of orders $m$ and $n$, then the Kronecker product $H \otimes K = (h_{ij}K)$ is a Hadamard matrix of order $mn$. So there are Hadamard matrices of every
+order $2^k$.
+\end{proposition}
+
+\begin{proof}
+$(H \otimes K)(H \otimes K)^T = HH^T \otimes KK^T = mI \otimes nI = mnI$. The orders $2^k$ come from $H_2 \otimes \cdots \otimes H_2$; the entries of $H_2^{\otimes k}$ are
+$(-1)^{\langle u, w\rangle}$ for $u, w \in \mathbb{F}_2^k$, the characters of $\mathbb{F}_2^k$.
+\end{proof}
+
+For the next construction let $q$ be an odd prime power, and let $\chi \colon \mathbb{F}_q \to \{0, \pm 1\}$ be the \emph{quadratic character}: $\chi(0) = 0$, $\chi(x) = 1$ if $x$ is a nonzero
+square and $\chi(x) = -1$ otherwise. For $q = p$ prime, $\chi(x)$ is the Legendre symbol (Definition~\ref{number-theory:definition-legendre}).
+
+\begin{lemma}\label{algebraic-combinatorics:lemma-quadratic-character}
+\begin{enumerate}
+\item $\chi(xy) = \chi(x)\chi(y)$; exactly $(q - 1)/2$ elements of $\mathbb{F}_q^\times$ are squares, so $\sum_{x \in \mathbb{F}_q}\chi(x) = 0$; and $\chi(-1) = (-1)^{(q-1)/2}$.
+\item For $d \neq 0$, $\sum_{x \in \mathbb{F}_q}\chi(x)\chi(x + d) = -1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $\mathbb{F}_q^\times$ is cyclic of even order $q - 1$, generated by some $g$ (Lemma~\ref{fields:lemma-cyclic}). The squares are the even powers of $g$, so $\chi(g^i) = (-1)^i$ on
+$\mathbb{F}_q^\times$, which is multiplicative, and half of the elements are squares; and $-1 = g^{(q-1)/2}$. (2) The term $x = 0$ vanishes. For $x \neq 0$, $\chi(x)\chi(x + d) =
+\chi(x)^2\chi(1 + dx^{-1}) = \chi(1 + dx^{-1})$, and as $x$ runs over $\mathbb{F}_q^\times$, $u = 1 + dx^{-1}$ runs over $\mathbb{F}_q \setminus \{1\}$. So the sum is
+$\sum_{u \neq 1}\chi(u) = 0 - \chi(1) = -1$.
+\end{proof}
+
+\begin{theorem}[Paley]\label{algebraic-combinatorics:theorem-paley}
+Let $q \equiv 3 \pmod 4$ be a prime power, let $Q$ be the $q \times q$ matrix with rows and columns indexed by $\mathbb{F}_q$ and $Q_{ab} = \chi(b - a)$, and let
+\[
+S = \begin{pmatrix}0 & \mathbf{1}^T\\ -\mathbf{1} & Q\end{pmatrix}, \qquad H = I + S,
+\]
+where $\mathbf{1}$ is the all-ones column of length $q$. Then $H$ is a Hadamard matrix of order $q + 1$.
+\end{theorem}
+
+\begin{proof}
+\emph{Properties of $Q$.} Since $\chi(-1) = -1$ for $q \equiv 3 \pmod 4$, $Q^T = -Q$. The row sums $\sum_b\chi(b - a)$ are $0$, so $Q\mathbf{1} = 0$. And $(QQ^T)_{ac} = \sum_b\chi(b - a)\chi(b - c)$
+equals $q - 1$ if $a = c$, and $-1$ if $a \neq c$ by Lemma~\ref{algebraic-combinatorics:lemma-quadratic-character}(2) (substitute $x = b - a$, $d = a - c$). So $QQ^T = qI - J$.
+
+\emph{Properties of $S$.} $S^T = -S$, and $SS^T = qI$: the first row of $S$ has square norm $q$; its inner product with the row $(-1, Q_a)$ is $\sum_bQ_{ab} = 0$; and two rows $(-1, Q_a)$,
+$(-1, Q_c)$ have inner product $1 + (QQ^T)_{ac}$, which is $q$ if $a = c$ and $0$ otherwise.
+
+\emph{Conclusion.} $H$ has entries $\pm 1$ (the diagonal of $S$ is $0$, as $\chi(0) = 0$), and $HH^T = (I + S)(I - S) = I - S^2 = I + SS^T = (q + 1)I$.
+\end{proof}
+
+\begin{example}\label{algebraic-combinatorics:example-paley}
+For $q = 3$, $Q = \bigl(\begin{smallmatrix}0 & 1 & -1\\ -1 & 0 & 1\\ 1 & -1 & 0\end{smallmatrix}\bigr)$ and $H$ has order $4$. For $q = 7, 11, 19, 23, 27, 31$ we get orders $8, 12, 20, 24, 28, 32$.
+Together with Sylvester's products this covers every multiple of $4$ up to $40$ except $36$, which comes from Paley's second construction (for $q \equiv 1 \pmod 4$ it gives order
+$2(q + 1)$; take $q = 17$) \cite{paley-1933}, \cite{van-lint-wilson}.
+\end{example}
+
+\begin{theorem}[Hadamard's determinant bound]\label{algebraic-combinatorics:theorem-hadamard-bound}
+Let $M$ be a real $n \times n$ matrix with $|m_{ij}| \leq 1$. Then $|\det M| \leq n^{n/2}$, with equality if and only if $M$ is a Hadamard matrix.
+\end{theorem}
+
+\begin{proof}
+Let $r_1, \ldots, r_n$ be the rows. If they are dependent, $\det M = 0$. Otherwise the Gram--Schmidt process gives orthogonal vectors $r^*_i = r_i - \sum_{j<i}c_{ij}r^*_j$ (with $r^*_i$
+orthogonal to $r_1, \ldots, r_{i-1}$). The matrix $M^*$ with rows $r^*_i$ is $M$ multiplied on the left by a lower unitriangular matrix, so $\det M = \det M^*$, and
+$(\det M^*)^2 = \det(M^*M^{*T}) = \prod_i|r^*_i|^2$. By Pythagoras $|r^*_i| \leq |r_i|$, with equality if and only if $r_i$ is orthogonal to $r_1, \ldots, r_{i-1}$. Hence
+\[
+|\det M| \leq \prod_i|r_i| \leq \prod_i\sqrt n = n^{n/2},
+\]
+since each $|r_i|^2 = \sum_jm_{ij}^2 \leq n$. Equality holds if and only if all $|m_{ij}| = 1$ and the rows are pairwise orthogonal.
+\end{proof}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-hadamard-design}
+Let $n = 4m \geq 4$. Hadamard matrices of order $n$ correspond to symmetric $2$-$(4m - 1, 2m - 1, m - 1)$ designs: if $H$ is normalised and $C$ is the $(n - 1) \times (n - 1)$ matrix obtained
+by deleting the first row and column, the rows of $C$ index the points, the columns the blocks, and a point lies in a block when the entry is $+1$.
+\end{proposition}
+
+\begin{proof}
+We use columns as blocks and rows as points. Each row of $H$ other than the first is orthogonal to the first, so it has $n/2$ entries $+1$; deleting the first entry $+1$, each row of $C$ has
+$2m - 1$ entries $+1$, and the same holds for the columns, as $H^T$ is a normalised Hadamard matrix. Two rows of $H$ other than the first both have $+1$ in exactly $n/4 = m$ columns by
+Proposition~\ref{algebraic-combinatorics:proposition-hadamard-order}, one of which is the first column; so two points lie in exactly $m - 1$ common blocks. Hence we have a $2$-$(4m - 1, 2m - 1, m - 1)$
+design with $4m - 1$ blocks, which is symmetric. Conversely, let $C$ be the $\pm 1$ incidence matrix of a symmetric $2$-$(4m - 1, 2m - 1, m - 1)$ design ($+1$ for incidence). Each row has
+$2m - 1$ entries $+1$ and $2m$ entries $-1$, so its sum is $-1$. Two rows (points) agree in $\lambda = m - 1$ blocks containing both, in $v - 2k + \lambda = m$ blocks containing neither,
+and disagree in $2(k - \lambda) = 2m$ blocks; so their inner product is $(m - 1) + m - 2m = -1$. Bordering $C$ by a first row and a first column of $1$'s adds $1$ to each of these, so the
+bordered matrix is a Hadamard matrix of order $4m$.
+\end{proof}
+
+\begin{remark}\label{algebraic-combinatorics:remark-hadamard-conjecture}
+\begin{enumerate}
+\item The \emph{Hadamard conjecture} asserts that Hadamard matrices exist for every order divisible by $4$. It is open; the order $428$ was settled only in 2005
+\cite{kharaghani-tayfeh-rezaie-2005}, and some orders below $1000$ remain undecided.
+\item The rows of a normalised Hadamard matrix of order $n$ and their negatives form a binary code of $2n$ words of length $n$ (replace $\pm 1$ by $0, 1$) with minimum distance $n/2$; for
+$n = 32$ this is the first-order Reed--Muller code used by the Mariner 9 probe in 1971. The extended binary Golay code of length $24$, whose weight-$8$ words support the Witt design
+$S(5, 8, 24)$, and the Leech lattice built from it, are the most exceptional objects of this circle of ideas \cite{conway-sloane}.
+\item Hadamard matrices also give optimal weighing designs: if $n$ objects are weighed in $n$ weighings, each object on one pan or the other, the variance of the estimated weights is smallest
+when the weighing scheme is a Hadamard matrix, by Theorem~\ref{algebraic-combinatorics:theorem-hadamard-bound}.
+\end{enumerate}
+\end{remark}
+
+\section{Strongly regular graphs}\label{algebraic-combinatorics:section-srg}
+
+We use the notation of Chapter~\ref{graph-theory}: graphs are finite and simple, $A$ is the adjacency matrix, and the spectrum is that of $A$ (Section~\ref{graph-theory:section-spectral}).
+
+\begin{definition}\label{algebraic-combinatorics:definition-srg}
+A graph on $n$ vertices is \emph{strongly regular} with parameters $(n, k, \lambda, \mu)$, written $\mathrm{srg}(n, k, \lambda, \mu)$, if it is $k$-regular with $0 < k < n - 1$, any two adjacent
+vertices have exactly $\lambda$ common neighbours, and any two distinct nonadjacent vertices have exactly $\mu$ common neighbours.
+\end{definition}
+
+\begin{example}\label{algebraic-combinatorics:example-srg}
+\begin{enumerate}
+\item The pentagon $C_5$ is an $\mathrm{srg}(5, 2, 0, 1)$, and the Petersen graph (Example~\ref{graph-theory:example-petersen}) an $\mathrm{srg}(10, 3, 0, 1)$: two adjacent vertices have no
+common neighbour (girth $5$) and two nonadjacent ones exactly one.
+\item The \emph{lattice graph} $L_2(m)$, with vertex set $\{1, \ldots, m\}^2$ and $(i, j) \sim (i^{\prime}, j^{\prime})$ when exactly one coordinate agrees (the rook's graph), is an
+$\mathrm{srg}(m^2, 2m - 2, m - 2, 2)$.
+\item The \emph{triangular graph} $T(m)$, the line graph of $K_m$ (vertices the $2$-subsets of an $m$-set, adjacent when they meet), is an $\mathrm{srg}(\binom m2, 2(m - 2), m - 2, 4)$ for
+$m \geq 4$; $T(5)$ is the complement of the Petersen graph.
+\item The disjoint union of $s \geq 2$ copies of $K_m$ ($m \geq 2$) is an $\mathrm{srg}(sm, m - 1, m - 2, 0)$, and its complement, the complete multipartite graph, an $\mathrm{srg}(sm, (s - 1)m, (s - 2)m, (s - 1)m)$.
+These are the \emph{imprimitive} strongly regular graphs; for the others both the graph and its complement are connected.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-srg-basic}
+Let $G$ be an $\mathrm{srg}(n, k, \lambda, \mu)$ with adjacency matrix $A$.
+\begin{enumerate}
+\item $k(k - \lambda - 1) = (n - k - 1)\mu$.
+\item $A^2 = kI + \lambda A + \mu(J - I - A)$.
+\item The complement of $G$ is an $\mathrm{srg}(n, n - k - 1, n - 2 - 2k + \mu, n - 2k + \lambda)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Fix a vertex $x$ and count edges $yz$ with $y \sim x$, $z \not\sim x$, $z \neq x$. Each of the $k$ neighbours $y$ has $k - 1 - \lambda$ neighbours other than $x$ outside the neighbourhood of
+$x$; each of the $n - k - 1$ non-neighbours $z$ has $\mu$ neighbours adjacent to $x$. (2) $(A^2)_{xy}$ is the number of common neighbours of $x$ and $y$ (walks of length $2$,
+Proposition~\ref{graph-theory:proposition-adjacency}(1)): $k$ if $x = y$, $\lambda$ if $x \sim y$, $\mu$ otherwise. (3) The complement is $(n - k - 1)$-regular, and $0 < n - k - 1 < n - 1$. For $x \neq y$, the vertices other than $x$, $y$
+adjacent to neither in $G$ number $n - |N(x) \cup N(y) \cup \{x, y\}|$. If $x \not\sim y$ in $G$, then $|N(x) \cup N(y)| = 2k - \mu$ and $x, y \notin N(x) \cup N(y)$, so this is
+$n - 2 - 2k + \mu$; if $x \sim y$, then $x \in N(y)$, $y \in N(x)$ and $|N(x) \cup N(y)| = 2k - \lambda$, so it is $n - 2k + \lambda$.
+\end{proof}
+
+\begin{theorem}\label{algebraic-combinatorics:theorem-srg-eigenvalues}
+Let $G$ be an $\mathrm{srg}(n, k, \lambda, \mu)$ with $\mu > 0$, and let $r > s$ be the roots of $x^2 - (\lambda - \mu)x - (k - \mu)$. Then the eigenvalues of $A$ are $k$ (with multiplicity
+$1$), $r$ and $s$, with multiplicities
+\[
+f, g = \frac12\Bigl(n - 1 \mp \frac{2k + (n - 1)(\lambda - \mu)}{\sqrt{\Delta}}\Bigr), \qquad \Delta = (\lambda - \mu)^2 + 4(k - \mu),
+\]
+both positive. Since $f$ and $g$ are integers, either
+\begin{enumerate}
+\item $f = g$, and then $(n, k, \lambda, \mu) = (4\mu + 1, 2\mu, \mu - 1, \mu)$ (a \emph{conference graph}); or
+\item $\Delta$ is a perfect square and $r$, $s$ are integers.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{The eigenvalues.} $A\mathbf{1} = k\mathbf{1}$. The orthogonal complement $\mathbf{1}^\perp$ is $A$-invariant ($A$ is symmetric), and $J$ vanishes on it, so by
+Proposition~\ref{algebraic-combinatorics:proposition-srg-basic}(2) $A^2 = (k - \mu)I + (\lambda - \mu)A$ on $\mathbf{1}^\perp$. By the spectral theorem
+(Theorem~\ref{linear-algebra:theorem-spectral}) $\mathbf{1}^\perp$ has an orthonormal eigenbasis of $A$, and each of its eigenvalues is a root of $x^2 - (\lambda - \mu)x - (k - \mu)$, so equals
+$r$ or $s$. The eigenvalue $k$ is not a root: substituting and using (1) gives $k^2 - (\lambda - \mu)k - (k - \mu) = k(k - \lambda - 1) + \mu(k + 1) = (n - k - 1)\mu + \mu(k + 1) = n\mu > 0$). So $k$ has multiplicity exactly $1$.
+
+\emph{Both $r$ and $s$ occur.} If only $r$ occurred, $A - rI$ would vanish on $\mathbf{1}^\perp$, so $A = rI + cJ$ for some $c$. The diagonal of $A$ is $0$, so $c = -r$, and the off-diagonal
+entries all equal $c$; $c = 1$ gives $K_n$ and $c = 0$ the empty graph, both excluded by $0 < k < n - 1$. Similarly for $s$. So the two roots are distinct eigenvalues, $\Delta > 0$, and
+$f, g \geq 1$.
+
+\emph{The multiplicities.} $1 + f + g = n$ and $\operatorname{tr}A = 0 = k + fr + gs$. With $r + s = \lambda - \mu$ and $r - s = \sqrt\Delta$, solving gives the displayed formula.
+
+\emph{Integrality.} If $2k + (n - 1)(\lambda - \mu) \neq 0$, then $\sqrt\Delta = (2k + (n - 1)(\lambda - \mu))/(g - f)$ is rational, so the integer $\Delta$ is a perfect square, and $r$, $s$
+are rational roots of a monic integer polynomial, hence integers. If $2k + (n - 1)(\lambda - \mu) = 0$, then $\lambda - \mu = -2k/(n - 1)$ lies strictly between $-2$ and $0$, so
+$\lambda - \mu = -1$ and $n - 1 = 2k$; then (1) reads $k(k - \lambda - 1) = k\mu$, so $k = \lambda + 1 + \mu = 2\mu$ and $n = 4\mu + 1$.
+\end{proof}
+
+\begin{example}\label{algebraic-combinatorics:example-srg-eigenvalues}
+For the Petersen graph, $x^2 + x - 2 = (x - 1)(x + 2)$, so the eigenvalues are $3, 1, -2$ with multiplicities $1, 5, 4$ (Exercise~\ref{algebraic-combinatorics:exercise-petersen-spectrum}).
+For the pentagon, $x^2 + x - 1$ has roots $(-1 \pm \sqrt5)/2$, each with multiplicity $2$: a conference graph with $\mu = 1$, matching $2\cos(2\pi j/5)$ in
+Example~\ref{graph-theory:example-spectra}.
+\end{example}
+
+\begin{proposition}[Paley graphs]\label{algebraic-combinatorics:proposition-paley-graph}
+Let $q \equiv 1 \pmod 4$ be a prime power. The \emph{Paley graph} $P(q)$, with vertex set $\mathbb{F}_q$ and $x \sim y$ when $x - y$ is a nonzero square, is a conference graph
+$\mathrm{srg}(q, \frac{q-1}{2}, \frac{q-5}{4}, \frac{q-1}{4})$, isomorphic to its complement.
+\end{proposition}
+
+\begin{proof}
+As $\chi(-1) = 1$ (Lemma~\ref{algebraic-combinatorics:lemma-quadratic-character}(1)), adjacency is symmetric, and each vertex has $(q - 1)/2$ neighbours. For $x \neq y$ the number of common
+neighbours is
+\[
+N = \sum_{z \neq x, y}\frac{1 + \chi(z - x)}{2}\cdot\frac{1 + \chi(z - y)}{2} .
+\]
+Now $\sum_{z \neq x, y}1 = q - 2$, $\sum_{z \neq x, y}\chi(z - x) = -\chi(y - x)$ (the full sum is $0$ and the term $z = x$ vanishes), $\sum_{z \neq x, y}\chi(z - y) = -\chi(x - y) = -\chi(y - x)$,
+and $\sum_{z \neq x, y}\chi(z - x)\chi(z - y) = -1$ by Lemma~\ref{algebraic-combinatorics:lemma-quadratic-character}(2). So $4N = q - 3 - 2\chi(y - x)$, which is $q - 5$ for adjacent and $q - 1$ for
+nonadjacent vertices. Multiplication by a nonsquare $c$ is a bijection of $\mathbb{F}_q$ exchanging adjacency and nonadjacency, so $P(q)$ is isomorphic to its complement.
+\end{proof}
+
+$P(5)$ is the pentagon and $P(9)$ is the lattice graph $L_2(3)$. Paley graphs behave in many ways like random graphs with edge probability $\frac12$ (they are \emph{quasi-random}), and they are the
+classical candidates for explicit constructions in Ramsey theory, where random graphs give the best known bounds.
+
+\begin{theorem}[Friendship theorem]\label{algebraic-combinatorics:theorem-friendship}
+Let $G$ be a finite graph in which any two distinct vertices have exactly one common neighbour. Then $G$ has a vertex adjacent to all others, and $G$ is a \emph{windmill}: $n = 2m + 1$
+vertices forming $m$ triangles with one common vertex.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: nonadjacent vertices have equal degrees.} Let $u \not\sim v$. For each neighbour $x$ of $u$ let $\phi(x)$ be the common neighbour of $x$ and $v$; it is a neighbour of $v$. If
+$\phi(x) = \phi(x^{\prime}) = y$ with $x \neq x^{\prime}$, then $y \neq u$ (as $y \sim v$ and $u \not\sim v$), and $u$, $y$ have the two common neighbours $x$, $x^{\prime}$, a contradiction. So $\phi$
+is injective and $\deg u \leq \deg v$; by symmetry $\deg u = \deg v$.
+
+\emph{Step 2: the regular case.} Suppose $G$ is $k$-regular. Then $A^2 = (k - 1)I + J$, as $(A^2)_{xy}$ is $k$ on the diagonal and $1$ elsewhere. On $\mathbf{1}^\perp$, $A^2 = (k - 1)I$, so the
+eigenvalues of $A$ there are $\pm\sqrt{k - 1}$; and counting walks of length $2$ from a vertex, $k(k - 1) = n - 1$. If $k \geq 2$ and $f$, $g$ are the multiplicities of $\sqrt{k - 1}$ and
+$-\sqrt{k - 1}$, then $0 = \operatorname{tr}A = k + (f - g)\sqrt{k - 1}$. So $\sqrt{k - 1} = k/(g - f)$ is rational, hence an integer $h \geq 1$ with $h \mid k = h^2 + 1$; so $h = 1$, $k = 2$,
+$n = 3$, and $G$ is a triangle, a windmill with $m = 1$. If $k \leq 1$, then $n = k(k - 1) + 1 = 1$, a single vertex (a windmill with $m = 0$).
+
+\emph{Step 3: the nonregular case.} Let $\deg u \neq \deg v$; by Step 1, $u \sim v$. Let $w$ be their common neighbour. Since $\deg w$ differs from $\deg u$ or from $\deg v$, we may (exchanging
+$u$ and $v$) assume $\deg w \neq \deg u$. We claim $u$ is adjacent to every other vertex. Let $x \notin \{u, v, w\}$ with $x \not\sim u$. By Step 1, $\deg x = \deg u$; hence $x \sim v$ (else
+$\deg x = \deg v \neq \deg u$) and $x \sim w$ (else $\deg x = \deg w \neq \deg u$). Then $x$ and $u$ are two distinct common neighbours of $v$ and $w$, a contradiction.
+
+\emph{Step 4: the windmill.} If $u$ is adjacent to all other vertices, each $x \neq u$ has exactly one common neighbour with $u$, that is, exactly one neighbour in $G - u$. So the edges of
+$G - u$ form a perfect matching, and $G$ consists of triangles $u x x^{\prime}$ sharing $u$.
+\end{proof}
+
+The theorem has a social reading: if any two people in a group have exactly one common friend, someone is everybody's friend \cite{erdos-renyi-sos-1966}, \cite{aigner-ziegler}. It fails
+for infinite graphs, which can be built step by step by adding a common neighbour to each pair.
+
+\begin{proposition}\label{algebraic-combinatorics:proposition-moore-srg}
+Let $G$ be a graph of minimum degree $k \geq 2$ and girth $5$ with $n = k^2 + 1$ vertices, so that equality holds in the Moore bound of
+Proposition~\ref{graph-theory:proposition-min-degree}. Then $G$ is an $\mathrm{srg}(k^2 + 1, k, 0, 1)$; in particular it is $k$-regular of diameter $2$. Such graphs are called
+\emph{Moore graphs} of diameter $2$.
+\end{proposition}
+
+\begin{proof}
+Fix a vertex $x$ with its $\deg x \geq k$ neighbours. As there are no triangles or $4$-cycles, the neighbours of $x$ are pairwise nonadjacent, and the sets of their other neighbours (at
+least $k - 1$ each) are pairwise disjoint and disjoint from $\{x\} \cup N(x)$. So $n \geq 1 + \deg x + \deg x(k - 1) \geq 1 + k^2$, and equality forces $\deg x = k$ and every vertex to be at
+distance at most $2$ from $x$, reached from $x$ by exactly one path of length $2$. Hence $G$ is $k$-regular, adjacent vertices have no common neighbour ($\lambda = 0$, girth $5$), and nonadjacent
+vertices have exactly one ($\mu = 1$).
+\end{proof}
+
+\begin{theorem}[Hoffman--Singleton]\label{algebraic-combinatorics:theorem-hoffman-singleton}
+If an $\mathrm{srg}(k^2 + 1, k, 0, 1)$ exists with $k \geq 2$, then $k \in \{2, 3, 7, 57\}$.
+\end{theorem}
+
+\begin{proof}
+Here $x^2 - (\lambda - \mu)x - (k - \mu) = x^2 + x - (k - 1)$ and $\Delta = 4k - 3$. By Theorem~\ref{algebraic-combinatorics:theorem-srg-eigenvalues} we have two cases.
+
+\emph{Conference graph.} Then $n = 4\mu + 1 = 5$ and $k = 2$: the pentagon.
+
+\emph{$\Delta$ is a square.} Write $4k - 3 = s^2$ with $s$ a positive odd integer, so $k = (s^2 + 3)/4$. The multiplicity $f$ of
+Theorem~\ref{algebraic-combinatorics:theorem-srg-eigenvalues}, with $n - 1 = k^2$ and $\lambda - \mu = -1$, satisfies $2f = k^2 - (2k - k^2)/s$, that is $2fs = k^2s + k^2 - 2k$. Multiplying by $16$
+and substituting $16k^2 = (s^2 + 3)^2$ and $16(k^2 - 2k) = (s^2 + 3)(s^2 - 5) = s^4 - 2s^2 - 15$, we get
+\[
+32fs = s(s^2 + 3)^2 + s^4 - 2s^2 - 15 .
+\]
+Every term except $-15$ is divisible by $s$, so $s \mid 15$ and $s \in \{1, 3, 5, 15\}$, giving $k \in \{1, 3, 7, 57\}$. With $k \geq 2$, $k \in \{3, 7, 57\}$ in this case.
+\end{proof}
+
+\begin{remark}\label{algebraic-combinatorics:remark-moore-graphs}
+For $k = 2$ and $3$ the Moore graphs are the pentagon and the Petersen graph. For $k = 7$ there is a unique one, the \emph{Hoffman--Singleton graph} on $50$ vertices
+\cite{hoffman-singleton-1960}. Whether a Moore graph of degree $57$, on $3250$ vertices, exists is a famous open problem; it cannot be vertex-transitive \cite{brouwer-haemers}.
+The same eigenvalue method shows that Moore graphs of larger diameter do not exist except for odd cycles.
+\end{remark}
+
+\begin{remark}[Association schemes]\label{algebraic-combinatorics:remark-association-schemes}
+A strongly regular graph splits the pairs of distinct vertices into two relations, ``adjacent'' and ``nonadjacent'', with matrices $A$ and $J - I - A$; by
+Proposition~\ref{algebraic-combinatorics:proposition-srg-basic}(2), the span of $I$, $A$, $J - I - A$ is a commutative algebra of matrices. An \emph{association scheme} with $d$ classes is a
+partition of $X \times X$ into the diagonal and relations $R_1, \ldots, R_d$, with $0$-$1$ matrices $A_0 = I, A_1, \ldots, A_d$ summing to $J$, such that each $A_i^T$ is some $A_j$ and the
+span of the $A_i$ is a commutative algebra, the \emph{Bose--Mesner algebra}. Examples: the distance relations of the Hamming cube $\mathbb{F}_2^m$ (the Hamming scheme), of the Johnson graphs on
+$k$-subsets, and the conjugacy classes of a finite group acting on itself. The algebra is diagonalised simultaneously, and Delsarte showed that the distance distribution of a code in the
+Hamming scheme is transformed into a nonnegative vector by the matrix of eigenvalues (Krawtchouk polynomials); maximising the code size subject to these linear inequalities gives the
+\emph{Delsarte linear programming bound}, among the best general upper bounds on codes and on sphere packings \cite{delsarte-1973}, \cite{brouwer-haemers}, \cite{godsil-royle}.
+\end{remark}
+
+\section{Exercises}\label{algebraic-combinatorics:section-exercises}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-dominance-conjugate}
+Let $\lambda, \mu \vdash n$. Show that $\lambda \trianglerighteq \mu$ if and only if $\mu^{\prime} \trianglerighteq \lambda^{\prime}$.
+\end{exercise}
+
+\begin{solution}
+Counting the cells in the first $j$ columns row by row, $\lambda^{\prime}_1 + \cdots + \lambda^{\prime}_j = \sum_i\min(\lambda_i, j) = n - \sum_i(\lambda_i - j)^+$, where $a^+ = \max(a, 0)$.
+As $\lambda$ is weakly decreasing, the positive terms $\lambda_i - j$ form an initial segment, so $\sum_i(\lambda_i - j)^+ = \max_{b \geq 0}\sum_{i \leq b}(\lambda_i - j)$. If
+$\lambda \trianglerighteq \mu$, then $\sum_{i \leq b}(\mu_i - j) \leq \sum_{i \leq b}(\lambda_i - j)$ for every $b$, so $\sum_i(\mu_i - j)^+ \leq \sum_i(\lambda_i - j)^+$ and
+$\mu^{\prime}_1 + \cdots + \mu^{\prime}_j \geq \lambda^{\prime}_1 + \cdots + \lambda^{\prime}_j$ for all $j$: $\mu^{\prime} \trianglerighteq \lambda^{\prime}$. The converse is the same statement
+applied to $\mu^{\prime}$, $\lambda^{\prime}$, as $\lambda^{\prime\prime} = \lambda$.
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-centraliser-order}
+Let $\lambda \vdash n$ have $m_i$ parts equal to $i$, and $z_\lambda = \prod_ii^{m_i}m_i!$. Show that $S_n$ has exactly $n!/z_\lambda$ elements of cycle type $\lambda$.
+\end{exercise}
+
+\begin{solution}
+Write the cycle pattern of type $\lambda$, a sequence of empty cycles of lengths $\lambda_1, \lambda_2, \ldots$, and fill the $n$ slots with $1, \ldots, n$ in all $n!$ ways; every permutation of
+type $\lambda$ arises. A given permutation arises from exactly $z_\lambda$ fillings: each of its cycles of length $i$ can be written starting at any of its $i$ elements ($i^{m_i}$ choices for the
+cycles of length $i$), and the $m_i$ cycles of length $i$ can be assigned to the $m_i$ slots of that length in $m_i!$ orders. Equivalently, $z_\lambda$ is the order of the centraliser of a
+permutation of type $\lambda$, and the count is the orbit-stabiliser theorem for conjugation.
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-schur-21}
+Show, directly from tableaux, that $s_{(2,1)}(x_1, x_2, x_3) = m_{(2,1)} + 2m_{(1,1,1)}$, and check that this is $h_2h_1 - h_3$, as the Jacobi--Trudi identity predicts.
+\end{exercise}
+
+\begin{solution}
+An SSYT of shape $(2, 1)$ with content $(2, 1, 0)$ must be $\begin{smallmatrix}1 & 1\\ 2 & \end{smallmatrix}$, and with content $(1, 1, 1)$ it is $\begin{smallmatrix}1 & 2\\ 3 & \end{smallmatrix}$ or
+$\begin{smallmatrix}1 & 3\\ 2 & \end{smallmatrix}$. Contents of the form $(3, 0, 0)$ are impossible (the column would repeat an entry). By symmetry
+(Theorem~\ref{algebraic-combinatorics:theorem-schur-symmetric}) $s_{(2,1)} = m_{(2,1)} + 2m_{(1,1,1)}$. On the other hand, $h_2h_1 = (m_{(2)} + m_{(1,1)})m_{(1)} = m_{(3)} + 2m_{(2,1)} + 3m_{(1,1,1)}$
+and $h_3 = m_{(3)} + m_{(2,1)} + m_{(1,1,1)}$, so $h_2h_1 - h_3 = m_{(2,1)} + 2m_{(1,1,1)}$.
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-rsk-example}
+Compute the Robinson--Schensted pair $(P, Q)$ of the permutation $w = 3\,1\,4\,2$, and check Schensted's theorem on it.
+\end{exercise}
+
+\begin{solution}
+Inserting $3$, then $1$ (which bumps $3$ to row $2$), then $4$ (appended to row $1$), then $2$ (which bumps $4$ to row $2$, where it is appended), gives
+$P = \begin{smallmatrix}1 & 2\\ 3 & 4\end{smallmatrix}$; the cells were created in the order $(1, 1)$, $(2, 1)$, $(1, 2)$, $(2, 2)$, so $Q = \begin{smallmatrix}1 & 3\\ 2 & 4\end{smallmatrix}$.
+The shape is $(2, 2)$, and indeed the longest increasing subsequences ($34$, $14$, $12$) have length $2$; so do the longest decreasing ones ($31$, $32$, $42$), as Remark~\ref{algebraic-combinatorics:remark-schensted} predicts.
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-hook-staircase}
+Compute $f^{(3,2,1)}$ with the hook length formula, and check $\sum_{\lambda \vdash 4}(f^\lambda)^2 = 24$ and $\sum_{\lambda \vdash 4}f^\lambda = 10$, the number of involutions in $S_4$.
+\end{exercise}
+
+\begin{solution}
+The hook lengths of $(3, 2, 1)$ are $5, 3, 1$; $3, 1$; $1$, with product $45$, so $f^{(3,2,1)} = 720/45 = 16$. For $n = 4$ the hook length formula gives $f = 1, 3, 2, 3, 1$ for
+$(4), (3,1), (2,2), (2,1,1), (1^4)$, with $1 + 9 + 4 + 9 + 1 = 24$ and $1 + 3 + 2 + 3 + 1 = 10$. The involutions of $S_4$ are the identity, the $6$ transpositions and the $3$ products of two
+disjoint transpositions, $10$ in all, as Remark~\ref{algebraic-combinatorics:remark-rs-symmetry} predicts.
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-young-rule}
+Use Young's rule to decompose $M^{(n-1,1)}$ and $M^{(n-2,2)}$ ($n \geq 4$) into Specht modules, and check the dimensions.
+\end{exercise}
+
+\begin{solution}
+An SSYT of content $(n - 1, 1)$ has its $n - 1$ ones in row $1$ and the $2$ at the end of row $1$ or below the first $1$; so $K_{(n),(n-1,1)} = K_{(n-1,1),(n-1,1)} = 1$ and the other Kostka
+numbers vanish: $M^{(n-1,1)} \cong S^{(n)} \oplus S^{(n-1,1)}$, with $n = 1 + (n - 1)$. For content $(n - 2, 2)$ the two $2$'s go to row $1$, or one to row $1$ and one to row $2$, or both to
+row $2$: $M^{(n-2,2)} \cong S^{(n)} \oplus S^{(n-1,1)} \oplus S^{(n-2,2)}$. Dimensions: $\binom n2 = 1 + (n - 1) + f^{(n-2,2)}$, and the hook length formula gives
+$f^{(n-2,2)} = n!/\bigl((n - 1)(n - 2)\cdot(n - 4)!\cdot 2 \cdot 1\bigr) = n(n - 3)/2$; indeed $1 + (n - 1) + n(n - 3)/2 = n(n - 1)/2$.
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-kirkman}
+Show that a resolvable $\mathrm{STS}(v)$ (Remark~\ref{algebraic-combinatorics:remark-kirkman}) requires $v \equiv 3 \pmod 6$, and that it has $(v - 1)/2$ parallel classes.
+\end{exercise}
+
+\begin{solution}
+A parallel class partitions the points into triples, so $3 \mid v$; with $v \equiv 1, 3 \pmod 6$ (Proposition~\ref{algebraic-combinatorics:proposition-sts-necessary}), $v \equiv 3 \pmod 6$.
+Each point lies in exactly one triple of each class and in $r = (v - 1)/2$ triples in all, so there are $(v - 1)/2$ classes; for $v = 15$, seven days.
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-paley-difference-set}
+Let $p \equiv 3 \pmod 4$ be prime and $D \subseteq \ZZ/p$ the set of nonzero squares. Show that $D$ is a $(p, \frac{p-1}{2}, \frac{p-3}{4})$ difference set
+(Example~\ref{algebraic-combinatorics:example-symmetric-designs}).
+\end{exercise}
+
+\begin{solution}
+For $g \neq 0$ let $N(g)$ be the number of pairs $(d, d^{\prime}) \in D^2$ with $d - d^{\prime} = g$. Multiplication by a nonzero square $c$ maps such pairs for $g$ bijectively to pairs for $cg$, so
+$N$ is constant on squares and on nonsquares. As $-1$ is a nonsquare ($p \equiv 3 \pmod 4$), $(d, d^{\prime}) \mapsto (d^{\prime}, d)$ shows $N(-g) = N(g)$, so $N$ is constant on all of
+$(\ZZ/p)^\times$. There are $|D|(|D| - 1)$ ordered pairs of distinct elements, so $N = \frac{p-1}{2}\cdot\frac{p-3}{2}/(p - 1) = \frac{p-3}{4}$.
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-hadamard-sum}
+Show that the sum of all entries of a Hadamard matrix of order $n$ is at most $n^{3/2}$ in absolute value.
+\end{exercise}
+
+\begin{solution}
+The sum is $\mathbf{1}^TH\mathbf{1}$, and by Cauchy--Schwarz $|\mathbf{1}^TH\mathbf{1}| \leq |\mathbf{1}|\,|H\mathbf{1}| = \sqrt n\sqrt{\mathbf{1}^TH^TH\mathbf{1}} = \sqrt n\sqrt{n\cdot n} = n^{3/2}$.
+Equality holds if and only if $H\mathbf{1}$ is a multiple of $\mathbf{1}$, that is, all row sums are equal (a \emph{regular} Hadamard matrix); for example $J - 2I$ of order $4$ is a Hadamard matrix
+whose entries sum to $8 = 4^{3/2}$.
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-srg-complement}
+Show that the triangular graph $T(m)$, $m \geq 4$, is an $\mathrm{srg}(\binom m2, 2(m - 2), m - 2, 4)$ (Example~\ref{algebraic-combinatorics:example-srg}), and deduce from
+Proposition~\ref{algebraic-combinatorics:proposition-srg-basic}(3) that the complement of $T(5)$ has the parameters $(10, 3, 0, 1)$ of the Petersen graph.
+\end{exercise}
+
+\begin{solution}
+A vertex $\{a, b\}$ meets the $2$-subsets containing exactly one of $a$, $b$: there are $2(m - 2)$. Two adjacent vertices $\{a, b\}$, $\{a, c\}$ have as common neighbours $\{b, c\}$ and the $m - 3$
+sets $\{a, d\}$, $d \notin \{a, b, c\}$, so $\lambda = m - 2$. Two disjoint vertices $\{a, b\}$, $\{c, d\}$ have the $4$ common neighbours $\{a, c\}$, $\{a, d\}$, $\{b, c\}$, $\{b, d\}$. For
+$m = 5$: $(10, 6, 3, 4)$, and the complement has parameters $(10, 10 - 6 - 1, 10 - 2 - 12 + 4, 10 - 12 + 3) = (10, 3, 0, 1)$. Indeed the complement of $T(5)$, in which two $2$-subsets of a
+$5$-set are adjacent when disjoint, is the Petersen graph (Example~\ref{graph-theory:example-petersen}).
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-petersen-spectrum}
+Find the spectrum of the Petersen graph and of the lattice graph $L_2(m)$ from Theorem~\ref{algebraic-combinatorics:theorem-srg-eigenvalues}.
+\end{exercise}
+
+\begin{solution}
+Petersen: $(n, k, \lambda, \mu) = (10, 3, 0, 1)$, the polynomial $x^2 + x - 2$ has roots $1, -2$, and $f + g = 9$, $3 + f - 2g = 0$ give $g = 4$, $f = 5$. Lattice graph:
+$(m^2, 2m - 2, m - 2, 2)$, the polynomial $x^2 - (m - 4)x - (2m - 4) = (x - m + 2)(x + 2)$ has roots $m - 2$ and $-2$, and $f + g = m^2 - 1$, $2m - 2 + f(m - 2) - 2g = 0$ give
+$g = (m - 1)^2$, $f = 2(m - 1)$. (The lattice graph is $K_m \times K_m$, and these are the sums of eigenvalues of the two factors $K_m$.)
+\end{solution}
+
+\begin{exercise}\label{algebraic-combinatorics:exercise-mols-four}
+Write $\mathbb{F}_4 = \{0, 1, \alpha, \alpha^2\}$ with $\alpha^2 = \alpha + 1$. Write down the three mutually orthogonal Latin squares of order $4$ given by
+Proposition~\ref{algebraic-combinatorics:proposition-mols-field}, and the resulting affine plane of order $4$.
+\end{exercise}
+
+\begin{solution}
+Order rows and columns as $0, 1, \alpha, \alpha^2$ and write $2 = \alpha$, $3 = \alpha^2$. Addition is $x + y$ with $1 + \alpha = \alpha^2$, $1 + \alpha^2 = \alpha$, $\alpha + \alpha^2 = 1$ and
+$x + x = 0$. The square $L_a(x, y) = ax + y$ has row $x$ equal to the translate by $ax$ of the first row $(0, 1, 2, 3)$:
+\[
+L_1 = \begin{array}{cccc}0 & 1 & 2 & 3\\ 1 & 0 & 3 & 2\\ 2 & 3 & 0 & 1\\ 3 & 2 & 1 & 0\end{array}, \quad
+L_\alpha = \begin{array}{cccc}0 & 1 & 2 & 3\\ 2 & 3 & 0 & 1\\ 3 & 2 & 1 & 0\\ 1 & 0 & 3 & 2\end{array}, \quad
+L_{\alpha^2} = \begin{array}{cccc}0 & 1 & 2 & 3\\ 3 & 2 & 1 & 0\\ 1 & 0 & 3 & 2\\ 2 & 3 & 0 & 1\end{array},
+\]
+using $\alpha \cdot 1 = \alpha$, $\alpha\cdot\alpha = \alpha^2$, $\alpha\cdot\alpha^2 = 1$, and so on. By Theorem~\ref{algebraic-combinatorics:theorem-planes-mols} the $16$ cells with the $20$ lines
+(rows, columns, and the cells carrying a fixed symbol in one of the squares) form an affine plane of order $4$; it is the plane $\mathbb{F}_4^2$, whose lines $\{(x, y) : y = -ax + c\}$ are the
+symbol classes of $L_a$.
+\end{solution}

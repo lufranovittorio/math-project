@@ -76,7 +76,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   cohomology, spectral sequences, derived categories; Koszul complexes.
 
 ### III. Discrete Mathematics
-- `algebraic-combinatorics` (planned 2026-12-06, coverage review): symmetric functions, Schur functions, RSK, hook length formula, Specht modules, designs, Steiner systems, Latin squares, Hadamard matrices, strongly regular graphs, association schemes.
+- `algebraic-combinatorics` (draft 2026-12-06, see Done). To deepen: the Littlewood-Richardson rule with jeu de taquin and a proof, Knuth equivalence and Schutzenberger's symmetry theorem with proof, Greene's theorem, the Frobenius characteristic with full proofs (Young's rule, triangularity), the Murnaghan-Nakayama rule with proof, Schur-Weyl duality with proof, plethysm (survey), Hall-Littlewood and Macdonald polynomials (survey), quasisymmetric functions, the full Bruck-Ryser-Chowla proof, Skolem's construction (Kirkman's theorem in full), Witt designs constructed from the Golay code, codes and designs (Assmus-Mattson), the Bose-Mesner algebra and Delsarte's LP bound with proof, Krawtchouk polynomials, distance-regular graphs, Seidel switching and equiangular lines, the Hoffman ratio bound, Lovasz theta (survey), the uniqueness of projective planes of small order (survey). Merge: classical-geometry's abstract projective planes now overlap with the design-theoretic planes here; when classical-geometry is deepened, cite algebraic-combinatorics:definition-planes and theorem-planes-mols instead of repeating them.
 - `computational-algebra` (planned 2026-12-06, coverage review): Groebner bases, Buchberger, elimination, resultants, factorisation over finite fields and over Q, LLL and its applications, Risch and Zeilberger (survey).
 - `combinatorics` (complete, 1949) and `generating-functions` (complete, 1849): designs and finite
   geometries, Latin squares, matroids, posets (Dilworth, Möbius functions of posets), symmetric
@@ -700,6 +700,21 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-06: `algebraic-combinatorics` brought to draft: symmetric functions (monomial, elementary, complete,
+  power-sum bases, dominance, fundamental theorem, generating functions, omega, Newton's identities, Hall inner product,
+  Cauchy kernel), Schur functions from tableaux, Bender-Knuth symmetry, Lindstrom-Gessel-Viennot and Jacobi-Trudi,
+  bialternant formula (sketch); row insertion, bumping lemma, RSK bijection, Cauchy identity, Schur orthonormality,
+  Robinson-Schensted and sum (f^lambda)^2 = n!, Schensted's theorem with full proof, Tracy-Widom (survey); hook length
+  formula with the Greene-Nijenhuis-Wilf hook walk proof; tabloids, Specht modules, James's submodule theorem,
+  irreducibility and completeness, standard polytabloid basis, Frobenius characteristic (sketch), Murnaghan-Nakayama
+  and Schur-Weyl (quoted); t-designs, parameters, Fisher's inequality, symmetric designs, difference sets,
+  Bruck-Ryser-Chowla (even case proved), Steiner triple systems, Bose's construction, Kirkman, Teirlinck, Keevash;
+  Latin squares, MOLS bound, finite field MOLS, MacNeish, Euler's 36 officers, affine and projective planes with
+  Playfair's axiom, MOLS <=> affine <=> projective planes, Bruck-Ryser; Hadamard matrices, orders 1, 2, 4k, Sylvester,
+  quadratic character sums, Paley, Hadamard's determinant bound, Hadamard designs; strongly regular graphs, eigenvalues
+  and multiplicities, integrality and conference graphs, Paley graphs, friendship theorem, Moore graphs and
+  Hoffman-Singleton, association schemes (survey). 12 exercises. continued-fractions:theorem-symmetric now cites the
+  fundamental theorem here; graph-theory points here for Hoffman-Singleton.
 - [x] 2026-12-06: `finite-groups` brought to draft: G-modules, H^n as derived functors of invariants = Ext over
   Z[G], the bar resolution with its contracting homotopy, inhomogeneous cochains, crossed homomorphisms, Hilbert 90
   (multiplicative and additive, cyclic form) with Pythagorean triples, coinduced modules and dimension shifting,
