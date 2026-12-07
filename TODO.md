@@ -693,6 +693,22 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-07: riemannian-geometry: new section "Homogeneous, isotropic and symmetric spaces" (question of the user):
+  isometries preserve all curvature data; homogeneous, isotropic, two-point homogeneous; homogeneous => complete;
+  isotropic => homogeneous (half-turn about a midpoint) and Einstein; two-point homogeneous <=> isotropic; compact
+  isotropic manifolds have a plane of positive curvature (circle and flat torus as counterexamples); flat torus and
+  S^2 x R homogeneous, not isotropic; Wang-Tits list (quoted). Invariant metrics on G/H <=> Ad(H)-invariant inner
+  products (existence for compact H by averaging, uniqueness for irreducible isotropy, isotropy transitive on spheres
+  => isotropic); CP^n: U(n+1)-invariant metric unique up to scale, isotropic, Einstein, not of constant curvature for
+  n >= 2 (Euler characteristic); Fubini-Study curvatures 1..4. Symmetric spaces: geodesic symmetries, examples (model
+  spaces, compact Lie groups s_a(b) = ab^{-1}a, products, tori, RP^n, CP^n, Grassmannians), symmetric => complete and
+  homogeneous, transvections (differential = parallel transport), Cartan's theorem locally symmetric <=> nabla R = 0
+  (full proof via constant-coefficient Jacobi equation), compact hyperbolic surfaces locally symmetric but not
+  symmetric; remark on Cartan's theory (symmetric pairs, R = -[[X,Y],Z], types, duality, classification, rank,
+  holonomy). 4 exercises. Fixed the sign R(X,Y)Z = -1/4[[X,Y],Z] for bi-invariant metrics (was +1/4, which gave
+  K <= 0), and split three displays wider than the column.
+  To deepen later: symmetric pairs with proofs (needs Lie theory of the isometry group), rank and maximal flats,
+  Berger spheres and other homogeneous non-symmetric metrics, the curvature of the Fubini-Study metric with proof.
 - [x] 2026-12-07: **Proposals from readers** (the suggestion box, idea of the user of 2026-12-03).
   GitHub issue form `.github/ISSUE_TEMPLATE/proposal.yml` (label `proposal`): kind, topic, place,
   details, references; it asks for mathematical content only (topics, results, examples, deeper
