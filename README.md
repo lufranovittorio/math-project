@@ -79,6 +79,13 @@ prefilled with the address of the page, to report an error, and every chapter
 and section page shows the status of its chapter under the title. In the
 search, chapters and sections whose title contains all the words come first.
 
+Readers can propose additions through the GitHub issue form
+`.github/ISSUE_TEMPLATE/proposal.yml` (label `proposal`): the search page ends
+with a link to it prefilled with the query (emphasised when nothing was found),
+and the footer of every page links to it next to the error report. The form asks
+for mathematical content only; proposals are reviewed by hand before anything
+is added.
+
 ## Writing
 
 See `CLAUDE.md` for the conventions: labels, environments, proofs, diagrams

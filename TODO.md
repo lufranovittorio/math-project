@@ -682,13 +682,6 @@ spectral-sequences 300 (then everything below about 800 lines).
   constructions, the field of constructible numbers, Wantzel: doubling the
   cube and trisecting the angle are impossible, Gauss–Wantzel for regular
   polygons, the $17$-gon), expanding `fields:exercise-constructible`.
-- [ ] Website: a suggestion box for readers of the site (idea of the user, 2026-12-03; to discuss
-  with the user before building, as it changes the publication setup). A visitor writes what
-  they would like added; Claude then reviews each suggestion and decides whether and how to act
-  on it, by the project's rules (no repetition, logical order, depth, chapter organisation).
-  The site is static (GitHub Pages), so the box needs a backend: e.g. a prefilled GitHub issue
-  form (needs a GitHub account), or an external form service; spam filtering and moderation to
-  decide.
 - [ ] Thin chapters to expand: `sheaves`, `complex-analysis`,
   `commutative-algebra`, second half of `singular-homology`.
 - [ ] Lean links (`web/mathlib.txt`): verified names exist for
@@ -700,6 +693,15 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-07: **Proposals from readers** (the suggestion box, idea of the user of 2026-12-03).
+  GitHub issue form `.github/ISSUE_TEMPLATE/proposal.yml` (label `proposal`): kind, topic, place,
+  details, references; it asks for mathematical content only (topics, results, examples, deeper
+  treatment, organisation), not rewrites of passages found hard to follow, and sends errors to
+  the per-page report link. The search page always ends with a link to the form prefilled with
+  the query, emphasised when there are no results; the footer of every page has "propose an
+  addition", prefilled with the page. Proposals are reviewed with the user before acting, by the
+  project's rules (no repetition, logical order, depth, chapter organisation). Needs a GitHub
+  account; an external form service is the alternative if this turns out to be a barrier.
 - [x] 2026-12-07: general-topology: metric axioms named (positivity, symmetry, triangle inequality) with examples,
   quasi-metrics and the redundancy of the axioms; convergence of sequences now has its own definition with the
   notation x_n -> x, lim, examples, and the metric criterion d(x_n, x) -> 0. riemannian-geometry: Kulkarni-Nomizu

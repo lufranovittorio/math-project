@@ -957,12 +957,20 @@ def issue_url(title, body):
     return f"{REPOSITORY}/issues/new?{query}"
 
 
+def proposal_url(where):
+    """The GitHub form for proposing an addition (.github/ISSUE_TEMPLATE/proposal.yml), place prefilled."""
+    query = urllib.parse.urlencode({"template": "proposal.yml", "where": where})
+    return f"{REPOSITORY}/issues/new?{query}"
+
+
 def report_footer(page, title):
-    """A link that opens a GitHub issue about the page, prefilled with its address."""
+    """Links that open a GitHub issue about the page: an error report prefilled with its address, and a proposal."""
     body = (f"Page: {page}\n\nTag of the item (if any): \n\nWhat is wrong, and what should it say?\n")
     url = issue_url(f"Error in {title}", body)
+    propose = proposal_url(f"{title} ({page})")
     return (f'<p class="report-error"><a href="{html.escape(url)}" rel="nofollow">Report an error on this page</a>'
-            f' (opens a GitHub issue; the tag of an item is the four-character code next to it).</p>\n')
+            f' or <a href="{html.escape(propose)}" rel="nofollow">propose an addition</a>'
+            f' (both open a GitHub form; the tag of an item is the four-character code next to it).</p>\n')
 
 
 def page_chapter(text, chapters):
@@ -1395,6 +1403,7 @@ MathJax.Hub.Config({
 <p class="search-status" id="search-status" aria-live="polite">Loading the index&hellip;</p>
 <ol class="search-results" id="search-results"></ol>
 <button class="search-more" id="search-more" type="button" hidden>Show more results</button>
+<p class="search-propose" id="search-propose" hidden></p>
 <p class="search-help">The search looks for all the words you type in the statements, names and labels of the
 chapters, sections and numbered items of the project; put several words in quotes to search for them as a phrase.
 A four-character tag, such as <code>02B9</code>, or a label, such as <code>lefschetz-11:theorem-kahler</code>, finds

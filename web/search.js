@@ -7,7 +7,9 @@
  *   items:    [[kind, tag, label, number, name, chapter, section, url, text], ...]
  * where kind indexes kinds, chapter and section index places (-1 if none),
  * and text is the beginning of the statement, with formulas as \( ... \).
- * Everything runs in the browser; nothing is sent anywhere.
+ * Everything runs in the browser; nothing is sent anywhere. Below the results
+ * the page offers a link to the GitHub form for proposing an addition,
+ * prefilled with the query; it is only followed if the reader clicks it.
  */
 (function () {
   "use strict";
@@ -19,9 +21,11 @@
   var list = document.getElementById("search-results");
   var moreButton = document.getElementById("search-more");
   var filterBar = document.getElementById("search-filters");
+  var proposeLine = document.getElementById("search-propose");
   if (!data || !input || !list) return;
 
   var PAGE = 40;
+  var PROPOSAL_FORM = "https://github.com/lufranovittorio/math-project/issues/new?template=proposal.yml";
   var SNIPPET = 320;
 
   var GROUPS = [
@@ -223,6 +227,38 @@
     }
   }
 
+  function proposalUrl(query) {
+    if (!query) return PROPOSAL_FORM;
+    return PROPOSAL_FORM + "&title=" + encodeURIComponent("[Proposal] " + query) +
+      "&topic=" + encodeURIComponent(query);
+  }
+
+  function renderProposal(searched, n) {
+    if (!proposeLine) return;
+    proposeLine.innerHTML = "";
+    var query = searched ? state.query.trim().replace(/\s+/g, " ") : "";
+    var link = el("a");
+    link.href = proposalUrl(query);
+    link.rel = "nofollow";
+    if (query && n === 0) {
+      proposeLine.className = "search-propose search-propose-empty";
+      proposeLine.appendChild(el("strong", null, "Not in the project yet? "));
+      proposeLine.appendChild(document.createTextNode("The project aims to cover all of mathematics, " +
+        "with complete proofs, and grows by following its readers. "));
+      link.textContent = "Propose adding “" + query + "”";
+    } else {
+      proposeLine.className = "search-propose";
+      proposeLine.appendChild(document.createTextNode(query ? "Did not find what you were looking for? " :
+        "Missing a topic, a theorem or an example? "));
+      link.textContent = "Propose an addition";
+    }
+    proposeLine.appendChild(link);
+    proposeLine.appendChild(document.createTextNode(" (opens a GitHub form, which needs a GitHub account). " +
+      "Proposals are about mathematical content: what to add, or how a subject should be developed; " +
+      "mistakes are reported with the link at the bottom of each page."));
+    proposeLine.hidden = false;
+  }
+
   function render(searched) {
     list.innerHTML = "";
     var n = state.results.length;
@@ -239,6 +275,7 @@
     for (var i = 0; i < shown; i++) frag.appendChild(renderItem(state.results[i]));
     list.appendChild(frag);
     moreButton.hidden = shown >= n;
+    renderProposal(searched, n);
     typeset(list);
   }
 
