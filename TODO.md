@@ -693,6 +693,16 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-07: symplectic-geometry: subsection "Lagrangian and Legendrian currents" (question of the user):
+  definitions (omega ^ T = 0; alpha ^ T = 0 and d alpha ^ T = 0), wedge-pairing lemma, [L] Lagrangian/Legendrian
+  iff L is, closedness under weak limits, isotropic boundary, invariance under symplectomorphisms and
+  contactomorphisms (depends only on ker alpha), compactness of integral Lagrangian/Legendrian currents via
+  Federer-Fleming, examples (two Lagrangian planes, normal cycle of a polygon, diffuse currents from forms),
+  push-forward of compactly supported currents by non-proper maps, Lagrangian projection J^1 R^n -> T^* R^n;
+  remark on special Lagrangian currents (Harvey-Lawson), Fu's Legendrian cycles, characteristic cycles; 2 exercises
+  (Lagrangian forms on R^4, Legendrian knots enclose zero signed area).
+  To deepen later: rectifiable Lagrangian currents (Lagrangian approximate tangent planes a.e.), cones over Legendrian
+  currents as conic Lagrangian currents, Fu's uniqueness theorem with proof, Schoen-Wolfson Lagrangian minimisers.
 - [x] 2026-12-07: riemannian-geometry: new section "Homogeneous, isotropic and symmetric spaces" (question of the user):
   isometries preserve all curvature data; homogeneous, isotropic, two-point homogeneous; homogeneous => complete;
   isotropic => homogeneous (half-turn about a midpoint) and Einstein; two-point homogeneous <=> isotropic; compact
