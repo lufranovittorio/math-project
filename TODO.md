@@ -693,6 +693,17 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-07: riemannian-geometry: subsection "The curvature operator" (question of the user): S(V) = forms with the
+  pair symmetries <=> self-adjoint endomorphisms of Lambda^2 V; Bianchi map b is a projection onto Alt^4, so algebraic
+  curvature tensors = symmetric operators with Bianchi, dimension n^2(n^2-1)/12 (proves the count quoted in the Weyl
+  remark); n <= 3 Bianchi automatic; sectional curvature sees exactly the curvature-tensor part (Alt^4 invisible);
+  s = 2 tr R, Ric(X,X) via R, R >= k => K >= k => Ric >= (n-1)k; examples (space forms R = k id, S^2 x S^2, hypersurfaces
+  R = Lambda^2 S with eigenvalues k_i k_j, bi-invariant Lie groups R = 1/4 beta^* beta >= 0); counterexample K in [1,4]
+  but R not positive (CP^2 tensor, Pluecker relation); remarks: R as curvature 2-form in so(V), Hamilton, Boehm-Wilking,
+  Gallot-Meyer, Singer-Thorpe block form. Full polarisation proof that sectional curvatures determine R. 3 exercises.
+  Weitzenboeck term renamed \mathcal{K}. Hopf-Rinow: statement now lists (1)-(5) including "exp_p defined on T_pM for
+  some p / for every p", with the proof of (2) <=> (5).
+  To deepen later: Thorpe's trick in dimension 4, isotropic curvature (Micallef-Moore), Weitzenboeck on 2-forms with proof.
 - [x] 2026-12-07: symplectic-geometry: subsection "Lagrangian and Legendrian currents" (question of the user):
   definitions (omega ^ T = 0; alpha ^ T = 0 and d alpha ^ T = 0), wedge-pairing lemma, [L] Lagrangian/Legendrian
   iff L is, closedness under weak limits, isotropic boundary, invariance under symplectomorphisms and
