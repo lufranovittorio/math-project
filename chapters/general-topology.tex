@@ -272,9 +272,34 @@ homeomorphism onto an open image \cite[Theorem 2B.3]{hatcher-at}. Examples: $x \
 $y \mapsto y/(1 + |y|)$, so all open balls are homeomorphic to $\RR^n$; $t \mapsto e^{2\pi it}$ is a continuous bijection $[0, 1) \to S^1$ that is not a homeomorphism, since $S^1$ is compact and
 $[0, 1)$ is not; and $\RR$ is not homeomorphic to $\RR^2$, since removing a point disconnects $\RR$ but not $\RR^2$ (Section~\ref{general-topology:section-connectedness}).
 
+\begin{definition}\label{general-topology:definition-convergence}
+Let $X$ be a space. A sequence $(x_n)_{n \in \NN}$ in $X$ \emph{converges} to a point $x \in X$, and $x$ is a \emph{limit} of the sequence, if every open set $U$ containing $x$ contains
+$x_n$ for all sufficiently large $n$: there is $N$ with $x_n \in U$ for all $n \geq N$. We then write
+\[
+x_n \to x \quad (n \to \infty).
+\]
+A sequence is \emph{convergent} if it has a limit. A sequence is \emph{eventually} in a set $U$ if $x_n \in U$ for all $n$ from some index on; so $x_n \to x$ means that the sequence is
+eventually in every open neighbourhood of $x$.
+\end{definition}
+
+\begin{notation}\label{general-topology:notation-limits}
+We write $x_n \to x$ for ``$(x_n)$ converges to $x$'', and $x_n \not\to x$ for its negation. When a sequence has exactly one limit $x$ (for instance in a Hausdorff space, by
+Lemma~\ref{general-topology:lemma-hausdorff-limits} below) we also write $\lim_{n \to \infty}x_n = x$, or $\lim_nx_n = x$. Sequences may also be indexed by $n \geq 1$ or $n \geq n_0$; this
+changes nothing, as convergence only concerns large $n$.
+\end{notation}
+
+\begin{example}\label{general-topology:example-convergence}
+\begin{enumerate}
+\item A constant sequence $x_n = x$ converges to $x$, and so does every sequence that is eventually equal to $x$.
+\item In $\RR$ with the topology of open intervals, $1/n \to 0$: an open set containing $0$ contains some interval $(-\varepsilon, \varepsilon)$, and $1/n < \varepsilon$ for $n > 1/\varepsilon$.
+The sequence $(-1)^n$ does not converge: an interval of length less than $2$ cannot contain both $1$ and $-1$, so it does not eventually contain the sequence.
+\item In a space with the indiscrete topology the only open set containing $x$ is $X$, so every sequence converges to every point: limits need not be unique. With the discrete topology,
+$\{x\}$ is open, so $x_n \to x$ only if the sequence is eventually equal to $x$.
+\end{enumerate}
+\end{example}
+
 \begin{definition}\label{general-topology:definition-hausdorff}
-A space $X$ is \emph{Hausdorff} if any two distinct points have disjoint open neighbourhoods. A sequence $(x_n)_{n \in \NN}$ in $X$
-\emph{converges} to $x$ if every open set containing $x$ contains $x_n$ for all sufficiently large $n$.
+A space $X$ is \emph{Hausdorff} if any two distinct points have disjoint open neighbourhoods.
 \end{definition}
 
 \begin{lemma}\label{general-topology:lemma-hausdorff-limits}
@@ -295,10 +320,38 @@ misses only finitely many of its terms.
 \section{Metric spaces}\label{general-topology:section-metric}
 
 \begin{definition}\label{general-topology:definition-metric}
-A \emph{metric} on a set $X$ is a map $d \colon X \times X \to \RR$ such that for all $x, y, z \in X$: $d(x, y) \geq 0$ with equality if and
-only if $x = y$; $d(x, y) = d(y, x)$; and $d(x, z) \leq d(x, y) + d(y, z)$ (the \emph{triangle inequality}). The \emph{open ball} of radius
-$r > 0$ around $x$ is $B(x, r) = \{y : d(x, y) < r\}$. A set $A$ is \emph{bounded} if $A \subseteq B(x, r)$ for some $x$ and $r$.
+A \emph{metric} (or \emph{distance}) on a set $X$ is a map $d \colon X \times X \to \RR$ such that for all $x, y, z \in X$:
+\begin{enumerate}
+\item (\emph{positivity}) $d(x, y) \geq 0$, with equality if and only if $x = y$;
+\item (\emph{symmetry}) $d(x, y) = d(y, x)$;
+\item (\emph{triangle inequality}) $d(x, z) \leq d(x, y) + d(y, z)$.
+\end{enumerate}
+A \emph{metric space} is a pair $(X, d)$. The \emph{open ball} of radius $r > 0$ around $x$ is $B(x, r) = \{y : d(x, y) < r\}$. A set $A$ is \emph{bounded} if $A \subseteq B(x, r)$
+for some $x$ and $r$. A map satisfying all the axioms except ``only if $x = y$'' in (1) is a \emph{pseudometric}.
 \end{definition}
+
+\begin{example}\label{general-topology:example-metrics}
+\begin{enumerate}
+\item On $\RR$, $d(x, y) = |x - y|$; on $\RR^n$, the Euclidean distance (Definition~\ref{general-topology:definition-normed-space} below).
+\item On any set, the \emph{discrete metric} $d(x, y) = 1$ for $x \neq y$ and $d(x, x) = 0$.
+\item On a connected graph, the length of a shortest path between two vertices; on words of a fixed length, the \emph{Hamming distance}, the number of positions in which they differ.
+\item On $\RR^2$, $d(x, y) = |x_1 - y_1| + |x_2 - y_2|$, the ``taxicab'' distance of a city with a square grid of streets.
+\end{enumerate}
+\end{example}
+
+\begin{remark}\label{general-topology:remark-metric-axioms}
+\begin{enumerate}
+\item \emph{Each axiom is needed for something.} Without symmetry one gets \emph{quasi-metrics}, such as travel times in a city with one-way streets, or on $\RR$ the function $d(x, y) = y - x$ for
+$y \geq x$ and $d(x, y) = 2(x - y)$ for $x > y$ (walking uphill to the right is cheap, back is expensive). It satisfies (1) and (3), since $d(x, y) = f(y - x)$ with $f(t) = \max(t, -2t)$
+and $f(s + t) \leq f(s) + f(t)$, but $d(0, 1) = 1 \neq 2 = d(1, 0)$. Then the balls $\{y : d(x, y) < r\}$ and $\{y : d(y, x) < r\}$ differ, and ``$x$ is close to $y$'' depends on the order of $x$ and $y$. Without the triangle
+inequality, $d(x, y) = (x - y)^2$ on $\RR$ satisfies (1) and (2), but $d(0, 2) = 4 > 2 = d(0, 1) + d(1, 2)$; the triangle inequality is what makes balls around nearby points nest
+(Lemma~\ref{general-topology:lemma-metric-topology}). Without ``only if'', pseudometrics such as $d(f, g) = |f(0) - g(0)|$ on functions cannot distinguish $f$ from $g$ when $f(0) = g(0)$.
+\item \emph{The axioms are not independent.} If $d(x, y) = 0 \Leftrightarrow x = y$ and $d(x, z) \leq d(x, y) + d(z, y)$ for all $x, y, z$ (a triangle inequality with the last two arguments
+swapped), then $d$ is a metric. Indeed, taking $z = x$ gives $0 = d(x, x) \leq 2d(x, y)$, so $d \geq 0$; taking $y = x$ gives $d(x, z) \leq d(z, x)$, and exchanging $x$ and $z$, $d(z, x) \leq d(x, z)$,
+which is symmetry; and then the inequality is the usual triangle inequality. So symmetry and nonnegativity are consequences of the other axioms in this form, but with the usual form of
+the triangle inequality symmetry must be assumed: the quasi-metric in (1) satisfies (1) and (3) and not (2).
+\end{enumerate}
+\end{remark}
 
 \begin{lemma}\label{general-topology:lemma-metric-topology}
 The open balls of a metric space form a basis of a topology, the \emph{metric topology}: $U$ is open if and only if for every $x \in U$
@@ -331,6 +384,18 @@ $B_{d'}(x, c\varepsilon) \subseteq B_d(x, \varepsilon)$ and $B_d(x, \varepsilon/
 Lemma~\ref{general-topology:lemma-metric-topology} gives the same open sets. The norm inequalities hold because
 $\max_i |x_i|^2 \leq \sum_i |x_i|^2 \leq n \max_i |x_i|^2$. On $\RR$ the balls are the bounded open intervals $(a - r, a + r)$, and every bounded
 open interval is such a ball.
+\end{proof}
+
+\begin{lemma}\label{general-topology:lemma-metric-convergence}
+In a metric space $(X, d)$, $x_n \to x$ if and only if for every $\varepsilon > 0$ there is $N$ with $d(x_n, x) < \varepsilon$ for all $n \geq N$, that is, if and only if
+$d(x_n, x) \to 0$ in $\RR$. In particular limits in metric spaces are unique.
+\end{lemma}
+
+\begin{proof}
+If $x_n \to x$, apply the definition to the open ball $B(x, \varepsilon)$. Conversely, an open set $U \ni x$ contains a ball $B(x, \varepsilon)$
+(Lemma~\ref{general-topology:lemma-metric-topology}), and $x_n \in B(x, \varepsilon) \subseteq U$ for $n \geq N$. In $\RR$, $t_n \to 0$ means exactly that $|t_n| < \varepsilon$ eventually, for every
+$\varepsilon$ (Example~\ref{general-topology:example-convergence}(2)), which gives the reformulation. Uniqueness: metric spaces are Hausdorff (Lemma~\ref{general-topology:lemma-metric-topology}), so
+Lemma~\ref{general-topology:lemma-hausdorff-limits} applies; directly, $d(x, y) \leq d(x, x_n) + d(x_n, y) \to 0$ for two limits $x$, $y$.
 \end{proof}
 
 \begin{proposition}\label{general-topology:proposition-metric-continuity}
@@ -463,8 +528,8 @@ every sequence converging to a point of $A$ lies in $A$ from some index on.
 \end{definition}
 
 \begin{notation}\label{general-topology:notation-sequential}
-We say that a sequence is \emph{eventually} in a set $U$ if $x_n \in U$ for all $n$ from some index on. Limits are not assumed unique: in a space that is not Hausdorff a sequence may converge to several points, and
-``$x_n \to x$'' means that $x$ is one of its limits.
+Recall (Definition~\ref{general-topology:definition-convergence}) that a sequence is eventually in $U$ if $x_n \in U$ for all $n$ from some index on. Limits are not assumed unique: in a space
+that is not Hausdorff a sequence may converge to several points, and ``$x_n \to x$'' means that $x$ is one of its limits.
 \end{notation}
 
 The equivalence in (1) holds because a subsequence of a sequence converging to $x$ converges to $x$: if $x_n \to x \in A$ and $(x_n)$ is not eventually in $A$, infinitely many terms lie in $X \setminus A$, and they form a

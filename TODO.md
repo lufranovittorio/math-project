@@ -700,6 +700,13 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-07: general-topology: metric axioms named (positivity, symmetry, triangle inequality) with examples,
+  quasi-metrics and the redundancy of the axioms; convergence of sequences now has its own definition with the
+  notation x_n -> x, lim, examples, and the metric criterion d(x_n, x) -> 0. riemannian-geometry: Kulkarni-Nomizu
+  product (macro \KN), Ricci decomposition, Schouten and Weyl tensors, W = 0 in dimension 3, Weyl-Schouten (quoted).
+  Status notes (as of 2026-12-07) for the 2026 claims: RH (Alpoge, Lean), Navier-Stokes blow-up (OpenAI forced;
+  Alpoge-Buckmaster unforced), exotic 4-spheres (OpenAI). RE-CHECK their verification status when history-problems
+  is drafted and update analytic-number-theory, poincare-duality, smooth-manifolds, continuum-mechanics.
 - [x] 2026-12-06: `algebraic-combinatorics` brought to draft: symmetric functions (monomial, elementary, complete,
   power-sum bases, dominance, fundamental theorem, generating functions, omega, Newton's identities, Hall inner product,
   Cauchy kernel), Schur functions from tableaux, Bender-Knuth symmetry, Lindstrom-Gessel-Viennot and Jacobi-Trudi,
