@@ -8,6 +8,37 @@ is about ten times that. Work through the phases in order, but new parts can
 be started as soon as phase 0 is done. Tick items off (`[x]`) and move them to
 Done with a short summary.
 
+## Requested by the user on 2026-12-09 (planned, not started; do these next)
+
+- [ ] radon-measures: compare the definitions of Radon measure. Proposition: on a locally compact separable metric
+  space, a Borel regular outer measure finite on compact sets (Evans-Gariepy/Mattila definition) is the same as a
+  Radon measure in the sense of the chapter (inner/outer regular, Riesz), with proof (sigma-compactness, outer
+  regularity from Borel regularity, inner regularity on sets of finite measure); counterexamples without separability
+  / local compactness. A proposition with proof next to the definition, not an answer-shaped remark.
+- [ ] Alexander horned sphere: in low-dimensional-topology (planned; Schoenflies section) with a pointer from the
+  Jordan-Schoenflies statement in topological-manifolds: construction, the exterior is not simply connected
+  (fundamental group not finitely generated), so the topological Schoenflies theorem fails in dimension 3; contrast
+  with smooth/PL Schoenflies in dim 3 (Alexander) and the generalized Schoenflies theorem (Brown, Mazur: locally flat
+  spheres bound balls); wild embeddings: Antoine's necklace, Fox-Artin arcs; Bing's result that the double of the
+  horned ball is S^3 (quoted).
+- [ ] Nonstandard analysis: new section(s) in model-theory after ultraproducts and Los's theorem: hyperreals as an
+  ultrapower, transfer principle, infinitesimals and standard part, nonstandard characterisations of limits,
+  continuity, uniform continuity, derivative, Riemann integral, compactness (Robinson's criterion), overspill /
+  underspill, internal vs external sets, countable saturation; Loeb measure (quoted or proved after measure theory);
+  applications (Bernstein-Robinson invariant subspace, quoted). Check what model-theory already has on ultraproducts.
+- [ ] Higher category theory (new planned chapter(s), after homotopy-theory and homological algebra; follow
+  chapter-organisation: one chapter per major area, many sections):
+  - higher-categories: simplicial sets (if not already in homotopy-theory), Kan complexes, quasicategories (Joyal),
+    homotopy category, inner horn lifting, functor quasicategories, mapping spaces, Joyal's theorem (quoted or
+    proved), limits and colimits, adjunctions, the homotopy hypothesis, model structures (Joyal, Quillen) quoted,
+    straightening/unstraightening quoted [Lurie, Higher Topos Theory], Cisinski's book as a second source.
+  - higher topos theory: presentable infinity-categories, sheaves of spaces, infinity-topoi and the Giraud-Lurie
+    axioms, hypercompleteness, shape, relation with 1-topoi; mostly quoted from HTT with the definitions spelled out.
+  - higher algebra: stable infinity-categories, homotopy category triangulated, spectra, t-structures, infinity-operads,
+    E_n-algebras, Dunn additivity (quoted) [Lurie, Higher Algebra].
+  Only add bibliography entries whose details are certain (Lurie HTT: Annals of Math. Studies 170, Princeton 2009;
+  HA: online manuscript, cite with its URL and version date).
+
 ## Roadmap: the whole book, part by part (2026-11-07)
 
 The structure has three levels (user, 2026-11-07: "one must see the macro-argument, the region"):
