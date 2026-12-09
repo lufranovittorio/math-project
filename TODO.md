@@ -14,6 +14,13 @@ Done with a short summary.
   with p not dividing m, then G has a subgroup of order p^k for every 0 <= k <= a (a p-group of order p^a has a normal
   subgroup of each order p^k, via a central element of order p and induction; apply it to a Sylow subgroup), and every
   subgroup of order p^k with k < a is contained in one of order p^(k+1). Check the exercise is not already there.
+- [ ] Sobolev embeddings for W^{k,p}, not only H^s (user, 2026-12-09). Now: distributions:theorem-sobolev-embedding is
+  only H^s -> C^k (p = 2, via Fourier), GNS is proved for C^1_c (the W^{1,p} case), Morrey is only quoted. When
+  drafting sobolev-spaces (planned): full theorems for W^{k,p} on R^n and on domains with the extension property:
+  W^{1,p} in L^{p*} for p < n (GNS by density), Morrey W^{1,p} in C^{0,1-n/p} for p > n with proof, the borderline
+  p = n (all L^q, q < infinity; Trudinger-Moser quoted), iterated version W^{k,p} in L^q with 1/q = 1/p - k/n for
+  kp < n and in C^{r,alpha} for kp > n, Rellich-Kondrachov for W^{k,p}; counterexamples at the endpoints. Point the
+  H^s theorem of distributions to the general one (as the case p = 2), without repeating it.
 - [ ] radon-measures: compare the definitions of Radon measure. Proposition: on a locally compact separable metric
   space, a Borel regular outer measure finite on compact sets (Evans-Gariepy/Mattila definition) is the same as a
   Radon measure in the sense of the chapter (inner/outer regular, Riesz), with proof (sigma-compactness, outer
