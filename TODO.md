@@ -21,6 +21,14 @@ Done with a short summary.
   p = n (all L^q, q < infinity; Trudinger-Moser quoted), iterated version W^{k,p} in L^q with 1/q = 1/p - k/n for
   kp < n and in C^{r,alpha} for kp > n, Rellich-Kondrachov for W^{k,p}; counterexamples at the endpoints. Point the
   H^s theorem of distributions to the general one (as the case p = 2), without repeating it.
+- [ ] Ultrametric spaces and normality (user, 2026-12-09, "ultrametric is not normal"): NOTE the claim is false as
+  stated; every ultrametric space is metric, hence normal (general-topology:proposition-normal-examples). Discuss with
+  the user what was meant, then add in general-topology (or p-adic-numbers, subsection ultrametric) a proposition:
+  an ultrametric space is ultranormal, i.e. disjoint closed sets are separated by a clopen set (balls are clopen, two
+  balls are nested or disjoint; cover by maximal balls of radius 2^{-n} inside X \ A or X \ B), hence strongly
+  zero-dimensional and totally disconnected; de Groot: metrisable with covering dimension 0 iff ultrametrisable
+  (quoted). Examples: Q_p, Z_p, Cantor space, Baire space. Counterexample: Q with the usual metric is zero-dimensional
+  but its usual metric is not an ultrametric.
 - [ ] radon-measures: compare the definitions of Radon measure. Proposition: on a locally compact separable metric
   space, a Borel regular outer measure finite on compact sets (Evans-Gariepy/Mattila definition) is the same as a
   Radon measure in the sense of the chapter (inner/outer regular, Riesz), with proof (sigma-compactness, outer
