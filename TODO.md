@@ -10,6 +10,10 @@ Done with a short summary.
 
 ## Requested by the user on 2026-12-09 (planned, not started; do these next)
 
+- [ ] groups (Sylow theorem, groups:theorem-sylow, 10.7.2 on the site): add an exercise with solution: if |G| = p^a m
+  with p not dividing m, then G has a subgroup of order p^k for every 0 <= k <= a (a p-group of order p^a has a normal
+  subgroup of each order p^k, via a central element of order p and induction; apply it to a Sylow subgroup), and every
+  subgroup of order p^k with k < a is contained in one of order p^(k+1). Check the exercise is not already there.
 - [ ] radon-measures: compare the definitions of Radon measure. Proposition: on a locally compact separable metric
   space, a Borel regular outer measure finite on compact sets (Evans-Gariepy/Mattila definition) is the same as a
   Radon measure in the sense of the chapter (inner/outer regular, Riesz), with proof (sigma-compactness, outer
