@@ -10,10 +10,6 @@ Done with a short summary.
 
 ## Requested by the user on 2026-12-09 (planned, not started; do these next)
 
-- [ ] groups (Sylow theorem, groups:theorem-sylow, 10.7.2 on the site): add an exercise with solution: if |G| = p^a m
-  with p not dividing m, then G has a subgroup of order p^k for every 0 <= k <= a (a p-group of order p^a has a normal
-  subgroup of each order p^k, via a central element of order p and induction; apply it to a Sylow subgroup), and every
-  subgroup of order p^k with k < a is contained in one of order p^(k+1). Check the exercise is not already there.
 - [ ] Sobolev embeddings for W^{k,p}, not only H^s (user, 2026-12-09). Now: distributions:theorem-sobolev-embedding is
   only H^s -> C^k (p = 2, via Fourier), GNS is proved for C^1_c (the W^{1,p} case), Morrey is only quoted. When
   drafting sobolev-spaces (planned): full theorems for W^{k,p} on R^n and on domains with the extension property:
@@ -21,19 +17,6 @@ Done with a short summary.
   p = n (all L^q, q < infinity; Trudinger-Moser quoted), iterated version W^{k,p} in L^q with 1/q = 1/p - k/n for
   kp < n and in C^{r,alpha} for kp > n, Rellich-Kondrachov for W^{k,p}; counterexamples at the endpoints. Point the
   H^s theorem of distributions to the general one (as the case p = 2), without repeating it.
-- [ ] Ultrametric spaces and normality (user, 2026-12-09, "ultrametric is not normal"): NOTE the claim is false as
-  stated; every ultrametric space is metric, hence normal (general-topology:proposition-normal-examples). Discuss with
-  the user what was meant, then add in general-topology (or p-adic-numbers, subsection ultrametric) a proposition:
-  an ultrametric space is ultranormal, i.e. disjoint closed sets are separated by a clopen set (balls are clopen, two
-  balls are nested or disjoint; cover by maximal balls of radius 2^{-n} inside X \ A or X \ B), hence strongly
-  zero-dimensional and totally disconnected; de Groot: metrisable with covering dimension 0 iff ultrametrisable
-  (quoted). Examples: Q_p, Z_p, Cantor space, Baire space. Counterexample: Q with the usual metric is zero-dimensional
-  but its usual metric is not an ultrametric.
-- [ ] radon-measures: compare the definitions of Radon measure. Proposition: on a locally compact separable metric
-  space, a Borel regular outer measure finite on compact sets (Evans-Gariepy/Mattila definition) is the same as a
-  Radon measure in the sense of the chapter (inner/outer regular, Riesz), with proof (sigma-compactness, outer
-  regularity from Borel regularity, inner regularity on sets of finite measure); counterexamples without separability
-  / local compactness. A proposition with proof next to the definition, not an answer-shaped remark.
 - [ ] Alexander horned sphere: in low-dimensional-topology (planned; Schoenflies section) with a pointer from the
   Jordan-Schoenflies statement in topological-manifolds: construction, the exterior is not simply connected
   (fundamental group not finitely generated), so the topological Schoenflies theorem fails in dimension 3; contrast
@@ -742,6 +725,14 @@ spectral-sequences 300 (then everything below about 800 lines).
   parts).
 
 ## Done
+
+- [x] 2026-12-11: characteristic-classes: subsection "Odd dimensions" (chi = 0 for closed odd manifolds, chi(M) =
+  chi(dM)/2 via the double, counterexample in even dimension, odd-dimensional Gauss-Bonnet with boundary and Hopf's
+  theorem in R^3). riemannian-geometry: definition-parallel-tensor, proposition-parallel-tensor, examples. groups:
+  exercise on subgroups of every order p^k and normalisers growing in p-groups (+ A_4 has no subgroup of order 6).
+  general-topology: subsection on ultrametric spaces (balls, ultranormal, zero-dimensional, de Groot quoted).
+  radon-measures: subsection "Radon measures as outer measures" (Borel regular outer measures finite on compacts =
+  Radon measures on second countable LCH spaces).
 
 - [x] 2026-12-07: riemannian-geometry: subsection "The curvature operator" (question of the user): S(V) = forms with the
   pair symmetries <=> self-adjoint endomorphisms of Lambda^2 V; Bianchi map b is a projection onto Alt^4, so algebraic
