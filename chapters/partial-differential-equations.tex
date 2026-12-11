@@ -1,27 +1,802 @@
 \chapter{Partial Differential Equations}\label{partial-differential-equations}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-The classical theory of partial differential equations, by explicit formulas and maximum principles: first-order equations and characteristics, the Cauchy--Kovalevskaya theorem,
-and the Laplace, heat and wave equations, with separation of variables and Fourier series. The weak theory, with Sobolev spaces, follows in Chapter~\ref{sobolev-spaces}.
+\section{Introduction}\label{partial-differential-equations:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{measure-theory} (Measure Theory), Chapter~\ref{complex-analysis} (Complex Analysis),
-Chapter~\ref{distributions} (Distributions), Chapter~\ref{harmonic-analysis} (Harmonic Analysis) and Chapter~\ref{ordinary-differential-equations} (Ordinary Differential Equations).
+A \emph{partial differential equation} relates an unknown function of several variables to its partial derivatives. Ordinary differential equations
+(Chapter~\ref{ordinary-differential-equations}) have, under mild hypotheses, a unique solution for each initial condition, and the theory is largely the same for all equations. Partial differential
+equations are different: there is no general existence theory, and the behaviour of the three model equations
+\[
+\Delta u = 0, \qquad u_t - \Delta u = 0, \qquad u_{tt} - \Delta u = 0
+\]
+(the Laplace, heat and wave equations) is so different that each needs its own methods. This chapter develops the classical theory, by explicit formulas, maximum principles and energy
+methods. Section~\ref{partial-differential-equations:section-gauss-green} proves the integration by parts formula on balls that all the later sections use.
+Section~\ref{partial-differential-equations:section-first-order} treats first-order equations by the method of characteristics, including the formation of shocks in Burgers' equation and weak
+solutions. Sections~\ref{partial-differential-equations:section-laplace}, \ref{partial-differential-equations:section-heat} and~\ref{partial-differential-equations:section-wave} treat the three
+model equations, Section~\ref{partial-differential-equations:section-separation} solves them on intervals by Fourier series, and Section~\ref{partial-differential-equations:section-classification}
+explains why these three are the models (classification) and what can go wrong in general (Hadamard's and Lewy's examples). The weak theory, with Sobolev spaces, is Chapter~\ref{sobolev-spaces}.
+References: \cite{evans-2010}, \cite{john-1982}.
 
-\noindent\textbf{Planned contents.}
+\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{measure-theory} (Measure Theory), Chapter~\ref{geometric-measure-theory} (Geometric Measure Theory),
+Chapter~\ref{linear-algebra} (Linear Algebra), Chapter~\ref{complex-analysis} (Complex Analysis), Chapter~\ref{functional-analysis} (Functional Analysis), Chapter~\ref{harmonic-analysis} (Harmonic
+Analysis) and Chapter~\ref{ordinary-differential-equations} (Ordinary Differential Equations).
+
+\begin{notation}\label{partial-differential-equations:notation-pde}
+For a function $u$ on an open subset of $\RR^n$ (variables $x = (x_1, \ldots, x_n)$) or of $\RR^n \times \RR$ (variables $(x, t)$, $t$ the time), $\partial_iu = \partial u/\partial x_i$, and
+$u_t$, $u_{tt}$, $u_x$, $u_{xx}$ denote partial derivatives in the named variables. The \emph{gradient} is $\nabla u = (\partial_1u, \ldots, \partial_nu)$, taken in the space variables only, and the
+\emph{Laplacian} is $\Delta u = \sum_i\partial_i^2u$; with this sign $-\Delta$ is a positive operator (Proposition~\ref{partial-differential-equations:proposition-green}). $B(a, r)$ is the open
+ball, $\bar B(a, r)$ the closed one, $\omega_n = \lambda^n(B(0, 1))$ and $S^{n-1} = \partial B(0, 1)$. We write $dS$ for the measure $\mathcal{H}^{n-1}$ on spheres and $\sigma$ for its restriction to
+$S^{n-1}$, so that $\sigma(S^{n-1}) = n\omega_n$ (Corollary~\ref{geometric-measure-theory:corollary-polar}). $C^k(U)$ is the space of $k$ times continuously differentiable functions,
+and $C^k_c$ those with compact support.
+\end{notation}
+
+\section{Integration by parts on balls}\label{partial-differential-equations:section-gauss-green}
+
+All the classical arguments integrate by parts over balls. We prove the needed form of the divergence theorem directly from polar coordinates (the general Stokes theorem on manifolds comes in
+Chapter~\ref{differential-forms}).
+
+\begin{lemma}\label{partial-differential-equations:lemma-sphere-scaling}
+For $a \in \RR^n$, $r > 0$ and a bounded Borel function $G$ on $\partial B(a, r)$,
+\[
+\int_{\partial B(a, r)}G\,dS = r^{n-1}\int_{S^{n-1}}G(a + r\theta)\,d\sigma(\theta).
+\]
+\end{lemma}
+
+\begin{proof}
+The map $\theta \mapsto a + r\theta$ is a similarity with ratio $r$ from $S^{n-1}$ onto $\partial B(a, r)$, and $\mathcal{H}^{n-1}$ scales by $r^{n-1}$ under similarities and is invariant under translations
+(Proposition~\ref{geometric-measure-theory:proposition-hausdorff}). This is the formula for indicator functions of Borel sets, hence for simple functions, hence for bounded Borel functions by
+uniform approximation.
+\end{proof}
+
+\begin{theorem}[Gauss--Green formula on balls]\label{partial-differential-equations:theorem-gauss-green}
 \begin{enumerate}
-\item First-order equations: linear and quasilinear equations, the method of characteristics, Burgers' equation and the formation of shocks, conservation laws, weak solutions and
-the Rankine--Hugoniot condition; fully nonlinear equations and the Hamilton--Jacobi equation.
-\item Classification of second-order equations; the Cauchy problem, characteristic surfaces, the Cauchy--Kovalevskaya theorem, Lewy's example of an equation without solutions,
-Hadamard's example and well-posedness.
-\item The Laplace equation: harmonic functions, mean value property, maximum principle, Harnack's inequality, Liouville's theorem, the Poisson kernel of the ball, Green's functions,
-the Dirichlet problem by Perron's method and barriers, the Newtonian potential and Poisson's equation, removable singularities.
-\item The heat equation: the fundamental solution, the Cauchy problem, maximum principle and uniqueness, Tychonoff's non-uniqueness example, infinite speed of propagation,
-smoothing.
-\item The wave equation: d'Alembert's formula, spherical means and Kirchhoff's and Poisson's formulas, Huygens' principle in odd dimensions, energy methods, finite speed of
-propagation and domains of dependence.
-\item Separation of variables: eigenfunction expansions on intervals, rectangles and balls (Bessel functions, spherical harmonics), vibrating strings and drums, can one hear the shape
-of a drum (survey).
-\item Further classical topics: the Schr\"odinger equation, the Fourier transform method on $\RR^n$, the method of descent, and a survey of nonlinear equations (reaction-diffusion,
-minimal surfaces, Korteweg--de Vries and solitons).
-\item Exercises with solutions.
+\item If $F \in C^1_c(\RR^n)$, then $\int_{\RR^n}\partial_iF\,dx = 0$ for each $i$.
+\item Let $U \subseteq \RR^n$ be open, $\bar B(a, R) \subseteq U$ and $F \in C^1(U)$. Then, with $\nu(x) = (x - a)/R$ the outward unit normal,
+\[
+\int_{B(a, R)}\partial_iF\,dx = \int_{\partial B(a, R)}F\,\nu_i\,dS .
+\]
+For a $C^1$ vector field $V$ this gives the \emph{divergence theorem} $\int_{B(a, R)}\operatorname{div}V\,dx = \int_{\partial B(a, R)}V \cdot \nu\,dS$, with $\operatorname{div}V = \sum_i\partial_iV_i$.
 \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By Fubini's theorem (Theorem~\ref{measure-theory:theorem-fubini}) integrate first in $x_i$: for fixed values of the other variables, $\int_\RR\partial_iF\,dx_i = 0$ by the fundamental
+theorem of calculus (Theorem~\ref{real-analysis:theorem-ftc}), because $F$ vanishes outside a bounded set.
+
+(2) \emph{Step 1: a cutoff.} We may take $a = 0$. Let $H(s) = 3s^2 - 2s^3$, which is $C^1$, increasing on $[0, 1]$, with $H(0) = 0$, $H(1) = 1$ and $H^{\prime}(0) = H^{\prime}(1) = 0$. For $0 < \varepsilon < R$ let
+$h_\varepsilon(r) = 1$ for $r \leq R - \varepsilon$, $h_\varepsilon(r) = 1 - H((r - R + \varepsilon)/\varepsilon)$ for $R - \varepsilon \leq r \leq R$, and $h_\varepsilon(r) = 0$ for $r \geq R$. Then $h_\varepsilon$ is $C^1$,
+nonincreasing, and $\int_{R - \varepsilon}^Rh_\varepsilon^{\prime}(r)\,dr = -1$. The function $\psi_\varepsilon(x) = h_\varepsilon(|x|)$ is $C^1$ on $\RR^n$ (it is constant near $0$), with
+$\partial_i\psi_\varepsilon(x) = h_\varepsilon^{\prime}(|x|)x_i/|x|$.
+
+\emph{Step 2: apply (1).} The function $\psi_\varepsilon F$, extended by $0$ outside $\bar B(0, R)$, lies in $C^1_c(\RR^n)$. By (1),
+\[
+\int\psi_\varepsilon\,\partial_iF\,dx = -\int F(x)h_\varepsilon^{\prime}(|x|)\frac{x_i}{|x|}\,dx .
+\]
+
+\emph{Step 3: the limit $\varepsilon \to 0$.} On the left, $\psi_\varepsilon \to \mathbf{1}_{B(0, R)}$ pointwise with $|\psi_\varepsilon| \leq \mathbf{1}_{\bar B(0, R)}$, and $\partial_iF$ is bounded on $\bar B(0, R)$; by dominated
+convergence (Theorem~\ref{measure-theory:theorem-dominated-convergence}) the left side tends to $\int_{B(0, R)}\partial_iF$. On the right, integrate in polar coordinates
+(Corollary~\ref{geometric-measure-theory:corollary-polar}, applied to the positive and negative parts) and use Lemma~\ref{partial-differential-equations:lemma-sphere-scaling}: the right side is
+$-\int_{R - \varepsilon}^Rh_\varepsilon^{\prime}(r)\Psi(r)\,dr$ with
+\[
+\Psi(r) = \int_{\partial B(0, r)}F\frac{x_i}{r}\,dS = r^{n-1}\int_{S^{n-1}}F(r\theta)\theta_i\,d\sigma(\theta).
+\]
+$\Psi$ is continuous on $(0, R^{\prime})$ for some $R^{\prime} > R$ with $\bar B(0, R^{\prime}) \subseteq U$, by uniform continuity of $F$ on compact sets. Since $-h_\varepsilon^{\prime} \geq 0$ has integral $1$ on
+$[R - \varepsilon, R]$, the right side differs from $\Psi(R)$ by at most $\sup_{[R - \varepsilon, R]}|\Psi - \Psi(R)| \to 0$. So $\int_{B(0, R)}\partial_iF = \Psi(R)$, which is the claim. The divergence theorem is
+the sum over $i$ for $F = V_i$.
+\end{proof}
+
+\begin{proposition}[Green's identities on balls]\label{partial-differential-equations:proposition-green}
+Let $\bar B = \bar B(a, R)$ lie in the open set $U$, let $u, v \in C^2(U)$, and write $\partial_\nu u = \nabla u \cdot \nu$ for the outward normal derivative on $\partial B$. Then
+\[\begin{aligned}
+\int_B\Delta u\,dx &= \int_{\partial B}\partial_\nu u\,dS, \qquad \int_B(v\Delta u + \nabla u \cdot \nabla v)\,dx = \int_{\partial B}v\,\partial_\nu u\,dS,\\
+\int_B(v\Delta u - u\Delta v)\,dx &= \int_{\partial B}(v\,\partial_\nu u - u\,\partial_\nu v)\,dS.
+\end{aligned}\]
+In particular $\int_B(-\Delta u)u\,dx = \int_B|\nabla u|^2\,dx \geq 0$ if $u = 0$ on $\partial B$.
+\end{proposition}
+
+\begin{proof}
+Apply the divergence theorem (Theorem~\ref{partial-differential-equations:theorem-gauss-green}) to the $C^1$ vector fields $\nabla u$, $v\nabla u$ and $v\nabla u - u\nabla v$, using
+$\operatorname{div}(v\nabla u) = v\Delta u + \nabla u \cdot \nabla v$.
+\end{proof}
+
+\section{First-order equations}\label{partial-differential-equations:section-first-order}
+
+A first-order equation says that the derivative of $u$ in a given direction is prescribed. Along the integral curves of that direction field, the \emph{characteristics}, the equation becomes an
+ordinary differential equation.
+
+\subsection{The transport equation}\label{partial-differential-equations:subsection-transport}
+
+\begin{theorem}[Transport equation]\label{partial-differential-equations:theorem-transport}
+Let $b \in \RR^n$, $g \in C^1(\RR^n)$ and $f \in C^1(\RR^n \times [0, \infty))$. There is exactly one $u \in C^1(\RR^n \times [0, \infty))$ with
+\[
+u_t + b \cdot \nabla u = f, \qquad u(x, 0) = g(x),
+\]
+namely $u(x, t) = g(x - tb) + \int_0^tf(x + (s - t)b, s)\,ds$.
+\end{theorem}
+
+\begin{proof}
+\emph{Uniqueness.} Let $u$ be a solution and fix $(x, t)$. The function $z(s) = u(x + (s - t)b, s)$ on $[0, t]$ has $z^{\prime}(s) = \nabla u \cdot b + u_t = f(x + (s - t)b, s)$ by the chain rule. Integrating from $0$ to $t$
+gives $u(x, t) - g(x - tb) = \int_0^tf(x + (s - t)b, s)\,ds$. \emph{Existence.} The formula defines a $C^1$ function (differentiate under the integral sign,
+Proposition~\ref{measure-theory:proposition-differentiation-integral}, the integrand having continuous derivatives on compact sets), and a direct computation gives $u_t + b \cdot \nabla u = f(x, t)$: the
+derivative along $(b, 1)$ of $g(x - tb)$ is $0$, and that of the integral is the integrand at $s = t$, because the integrand is constant along the lines of direction $(b, 1)$ for fixed $s$.
+\end{proof}
+
+The lines $s \mapsto (x + sb, s)$ are the characteristics: the data are transported along them at velocity $b$. A discontinuous $g$ gives a discontinuous $u(x, t) = g(x - tb)$ which
+cannot be a classical solution; this is the simplest case of a weak solution (Definition~\ref{partial-differential-equations:definition-integral-solution}).
+
+\subsection{The method of characteristics}\label{partial-differential-equations:subsection-characteristics}
+
+\begin{theorem}[Characteristics for quasilinear equations in the plane]\label{partial-differential-equations:theorem-characteristics}
+Let $W \subseteq \RR^3$ be open, $a, b, c \in C^1(W)$, and consider
+\begin{equation}\label{partial-differential-equations:equation-quasilinear}
+a(x, y, u)u_x + b(x, y, u)u_y = c(x, y, u).
+\end{equation}
+Let $\gamma = (\gamma_1, \gamma_2) \colon J \to \RR^2$ be a $C^1$ curve on an open interval $J$, and $\varphi \in C^1(J)$ the data, with $(\gamma(s), \varphi(s)) \in W$. Suppose that at $s_0 \in J$ the curve is
+\emph{non-characteristic}:
+\[
+\det\begin{pmatrix} a(\gamma(s_0), \varphi(s_0)) & \gamma_1^{\prime}(s_0)\\ b(\gamma(s_0), \varphi(s_0)) & \gamma_2^{\prime}(s_0)\end{pmatrix} \neq 0 .
+\]
+Then on a neighbourhood $N$ of $\gamma(s_0)$ there is a $C^1$ solution of \eqref{partial-differential-equations:equation-quasilinear} with $u(\gamma(s)) = \varphi(s)$ for $\gamma(s) \in N$, and two such solutions agree near $\gamma(s_0)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the characteristic system.} For $s \in J$ let $(X, Y, Z)(s, \tau)$ be the solution of the ordinary differential equation
+\[\begin{aligned}
+&\frac{dX}{d\tau} = a(X, Y, Z), \quad \frac{dY}{d\tau} = b(X, Y, Z), \quad \frac{dZ}{d\tau} = c(X, Y, Z),\\
+&(X, Y, Z)(s, 0) = (\gamma(s), \varphi(s)).
+\end{aligned}\]
+By Picard--Lindel\"of (Theorem~\ref{real-analysis:theorem-picard-lindelof}) it exists for $|\tau|$ small, uniformly for $s$ near $s_0$, and by differentiable dependence on initial conditions
+(Theorem~\ref{ordinary-differential-equations:theorem-differentiable-dependence}) the map $(s, \tau) \mapsto (X, Y, Z)$ is $C^1$.
+
+\emph{Step 2: inverting.} The Jacobian of $(s, \tau) \mapsto (X, Y)$ at $(s_0, 0)$ has columns $\gamma^{\prime}(s_0)$ and $(a, b)(\gamma(s_0), \varphi(s_0))$, so it is invertible by the non-characteristic
+hypothesis. By the inverse function theorem (Theorem~\ref{real-analysis:theorem-inverse-function}) it is a $C^1$ diffeomorphism from a neighbourhood of $(s_0, 0)$ onto a neighbourhood $N$ of
+$\gamma(s_0)$. Define $u(x, y) = Z(s, \tau)$ where $(s, \tau)$ is the inverse image of $(x, y)$; then $u$ is $C^1$ and $u(\gamma(s)) = Z(s, 0) = \varphi(s)$.
+
+\emph{Step 3: $u$ solves the equation.} Along each curve $\tau \mapsto (X, Y)(s, \tau)$ we have $u(X, Y) = Z$, so differentiating in $\tau$,
+$u_x a + u_y b = dZ/d\tau = c(X, Y, Z) = c(X, Y, u(X, Y))$. Every point of $N$ lies on such a curve.
+
+\emph{Step 4: uniqueness.} Let $v$ be another $C^1$ solution near $\gamma(s_0)$ with the same data, and let $(\tilde X, \tilde Y)(\tau)$ solve $\tilde X^{\prime} = a(\tilde X, \tilde Y, v(\tilde X, \tilde Y))$,
+$\tilde Y^{\prime} = b(\tilde X, \tilde Y, v(\tilde X, \tilde Y))$ from $\gamma(s)$ (Peano's theorem, Theorem~\ref{ordinary-differential-equations:theorem-peano}, gives a solution). Then $\tilde Z = v(\tilde X, \tilde Y)$
+satisfies $\tilde Z^{\prime} = c(\tilde X, \tilde Y, \tilde Z)$, so $(\tilde X, \tilde Y, \tilde Z)$ solves the characteristic system with the same initial value as $(X, Y, Z)(s, \cdot)$; by uniqueness in
+Picard--Lindel\"of they coincide, and $v = u$ along the characteristic. These curves fill $N$.
+\end{proof}
+
+\begin{counterexample}\label{partial-differential-equations:counterexample-characteristic}
+The non-characteristic hypothesis is needed. For $u_x = 0$ ($a = 1$, $b = c = 0$) with data on the $x$-axis $\gamma(s) = (s, 0)$, the determinant is $0$: the data curve is itself a characteristic. Data
+$\varphi(s) = s$ admit no solution at all (a solution is constant in $x$, so $u(s, 0) = s$ is impossible), while data $\varphi = 0$ admit infinitely many, $u(x, y) = h(y)$ for any $C^1$ function $h$ with
+$h(0) = 0$.
+\end{counterexample}
+
+\subsection{Burgers' equation and shocks}\label{partial-differential-equations:subsection-burgers}
+
+The inviscid \emph{Burgers equation} $u_t + uu_x = 0$ is the simplest model of a nonlinear conservation law: it says that $u$ is constant along the curves $x^{\prime}(t) = u(x(t), t)$, so each value of $u$
+travels with its own speed.
+
+\begin{proposition}\label{partial-differential-equations:proposition-burgers}
+Let $g \in C^1(\RR)$ with $g^{\prime}$ bounded, and let $u \in C^1(\RR \times [0, T))$ solve $u_t + uu_x = 0$, $u(x, 0) = g(x)$.
+\begin{enumerate}
+\item $u$ is constant along the characteristic lines $x = x_0 + g(x_0)t$: $u(x_0 + g(x_0)t, t) = g(x_0)$ for $0 \leq t < T$.
+\item If $g^{\prime}(x_0) < 0$ for some $x_0$, then $T \leq -1/g^{\prime}(x_0)$. So if $\inf g^{\prime} < 0$, no $C^1$ solution exists beyond $T^* = -1/\inf g^{\prime}$.
+\item If $g^{\prime} \geq 0$, there is a $C^1$ solution on $\RR \times [0, \infty)$, given implicitly by $u = g(x - ut)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $x(t) = x_0 + g(x_0)t$ and $w(t) = u(x(t), t) - g(x_0)$. By the chain rule and the equation,
+$w^{\prime} = u_xg(x_0) + u_t = u_x\,(g(x_0) - u) = -a(t)w$ with $a(t) = u_x(x(t), t)$ continuous. So $(we^{A})^{\prime} = 0$ for $A(t) = \int_0^ta$, and $w(0) = 0$ gives $w = 0$ on $[0, T)$.
+
+(2) Two characteristic lines from $x_0 < x_1$ meet at time $t = -(x_1 - x_0)/(g(x_1) - g(x_0))$ if $g(x_1) < g(x_0)$, and there $u$ would have the two values $g(x_0) \neq g(x_1)$. So $T$ is at most
+that time. If $g^{\prime}(x_0) < 0$, letting $x_1 \to x_0$ makes this time tend to $-1/g^{\prime}(x_0)$.
+
+(3) For fixed $t \geq 0$, the map $x_0 \mapsto x_0 + g(x_0)t$ is $C^1$ with derivative $1 + g^{\prime}(x_0)t \geq 1$, hence a $C^1$ diffeomorphism of $\RR$ (it is strictly increasing and tends to $\pm\infty$ at
+$\pm\infty$). Define $u(x, t) = g(x_0(x, t))$ where $x_0(x, t)$ is the inverse image. Then $x_0 = x - ut$, so $u = g(x - ut)$; implicit differentiation gives
+$u_x = g^{\prime}/(1 + g^{\prime}t)$ and $u_t = -ug^{\prime}/(1 + g^{\prime}t)$, both continuous, and $u_t + uu_x = 0$.
+\end{proof}
+
+\begin{example}\label{partial-differential-equations:example-burgers-shock}
+For $g(x) = -\tanh x$, $\inf g^{\prime} = g^{\prime}(0) = -1$, so the classical solution breaks down at $T^* = 1$: the characteristics from near $x_0 = 0$ converge, and at $t = 1$ the profile of $u$ becomes vertical at
+$x = 0$. Physically (gas dynamics, traffic flow) a \emph{shock} forms. To continue past $T^*$ one needs solutions that are not differentiable, or even continuous.
+\end{example}
+
+\subsection{Weak solutions and the Rankine--Hugoniot condition}\label{partial-differential-equations:subsection-weak-solutions}
+
+A conservation law $u_t + F(u)_x = 0$ (Burgers: $F(u) = u^2/2$) expresses that $\int_a^bu\,dx$ changes only by the flux $F(u)$ through the endpoints. Multiplying by a test function and integrating by
+parts removes all derivatives from $u$.
+
+\begin{definition}\label{partial-differential-equations:definition-integral-solution}
+Let $F \in C^1(\RR)$ and $g \in L^\infty(\RR)$. A function $u \in L^\infty(\RR \times (0, \infty))$ is an \emph{integral} (or \emph{weak}) \emph{solution} of $u_t + F(u)_x = 0$, $u(\cdot, 0) = g$, if
+\[
+\int_0^\infty\!\!\int_\RR(u\varphi_t + F(u)\varphi_x)\,dx\,dt + \int_\RR g\,\varphi(x, 0)\,dx = 0
+\]
+for every $\varphi \in C^1_c(\RR \times [0, \infty))$ (compact support in $\RR \times [0, \infty)$, so $\varphi(\cdot, 0)$ need not vanish).
+\end{definition}
+
+A $C^1$ solution is an integral solution: integrate $(u_t + F(u)_x)\varphi = 0$ by parts, in $t$ (the boundary term at $t = 0$ gives $\int g\varphi(x, 0)$) and in $x$. Conversely an integral solution
+that is $C^1$ is a classical solution, by choosing $\varphi$ supported in $t > 0$ and then near $t = 0$.
+
+\begin{proposition}[Rankine--Hugoniot condition]\label{partial-differential-equations:proposition-rankine-hugoniot}
+Let $s \in C^1([0, \infty))$, and let $u$ be bounded, $C^1$ on each of $V_l = \{x < s(t)\}$ and $V_r = \{x > s(t)\}$, with $u$ and its first derivatives extending continuously to the closures of $V_l$ and $V_r$, and
+with one-sided limits $u_l(t)$, $u_r(t)$ on the curve $x = s(t)$. Suppose $u(\cdot, 0) = g$ off $x = s(0)$. Then $u$ is an integral solution if and only if $u$ is a classical solution on $V_l$ and on $V_r$
+and, along the curve,
+\[
+s^{\prime}(t)\,(u_l - u_r) = F(u_l) - F(u_r).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $\varphi \in C^1_c(\RR \times [0, \infty))$. Taking $\varphi$ supported in $V_l$ or in $V_r$ shows, as above, that $u$ must be a classical solution there. Assume this, and compute the integral over $V_l$.
+For fixed $t$, integration by parts in $x$ gives $\int_{-\infty}^{s(t)}F(u)\varphi_x\,dx = F(u_l)\varphi(s(t), t) - \int_{-\infty}^{s(t)}F(u)_x\varphi\,dx$. In $t$,
+\[
+\frac{d}{dt}\int_{-\infty}^{s(t)}u\varphi\,dx = s^{\prime}(t)u_l\varphi(s(t), t) + \int_{-\infty}^{s(t)}(u_t\varphi + u\varphi_t)\,dx,
+\]
+and integrating over $t \in [0, \infty)$ (the left side has compact support in $t$) gives
+$\iint_{V_l}u\varphi_t = -\int_{-\infty}^{s(0)}g\varphi(x, 0)\,dx - \int_0^\infty s^{\prime}u_l\varphi\,dt - \iint_{V_l}u_t\varphi$. Adding, and using $u_t + F(u)_x = 0$ on $V_l$,
+\[
+\iint_{V_l}(u\varphi_t + F(u)\varphi_x) + \int_{-\infty}^{s(0)}g\varphi(x, 0)\,dx = \int_0^\infty(F(u_l) - s^{\prime}u_l)\varphi(s(t), t)\,dt .
+\]
+The same computation on $V_r$ gives the right side $-\int_0^\infty(F(u_r) - s^{\prime}u_r)\varphi(s(t), t)\,dt$. So the defining identity holds for all $\varphi$ if and only if
+$\int_0^\infty\bigl(F(u_l) - F(u_r) - s^{\prime}(u_l - u_r)\bigr)\varphi(s(t), t)\,dt = 0$ for all $\varphi$, that is, if and only if the continuous function in brackets vanishes.
+\end{proof}
+
+\begin{example}\label{partial-differential-equations:example-riemann-problem}
+\emph{Riemann problems for Burgers' equation}, $F(u) = u^2/2$, where Rankine--Hugoniot reads $s^{\prime} = (u_l + u_r)/2$.
+\begin{enumerate}
+\item $g = 1$ for $x < 0$ and $g = 0$ for $x > 0$: the shock $u = 1$ for $x < t/2$, $u = 0$ for $x > t/2$ is an integral solution. The characteristics, of slope $1$ on the left and $0$ on the right, run into the
+shock from both sides.
+\item $g = 0$ for $x < 0$ and $g = 1$ for $x > 0$: the same recipe gives the shock $u = 0$ for $x < t/2$, $u = 1$ for $x > t/2$. But the \emph{rarefaction wave} $u = 0$ for $x < 0$, $u = x/t$ for
+$0 \leq x \leq t$, $u = 1$ for $x > t$ is also an integral solution (Exercise~\ref{partial-differential-equations:exercise-rarefaction}). So integral solutions are not unique.
+\end{enumerate}
+\end{example}
+
+\begin{remark}\label{partial-differential-equations:remark-entropy}
+Uniqueness is restored by an \emph{entropy condition} selecting the physically relevant solution: for convex $F$, Lax's condition $F^{\prime}(u_l) > s^{\prime} > F^{\prime}(u_r)$ along shocks (characteristics enter the
+shock, as in Example~\ref{partial-differential-equations:example-riemann-problem}(1), not leave it). The shock in (2) violates it, and the rarefaction wave is the entropy solution. For uniformly convex
+$F$, Ole\u{\i}nik's one-sided condition $u(x + z, t) - u(x, t) \leq C(1 + 1/t)z$ gives existence and uniqueness of entropy solutions for bounded data, by the Lax--Oleinik formula
+\cite[Section 3.4]{evans-2010}. The same formula arises from the vanishing viscosity limit $u_t + uu_x = \varepsilon u_{xx}$, $\varepsilon \to 0$.
+\end{remark}
+
+\section{The Laplace equation}\label{partial-differential-equations:section-laplace}
+
+\begin{definition}\label{partial-differential-equations:definition-harmonic}
+Let $U \subseteq \RR^n$ be open. A function $u \in C^2(U)$ is \emph{harmonic} if $\Delta u = 0$ on $U$. Given $f$, the equation $-\Delta u = f$ is \emph{Poisson's equation}.
+\end{definition}
+
+The Laplace equation describes equilibria: a temperature distribution that no longer changes in time, an electrostatic potential in a region without charges, the displacement of a membrane at rest.
+Poisson's equation adds a source $f$ (heat source, charge density, load).
+
+\begin{example}\label{partial-differential-equations:example-harmonic}
+\begin{enumerate}
+\item Affine functions, $x_1^2 - x_2^2$ and $x_1x_2$ are harmonic. A quadratic form $x^TAx$ is harmonic exactly when $\operatorname{tr}A = 0$.
+\item In the plane, the real and imaginary parts of holomorphic functions are harmonic (Example~\ref{complex-analysis:example-harmonic}): $e^{x}\cos y$, $\operatorname{Re}(x + iy)^k$,
+$\log|z| = \operatorname{Re}\log z$ on $\RR^2 \setminus \{0\}$.
+\item \emph{Radial functions.} If $u(x) = v(r)$ with $r = |x|$ and $v \in C^2((0, \infty))$, then on $\RR^n \setminus \{0\}$
+\[
+\partial_iu = v^{\prime}(r)\frac{x_i}{r}, \qquad \Delta u = v^{\prime\prime}(r) + \frac{n - 1}{r}v^{\prime}(r),
+\]
+since $\partial_i^2u = v^{\prime\prime}x_i^2/r^2 + v^{\prime}(1/r - x_i^2/r^3)$. So $u$ is harmonic if and only if $(r^{n-1}v^{\prime})^{\prime} = 0$, that is, $v = \alpha + \beta\log r$ for $n = 2$ and
+$v = \alpha + \beta r^{2-n}$ for $n \geq 3$.
+\item $|x|^2$ is not harmonic: $\Delta|x|^2 = 2n$.
+\end{enumerate}
+\end{example}
+
+\subsection{The mean value property}\label{partial-differential-equations:subsection-mean-value}
+
+\begin{theorem}[Mean value property]\label{partial-differential-equations:theorem-mean-value}
+Let $u$ be harmonic on $U$ and $\bar B(x, r) \subseteq U$. Then
+\[
+u(x) = \frac{1}{n\omega_nr^{n-1}}\int_{\partial B(x, r)}u\,dS = \frac{1}{\omega_nr^n}\int_{B(x, r)}u\,dy .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the derivative of the spherical mean.} Let $\phi(\rho) = \frac{1}{n\omega_n}\int_{S^{n-1}}u(x + \rho\theta)\,d\sigma(\theta)$ for $0 \leq \rho \leq r$; by
+Lemma~\ref{partial-differential-equations:lemma-sphere-scaling} this is the spherical mean of $u$ on $\partial B(x, \rho)$ for $\rho > 0$. Differentiating under the integral sign
+(Proposition~\ref{measure-theory:proposition-differentiation-integral}; the derivative $\nabla u(x + \rho\theta) \cdot \theta$ is bounded on the compact ball),
+\[\begin{aligned}
+\phi^{\prime}(\rho) &= \frac{1}{n\omega_n}\int_{S^{n-1}}\nabla u(x + \rho\theta) \cdot \theta\,d\sigma(\theta) = \frac{1}{n\omega_n\rho^{n-1}}\int_{\partial B(x, \rho)}\partial_\nu u\,dS\\
+&= \frac{1}{n\omega_n\rho^{n-1}}\int_{B(x, \rho)}\Delta u\,dy = 0
+\end{aligned}\]
+by Green's first identity (Proposition~\ref{partial-differential-equations:proposition-green}).
+
+\emph{Step 2: the limit.} So $\phi$ is constant on $[0, r]$, and $\phi(0) = u(x)$; this is the spherical mean value property. \emph{Step 3: balls.} By polar coordinates
+(Corollary~\ref{geometric-measure-theory:corollary-polar}),
+$\int_{B(x, r)}u = \int_0^r\rho^{n-1}\int_{S^{n-1}}u(x + \rho\theta)\,d\sigma\,d\rho = \int_0^rn\omega_n\rho^{n-1}u(x)\,d\rho = \omega_nr^nu(x)$.
+\end{proof}
+
+The mean value property characterises harmonic functions, without any differentiability assumption.
+
+\begin{theorem}\label{partial-differential-equations:theorem-mean-value-converse}
+Let $u \in C(U)$ satisfy the spherical mean value property $u(x) = \frac{1}{n\omega_nr^{n-1}}\int_{\partial B(x, r)}u\,dS$ for every closed ball $\bar B(x, r) \subseteq U$. Then $u \in C^\infty(U)$ and $u$ is
+harmonic. In particular every harmonic function is $C^\infty$, and all its partial derivatives are harmonic.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: $u$ equals its mollifications.} Let $\eta_\varepsilon(y) = h_\varepsilon(|y|)$ be the standard mollifier (Definition~\ref{measure-theory:definition-mollifier}), which is radial, and let
+$U_\varepsilon = \{x \in U : \bar B(x, \varepsilon) \subseteq U\}$. For $x \in U_\varepsilon$, by polar coordinates, Lemma~\ref{partial-differential-equations:lemma-sphere-scaling} and the symmetry
+$\theta \mapsto -\theta$ of $\sigma$,
+\[\begin{aligned}
+(\eta_\varepsilon * u)(x) &= \int_0^\varepsilon h_\varepsilon(\rho)\rho^{n-1}\int_{S^{n-1}}u(x - \rho\theta)\,d\sigma\,d\rho\\
+&= u(x)\int_0^\varepsilon h_\varepsilon(\rho)\,n\omega_n\rho^{n-1}\,d\rho = u(x)\int\eta_\varepsilon = u(x).
+\end{aligned}\]
+By Theorem~\ref{measure-theory:theorem-mollification}(1), $u$ is $C^\infty$ on $U_\varepsilon$; as $\varepsilon$ is arbitrary, $u \in C^\infty(U)$.
+
+\emph{Step 2: $\Delta u = 0$.} If $\Delta u(x) \neq 0$, say $\Delta u > 0$ on a ball $\bar B(x, r) \subseteq U$ by continuity, then the function $\phi$ of the previous proof has $\phi^{\prime}(\rho) > 0$ for
+$0 < \rho \leq r$, contradicting the fact that $\phi$ is constant, equal to $u(x)$, by hypothesis. The derivatives $\partial^\alpha u$ are harmonic because $\Delta\partial^\alpha u = \partial^\alpha\Delta u = 0$.
+\end{proof}
+
+\begin{counterexample}\label{partial-differential-equations:counterexample-harmonic-continuity}
+Continuity in Theorem~\ref{partial-differential-equations:theorem-mean-value-converse} cannot be dropped altogether: a function satisfying the mean value property only on spheres of one fixed radius need
+not be harmonic. On $\RR$ (where spheres are pairs of points and harmonic means affine), $u(x) = \sin(2\pi x)$ satisfies $u(x) = \frac12(u(x + 1) + u(x - 1))$ for all $x$ but is not affine. The hypothesis
+must hold for all radii (or for all small radii).
+\end{counterexample}
+
+\subsection{Maximum principles, Liouville and Harnack}\label{partial-differential-equations:subsection-maximum}
+
+\begin{theorem}[Maximum principle]\label{partial-differential-equations:theorem-maximum-principle}
+Let $U \subseteq \RR^n$ be open and $u$ harmonic on $U$.
+\begin{enumerate}
+\item \emph{(Strong.)} If $U$ is connected and $u$ attains its supremum at a point of $U$, then $u$ is constant.
+\item \emph{(Weak.)} If $U$ is bounded and $u$ extends continuously to $\bar U$, then $\max_{\bar U}u = \max_{\partial U}u$ and $\min_{\bar U}u = \min_{\partial U}u$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $M = \sup u = u(x_0)$ and $A = \{x \in U : u(x) = M\}$, which is nonempty and closed in $U$. If $x \in A$ and $\bar B(x, r) \subseteq U$, then
+$M = u(x) = \frac{1}{\omega_nr^n}\int_{B(x, r)}u$ with $u \leq M$, so $u = M$ almost everywhere on $B(x, r)$, hence everywhere there by continuity. So $A$ is open, and $A = U$ by connectedness.
+
+(2) $\bar U$ is compact, so the continuous extension attains its maximum at some $x_0$. If $x_0 \in \partial U$ we are done. Otherwise $x_0$ lies in a connected component $V$ of $U$, which is open, and $u$ is
+constant on $V$ by (1), hence on $\bar V$; $\bar V$ meets $\partial U$ because $V$ is bounded and $\RR^n$ is connected ($\partial V \subseteq \partial U$ and $\partial V \neq \emptyset$). For the minimum apply
+this to $-u$.
+\end{proof}
+
+\begin{corollary}\label{partial-differential-equations:corollary-dirichlet-uniqueness}
+Let $U$ be bounded and open, $f \in C(U)$ and $g \in C(\partial U)$. The \emph{Dirichlet problem} $-\Delta u = f$ in $U$, $u = g$ on $\partial U$, has at most one solution $u \in C^2(U) \cap C(\bar U)$.
+Moreover, if $u_1, u_2$ are harmonic with boundary values $g_1 \leq g_2$, then $u_1 \leq u_2$, and $\max_{\bar U}|u_1 - u_2| = \max_{\partial U}|g_1 - g_2|$.
+\end{corollary}
+
+\begin{proof}
+The difference of two solutions is harmonic, continuous on $\bar U$ and zero on $\partial U$, so its maximum and minimum are $0$ by the weak maximum principle. The other statements follow by applying the
+weak maximum principle to $u_1 - u_2$.
+\end{proof}
+
+\begin{counterexample}\label{partial-differential-equations:counterexample-maximum-unbounded}
+Boundedness of $U$ is needed. On the half-space $U = \{x_n > 0\}$, both $u = 0$ and $u = x_n$ are harmonic, continuous on $\bar U$ and vanish on $\partial U$; so the weak maximum principle and uniqueness fail
+(without growth conditions). In (1), connectedness is needed: on $U = B(0, 1) \cup B(3e_1, 1)$, the function equal to $0$ on one ball and $1$ on the other is harmonic and attains its maximum without being
+constant.
+\end{counterexample}
+
+\begin{proposition}[Derivative estimates]\label{partial-differential-equations:proposition-derivative-estimates}
+Let $u$ be harmonic on $U$ and $\bar B(x, r) \subseteq U$. Then $|\partial_iu(x)| \leq \frac{n}{r}\max_{\bar B(x, r)}|u|$.
+\end{proposition}
+
+\begin{proof}
+$\partial_iu$ is harmonic (Theorem~\ref{partial-differential-equations:theorem-mean-value-converse}). By the mean value property for balls and the Gauss--Green formula,
+\[
+\partial_iu(x) = \frac{1}{\omega_nr^n}\int_{B(x, r)}\partial_iu\,dy = \frac{1}{\omega_nr^n}\int_{\partial B(x, r)}u\,\nu_i\,dS ,
+\]
+whose absolute value is at most $\frac{n\omega_nr^{n-1}}{\omega_nr^n}\max|u|$.
+\end{proof}
+
+\begin{theorem}[Liouville]\label{partial-differential-equations:theorem-liouville}
+A bounded harmonic function on $\RR^n$ is constant.
+\end{theorem}
+
+\begin{proof}
+If $|u| \leq M$, Proposition~\ref{partial-differential-equations:proposition-derivative-estimates} gives $|\partial_iu(x)| \leq nM/r$ for every $r > 0$, so $\nabla u = 0$ and $u$ is constant.
+\end{proof}
+
+For $n = 2$ this contains Liouville's theorem for bounded entire functions (Corollary~\ref{complex-analysis:corollary-liouville}), applied to the real and imaginary parts. Bounded below suffices too
+(Exercise~\ref{partial-differential-equations:exercise-liouville-positive}).
+
+\begin{theorem}[Harnack's inequality]\label{partial-differential-equations:theorem-harnack}
+Let $U$ be open and $V$ open, connected, with $\bar V$ compact and $\bar V \subseteq U$. There is a constant $C$, depending only on $V$ and $U$, such that $\sup_Vu \leq C\inf_Vu$ for every nonnegative
+harmonic function $u$ on $U$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: nearby points.} Let $r > 0$ with $4r$ less than the distance from $\bar V$ to $\RR^n \setminus U$ (positive, as $\bar V$ is compact; if $U = \RR^n$ any $r$ works). If $x, y \in \bar V$ with
+$|x - y| \leq r$, then $B(y, r) \subseteq B(x, 2r) \subseteq U$, and since $u \geq 0$,
+\[
+u(x) = \frac{1}{\omega_n(2r)^n}\int_{B(x, 2r)}u \geq \frac{1}{2^n\omega_nr^n}\int_{B(y, r)}u = 2^{-n}u(y).
+\]
+\emph{Step 2: chains.} Cover the compact set $\bar V$ by finitely many balls $B(z_1, r/2), \ldots, B(z_N, r/2)$ with $z_j \in \bar V$. Since $V$ is connected, any two points $x, y \in V$ can be joined by a path in $V$,
+and the balls met by the path give a chain $x = w_0, w_1, \ldots, w_m = y$ of points of $\bar V$ with $|w_{j} - w_{j+1}| \leq r$ and $m \leq 2N + 1$ (pass through the centres of the balls met, each at most
+once). Applying Step 1 along the chain, $u(x) \geq 2^{-n(2N+1)}u(y)$. Take $C = 2^{n(2N+1)}$.
+\end{proof}
+
+Harnack's inequality says that a nonnegative harmonic function cannot be large at one point and small at a nearby one; it implies that a pointwise limit of an increasing sequence of harmonic
+functions is either harmonic or identically $+\infty$ (Harnack's convergence theorem).
+
+\subsection{The fundamental solution and Poisson's equation}\label{partial-differential-equations:subsection-fundamental-solution}
+
+\begin{definition}\label{partial-differential-equations:definition-fundamental-solution}
+The \emph{fundamental solution} of Laplace's equation on $\RR^n$, $n \geq 2$, is the function on $\RR^n \setminus \{0\}$
+\[
+\Phi(x) = -\frac{1}{2\pi}\log|x| \quad (n = 2), \qquad \Phi(x) = \frac{1}{n(n - 2)\omega_n}\frac{1}{|x|^{n-2}} \quad (n \geq 3).
+\]
+\end{definition}
+
+By Example~\ref{partial-differential-equations:example-harmonic}(3), $\Phi$ is harmonic away from $0$, and its radial derivative is $\Phi^{\prime}(r) = -\frac{1}{n\omega_nr^{n-1}}$ in all dimensions
+($2\omega_2 = 2\pi$). The constants are chosen so that the flux of $-\nabla\Phi$ through every sphere around $0$ is $1$: $-\Delta\Phi = \delta_0$ in the sense of distributions. For $n = 3$,
+$\Phi(x) = 1/(4\pi|x|)$ is the Coulomb potential of a unit charge.
+
+\begin{theorem}[Poisson's equation]\label{partial-differential-equations:theorem-poisson-equation}
+Let $f \in C^2_c(\RR^n)$, $n \geq 2$, and $u(x) = \int_{\RR^n}\Phi(x - y)f(y)\,dy$. Then $u \in C^2(\RR^n)$ and $-\Delta u = f$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: $u \in C^2$.} By polar coordinates $\int_{B(0, R)}|\Phi| = n\omega_n\int_0^R|\Phi(r)|r^{n-1}\,dr < \infty$, so $\Phi$ is locally integrable. Write $u(x) = \int\Phi(y)f(x - y)\,dy$. For $x$ in a
+bounded set the integrand vanishes outside a fixed compact set, and the derivatives of $f$ up to order $2$ are bounded, so we may differentiate twice under the integral sign
+(Proposition~\ref{measure-theory:proposition-differentiation-integral}): $\partial_i\partial_ju(x) = \int\Phi(y)(\partial_i\partial_jf)(x - y)\,dy$, which is continuous in $x$ by dominated convergence. In
+particular $\Delta u(x) = \int\Phi(y)\Delta_y[f(x - y)]\,dy$.
+
+\emph{Step 2: cutting out the singularity.} Fix $x$, let $v(y) = f(x - y)$, and $0 < \varepsilon < 1$. The integral over $B(0, \varepsilon)$ is at most $\max|\Delta f|\int_{B(0, \varepsilon)}|\Phi| \to 0$.
+
+\emph{Step 3: Green's identity outside the ball.} Let $\tilde\Phi$ be a radial $C^2$ function on $\RR^n$ equal to $\Phi$ for $|y| \geq \varepsilon/2$ (on $[0, \varepsilon/2]$ take its profile
+$\alpha + \beta r^2 + \gamma r^4$, with $\alpha, \beta, \gamma$ chosen to match $\Phi$, $\Phi^{\prime}$, $\Phi^{\prime\prime}$ at $\varepsilon/2$; this linear system is solvable). Choose $R$ with $v = 0$ near
+$\partial B(0, R)$. Green's second identity (Proposition~\ref{partial-differential-equations:proposition-green}) on $B(0, R)$ gives $\int_{B(0, R)}(\tilde\Phi\Delta v - v\Delta\tilde\Phi) = 0$, and on
+$B(0, \varepsilon)$ it gives $\int_{B(0, \varepsilon)}(\tilde\Phi\Delta v - v\Delta\tilde\Phi) = \int_{\partial B(0, \varepsilon)}(\Phi\partial_\nu v - v\partial_\nu\Phi)\,dS$. Subtracting, and using $\tilde\Phi = \Phi$
+and $\Delta\Phi = 0$ for $|y| \geq \varepsilon$,
+\[
+\int_{|y| > \varepsilon}\Phi\,\Delta v\,dy = -\int_{\partial B(0, \varepsilon)}\Phi\,\partial_\nu v\,dS + \int_{\partial B(0, \varepsilon)}v\,\partial_\nu\Phi\,dS .
+\]
+
+\emph{Step 4: the limit.} The first term is at most $|\Phi(\varepsilon)|\,n\omega_n\varepsilon^{n-1}\max|\nabla f|$, which tends to $0$ ($\varepsilon\log\varepsilon \to 0$ for $n = 2$). On $\partial B(0, \varepsilon)$,
+$\partial_\nu\Phi = \Phi^{\prime}(\varepsilon) = -1/(n\omega_n\varepsilon^{n-1})$, so the second term is minus the mean of $f(x - y)$ over the sphere $|y| = \varepsilon$, which tends to $-f(x)$ by continuity.
+So $\Delta u(x) = -f(x)$.
+\end{proof}
+
+\begin{theorem}[Poisson's formula for the ball]\label{partial-differential-equations:theorem-poisson-ball}
+Let $g \in C(\partial B(0, r))$. Then
+\[
+u(x) = \frac{r^2 - |x|^2}{n\omega_nr}\int_{\partial B(0, r)}\frac{g(y)}{|x - y|^n}\,dS(y) \quad (|x| < r), \qquad u = g \text{ on } \partial B(0, r),
+\]
+is harmonic in $B(0, r)$, continuous on $\bar B(0, r)$, and is therefore the unique solution of the Dirichlet problem on the ball.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+The \emph{Poisson kernel} $K(x, y) = \frac{r^2 - |x|^2}{n\omega_nr|x - y|^n}$ is harmonic in $x$ for $|x| < r$ (a direct computation, which we omit), so $u$ is harmonic by differentiation under the
+integral sign. One shows that $\int_{\partial B}K(x, y)\,dS(y) = 1$ (apply the result to $g = 1$, whose solution is $1$: this needs the representation formula via Green's function, omitted here) and that $K(x, \cdot)$
+concentrates at $x_0 \in \partial B$ as $x \to x_0$, which gives continuity at the boundary by the approximate identity argument (as in Theorem~\ref{harmonic-analysis:theorem-approximate-identity}). Uniqueness is Corollary~\ref{partial-differential-equations:corollary-dirichlet-uniqueness}. See \cite[Section 2.2.4]{evans-2010}. For $n = 2$
+this is the Poisson integral of Theorem~\ref{harmonic-analysis:theorem-dirichlet-problem}, there proved by Fourier series.
+\end{proof}
+
+\begin{remark}\label{partial-differential-equations:remark-laplace-further}
+\begin{enumerate}
+\item \emph{Analyticity.} Harmonic functions are real analytic; for $n = 2$ this follows from complex analysis (locally $u = \operatorname{Re}F$ with $F$ holomorphic), and in general from the
+derivative estimates $|\partial^\alpha u(x)| \leq (C|\alpha|/r)^{|\alpha|}\max|u|$, which are Proposition~\ref{partial-differential-equations:proposition-derivative-estimates} iterated
+\cite[Section 2.2.3]{evans-2010}.
+\item \emph{The Dirichlet problem on general domains} is solved by Perron's method: the solution is the supremum of all subharmonic functions lying below the boundary data, and it attains the boundary
+values at points admitting a \emph{barrier} (for instance points satisfying an exterior cone condition). Lebesgue's thorn is a domain in $\RR^3$ whose boundary has a point where the Dirichlet problem
+cannot be solved for all continuous data. Variational solutions are in Chapter~\ref{sobolev-spaces}.
+\item \emph{Removable singularities.} A function harmonic on $B(0, r) \setminus \{0\}$ and $o(\Phi)$ near $0$ extends harmonically to $B(0, r)$ (Exercise~\ref{partial-differential-equations:exercise-removable}
+for the bounded case in the plane).
+\end{enumerate}
+\end{remark}
+
+\section{The heat equation}\label{partial-differential-equations:section-heat}
+
+The heat equation $u_t - \Delta u = 0$ describes diffusion: $u(x, t)$ is the temperature (or the density of a diffusing substance) at $x$ at time $t$. Its solutions on $\RR^n$ are obtained by convolution
+with a Gaussian whose width grows like $\sqrt t$.
+
+\begin{definition}\label{partial-differential-equations:definition-heat-kernel}
+The \emph{heat kernel} (fundamental solution of the heat equation) is
+\[
+\Phi(x, t) = \frac{1}{(4\pi t)^{n/2}}e^{-|x|^2/4t}, \qquad x \in \RR^n, \ t > 0 .
+\]
+\end{definition}
+
+\begin{lemma}\label{partial-differential-equations:lemma-heat-kernel}
+$\Phi$ is $C^\infty$ on $\RR^n \times (0, \infty)$, satisfies $\Phi_t - \Delta\Phi = 0$ there, and $\int_{\RR^n}\Phi(x, t)\,dx = 1$ for every $t > 0$. For every $\delta > 0$,
+$\int_{|x| \geq \delta}\Phi(x, t)\,dx \to 0$ as $t \to 0^+$.
+\end{lemma}
+
+\begin{proof}
+From $\log\Phi = -\frac n2\log(4\pi t) - |x|^2/4t$: $\Phi_t = \Phi\cdot(|x|^2/4t^2 - n/2t)$, $\partial_i\Phi = -\Phi x_i/2t$ and $\partial_i^2\Phi = \Phi\cdot(x_i^2/4t^2 - 1/2t)$, so
+$\Delta\Phi = \Phi\cdot(|x|^2/4t^2 - n/2t) = \Phi_t$. The substitution $x = 2\sqrt t z$ gives $\int\Phi(x, t)\,dx = \pi^{-n/2}\int e^{-|z|^2}dz = 1$, since $\int_{\RR^n}e^{-|z|^2}dz = \pi^{n/2}$ by
+Fubini's theorem and Example~\ref{measure-theory:example-gaussian}; and $\int_{|x| \geq \delta}\Phi(x, t)\,dx = \pi^{-n/2}\int_{|z| \geq \delta/2\sqrt t}e^{-|z|^2}dz \to 0$ by dominated convergence.
+\end{proof}
+
+\begin{theorem}[The Cauchy problem]\label{partial-differential-equations:theorem-heat-cauchy}
+Let $g \in C(\RR^n)$ be bounded, and $u(x, t) = \int_{\RR^n}\Phi(x - y, t)g(y)\,dy$ for $t > 0$. Then
+\begin{enumerate}
+\item $u \in C^\infty(\RR^n \times (0, \infty))$ and $u_t - \Delta u = 0$;
+\item $|u| \leq \sup|g|$;
+\item $u(x, t) \to g(x_0)$ as $(x, t) \to (x_0, 0)$ with $t > 0$, for every $x_0 \in \RR^n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Every derivative $\partial_t^k\partial^\alpha$ of $\Phi(x - y, t)$ is a polynomial in $x - y$, $t^{-1/2}$ times $\Phi(x - y, t)$. For $(x, t)$ in a compact subset of $\RR^n \times (0, \infty)$, say
+$0 < t_0 \leq t \leq T$ and $|x| \leq R$, it is bounded by $C(1 + |y|^m)e^{-|x - y|^2/4T}$, and $e^{-|x - y|^2/4T} \leq e^{|x|^2/2T}e^{-|y|^2/8T}$ (from $|y|^2 \leq 2|x - y|^2 + 2|x|^2$), which is integrable in $y$
+uniformly in $x$. So we may differentiate under the integral sign as often as we like, and $u_t - \Delta u = \int(\Phi_t - \Delta\Phi)(x - y, t)g(y)\,dy = 0$ by the lemma.
+
+(2) $|u| \leq \sup|g|\int\Phi = \sup|g|$.
+
+(3) Let $\varepsilon > 0$, and $\delta > 0$ with $|g(y) - g(x_0)| < \varepsilon$ for $|y - x_0| < \delta$. If $|x - x_0| < \delta/2$, then $|y - x_0| \geq \delta$ implies $|x - y| \geq \delta/2$, so
+\[
+|u(x, t) - g(x_0)| \leq \int\Phi(x - y, t)|g(y) - g(x_0)|\,dy \leq \varepsilon + 2\sup|g|\int_{|z| \geq \delta/2}\Phi(z, t)\,dz ,
+\]
+using $\int\Phi = 1$. By the lemma the last term is $< \varepsilon$ for $t$ small.
+\end{proof}
+
+\begin{remark}\label{partial-differential-equations:remark-heat-properties}
+\begin{enumerate}
+\item \emph{Smoothing.} Even for merely continuous (or bounded measurable) $g$, the solution is $C^\infty$ for $t > 0$: diffusion instantly smooths everything. This is the opposite of the wave equation,
+where singularities persist (Counterexample~\ref{partial-differential-equations:counterexample-wave-regularity}).
+\item \emph{Infinite speed of propagation.} If $g \geq 0$ is not identically $0$, then $u(x, t) > 0$ for all $x$ and all $t > 0$, because $\Phi > 0$ everywhere. Heat placed near the origin is felt at once
+everywhere, an unphysical feature of the model (the relativistic correction is a hyperbolic equation).
+\item \emph{Probability.} $\Phi(\cdot, t)$ is the density of the normal distribution with covariance $2tI$, and $u(x, t) = \mathbb{E}[g(x + W_{2t})]$ for a Brownian motion $W$: diffusion is the average over
+random paths.
+\end{enumerate}
+\end{remark}
+
+\begin{theorem}[Weak maximum principle for the heat equation]\label{partial-differential-equations:theorem-heat-maximum}
+Let $U \subseteq \RR^n$ be bounded and open, $T > 0$, $U_T = U \times (0, T]$ and $\Gamma_T = \bar U_T \setminus U_T$ (the \emph{parabolic boundary}: the bottom $\bar U \times \{0\}$ and the sides
+$\partial U \times [0, T]$). Let $u$ be continuous on $\bar U_T$, with $u$, $\nabla u$, $\partial_i^2u$ and $u_t$ continuous on $U_T$, and $u_t - \Delta u \leq 0$ on $U_T$. Then
+$\max_{\bar U_T}u = \max_{\Gamma_T}u$.
+\end{theorem}
+
+\begin{proof}
+Let $\varepsilon > 0$ and $v = u - \varepsilon t$, so $v_t - \Delta v \leq -\varepsilon < 0$ on $U_T$. The continuous function $v$ attains its maximum over the compact set $\bar U_T$ at some $(x_1, t_1)$. Suppose
+$(x_1, t_1) \in U_T$. For each $i$, the function $s \mapsto v(x_1 + se_i, t_1)$ has a local maximum at $s = 0$, so its second derivative there is $\leq 0$ (Taylor's theorem,
+Theorem~\ref{real-analysis:theorem-taylor-one}); hence $\Delta v(x_1, t_1) \leq 0$. And $v_t(x_1, t_1) \geq 0$: it is $0$ if $t_1 < T$, and if $t_1 = T$ the left difference quotients
+$(v(x_1, T) - v(x_1, T - h))/h$ are $\geq 0$. So $v_t - \Delta v \geq 0$ at $(x_1, t_1)$, a contradiction. Hence $\max_{\bar U_T}u \leq \max_{\bar U_T}v + \varepsilon T = \max_{\Gamma_T}v + \varepsilon T \leq \max_{\Gamma_T}u + \varepsilon T$, and
+$\varepsilon \to 0$ gives the claim.
+\end{proof}
+
+\begin{corollary}\label{partial-differential-equations:corollary-heat-uniqueness}
+\begin{enumerate}
+\item On a bounded open $U$, the initial-boundary value problem $u_t - \Delta u = f$ in $U_T$, $u = g$ on $\Gamma_T$, has at most one solution as in the theorem.
+\item On $\RR^n$, the Cauchy problem $u_t - \Delta u = 0$, $u(\cdot, 0) = g$ has at most one solution $u$ that is bounded and continuous on $\RR^n \times [0, T]$, with the derivatives in the theorem continuous on
+$\RR^n \times (0, T]$. So Theorem~\ref{partial-differential-equations:theorem-heat-cauchy} gives the only bounded solution.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Apply the maximum principle to the difference of two solutions and to its negative. (2) Let $u$ be the difference of two solutions, so $|u| \leq M$ and $u(\cdot, 0) = 0$. For $\delta > 0$ the function
+$w = u - \delta(|x|^2 + 2nt)$ satisfies $w_t - \Delta w = -2n\delta + 2n\delta = 0$. On the cylinder $B(0, R) \times (0, T]$ with $R^2 \geq M/\delta$, $w \leq 0$ on the parabolic boundary: at $t = 0$,
+$w = -\delta|x|^2 \leq 0$, and for $|x| = R$, $w \leq M - \delta R^2 \leq 0$. By the theorem $w \leq 0$ in the cylinder; given $(x, t)$ take $R > |x|$: $u(x, t) \leq \delta(|x|^2 + 2nt)$. Let $\delta \to 0$: $u \leq 0$.
+Similarly $-u \leq 0$.
+\end{proof}
+
+\begin{counterexample}\label{partial-differential-equations:counterexample-tychonoff}
+\begin{enumerate}
+\item \emph{Without a growth condition uniqueness fails.} Tychonoff constructed a nonzero solution of $u_t = u_{xx}$ on $\RR \times (0, \infty)$, continuous on $\RR \times [0, \infty)$, with
+$u(x, 0) = 0$: $u(x, t) = \sum_k\frac{h^{(k)}(t)}{(2k)!}x^{2k}$ with $h(t) = e^{-1/t^2}$. It grows faster than $e^{a|x|^2}$ for every $a$; uniqueness holds in the class $|u| \leq Me^{a|x|^2}$
+\cite[Chapter 7]{john-1982}.
+\item \emph{The backward heat equation is ill-posed.} $u_k(x, t) = e^{-k^2t}\sin(kx)$ solves $u_t = u_{xx}$. At time $t = 1$ its size is $e^{-k^2}$, tiny, but at time $0$ it is $\sin(kx)$, of size $1$. So the state at
+time $0$ does not depend continuously on the state at time $1$: one cannot run diffusion backwards.
+\end{enumerate}
+\end{counterexample}
+
+\section{The wave equation}\label{partial-differential-equations:section-wave}
+
+The wave equation $u_{tt} - \Delta u = 0$ describes vibrations: a string ($n = 1$), a membrane ($n = 2$), sound waves and light ($n = 3$), with the speed of propagation normalised to $1$.
+
+\begin{theorem}[d'Alembert's formula]\label{partial-differential-equations:theorem-dalembert}
+Let $g \in C^2(\RR)$ and $h \in C^1(\RR)$. The problem $u_{tt} - u_{xx} = 0$ on $\RR \times (0, \infty)$, $u(x, 0) = g(x)$, $u_t(x, 0) = h(x)$ has exactly one solution $u \in C^2(\RR \times [0, \infty))$, namely
+\[
+u(x, t) = \frac{g(x + t) + g(x - t)}{2} + \frac12\int_{x - t}^{x + t}h(s)\,ds .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Existence.} The formula is $C^2$ and a direct computation gives $u_{tt} = u_{xx} = \frac12(g^{\prime\prime}(x + t) + g^{\prime\prime}(x - t)) + \frac12(h^{\prime}(x + t) - h^{\prime}(x - t))$, $u(x, 0) = g(x)$ and
+$u_t(x, 0) = \frac12(g^{\prime}(x) - g^{\prime}(x)) + h(x) = h(x)$.
+
+\emph{Uniqueness: factoring the operator.} Let $u$ be the difference of two solutions, so it has zero data. Let $v = u_t - u_x$, a $C^1$ function. Since mixed partials of $u$ commute,
+$v_t + v_x = u_{tt} - u_{xx} = 0$, and $v(x, 0) = u_t(x, 0) - u_x(x, 0) = 0$. By Theorem~\ref{partial-differential-equations:theorem-transport} (with $b = 1$, $f = 0$), $v = 0$. Then $u_t - u_x = 0$ with
+$u(x, 0) = 0$, and the same theorem (with $b = -1$) gives $u = 0$.
+\end{proof}
+
+The value $u(x, t)$ depends only on the data on the interval $[x - t, x + t]$, the \emph{domain of dependence}; conversely data at $x_0$ influence only the cone $|x - x_0| \leq t$. A general solution is
+$F(x + t) + G(x - t)$, a superposition of a wave travelling left and one travelling right.
+
+\begin{counterexample}\label{partial-differential-equations:counterexample-wave-regularity}
+The wave equation does not smooth. If $g$ is $C^2$ but not $C^3$ at $x_0$ and $h = 0$, then $u(x, t) = \frac12(g(x + t) + g(x - t))$ is not $C^3$ along the lines $x \pm t = x_0$: singularities of the data travel along
+the characteristics forever. Compare with Remark~\ref{partial-differential-equations:remark-heat-properties}(1).
+\end{counterexample}
+
+\begin{theorem}[Finite speed of propagation]\label{partial-differential-equations:theorem-finite-speed}
+Let $u \in C^2(\RR^n \times [0, T])$ solve $u_{tt} - \Delta u = 0$. If $u(\cdot, 0) = u_t(\cdot, 0) = 0$ on $B(x_0, t_0)$ with $t_0 \leq T$, then $u = 0$ on the cone
+$K = \{(x, t) : 0 \leq t < t_0, \ |x - x_0| < t_0 - t\}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: local energy.} For $0 \leq t < t_0$ let $B_t = B(x_0, t_0 - t)$ and
+\[\begin{aligned}
+e(t) &= \frac12\int_{B_t}\bigl(u_t^2 + |\nabla u|^2\bigr)(x, t)\,dx = \frac12\int_0^{t_0 - t}\psi(\rho, t)\,d\rho,\\
+\psi(\rho, t) &= \int_{\partial B(x_0, \rho)}\bigl(u_t^2 + |\nabla u|^2\bigr)\,dS,
+\end{aligned}\]
+by polar coordinates. By Lemma~\ref{partial-differential-equations:lemma-sphere-scaling}, $\psi$ is continuous with continuous $\partial_t\psi$, so by the fundamental theorem of calculus and
+differentiation under the integral sign
+\[
+e^{\prime}(t) = \int_{B_t}\bigl(u_tu_{tt} + \nabla u \cdot \nabla u_t\bigr)\,dx - \frac12\int_{\partial B_t}\bigl(u_t^2 + |\nabla u|^2\bigr)\,dS .
+\]
+\emph{Step 2: integrating by parts.} Green's first identity (Proposition~\ref{partial-differential-equations:proposition-green}, with $v = u_t$) gives
+$\int_{B_t}\nabla u \cdot \nabla u_t = -\int_{B_t}u_t\Delta u + \int_{\partial B_t}u_t\partial_\nu u$. With $u_{tt} = \Delta u$,
+\[
+e^{\prime}(t) = \int_{\partial B_t}\Bigl(u_t\,\partial_\nu u - \frac12u_t^2 - \frac12|\nabla u|^2\Bigr)\,dS \leq 0 ,
+\]
+because $|u_t\partial_\nu u| \leq |u_t||\nabla u| \leq \frac12(u_t^2 + |\nabla u|^2)$.
+
+\emph{Step 3: conclusion.} $e \geq 0$, $e(0) = 0$ by hypothesis, and $e$ is nonincreasing, so $e = 0$ on $[0, t_0)$: $u_t = 0$ and $\nabla u = 0$ on $K$. For $(x, t) \in K$ the segment $\{x\} \times [0, t]$ lies in
+$K$, so $u(x, t) = u(x, 0) + \int_0^tu_t(x, s)\,ds = 0$.
+\end{proof}
+
+\begin{corollary}\label{partial-differential-equations:corollary-wave-uniqueness}
+\begin{enumerate}
+\item The Cauchy problem $u_{tt} - \Delta u = 0$, $u(\cdot, 0) = g$, $u_t(\cdot, 0) = h$ on $\RR^n \times [0, T]$ has at most one solution in $C^2$, and $u(x_0, t_0)$ depends only on $g$ and $h$ on
+$B(x_0, t_0)$.
+\item \emph{Conservation of energy.} If $g$ and $h$ vanish outside $B(0, R)$, then $u(\cdot, t)$ vanishes outside $\bar B(0, R + t)$ and $E(t) = \frac12\int_{\RR^n}(u_t^2 + |\nabla u|^2)\,dx$ is constant.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Let $w$ be the difference of two solutions whose data agree on $B(x_0, t_0)$. By the theorem $w = 0$ on the cone $K$, and $(x_0, t_0)$ is the limit of the points $(x_0, t) \in K$, $t \to t_0$; so
+$w(x_0, t_0) = 0$ by continuity. If the data agree everywhere, this holds at every point. (2) If $|x_0| \geq R + t_0$, the data vanish on $B(x_0, t_0)$, so $u(x_0, t_0) = 0$ by (1). For $\rho > R + T$, $E(t) = \frac12\int_{B(0, \rho)}(u_t^2 + |\nabla u|^2)$, and differentiating under the integral sign and using Green's first
+identity, $E^{\prime}(t) = \int_{B(0, \rho)}(u_t\Delta u + \nabla u \cdot \nabla u_t) = \int_{\partial B(0, \rho)}u_t\partial_\nu u\,dS = 0$.
+\end{proof}
+
+\begin{theorem}[Kirchhoff's formula]\label{partial-differential-equations:theorem-kirchhoff}
+Let $n = 3$, $g \in C^3(\RR^3)$ and $h \in C^2(\RR^3)$. The solution of the Cauchy problem for the wave equation is
+\[
+u(x, t) = \frac{1}{4\pi t^2}\int_{\partial B(x, t)}\bigl(t\,h(y) + g(y) + \nabla g(y) \cdot (y - x)\bigr)\,dS(y).
+\]
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+For fixed $x$, the spherical means $M(r, t)$ of $u(\cdot, t)$ over $\partial B(x, r)$ satisfy the \emph{Euler--Poisson--Darboux equation} $M_{tt} = M_{rr} + \frac2rM_r$, by the computation of
+$\phi^{\prime}$ in Theorem~\ref{partial-differential-equations:theorem-mean-value} (verification omitted). For $n = 3$ this says exactly that $rM$ solves the one-dimensional wave equation on $r > 0$, with
+$rM = 0$ at $r = 0$. Extending oddly in $r$ and applying d'Alembert's formula (Theorem~\ref{partial-differential-equations:theorem-dalembert}), then letting $r \to 0$ ($u(x, t) = \lim_{r \to 0}M(r, t)$),
+gives the formula. Details in \cite[Section 2.4.1]{evans-2010}.
+\end{proof}
+
+\begin{remark}\label{partial-differential-equations:remark-huygens}
+\begin{enumerate}
+\item \emph{Huygens' principle.} In dimension $3$, $u(x, t)$ depends only on the data on the sphere $\partial B(x, t)$, not on the whole ball: a sharp flash of light at time $0$ is seen at distance $t$ exactly at
+time $t$, and then nothing. This holds in all odd dimensions $n \geq 3$.
+\item \emph{The method of descent.} A solution in dimension $2$ is a solution in dimension $3$ independent of $x_3$; inserting this into Kirchhoff's formula gives \emph{Poisson's formula}, an integral over the
+whole disc $\bar B(x, t)$. So in even dimensions Huygens' principle fails: a disturbance on a pond leaves the water moving behind the wave front.
+\end{enumerate}
+\end{remark}
+
+\section{Separation of variables}\label{partial-differential-equations:section-separation}
+
+On an interval with boundary conditions, one looks for solutions of the form $X(x)T(t)$; the equation separates into ordinary differential equations, the spatial one being an eigenvalue
+problem (Sturm--Liouville theory, Chapter~\ref{ordinary-differential-equations}). The general solution is a superposition, that is a Fourier series.
+
+\begin{lemma}\label{partial-differential-equations:lemma-sine-basis}
+The functions $s_k(x) = \sqrt{2/\pi}\sin(kx)$, $k \geq 1$, form an orthonormal basis of $L^2(0, \pi)$.
+\end{lemma}
+
+\begin{proof}
+Orthonormality is a direct computation. For completeness, let $f \in L^2(0, \pi)$ be orthogonal to all $s_k$, and extend it to an odd function $\tilde f$ on $(-\pi, \pi)$. Then $\tilde f$ is orthogonal to all
+$\sin(kx)$ (the integrals over $(-\pi, 0)$ and $(0, \pi)$ agree) and to all $\cos(kx)$, $k \geq 0$ (they cancel, by oddness). By the completeness of the trigonometric system
+(Example~\ref{functional-analysis:example-fourier}, rescaled from $\RR/\ZZ$ to $\RR/2\pi\ZZ$), $\tilde f = 0$, so $f = 0$. A complete orthonormal system is a basis
+(Theorem~\ref{functional-analysis:theorem-orthonormal-basis}).
+\end{proof}
+
+\begin{theorem}[Heat equation on an interval]\label{partial-differential-equations:theorem-heat-interval}
+Let $g \in L^2(0, \pi)$ have coefficients $b_k = \int_0^\pi g\,s_k\,dx$. Then
+\[
+u(x, t) = \sum_{k \geq 1}b_ke^{-k^2t}s_k(x)
+\]
+converges, with all its derivatives, uniformly on $[0, \pi] \times [t_0, \infty)$ for every $t_0 > 0$; $u$ is $C^\infty$ on $[0, \pi] \times (0, \infty)$, solves $u_t = u_{xx}$ with $u(0, t) = u(\pi, t) = 0$,
+$\|u(\cdot, t) - g\|_{L^2} \to 0$ as $t \to 0$, and $\|u(\cdot, t)\|_{L^2} \leq e^{-t}\|g\|_{L^2}$.
+\end{theorem}
+
+\begin{proof}
+$|b_k| \leq \|g\|_2$ by Cauchy--Schwarz. A derivative $\partial_x^j\partial_t^l$ of the $k$-th term is bounded by $\|g\|_2\sqrt{2/\pi}\,k^{j + 2l}e^{-k^2t_0}$ for $t \geq t_0$, and $\sum_kk^me^{-k^2t_0} < \infty$; so
+all differentiated series converge uniformly (Weierstrass M-test), $u$ is $C^\infty$, and it may be differentiated term by term. Each term solves the equation and vanishes at $0$ and $\pi$. By Parseval,
+$\|u(\cdot, t) - g\|_2^2 = \sum_k|b_k|^2(1 - e^{-k^2t})^2$, which tends to $0$ by dominated convergence (dominated by $\sum|b_k|^2 < \infty$), and $\|u(\cdot, t)\|_2^2 = \sum|b_k|^2e^{-2k^2t} \leq e^{-2t}\|g\|_2^2$.
+\end{proof}
+
+Each mode $\sin(kx)$ decays at rate $k^2$: high frequencies die first, which is the smoothing of Remark~\ref{partial-differential-equations:remark-heat-properties}, and the slowest mode sets the rate $e^{-t}$
+of cooling. For the vibrating string $u_{tt} = u_{xx}$ with fixed ends, the same method gives $u = \sum_k(a_k\cos(kt) + b_k\sin(kt))\sin(kx)$: the modes oscillate without decay, at the frequencies
+$k = 1, 2, 3, \ldots$ (the harmonics of the fundamental tone), and each term is a sum of two travelling waves, as in d'Alembert's formula.
+
+\begin{remark}\label{partial-differential-equations:remark-drums}
+On a rectangle $(0, a) \times (0, b)$, the Dirichlet eigenfunctions of $-\Delta$ are $\sin(k\pi x/a)\sin(l\pi y/b)$ with eigenvalues $\pi^2(k^2/a^2 + l^2/b^2)$. On a disc, separation in polar coordinates gives
+$J_m(\sqrt\lambda r)e^{im\theta}$ with the Bessel functions $J_m$, and on balls in $\RR^3$ spherical harmonics. The eigenvalues are the squares of the frequencies of a drum of that shape. Kac asked whether
+they determine the shape \cite{kac-1966}; they determine the area and the perimeter (Weyl's law and its refinement), but Gordon, Webb and Wolpert found two non-congruent planar drums with the same
+eigenvalues \cite{gordon-webb-wolpert-1992}.
+\end{remark}
+
+\section{Classification and the Cauchy problem}\label{partial-differential-equations:section-classification}
+
+\begin{definition}\label{partial-differential-equations:definition-classification}
+Let $L = \sum_{i,j=1}^na_{ij}\partial_i\partial_j + \sum_ib_i\partial_i + c$ with constant real coefficients and $A = (a_{ij})$ symmetric, nonzero. $L$ is \emph{elliptic} if $A$ is positive or negative definite,
+\emph{hyperbolic} if $A$ is invertible with one eigenvalue of one sign and $n - 1$ of the other, and \emph{parabolic} if $A$ has one zero eigenvalue and the others of one sign, and $b$ has a nonzero
+component along the kernel of $A$. For variable coefficients the same definitions are made pointwise.
+\end{definition}
+
+\begin{proposition}\label{partial-differential-equations:proposition-normal-form}
+By a linear change of variables, the principal part $\sum a_{ij}\partial_i\partial_j$ of an elliptic, hyperbolic or parabolic operator becomes, up to sign, $\Delta$, $\partial_1^2 - \sum_{i \geq 2}\partial_i^2$ or
+$\sum_{i \leq n-1}\partial_i^2$ respectively.
+\end{proposition}
+
+\begin{proof}
+If $y = Mx$, then $\partial_{x_i} = \sum_kM_{ki}\partial_{y_k}$, so the matrix of the principal part becomes $MAM^T$. By Sylvester's law of inertia (Theorem~\ref{linear-algebra:theorem-sylvester}) there is an
+invertible $M$ with $MAM^T$ diagonal with entries $\pm1$ and $0$, and the counts of signs are the ones in the definition.
+\end{proof}
+
+So $u_{xx} + u_{yy}$, $u_{tt} - u_{xx}$ and $u_t - u_{xx}$ are the models. The \emph{Tricomi equation} $u_{xx} + xu_{yy} = 0$ is elliptic for $x > 0$ and hyperbolic for $x < 0$; it models transonic flow.
+
+The natural general existence statement, for analytic equations, is the \emph{Cauchy--Kovalevskaya theorem}: if the coefficients, the right-hand side and the Cauchy data on a non-characteristic
+analytic hypersurface are real analytic, there is a unique real analytic solution near the hypersurface \cite[Section 4.6.3]{evans-2010}. The proof expands the solution in a power series, whose
+coefficients are determined by the equation, and proves convergence by comparison with an explicitly solvable majorant problem. Two examples show the limits of this result.
+
+\begin{counterexample}[Hadamard]\label{partial-differential-equations:counterexample-hadamard}
+The Cauchy problem for the Laplace equation is not well posed. For $k \geq 1$,
+\[
+u_k(x, y) = \frac{\sin(kx)\sinh(ky)}{k^2}
+\]
+solves $u_{xx} + u_{yy} = 0$ with $u_k(x, 0) = 0$ and $\partial_yu_k(x, 0) = \sin(kx)/k$. As $k \to \infty$ the data tend to $0$ uniformly (with all the derivatives one likes, after replacing $k^2$ by $k^m$),
+but for every $y > 0$, $\sup_x|u_k(x, y)| = \sinh(ky)/k^2 \to \infty$. The solution with zero data is $u = 0$, so the solution does not depend continuously on the data. Cauchy--Kovalevskaya provides
+solutions, but they are useless for physics: the right problem for an elliptic equation is a boundary value problem.
+\end{counterexample}
+
+\begin{remark}[Lewy's example]\label{partial-differential-equations:remark-lewy}
+For non-analytic coefficients even existence can fail. Lewy showed that for the operator $L = \partial_x + i\partial_y - 2i(x + iy)\partial_t$ on $\RR^3$, with simple polynomial coefficients, there are
+$f \in C^\infty(\RR^3)$ such that $Lu = f$ has no $C^1$ solution in any open set \cite{lewy-1957}. Such equations arise as the tangential Cauchy--Riemann equations on the boundary of
+a ball in $\CC^2$. Their study (H\"ormander's condition for local solvability) is part of microlocal analysis.
+\end{remark}
+
+\noindent\textbf{Still planned in this chapter.} Fully nonlinear first-order equations and Hamilton--Jacobi theory (Hopf--Lax formula); Green's functions and the representation formula; Perron's method
+with barriers; the Kelvin transform; Harnack's convergence theorem; the heat equation on bounded domains and the strong maximum principle; spherical harmonics; Duhamel's principle for inhomogeneous
+equations; the Schr\"odinger equation; Holmgren's theorem; a survey of nonlinear equations (reaction-diffusion, minimal surfaces, Korteweg--de Vries and solitons).
+
+\section{Exercises}\label{partial-differential-equations:section-exercises}
+
+\begin{exercise}\label{partial-differential-equations:exercise-harmonic-polynomials}
+Show that the real homogeneous harmonic polynomials of degree $d \geq 1$ in two variables form a vector space of dimension $2$, spanned by $\operatorname{Re}(x + iy)^d$ and $\operatorname{Im}(x + iy)^d$.
+\end{exercise}
+
+\begin{solution}
+Write $p = \sum_{j=0}^dc_jx^{d-j}y^j$. Then $\Delta p = \sum_j\bigl((d - j)(d - j - 1)c_j + (j + 2)(j + 1)c_{j+2}\bigr)x^{d-j-2}y^j$, so $\Delta p = 0$ if and only if
+$c_{j+2} = -\frac{(d - j)(d - j - 1)}{(j + 1)(j + 2)}c_j$ for $0 \leq j \leq d - 2$. Hence $p$ is determined by $c_0$ and $c_1$, and the dimension is at most $2$. The polynomials $\operatorname{Re}(x + iy)^d$ and
+$\operatorname{Im}(x + iy)^d$ are harmonic (Example~\ref{partial-differential-equations:example-harmonic}(2)) and have $(c_0, c_1) = (1, 0)$ and $(0, d)$, so they are independent.
+\end{solution}
+
+\begin{exercise}\label{partial-differential-equations:exercise-liouville-positive}
+Show that a harmonic function $u$ on $\RR^n$ with $u \geq 0$ is constant.
+\end{exercise}
+
+\begin{solution}
+Let $x, y \in \RR^n$ and $r > 0$, and $R = r + |x - y|$, so $B(y, r) \subseteq B(x, R)$. By the mean value property for balls and $u \geq 0$,
+$u(y) = \frac{1}{\omega_nr^n}\int_{B(y, r)}u \leq \frac{1}{\omega_nr^n}\int_{B(x, R)}u = \frac{R^n}{r^n}u(x)$. As $r \to \infty$, $R/r \to 1$, so $u(y) \leq u(x)$. By symmetry $u(x) = u(y)$.
+\end{solution}
+
+\begin{exercise}\label{partial-differential-equations:exercise-rarefaction}
+Show that the rarefaction wave of Example~\ref{partial-differential-equations:example-riemann-problem}(2) is an integral solution of Burgers' equation.
+\end{exercise}
+
+\begin{solution}
+$u$ is continuous, and $C^1$ on the three regions $x < 0$, $0 < x < t$, $x > t$, with derivatives extending continuously to their closures. It is a classical solution on each: $u_t + uu_x = 0$ is trivial
+for constants, and for $u = x/t$, $u_t + uu_x = -x/t^2 + (x/t)(1/t) = 0$. Carry out the computation in the proof of Proposition~\ref{partial-differential-equations:proposition-rankine-hugoniot} on each of the three regions (the middle region has the two
+boundary lines $x = 0$ and $x = t$, and contributes no term at $t = 0$). Each line receives boundary terms $\pm(F(u_l) - F(u_r) - s^{\prime}(u_l - u_r))\varphi$ from the two regions it separates, and these vanish
+because $u$ is continuous, $u_l = u_r$. The terms at $t = 0$ give $\int g\varphi(x, 0)\,dx$, so $u$ is an integral solution.
+\end{solution}
+
+\begin{exercise}\label{partial-differential-equations:exercise-string-energy}
+Let $u \in C^2([0, \pi] \times [0, T])$ solve $u_{tt} = u_{xx}$ with $u(0, t) = u(\pi, t) = 0$. Show that $E(t) = \frac12\int_0^\pi(u_t^2 + u_x^2)\,dx$ is constant, and deduce that $u$ is determined by
+$u(\cdot, 0)$ and $u_t(\cdot, 0)$.
+\end{exercise}
+
+\begin{solution}
+$E^{\prime}(t) = \int_0^\pi(u_tu_{tt} + u_xu_{xt})\,dx = \int_0^\pi(u_tu_{xx} + u_xu_{xt})\,dx = [u_tu_x]_0^\pi = 0$, because $(u_tu_x)_x = u_{tx}u_x + u_tu_{xx}$ and $u_t = 0$ at $x = 0, \pi$ (the boundary
+values are constant in $t$). If two solutions have the same data, their difference $w$ has $E(0) = 0$, so $E = 0$, $w_t = w_x = 0$, and $w$ is constant, equal to $w(0, t) = 0$.
+\end{solution}
+
+\begin{exercise}\label{partial-differential-equations:exercise-removable}
+Let $u$ be harmonic and bounded on the punctured disc $B(0, 1) \setminus \{0\} \subseteq \RR^2$. Show that $u$ extends to a harmonic function on $B(0, 1)$.
+\end{exercise}
+
+\begin{solution}
+Let $v$ be the solution of the Dirichlet problem on $B(0, 1/2)$ with boundary values $u$ (Theorem~\ref{partial-differential-equations:theorem-poisson-ball}). For $\varepsilon > 0$ let
+$w_\varepsilon = u - v + \varepsilon\log(2|x|)$ on $\{0 < |x| < 1/2\}$, which is harmonic, equal to $0$ on $|x| = 1/2$, and tends to $-\infty$ at $0$ because $u - v$ is bounded. By the weak maximum principle
+on the annuli $\delta < |x| < 1/2$ with $\delta$ small, $w_\varepsilon \leq 0$; letting $\varepsilon \to 0$, $u \leq v$ on $0 < |x| < 1/2$. The same argument with $v - u$ gives $u \geq v$. So $u = v$ there, and $v$ is
+the harmonic extension.
+\end{solution}
