@@ -10,12 +10,6 @@ Done with a short summary.
 
 ## Requested by the user on 2026-12-09 (planned, not started; do these next)
 
-- [ ] Alexander horned sphere: in low-dimensional-topology (planned; Schoenflies section) with a pointer from the
-  Jordan-Schoenflies statement in topological-manifolds: construction, the exterior is not simply connected
-  (fundamental group not finitely generated), so the topological Schoenflies theorem fails in dimension 3; contrast
-  with smooth/PL Schoenflies in dim 3 (Alexander) and the generalized Schoenflies theorem (Brown, Mazur: locally flat
-  spheres bound balls); wild embeddings: Antoine's necklace, Fox-Artin arcs; Bing's result that the double of the
-  horned ball is S^3 (quoted).
 - [ ] Higher category theory (new planned chapter(s), after homotopy-theory and homological algebra; follow
   chapter-organisation: one chapter per major area, many sections):
   - higher-categories: simplicial sets (if not already in homotopy-theory), Kan complexes, quasicategories (Joyal),
@@ -713,6 +707,12 @@ spectral-sequences 300 (then everything below about 800 lines).
   parts).
 
 ## Done
+
+- [x] 2026-12-11: singular-homology: section "Spheres in spheres" (homology of complements of embedded discs and
+  spheres, Jordan-Brouwer separation with boundary statement, invariance of domain and corollaries, Alexander's horned
+  sphere (construction described, non-simple-connectivity quoted), generalized Schoenflies (Brown) quoted, wild
+  embeddings). poincare-duality:corollary-jordan-brouwer became remark-jordan-brouwer (tag kept). To do later in
+  low-dimensional-topology: prove the horned sphere's exterior is not simply connected, 2D Schoenflies.
 
 - [x] 2026-12-11: sobolev-spaces (now draft): section "Sobolev spaces" written: weak derivatives, W^{k,p}, Leibniz,
   mollification, Meyers-Serrin, density on R^n, extension by zero, GNS for W^{1,p}, Morrey (full proof), W^{k,p}
