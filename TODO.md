@@ -693,6 +693,11 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-11: computational-algebra (now draft): monomial orders, Dickson, division algorithm, Groebner bases,
+  Buchberger criterion and algorithm (full proofs), reduced bases, Macaulay basis, elimination theorem, implicitisation,
+  finiteness criterion for zero-dimensional systems, Rabinowitsch trick, resultants; 3 exercises. Still planned there:
+  extension/closure theorems, Bezout via resultants, factorisation over F_q and Q, LLL, normal forms, Risch, Zeilberger.
+
 - [x] 2026-12-11: new planned chapter higher-categories (after etale-cohomology): quasicategories, limits, straightening,
   localisation, presentable categories, higher topos theory, stable categories, higher algebra (E_n), survey; reading
   path added to the introduction; bib: lurie-htt, lurie-ha, cisinski-2019. Draft it after homotopy-theory is drafted.
