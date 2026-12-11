@@ -23,11 +23,6 @@ Done with a short summary.
   with smooth/PL Schoenflies in dim 3 (Alexander) and the generalized Schoenflies theorem (Brown, Mazur: locally flat
   spheres bound balls); wild embeddings: Antoine's necklace, Fox-Artin arcs; Bing's result that the double of the
   horned ball is S^3 (quoted).
-- [ ] Nonstandard analysis: new section(s) in model-theory after ultraproducts and Los's theorem: hyperreals as an
-  ultrapower, transfer principle, infinitesimals and standard part, nonstandard characterisations of limits,
-  continuity, uniform continuity, derivative, Riemann integral, compactness (Robinson's criterion), overspill /
-  underspill, internal vs external sets, countable saturation; Loeb measure (quoted or proved after measure theory);
-  applications (Bernstein-Robinson invariant subspace, quoted). Check what model-theory already has on ultraproducts.
 - [ ] Higher category theory (new planned chapter(s), after homotopy-theory and homological algebra; follow
   chapter-organisation: one chapter per major area, many sections):
   - higher-categories: simplicial sets (if not already in homotopy-theory), Kan complexes, quasicategories (Joyal),
@@ -725,6 +720,12 @@ spectral-sequences 300 (then everything below about 800 lines).
   parts).
 
 ## Done
+
+- [x] 2026-12-11: model-theory: section "Nonstandard analysis" (hyperreals as ultrapower over a nonprincipal ultrafilter,
+  transfer, infinitesimals, standard part, nonstandard limits/continuity/uniform continuity/derivative, IVT proof,
+  internal and external sets, overspill, countable saturation; Loeb measure and Bernstein-Robinson quoted; 3 exercises).
+  To deepen later: superstructures, Robinson's compactness criterion (after general-topology would need a later chapter
+  or a remark), Loeb measure with proof (after measure-theory).
 
 - [x] 2026-12-11: characteristic-classes: subsection "Odd dimensions" (chi = 0 for closed odd manifolds, chi(M) =
   chi(dM)/2 via the double, counterexample in even dimension, odd-dimensional Gauss-Bonnet with boundary and Hopf's

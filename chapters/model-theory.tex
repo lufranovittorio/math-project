@@ -15,7 +15,8 @@ In the other direction, the Łoś--Vaught test (Theorem~\ref{model-theory:theore
 infinite cardinality is complete, and Cantor's back-and-forth argument (Theorem~\ref{model-theory:theorem-cantor}) supplies an example: the dense linear
 orders. Back-and-forth arguments are formalised by Ehrenfeucht--Fra\"iss\'e theory (Section~\ref{model-theory:section-ehrenfeucht-fraisse}), which
 leads to Lindstr\"om's theorem (Theorem~\ref{model-theory:theorem-lindstrom}): first-order logic is the strongest logic that has both the compactness
-and the L\"owenheim--Skolem property. References: \cite{chang-keisler}, \cite{marker-model-theory}, \cite[Chapters XII and XIII]{ebbinghaus-flum-thomas}.
+and the L\"owenheim--Skolem property. Finally, Section~\ref{model-theory:section-nonstandard-analysis} uses ultrapowers of $\RR$ to make Leibniz's infinitesimals rigorous:
+the hyperreals, the transfer principle, standard parts and calculus with infinitesimals (nonstandard analysis). References: \cite{chang-keisler}, \cite{marker-model-theory}, \cite[Chapters XII and XIII]{ebbinghaus-flum-thomas}.
 
 \noindent\textbf{Prerequisites.} Chapter~\ref{logic} (Mathematical Logic), Chapter~\ref{sets} (Set Theory) and Chapter~\ref{number-systems} (Number
 Systems).
@@ -495,6 +496,282 @@ Example~\ref{model-theory:example-empty-language} and Counterexample~\ref{logic:
 properties, and by Theorem~\ref{model-theory:theorem-upward-lowenheim-skolem} no infinite structure is characterised up to isomorphism.
 \end{remark}
 
+\section{Nonstandard analysis}\label{model-theory:section-nonstandard-analysis}
+
+Leibniz and Euler computed with \emph{infinitesimals}, numbers $dx \neq 0$ smaller than every positive real, and obtained correct results: $d(x^2)/dx = (2x\,dx + dx^2)/dx = 2x + dx$,
+"and $dx$ may be neglected". In the nineteenth century these arguments were replaced by limits and $\varepsilon$-$\delta$ estimates, because nobody could say what an infinitesimal is. Robinson
+\cite{robinson-1966} showed in 1961 that Łoś's theorem gives a rigorous answer: there is an ordered field ${}^*\RR$ containing $\RR$ and infinitesimals, in which every first-order statement about
+$\RR$ remains true. This section constructs ${}^*\RR$ as an ultrapower, proves the transfer principle and the existence of standard parts, translates the basic notions of calculus, and introduces
+internal sets, overspill and saturation. References: \cite{goldblatt-1998}, \cite{robinson-1966}.
+
+\subsection{The hyperreal numbers}\label{model-theory:subsection-hyperreals}
+
+\begin{lemma}\label{model-theory:lemma-nonprincipal-ultrafilter}
+There is an ultrafilter $U$ on $\NN$ containing every cofinite subset of $\NN$. Such an ultrafilter is \emph{nonprincipal}: it contains no finite set.
+\end{lemma}
+
+\begin{proof}
+The cofinite subsets of $\NN$ have the finite intersection property: a finite intersection of cofinite sets is cofinite, hence nonempty. By Lemma~\ref{model-theory:lemma-ultrafilters}(2) they lie in
+an ultrafilter $U$. A finite set $F$ is not in $U$, since $\NN \setminus F \in U$ and $\emptyset \notin U$.
+\end{proof}
+
+The axiom of choice is needed here: no nonprincipal ultrafilter on $\NN$ can be written down explicitly. Fix one, $U$, for the rest of the section. A set in $U$ is called \emph{large}; a statement
+about the index $n$ holds \emph{almost everywhere} if it holds for a large set of $n$. By the ultrafilter property, of two complementary sets exactly one is large, and by
+Lemma~\ref{model-theory:lemma-ultrafilters}(1), if a finite union of sets is large, then one of them is.
+
+\begin{definition}\label{model-theory:definition-hyperreals}
+Let $\mathcal{L}_\RR$ be the language with a constant symbol $\underline{r}$ for every real number $r$, a function symbol $\underline{f}$ for every function $f \colon \RR^k \to \RR$ ($k \geq 1$), and a
+relation symbol $\underline{A}$ for every subset $A \subseteq \RR^k$ ($k \geq 1$). The \emph{standard model} is $\RR$ with every symbol interpreted by itself. The \emph{hyperreals} are the ultrapower
+\[
+{}^*\RR = \RR^\NN/U ,
+\]
+whose elements are classes $[(x_n)_n] = [x_n]$ of real sequences, two sequences being identified if they agree almost everywhere (Definition~\ref{model-theory:definition-ultraproduct}). For
+$f \colon \RR^k \to \RR$ and $A \subseteq \RR^k$ the interpretations of $\underline{f}$ and $\underline{A}$ in ${}^*\RR$ are written ${}^*f$ and ${}^*A$, the \emph{natural extensions}:
+\[\begin{aligned}
+{}^*f([x^1_n], \ldots, [x^k_n]) &= [f(x^1_n, \ldots, x^k_n)],\\
+([x^1_n], \ldots, [x^k_n]) \in {}^*A &\iff (x^1_n, \ldots, x^k_n) \in A \text{ almost everywhere}.
+\end{aligned}\]
+In particular ${}^*\NN$, ${}^*\ZZ$, ${}^*\QQ$ are the \emph{hypernaturals}, \emph{hyperintegers} and \emph{hyperrationals}.
+\end{definition}
+
+\begin{notation}\label{model-theory:notation-hyperreals}
+The real $r$ is identified with $[(r, r, \ldots)]$, so $\RR \subseteq {}^*\RR$; elements of $\RR$ are \emph{standard}. The extensions of $+$, $\cdot$, $-$, $|\cdot|$, $<$ (functions $\RR^2 \to \RR$
+and a subset of $\RR^2$) are written with the same symbols, and ${}^*f$ is often written $f$ when no confusion is possible. A function defined only on $D \subseteq \RR$ is extended by $0$ outside
+$D$; its natural extension restricted to ${}^*D$ does not depend on this choice. The letters $N, M$ denote hypernaturals, and $\varepsilon, \delta$ in a nonstandard context may be hyperreal.
+\end{notation}
+
+\begin{theorem}[Transfer principle]\label{model-theory:theorem-transfer}
+For every $\mathcal{L}_\RR$-formula $\varphi(x_1, \ldots, x_k)$ and all real numbers $r_1, \ldots, r_k$,
+\[
+\RR \models \varphi[r_1, \ldots, r_k] \iff {}^*\RR \models \varphi[r_1, \ldots, r_k].
+\]
+For hyperreals $a^j = [a^j_n]$, ${}^*\RR \models \varphi[a^1, \ldots, a^k]$ if and only if $\RR \models \varphi[a^1_n, \ldots, a^k_n]$ for almost every $n$.
+\end{theorem}
+
+\begin{proof}
+The second statement is Łoś's theorem (Theorem~\ref{model-theory:theorem-los}) for the ultrapower $\RR^\NN/U$. For constant sequences $a^j_n = r_j$ the set of $n$ in it is $\NN$ or $\emptyset$,
+which gives the first statement.
+\end{proof}
+
+The transfer principle applies to \emph{first-order} formulas, in which the quantifiers range over numbers. A statement that quantifies over all subsets or all functions of $\RR$ does not transfer;
+but a statement about one fixed subset $A$ or function $f$ does, because $A$ and $f$ are symbols of $\mathcal{L}_\RR$. This distinction is the whole art of nonstandard analysis, as the next
+results show.
+
+\begin{proposition}\label{model-theory:proposition-hyperreals-field}
+${}^*\RR$ is an ordered field containing $\RR$ as an ordered subfield, and it is not archimedean: $\omega = [(0, 1, 2, 3, \ldots)] = [n]$ lies in ${}^*\NN$ and satisfies $\omega > r$ for every real
+$r$, and $\varepsilon = 1/\omega$ satisfies $0 < \varepsilon < r$ for every real $r > 0$.
+\end{proposition}
+
+\begin{proof}
+Each axiom of an ordered field (Chapter~\ref{number-systems}) is a first-order sentence in the symbols $+$, $\cdot$, $<$, $\underline{0}$, $\underline{1}$; it holds in $\RR$, hence in ${}^*\RR$ by
+Theorem~\ref{model-theory:theorem-transfer}. The inclusion $\RR \subseteq {}^*\RR$ preserves the operations and the order, since $\RR$ embeds elementarily. The element $\omega$ is in ${}^*\NN$ because
+$n \in \NN$ for every $n$. For real $r$, the set $\{n : n > r\}$ is cofinite, hence large, so $\omega > r$; and $\{n \geq 1 : 0 < 1/n < r\}$ is cofinite for $r > 0$, so
+$0 < 1/\omega < r$.
+\end{proof}
+
+\begin{definition}\label{model-theory:definition-infinitesimal}
+A hyperreal $x$ is \emph{infinitesimal} if $|x| < r$ for every real $r > 0$; \emph{finite} (or \emph{limited}) if $|x| < r$ for some real $r$; and \emph{infinite} otherwise. Two hyperreals are
+\emph{infinitely close}, $x \approx y$, if $x - y$ is infinitesimal. The \emph{monad} of $x$ is $\{y : y \approx x\}$.
+\end{definition}
+
+\begin{lemma}\label{model-theory:lemma-infinitesimal-arithmetic}
+\begin{enumerate}
+\item Sums and products of finite hyperreals are finite; sums of infinitesimals are infinitesimal; the product of an infinitesimal and a finite hyperreal is infinitesimal.
+\item $x \neq 0$ is infinitesimal if and only if $1/x$ is infinite.
+\item $\approx$ is an equivalence relation, compatible with sums, and with products of finite hyperreals.
+\item The only infinitesimal real number is $0$; two real numbers that are infinitely close are equal.
+\item An element of ${}^*\NN$ is finite if and only if it is standard, that is, lies in $\NN$. Every $N \in {}^*\NN \setminus \NN$ is infinite, larger than every natural number.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $|x| < r$, $|y| < s$ with $r, s$ real, then $|x + y| < r + s$ and $|xy| < rs$. If $x$, $y$ are infinitesimal and $r > 0$, then $|x|, |y| < r/2$, so $|x + y| < r$. If $x$ is infinitesimal and
+$|y| < s$, then $|xy| < (r/s)s = r$. (2) $|x| < r$ for all real $r > 0$ if and only if $|1/x| > 1/r$ for all real $r > 0$. (3) follows from (1), using $xy - x^{\prime}y^{\prime} = x(y - y^{\prime}) + (x - x^{\prime})y^{\prime}$.
+(4) A real $r \neq 0$ satisfies $|r| \not< |r|$. (5) If $N = [N_n] \in {}^*\NN$ and $N < m$ for some $m \in \NN$, then $N_n \in \{0, 1, \ldots, m - 1\}$ almost everywhere, a finite union of the sets
+$\{n : N_n = j\}$, so one of them is large and $N = j$. If $N$ is not standard, this argument shows $N \geq m$ for every $m \in \NN$, hence $N > m$ for every $m$.
+\end{proof}
+
+\begin{theorem}[Standard part]\label{model-theory:theorem-standard-part}
+Every finite hyperreal $x$ is infinitely close to exactly one real number, its \emph{standard part} $\operatorname{st}(x)$. The map $\operatorname{st}$ from the ring of finite hyperreals to $\RR$
+is a surjective ring homomorphism with kernel the infinitesimals, and $x \leq y$ implies $\operatorname{st}(x) \leq \operatorname{st}(y)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Uniqueness.} If $r \approx x \approx s$ with $r, s$ real, then $r \approx s$ and $r = s$ by Lemma~\ref{model-theory:lemma-infinitesimal-arithmetic}(4).
+
+\emph{Existence.} Let $|x| < r_0$ with $r_0$ real, and $S = \{r \in \RR : r < x\}$. It contains $-r_0$ and is bounded above by $r_0$, so it has a supremum $c \in \RR$ by the completeness of $\RR$
+(Theorem~\ref{number-systems:theorem-reals}). Let $r > 0$ be real. Then $c + r \notin S$ (it is larger than $\sup S$), so $x \leq c + r$; and $c - r$ is not an upper bound of $S$, so some $s \in S$ has
+$s > c - r$, and $x > s > c - r$. So $|x - c| \leq r$ for every real $r > 0$, and $x \approx c$.
+
+\emph{Homomorphism.} By Lemma~\ref{model-theory:lemma-infinitesimal-arithmetic}(3), $x + y \approx \operatorname{st}(x) + \operatorname{st}(y)$ and $xy \approx \operatorname{st}(x)\operatorname{st}(y)$, so by
+uniqueness $\operatorname{st}$ is additive and multiplicative; it is the identity on $\RR$, and $\operatorname{st}(x) = 0$ exactly when $x \approx 0$. If $x \leq y$ but
+$\operatorname{st}(x) > \operatorname{st}(y)$, then $r = \operatorname{st}(x) - \operatorname{st}(y) > 0$ is real and $x - y \approx r$, so $x - y > r/2 > 0$, a contradiction.
+\end{proof}
+
+\begin{counterexample}\label{model-theory:counterexample-hyperreals-not-complete}
+${}^*\RR$ is not complete: the set of infinitesimals is nonempty and bounded above by $1$, but has no least upper bound. If $b$ were one, then $b > 0$ (as $\varepsilon \leq b$); $b$ cannot be
+infinitesimal, since $2b$ would be a larger infinitesimal; and if $b$ is not infinitesimal, then $b > r$ for some real $r > 0$, and $r$ is a smaller upper bound. So the completeness
+axiom does not transfer, and this is no contradiction with Theorem~\ref{model-theory:theorem-transfer}: completeness quantifies over all subsets of $\RR$, and is not a first-order statement in
+$\mathcal{L}_\RR$. (In fact a complete ordered field is archimedean, Proposition~\ref{number-systems:proposition-complete-archimedean}.)
+\end{counterexample}
+
+\subsection{Calculus with infinitesimals}\label{model-theory:subsection-nonstandard-calculus}
+
+The definitions of calculus, written with $\varepsilon$ and $\delta$, are first-order formulas of $\mathcal{L}_\RR$; transfer turns each into a statement without quantifiers over $\varepsilon$ and
+$\delta$, as Leibniz would have written it. A real sequence $a \colon \NN \to \RR$ has a natural extension ${}^*a \colon {}^*\NN \to {}^*\RR$, $N \mapsto {}^*a_N$.
+
+\begin{proposition}\label{model-theory:proposition-nonstandard-limits}
+Let $a$ be a real sequence, $f \colon \RR \to \RR$ a function, and $c, L \in \RR$.
+\begin{enumerate}
+\item $a_n \to L$ (for every real $\varepsilon > 0$ there is $m$ with $|a_n - L| < \varepsilon$ for $n \geq m$) if and only if ${}^*a_N \approx L$ for every infinite $N \in {}^*\NN$.
+\item $f$ is continuous at $c$ (for every real $\varepsilon > 0$ there is a real $\delta > 0$ with $|f(x) - f(c)| < \varepsilon$ whenever $|x - c| < \delta$) if and only if $x \approx c$ implies
+${}^*f(x) \approx f(c)$.
+\item $f$ is uniformly continuous on $D \subseteq \RR$ if and only if, for all $x, y \in {}^*D$, $x \approx y$ implies ${}^*f(x) \approx {}^*f(y)$.
+\item $f$ is differentiable at $c$ with derivative $L$ if and only if
+\[
+\frac{{}^*f(c + h) - f(c)}{h} \approx L \quad \text{for every infinitesimal } h \neq 0 .
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All four have the same proof; we give (2) in detail and indicate the changes.
+
+\emph{(2), direct implication.} Let $x \approx c$ and let $\varepsilon > 0$ be real. Choose a real $\delta > 0$ as in the definition. The $\mathcal{L}_\RR$-sentence
+$\forall x\,(|x - \underline{c}| < \underline{\delta} \to |\underline{f}(x) - \underline{f(c)}| < \underline{\varepsilon})$ holds in $\RR$, hence in ${}^*\RR$; our $x$ satisfies $|x - c| < \delta$,
+being infinitely close to $c$, so $|{}^*f(x) - f(c)| < \varepsilon$. As $\varepsilon$ was arbitrary, ${}^*f(x) \approx f(c)$.
+
+\emph{(2), converse.} Suppose $f$ is not continuous at $c$: for some real $\varepsilon > 0$, the sentence $\forall\delta\,(\delta > 0 \to \exists x\,(|x - \underline{c}| < \delta \wedge
+|\underline{f}(x) - \underline{f(c)}| \geq \underline{\varepsilon}))$ holds in $\RR$, hence in ${}^*\RR$. Apply it in ${}^*\RR$ with $\delta$ a positive infinitesimal: there is $x \in {}^*\RR$ with
+$|x - c| < \delta$, so $x \approx c$, and $|{}^*f(x) - f(c)| \geq \varepsilon$, so ${}^*f(x) \not\approx f(c)$.
+
+\emph{Changes for (1), (3), (4).} In (1), transfer $\forall n\,(n \in \underline{\NN} \wedge n \geq \underline{m} \to |\underline{a}(n) - \underline{L}| < \underline{\varepsilon})$, which applies to
+every infinite $N$ since $N > m$ (Lemma~\ref{model-theory:lemma-infinitesimal-arithmetic}(5)); conversely transfer the negation and take $m$ infinite in it. In (3) the formula quantifies over
+$x, y \in \underline{D}$ with $|x - y| < \delta$. In (4) apply the argument of (2) to $h \mapsto (f(c + h) - f(c))/h$, for $0 < |h| < \delta$.
+\end{proof}
+
+\begin{example}\label{model-theory:example-nonstandard-calculus}
+\begin{enumerate}
+\item \emph{Derivative of $x^2$.} For $h \neq 0$ infinitesimal, $((c + h)^2 - c^2)/h = 2c + h \approx 2c$, so the derivative is $2c$: Leibniz's computation, with "neglecting $dx$" replaced by
+taking the standard part.
+\item \emph{$x^2$ is not uniformly continuous on $\RR$.} With $\omega$ infinite, $x = \omega$ and $y = \omega + 1/\omega$ satisfy $x \approx y$, but $y^2 - x^2 = 2 + 1/\omega^2 \not\approx 0$. On
+$[0, 1]$ it is uniformly continuous: for $x, y \in {}^*[0, 1]$, $|y^2 - x^2| = |y - x|\,|y + x| \leq 2|y - x|$.
+\item \emph{$1/n \to 0$.} For infinite $N$, $1/N$ is infinitesimal by Lemma~\ref{model-theory:lemma-infinitesimal-arithmetic}(2).
+\item \emph{$\sin(1/x)$ is not continuous at $0$} (with any value at $0$). Let $N$ be an infinite hypernatural. By transfer of the identities $\sin(1/x) = 1$ for $x = 1/(2\pi n + \pi/2)$ and
+$\sin(1/x) = -1$ for $x = 1/(2\pi n - \pi/2)$, $n \in \NN$, $n \geq 1$, the points $x = 1/(2\pi N \pm \pi/2) \approx 0$ have ${}^*f(x) = \pm 1$, which cannot both be $\approx f(0)$.
+\end{enumerate}
+\end{example}
+
+As a sample of how proofs look, here is the intermediate value theorem. The idea is Bolzano's: walk from $a$ to $b$ in infinitely many infinitesimal steps and stop at the first step where $f$
+becomes $\geq 0$.
+
+\begin{theorem}[Intermediate value theorem]\label{model-theory:theorem-nonstandard-ivt}
+Let $f \colon [a, b] \to \RR$ be continuous at every point, with $f(a) < 0 < f(b)$. Then $f(c) = 0$ for some $c \in (a, b)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: a standard search.} For $n \geq 1$ let $g(n)$ be the least $k \in \{1, \ldots, n\}$ with $f(a + k(b - a)/n) \geq 0$; it exists because $k = n$ qualifies, and $k = 0$ does not. Put
+$g(0) = 1$. So $g \colon \NN \to \NN$ and, for all $n \geq 1$,
+\[
+1 \leq g(n) \leq n, \qquad f\Bigl(a + g(n)\frac{b - a}{n}\Bigr) \geq 0, \qquad f\Bigl(a + (g(n) - 1)\frac{b - a}{n}\Bigr) < 0 .
+\]
+
+\emph{Step 2: transfer.} This is a first-order statement about $n$, with the symbols $\underline{f}$ (extended by $0$ outside $[a, b]$), $\underline{g}$, $\underline{\NN}$, so it holds in ${}^*\RR$ for
+every $n \in {}^*\NN$ with $n \geq 1$. Take $N$ infinite, $K = {}^*g(N)$, $x = a + K(b - a)/N$ and $x^{\prime} = x - (b - a)/N$. Then $a \leq x^{\prime} < x \leq b$, ${}^*f(x) \geq 0$ and
+${}^*f(x^{\prime}) < 0$.
+
+\emph{Step 3: standard part.} $x$ is finite, as $a \leq x \leq b$; let $c = \operatorname{st}(x)$, so $a \leq c \leq b$ by Theorem~\ref{model-theory:theorem-standard-part}. Also $x^{\prime} \approx x \approx c$,
+because $(b - a)/N$ is infinitesimal. By continuity at $c$ (Proposition~\ref{model-theory:proposition-nonstandard-limits}(2); at the endpoints apply it to the extension of $f$ by
+$f(a)$ on $(-\infty, a)$ and $f(b)$ on $(b, \infty)$), ${}^*f(x) \approx f(c) \approx {}^*f(x^{\prime})$. Taking standard parts, $f(c) \geq 0$ and $f(c) \leq 0$. So $f(c) = 0$, and $c \neq a, b$.
+\end{proof}
+
+\subsection{Internal sets, overspill and saturation}\label{model-theory:subsection-internal-sets}
+
+Which subsets of ${}^*\RR$ behave like subsets of $\RR$? Not all: $\NN \subseteq {}^*\NN$ is bounded above (by $\omega$) but has no largest element and no least upper bound in ${}^*\NN$, though every
+bounded nonempty subset of $\NN$ has a largest element. The good subsets are the \emph{internal} ones, those that are themselves ultraproducts.
+
+\begin{definition}\label{model-theory:definition-internal}
+For a sequence $(A_n)_n$ of subsets of $\RR$, the set
+\[
+[A_n] = \{[x_n] \in {}^*\RR : x_n \in A_n \text{ for almost every } n\}
+\]
+is well defined. Subsets of ${}^*\RR$ of this form are \emph{internal}; the others are \emph{external}. The natural extensions ${}^*A = [A]$ are the \emph{standard} internal sets.
+\end{definition}
+
+For instance the hyperfinite set $\{0, 1/N, 2/N, \ldots, (N-1)/N, 1\}$, for $N = [N_n] \in {}^*\NN$, is internal: it is $[A_n]$ with $A_n = \{k/N_n : 0 \leq k \leq N_n\}$. Finite Boolean
+combinations of internal sets are internal: $[A_n] \cap [B_n] = [A_n \cap B_n]$, by closure of $U$ under intersections, and similarly for unions and complements.
+
+\begin{proposition}\label{model-theory:proposition-internal-sets}
+Let $A = [A_n]$ be a nonempty internal set.
+\begin{enumerate}
+\item If $A$ is bounded above in ${}^*\RR$, it has a least upper bound in ${}^*\RR$.
+\item If $A \subseteq {}^*\NN$, it has a least element; if moreover it is bounded above, it has a largest element.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $b = [b_n]$ be an upper bound and $a = [a_n] \in A$. The set $J$ of $n$ with $a_n \in A_n$ is large. For each $n \in J$, $A_n$ is not empty; if $A_n$ is bounded above by $b_n$, let
+$s_n = \sup A_n$, and otherwise $s_n = 0$. We show $A_n \leq b_n$ for almost every $n$: otherwise for a large set of $n$ there is $y_n \in A_n$ with $y_n > b_n$; defining $y_n$ arbitrarily in $A_n$
+or $0$ elsewhere, $y = [y_n] \in A$ and $y > b$, a contradiction. So $s = [s_n]$ satisfies: $x \leq s$ for every $x = [x_n] \in A$ (as $x_n \leq s_n$ almost everywhere), and $s \leq b$. If
+$s^{\prime} = [s^{\prime}_n] < s$, then $s^{\prime}_n < s_n = \sup A_n$ almost everywhere, so there are $y_n \in A_n$ with $y_n > s^{\prime}_n$ almost everywhere, and $y = [y_n] \in A$ exceeds $s^{\prime}$. So
+$s = \sup A$. (2) The same argument with $s_n = \min A_n$ (respectively $\max A_n$), which exist almost everywhere because $A_n \subseteq \NN$ almost everywhere (as $A \subseteq {}^*\NN$, by the
+argument for $y$ above).
+\end{proof}
+
+\begin{corollary}\label{model-theory:corollary-external-sets}
+The following subsets of ${}^*\RR$ are external: $\NN$; ${}^*\NN \setminus \NN$; the infinitesimals; the finite hyperreals; and $\RR$.
+\end{corollary}
+
+\begin{proof}
+$\NN$ is nonempty, contained in ${}^*\NN$ and bounded above by $\omega$, but has no largest element; ${}^*\NN \setminus \NN$ is a nonempty subset of ${}^*\NN$ without a least element (if $N$ is
+infinite, so is $N - 1$); both contradict Proposition~\ref{model-theory:proposition-internal-sets}(2). The infinitesimals have no least upper bound
+(Counterexample~\ref{model-theory:counterexample-hyperreals-not-complete}), contradicting part (1). If the finite hyperreals, or $\RR$, formed an internal set $F$, then
+$F \cap {}^*\NN = \NN$ (Lemma~\ref{model-theory:lemma-infinitesimal-arithmetic}(5)) would be internal, as an intersection of internal sets.
+\end{proof}
+
+\begin{corollary}[Overspill and underspill]\label{model-theory:corollary-overspill}
+Let $A \subseteq {}^*\NN$ be internal. If $A$ contains every natural number, it contains some infinite $N$. If $A$ contains every
+infinite hypernatural, it contains some finite one.
+\end{corollary}
+
+\begin{proof}
+If $A \supseteq \NN$ contained no infinite element, then $A = \NN$ would be internal, against Corollary~\ref{model-theory:corollary-external-sets}. Similarly if $A \supseteq {}^*\NN \setminus \NN$ and
+$A \cap \NN = \emptyset$, then $A = {}^*\NN \setminus \NN$ would be internal.
+\end{proof}
+
+\begin{theorem}[Countable saturation]\label{model-theory:theorem-countable-saturation}
+Let $B_1, B_2, \ldots$ be internal sets with the finite intersection property. Then $\bigcap_kB_k \neq \emptyset$.
+\end{theorem}
+
+\begin{proof}
+Write $B_k = [B_{k,n}]$. For $m \geq 1$ the set $B_1 \cap \cdots \cap B_m = [B_{1,n} \cap \cdots \cap B_{m,n}]$ is nonempty, so the set $D_m$ of $n \geq m$ with
+$B_{1,n} \cap \cdots \cap B_{m,n} \neq \emptyset$ is large (a large set of indices where a fixed element has its coordinates, intersected with the cofinite set $\{n \geq m\}$). The sets $D_m$ decrease
+and $n \notin D_m$ for $m > n$. For $n \in D_1$ let $m(n)$ be the largest $m$ with $n \in D_m$, and choose $x_n \in B_{1,n} \cap \cdots \cap B_{m(n),n}$; for $n \notin D_1$ let $x_n = 0$. For each
+$k$ and each $n \in D_k$ we have $m(n) \geq k$, so $x_n \in B_{k,n}$; since $D_k$ is large, $x = [x_n] \in B_k$. So $x \in \bigcap_kB_k$.
+\end{proof}
+
+\begin{example}\label{model-theory:example-saturation}
+Countable saturation gives infinitesimals for free: the internal sets $B_k = \{x \in {}^*\RR : 0 < x < 1/k\}$ have the finite intersection property, and any element of their intersection is a
+positive infinitesimal. It also shows that ${}^*\RR$ is far from countable: every countable subset $\{x_1, x_2, \ldots\}$ misses some point of every infinite internal set $B$, by
+saturation applied to the sets $B \setminus \{x_k\}$. In particular ${}^*\RR$ has no countable cofinal subset: the sets $\{x : x > x_k\}$ have the finite intersection property.
+\end{example}
+
+\begin{remark}\label{model-theory:remark-nonstandard-further}
+\begin{enumerate}
+\item \emph{Other approaches.} One usually works not with $\mathcal{L}_\RR$ but with a \emph{superstructure} containing $\RR$, its subsets, sets of subsets, and so on, so that sequences of functions,
+measures and topologies are also extended; the ultrapower construction and Łoś's theorem are the same \cite{goldblatt-1998}. Nelson's \emph{internal set theory} adds a predicate "standard" to ZFC
+axiomatically.
+\item \emph{Loeb measure.} If $N$ is infinite, the counting measure $A \mapsto |A|/N$ on the internal subsets of the hyperfinite set $\{1, \ldots, N\}$ is finitely additive, and its standard part
+extends, by Carath\'eodory's theorem and countable saturation, to a genuine $\sigma$-additive measure, the \emph{Loeb measure} \cite{loeb-1975}. Lebesgue measure on $[0, 1]$ and Wiener measure on
+paths are images of Loeb measures of hyperfinite sets; Brownian motion becomes a random walk with infinitesimal steps.
+\item \emph{New theorems.} Bernstein and Robinson \cite{bernstein-robinson-1966} proved with these methods that a bounded operator $T$ on a Hilbert space such that $p(T)$ is compact for some nonzero
+polynomial $p$ has a nontrivial invariant subspace; the result was soon reproved by standard means, and this is typical: transfer guarantees that nonstandard analysis proves no new first-order
+statements about $\RR$, but it often shortens proofs and suggests them.
+\item \emph{Dependence on $U$.} Different nonprincipal ultrafilters give ultrapowers that are elementarily equivalent as $\mathcal{L}_\RR$-structures, since by
+Theorem~\ref{model-theory:theorem-transfer} each satisfies exactly the $\mathcal{L}_\RR$-sentences true in $\RR$; nothing in this section depends on the choice of $U$.
+\end{enumerate}
+\end{remark}
+
 \section{Exercises}\label{model-theory:section-exercises}
 
 \begin{exercise}\label{model-theory:exercise-infinitesimals}
@@ -530,4 +807,41 @@ connected graphs (symmetric irreflexive $E$ in which any two vertices are joined
 Suppose $T$ were such a set. Add constants $c$, $d$ and, for each $n$, the sentence $\delta_n$ saying that there is no path of length at most $n$ from $c$ to
 $d$. Every finite subset of $T \cup \{\delta_n : n\}$ is satisfied by a long path graph with $c$ and $d$ its endpoints, which is connected. By
 Theorem~\ref{model-theory:theorem-compactness} there is a model, a connected graph in which $c$ and $d$ are joined by no path, a contradiction.
+\end{solution}
+
+\begin{exercise}\label{model-theory:exercise-hyperreals-cardinality}
+Show that ${}^*\RR$ has the cardinality of the continuum $2^{\aleph_0}$, and that ${}^*\NN \setminus \NN$ is uncountable.
+\end{exercise}
+
+\begin{solution}
+${}^*\RR$ is a quotient of $\RR^\NN$, which has cardinality $(2^{\aleph_0})^{\aleph_0} = 2^{\aleph_0 \cdot \aleph_0} = 2^{\aleph_0}$, and it contains $\RR$. So $|{}^*\RR| = 2^{\aleph_0}$ by the
+Cantor--Schr\"oder--Bernstein theorem. If ${}^*\NN \setminus \NN = \{N_1, N_2, \ldots\}$ were countable, the internal sets $B_k = {}^*\NN \setminus \{N_k\}$ together with
+$C_m = \{N \in {}^*\NN : N > m\}$, $m \in \NN$, would have the finite intersection property (a finite intersection misses finitely many points of the infinite set ${}^*\NN \setminus \NN$), so by
+Theorem~\ref{model-theory:theorem-countable-saturation} some $N$ lies in all of them: $N$ is infinite and different from every $N_k$, a contradiction.
+\end{solution}
+
+\begin{exercise}\label{model-theory:exercise-nonstandard-bounded}
+Let $a$ be a real sequence. Show that $a$ is bounded if and only if ${}^*a_N$ is finite for every $N \in {}^*\NN$, and that $a$ is a Cauchy sequence if and only if ${}^*a_N \approx {}^*a_M$ for
+all infinite $N, M$. Deduce, using Theorem~\ref{model-theory:theorem-standard-part}, that every real Cauchy sequence converges.
+\end{exercise}
+
+\begin{solution}
+If $|a_n| \leq r$ for all $n$, transfer gives $|{}^*a_N| \leq r$ for all $N \in {}^*\NN$. If $a$ is unbounded, $\forall r\,\exists n \in \underline{\NN}\,|\underline{a}(n)| > r$ transfers; with $r$ infinite it
+gives $N$ with ${}^*a_N$ infinite. The Cauchy statement is proved like Proposition~\ref{model-theory:proposition-nonstandard-limits}(1): if $|a_n - a_m| < \varepsilon$ for $n, m \geq k$, transfer applies
+to infinite $N, M > k$; conversely transfer the negation $\exists\varepsilon\,\forall k\,\exists n, m \geq k\,|a_n - a_m| \geq \varepsilon$ with $k$ infinite. If $a$ is Cauchy, it is bounded (a Cauchy
+sequence is bounded: $|a_n| \leq |a_k| + 1$ for $n \geq k$), so for a fixed infinite $N$ the hyperreal ${}^*a_N$ is finite; let $L = \operatorname{st}({}^*a_N)$. For every infinite $M$,
+${}^*a_M \approx {}^*a_N \approx L$, so $a_n \to L$ by Proposition~\ref{model-theory:proposition-nonstandard-limits}(1).
+\end{solution}
+
+\begin{exercise}\label{model-theory:exercise-nonstandard-uniform}
+Show with Proposition~\ref{model-theory:proposition-nonstandard-limits}(3) that $x \mapsto 1/x$ is not uniformly continuous on $(0, 1)$, and that a function continuous at every point of $[a, b]$ is
+uniformly continuous there (the theorem of Heine--Cantor).
+\end{exercise}
+
+\begin{solution}
+With $\varepsilon > 0$ infinitesimal, $x = \varepsilon$ and $y = 2\varepsilon$ lie in ${}^*(0, 1)$ and $x \approx y$, but $1/x - 1/y = 1/(2\varepsilon)$ is infinite. For the second statement let
+$x, y \in {}^*[a, b]$ with $x \approx y$. Both are finite, and $c = \operatorname{st}(x) = \operatorname{st}(y)$ lies in $[a, b]$ by Theorem~\ref{model-theory:theorem-standard-part}. By continuity at $c$
+(Proposition~\ref{model-theory:proposition-nonstandard-limits}(2), extending $f$ by constants outside $[a, b]$ as in the proof of Theorem~\ref{model-theory:theorem-nonstandard-ivt}),
+${}^*f(x) \approx f(c) \approx {}^*f(y)$. The compactness of $[a, b]$ enters through the existence of the standard part inside $[a, b]$; on $(0, 1)$ the standard part of $\varepsilon$ is $0$, outside
+the interval.
 \end{solution}
