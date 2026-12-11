@@ -708,6 +708,20 @@ spectral-sequences 300 (then everything below about 800 lines).
   embeddings). poincare-duality:corollary-jordan-brouwer became remark-jordan-brouwer (tag kept). To do later in
   low-dimensional-topology: prove the horned sphere's exterior is not simply connected, 2D Schoenflies.
 
+- [x] 2026-12-11: Part X (user: "i would really like to see part XI and X written") brought to draft:
+  partial-differential-equations (Gauss-Green on balls, transport, characteristics, Burgers and shocks,
+  Rankine-Hugoniot, Laplace: mean value, maximum principles, Liouville, Harnack, fundamental solution, Poisson;
+  heat kernel, heat maximum principle, Tychonoff; d'Alembert, finite speed, Kirchhoff; separation of variables,
+  drums; classification, Hadamard, Lewy); ergodic-theory (recurrence, Kac, von Neumann and Birkhoff, ergodicity,
+  mixing, normal numbers, Gauss map and Gauss-Kuzmin-Khinchin, Krylov-Bogolyubov, unique ergodicity, Benford,
+  entropy, cat map); holomorphic-dynamics (Fatou/Julia, Koenigs, structure of J, filled Julia sets, Mandelbrot
+  basics, Newton's method); sobolev-spaces renamed "Sobolev Spaces and Weak Solutions", sections on weak
+  solutions (Lax-Milgram, Garding, Dirichlet eigenvalues, Rayleigh, difference quotients, Caccioppoli, interior
+  regularity) and evolution (heat and wave on bounded domains, semigroups, Hille-Yosida quoted);
+  calculus-of-variations (Euler-Lagrange, Beltrami, brachistochrone, catenoid, Legendre and Jacobi with proofs,
+  Weierstrass and Bolza counterexamples, direct method in H^1_0, multiplier rule, Dido, Noether, Hamilton,
+  HJB verification, LQR, Pontryagin quoted, bang-bang). Each has a "Still planned" paragraph.
+
 - [x] 2026-12-11: sobolev-spaces (now draft): section "Sobolev spaces" written: weak derivatives, W^{k,p}, Leibniz,
   mollification, Meyers-Serrin, density on R^n, extension by zero, GNS for W^{1,p}, Morrey (full proof), W^{k,p}
   embeddings (kp < n; kp > n with n/p non-integer), Poincare in W_0^{1,p}, Rellich-Kondrachov (full proof),

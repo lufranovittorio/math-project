@@ -1,17 +1,618 @@
 \chapter{Calculus of Variations}\label{calculus-of-variations}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Minimising functionals: the Euler--Lagrange equations, the direct method, and symmetries.
+\section{Introduction}\label{calculus-of-variations:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{sobolev-spaces} (Sobolev Spaces) and Chapter~\ref{functional-analysis} (Functional Analysis).
+Which curve joining two points is shortest? Along which curve does a bead slide fastest from one point to a lower one? What shape does a soap film spanning two rings take? Each question asks for
+the minimum of a \emph{functional}, a function whose argument is itself a function, typically an integral
+\[
+J[y] = \int_a^bL\bigl(x, y(x), y^{\prime}(x)\bigr)\,dx .
+\]
+The calculus of variations, created by Euler and Lagrange in the eighteenth century, treats such problems as the infinite-dimensional analogue of finding critical points. Section~\ref{calculus-of-variations:section-euler-lagrange}
+derives the necessary condition, a differential equation (the Euler--Lagrange equation), and solves the classical problems. Section~\ref{calculus-of-variations:section-second-variation} studies the second
+derivative: the Legendre and Jacobi conditions. Section~\ref{calculus-of-variations:section-direct-method} turns the logic around: Hilbert's \emph{direct method} proves that minimisers exist, in Sobolev
+spaces, and so solves the Euler--Lagrange equation. Section~\ref{calculus-of-variations:section-constraints} adds constraints (isoperimetric problems), Section~\ref{calculus-of-variations:section-noether}
+shows that symmetries give conservation laws (Noether) and passes to Hamilton's equations, and Section~\ref{calculus-of-variations:section-optimal-control} treats optimal control, where one steers a system
+rather than choosing a curve. References: \cite{gelfand-fomin-1963}, \cite[Chapter 8]{evans-2010}, \cite{liberzon-2012}.
 
-\noindent\textbf{Planned contents.}
+\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{measure-theory} (Measure Theory), Chapter~\ref{functional-analysis} (Functional Analysis),
+Chapter~\ref{ordinary-differential-equations} (Ordinary Differential Equations and Dynamical Systems), Chapter~\ref{partial-differential-equations} (Partial Differential Equations) and
+Chapter~\ref{sobolev-spaces} (Sobolev Spaces and Weak Solutions).
+
+\begin{notation}\label{calculus-of-variations:notation-variations}
+A \emph{Lagrangian} is a function $L(x, y, p)$ of $x \in [a, b]$, $y \in \RR^N$ and $p \in \RR^N$; the letter $p$ is the slot into which $y^{\prime}$ is substituted. Partial derivatives are written $L_x$, $L_y = (L_{y_1}, \ldots, L_{y_N})$,
+$L_p = (L_{p_1}, \ldots, L_{p_N})$, and second derivatives $L_{pp} = (L_{p_ip_j})$ and so on. Along a curve $y$, $L_p(x)$ is short for $L_p(x, y(x), y^{\prime}(x))$, and $\frac{d}{dx}L_p$ is the derivative of this function of $x$. We write
+$C^1_0[a, b]$ for the $C^1$ maps $h \colon [a, b] \to \RR^N$ with $h(a) = h(b) = 0$; these are the \emph{variations}. Dot denotes the Euclidean inner product.
+\end{notation}
+
+\section{The Euler--Lagrange equation}\label{calculus-of-variations:section-euler-lagrange}
+
+\subsection{The first variation}\label{calculus-of-variations:subsection-first-variation}
+
+\begin{definition}\label{calculus-of-variations:definition-functional}
+Let $L \colon [a, b] \times \RR^N \times \RR^N \to \RR$ be continuous with continuous partial derivatives $L_y$, $L_p$. For $y \in C^1([a, b], \RR^N)$ put $J[y] = \int_a^bL(x, y, y^{\prime})\,dx$. Fix $A, B \in \RR^N$ and let
+$\mathcal{A} = \{y \in C^1 : y(a) = A, \ y(b) = B\}$. A \emph{minimiser} is $y \in \mathcal{A}$ with $J[y] \leq J[z]$ for all $z \in \mathcal{A}$; a \emph{weak local minimiser} is $y$ with $J[y] \leq J[z]$ for all $z \in \mathcal{A}$ with
+$\|z - y\|_{C^1} = \max|z - y| + \max|z^{\prime} - y^{\prime}|$ small. The \emph{first variation} of $J$ at $y$ in the direction $h \in C^1_0$ is
+\[
+\delta J[y](h) = \frac{d}{dt}\Big|_{t = 0}J[y + th] .
+\]
+\end{definition}
+
+\begin{lemma}\label{calculus-of-variations:lemma-first-variation}
+In the situation of the definition, $t \mapsto J[y + th]$ is differentiable, and
+\[
+\delta J[y](h) = \int_a^b\bigl(L_y \cdot h + L_p \cdot h^{\prime}\bigr)\,dx .
+\]
+If $y$ is a weak local minimiser, then $\delta J[y](h) = 0$ for all $h \in C^1_0$.
+\end{lemma}
+
+\begin{proof}
+The integrand $L(x, y + th, y^{\prime} + th^{\prime})$ has $t$-derivative $L_y(\ldots) \cdot h + L_p(\ldots) \cdot h^{\prime}$, which is continuous in $(x, t)$ on the compact set $[a, b] \times [-1, 1]$, hence bounded; so we may
+differentiate under the integral sign (Proposition~\ref{measure-theory:proposition-differentiation-integral}). If $y$ is a weak local minimiser, $y + th \in \mathcal{A}$ is $C^1$-close to $y$ for small $|t|$, so
+$t \mapsto J[y + th]$ has a local minimum at $0$, and its derivative there vanishes.
+\end{proof}
+
+\begin{lemma}[Fundamental lemma of the calculus of variations]\label{calculus-of-variations:lemma-fundamental}
+Let $f, g \colon [a, b] \to \RR$ be continuous.
 \begin{enumerate}
-\item The Euler--Lagrange equations; classical problems: brachistochrone, geodesics, minimal surfaces of revolution.
-\item Second variation, Legendre and Jacobi conditions.
-\item The direct method: lower semicontinuity, convexity, coercivity; existence of minimisers.
-\item Constraints and Lagrange multipliers; isoperimetric problems.
-\item Noether's theorem; Hamiltonian formulation.
-\item Optimal control: Pontryagin's maximum principle, the Hamilton--Jacobi--Bellman equation and dynamic programming, linear-quadratic regulators.
-\item Exercises with solutions.
+\item If $\int_a^bfh = 0$ for all $h \in C^\infty_c(a, b)$, then $f = 0$.
+\item (\emph{du Bois-Reymond}) If $\int_a^bgh^{\prime} = 0$ for all $h \in C^1_0[a, b]$ (scalar), then $g$ is constant.
+\item If $\int_a^b(fh + gh^{\prime}) = 0$ for all $h \in C^1_0[a, b]$, then $g$ is $C^1$ and $g^{\prime} = f$.
 \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $f(x_0) > 0$ at an interior point, then $f > 0$ on some $(x_0 - \varepsilon, x_0 + \varepsilon)$; take $h \geq 0$ smooth, supported there and positive at $x_0$ (a mollifier,
+Definition~\ref{measure-theory:definition-mollifier}); then $\int fh > 0$. So $f = 0$ on $(a, b)$, and by continuity on $[a, b]$.
+
+(2) Let $c = \frac{1}{b - a}\int_a^bg$ and $h(x) = \int_a^x(g - c)$. Then $h \in C^1_0$, as $h(b) = 0$ by the choice of $c$, and $0 = \int g h^{\prime} = \int g(g - c) = \int(g - c)^2 + c\int(g - c) = \int(g - c)^2$. So $g = c$.
+
+(3) Let $F(x) = \int_a^xf$. Integrating by parts, $\int fh = -\int Fh^{\prime}$ for $h \in C^1_0$, so $\int(g - F)h^{\prime} = 0$, and by (2) $g = F + c$, which is $C^1$ with derivative $f$.
+\end{proof}
+
+The lemma is the reason the vanishing of a whole family of integrals can be turned into a pointwise equation; (2) shows that no differentiability of $g$ has to be assumed in advance.
+
+\begin{theorem}[Euler--Lagrange equation]\label{calculus-of-variations:theorem-euler-lagrange}
+Let $y \in \mathcal{A}$ be a weak local minimiser of $J$. Then $x \mapsto L_p(x, y, y^{\prime})$ is $C^1$, and
+\begin{equation}\label{calculus-of-variations:equation-euler-lagrange}
+\frac{d}{dx}L_p\bigl(x, y(x), y^{\prime}(x)\bigr) = L_y\bigl(x, y(x), y^{\prime}(x)\bigr) \qquad (a \leq x \leq b).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{calculus-of-variations:lemma-first-variation}, $\int(L_y \cdot h + L_p \cdot h^{\prime}) = 0$ for all $h \in C^1_0$. Taking $h = (0, \ldots, h_i, \ldots, 0)$ with only the $i$-th component nonzero gives
+$\int(L_{y_i}h_i + L_{p_i}h_i^{\prime}) = 0$ for all scalar $h_i \in C^1_0$, and Lemma~\ref{calculus-of-variations:lemma-fundamental}(3) gives $(L_{p_i})^{\prime} = L_{y_i}$.
+\end{proof}
+
+A $C^1$ curve satisfying \eqref{calculus-of-variations:equation-euler-lagrange} is an \emph{extremal}. Like a critical point, an extremal need not be a minimiser. If $L$ is $C^2$ and $y$ is $C^2$, the equation can be
+expanded as $L_{pp}y^{\prime\prime} + L_{py}y^{\prime} + L_{px} = L_y$, a second-order system of ordinary differential equations; it is solvable for $y^{\prime\prime}$ where $L_{pp}$ is invertible. The boundary conditions $y(a) = A$,
+$y(b) = B$ make this a \emph{boundary value problem}, which may have no solution, one, or several.
+
+\begin{proposition}[Beltrami identity]\label{calculus-of-variations:proposition-beltrami}
+Let $L$ be $C^1$ and independent of $x$, and let $y$ be a $C^2$ extremal. Then $L(y, y^{\prime}) - y^{\prime} \cdot L_p(y, y^{\prime})$ is constant.
+\end{proposition}
+
+\begin{proof}
+Its derivative is $L_y \cdot y^{\prime} + L_p \cdot y^{\prime\prime} - y^{\prime\prime} \cdot L_p - y^{\prime} \cdot \frac{d}{dx}L_p = y^{\prime} \cdot \bigl(L_y - \frac{d}{dx}L_p\bigr) = 0$.
+\end{proof}
+
+The identity lowers the order of the equation by one: it is a \emph{first integral}. Its meaning, conservation of energy, is explained in Section~\ref{calculus-of-variations:section-noether}.
+
+\begin{proposition}[Convexity gives global minimisers]\label{calculus-of-variations:proposition-convex-minimiser}
+Let $L$ be $C^1$, and suppose $(y, p) \mapsto L(x, y, p)$ is convex for every $x$. Then every extremal $y \in \mathcal{A}$ is a minimiser of $J$ on $\mathcal{A}$. The minimiser is unique if $(y, p) \mapsto L(x, y, p)$ is strictly convex
+for every $x$, or if $L$ does not depend on $y$ and $p \mapsto L(x, p)$ is strictly convex for every $x$.
+\end{proposition}
+
+\begin{proof}
+For $z \in \mathcal{A}$ put $h = z - y \in C^1_0$. Convexity of a $C^1$ function gives $L(x, z, z^{\prime}) \geq L(x, y, y^{\prime}) + L_y \cdot h + L_p \cdot h^{\prime}$ (the graph lies above the tangent plane). Integrating,
+$J[z] \geq J[y] + \int(L_y \cdot h + L_p \cdot h^{\prime}) = J[y] + \int\bigl(L_y - \frac{d}{dx}L_p\bigr) \cdot h = J[y]$, after integrating $L_p \cdot h^{\prime}$ by parts (legitimate as $L_p$ is $C^1$ along $y$ and $h$ vanishes at the ends).
+For uniqueness, let $y$, $z$ be minimisers, with $J[y] = J[z] = m$, and $w = (y + z)/2 \in \mathcal{A}$. The function $\frac12(L(x, y, y^{\prime}) + L(x, z, z^{\prime})) - L(x, w, w^{\prime})$ is continuous and $\geq 0$ by convexity, and its
+integral is $m - J[w] \leq 0$; so it vanishes identically. Under the first hypothesis, strict convexity then forces $(y(x), y^{\prime}(x)) = (z(x), z^{\prime}(x))$ for every $x$. Under the second, it forces $y^{\prime} = z^{\prime}$, and
+with $y(a) = z(a)$ this gives $y = z$.
+\end{proof}
+
+\subsection{The classical problems}\label{calculus-of-variations:subsection-classical}
+
+\begin{example}[Shortest curves]\label{calculus-of-variations:example-straight-line}
+The length of the graph of $y \colon [a, b] \to \RR$ is $J[y] = \int_a^b\sqrt{1 + y^{\prime2}}\,dx$. Here $L = \sqrt{1 + p^2}$ depends on $p$ only, so the Euler--Lagrange equation says $L_p = y^{\prime}/\sqrt{1 + y^{\prime2}}$ is constant,
+so $y^{\prime}$ is constant: the extremals are straight lines. As $L$ does not depend on $y$ and is strictly convex in $p$ ($L_{pp} = (1 + p^2)^{-3/2} > 0$), the straight segment is the unique shortest graph, by
+Proposition~\ref{calculus-of-variations:proposition-convex-minimiser}.
+\end{example}
+
+\begin{example}[The brachistochrone]\label{calculus-of-variations:example-brachistochrone}
+A bead slides without friction under gravity $g$ along a curve from $(0, 0)$ to a point $(x_1, y_1)$ with $x_1, y_1 > 0$, where the $y$-axis points \emph{down}. Energy conservation gives speed $v = \sqrt{2gy}$ at depth $y$,
+so the travel time along the graph of $y(x)$ is
+\[
+T[y] = \int_0^{x_1}\frac{\sqrt{1 + y^{\prime2}}}{\sqrt{2gy}}\,dx .
+\]
+Johann Bernoulli posed in 1696 the problem of the curve of fastest descent (\emph{brachistochrone}). The Lagrangian $L = \sqrt{(1 + p^2)/y}$ does not depend on $x$, and the Beltrami identity
+(Proposition~\ref{calculus-of-variations:proposition-beltrami}) gives
+\[
+L - y^{\prime}L_p = \frac{1}{\sqrt{y(1 + y^{\prime2})}} = \text{const}, \qquad \text{that is,} \quad y(1 + y^{\prime2}) = 2r
+\]
+for a constant $r > 0$. The cycloid $x = r(\theta - \sin\theta)$, $y = r(1 - \cos\theta)$, traced by a point on a circle of radius $r$ rolling along the $x$-axis, solves this: $dy/dx = \sin\theta/(1 - \cos\theta)$, so
+$1 + y^{\prime2} = \frac{(1 - \cos\theta)^2 + \sin^2\theta}{(1 - \cos\theta)^2} = \frac{2}{1 - \cos\theta}$ and $y(1 + y^{\prime2}) = 2r$. The extremals through the origin are therefore arcs of cycloids, and $r$ is fixed by the endpoint.
+(The Lagrangian is singular at $y = 0$, so the theorems above apply only away from the starting point; the derivation is nevertheless the classical one, and its answer is correct.) The cycloid also solves
+the \emph{tautochrone} problem: a bead released anywhere on the inverted cycloid reaches the bottom in the same time $\pi\sqrt{r/g}$ (Exercise~\ref{calculus-of-variations:exercise-tautochrone}).
+\end{example}
+
+\begin{example}[Minimal surfaces of revolution]\label{calculus-of-variations:example-catenoid}
+Rotating the graph of $y > 0$ over $[-a, a]$ about the $x$-axis gives a surface of area $2\pi\int_{-a}^ay\sqrt{1 + y^{\prime2}}\,dx$. A soap film spanning two coaxial rings of radius $b$ at distance $2a$ minimises this area. The
+Beltrami identity for $L = y\sqrt{1 + p^2}$ gives $y/\sqrt{1 + y^{\prime2}} = c$, so $y^{\prime} = \sqrt{y^2 - c^2}/c$ where $y^{\prime} \geq 0$, and integrating, $y = c\cosh((x - x_0)/c)$: the extremals are \emph{catenaries}, and the surfaces
+\emph{catenoids}. By symmetry of the boundary data we look for $x_0 = 0$, and the boundary condition is $b = c\cosh(a/c)$. Writing $t = a/c$, this reads
+\[
+\frac{b}{a} = \frac{\cosh t}{t} \qquad (t > 0).
+\]
+The function $\cosh t/t$ tends to $\infty$ as $t \to 0^+$ and as $t \to \infty$, and its derivative $(t\sinh t - \cosh t)/t^2$ vanishes only where $t\tanh t = 1$ (the function $t\tanh t$ is increasing), at $t_* \approx 1.1997$, where
+$\cosh t_*/t_* \approx 1.5089$. So there are two symmetric catenaries if $b/a > 1.5089$, one if equality holds, and none if the rings are too far apart: then no smooth surface of revolution is critical, and a
+real soap film breaks into two separate discs (the \emph{Goldschmidt solution}, which is not a graph) \cite{gelfand-fomin-1963}.
+\end{example}
+
+\subsection{Several independent variables}\label{calculus-of-variations:subsection-several-variables}
+
+\begin{theorem}\label{calculus-of-variations:theorem-euler-lagrange-pde}
+Let $\Omega \subseteq \RR^n$ be open, $L(x, z, p)$ a $C^2$ function on $\Omega \times \RR \times \RR^n$, and $u \in C^2(\Omega)$. Suppose that for every $v \in C^\infty_c(\Omega)$ the function $t \mapsto \int_\Omega L(x, u + tv, \nabla u + t\nabla v)\,dx$
+is defined near $t = 0$ and has a local minimum at $t = 0$. Then
+\begin{equation}\label{calculus-of-variations:equation-euler-lagrange-pde}
+-\sum_{i=1}^n\partial_i\bigl(L_{p_i}(x, u, \nabla u)\bigr) + L_z(x, u, \nabla u) = 0 \qquad \text{in } \Omega .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Since $v$ has compact support $K$, all integrals are over $K$, and differentiation under the integral sign is justified as in Lemma~\ref{calculus-of-variations:lemma-first-variation}:
+$0 = \int(L_zv + \sum_iL_{p_i}\partial_iv)$. The function $L_{p_i}(x, u, \nabla u)v$ is $C^1$ with compact support, so its partial derivative $\partial_i$ integrates to zero
+(Theorem~\ref{partial-differential-equations:theorem-gauss-green}(1)); hence $\int L_{p_i}\partial_iv = -\int\partial_i(L_{p_i})v$ and $\int\bigl(L_z - \sum_i\partial_iL_{p_i}\bigr)v = 0$ for all $v \in C^\infty_c(\Omega)$. The bracket is continuous,
+so it vanishes, by the argument of Lemma~\ref{calculus-of-variations:lemma-fundamental}(1) applied around each point.
+\end{proof}
+
+\begin{example}\label{calculus-of-variations:example-euler-lagrange-pde}
+\begin{enumerate}
+\item \emph{Dirichlet energy.} $L = \frac12|p|^2 - f(x)z$ gives $-\Delta u = f$: Poisson's equation is the Euler--Lagrange equation of $\int(\frac12|\nabla u|^2 - fu)$. This is Dirichlet's principle
+(Proposition~\ref{distributions:proposition-dirichlet-weak}).
+\item \emph{Minimal surfaces.} The area of the graph of $u$ is $\int_\Omega\sqrt{1 + |\nabla u|^2}$, and $L = \sqrt{1 + |p|^2}$ gives the \emph{minimal surface equation}
+\[
+\operatorname{div}\Bigl(\frac{\nabla u}{\sqrt{1 + |\nabla u|^2}}\Bigr) = 0 ,
+\]
+which says that the mean curvature of the graph vanishes. It is nonlinear; for small gradients it is approximately $\Delta u = 0$. Every affine function solves it, and so does \emph{Scherk's surface}
+$u = \log\cos y - \log\cos x$ on $|x|, |y| < \pi/2$ (Exercise~\ref{calculus-of-variations:exercise-scherk}).
+\item \emph{The $p$-Laplacian.} $L = \frac1q|p|^q$, $1 < q < \infty$, gives $\operatorname{div}(|\nabla u|^{q-2}\nabla u) = 0$, degenerate where $\nabla u = 0$ when $q > 2$.
+\end{enumerate}
+\end{example}
+
+\section{The second variation}\label{calculus-of-variations:section-second-variation}
+
+An extremal is a critical point of $J$; to decide whether it is a minimum one looks, as in finite dimensions, at the second derivative. In this section $N = 1$, $L$ is $C^3$, and $y \in \mathcal{A}$ is a $C^2$ extremal. Write
+\[
+P(x) = L_{pp}, \qquad Q(x) = L_{yp}, \qquad R_0(x) = L_{yy}, \qquad R(x) = R_0(x) - Q^{\prime}(x),
+\]
+all evaluated along $(x, y(x), y^{\prime}(x))$; they are continuous, and $P$, $Q$ are $C^1$.
+
+\begin{proposition}[Second variation]\label{calculus-of-variations:proposition-second-variation}
+For $h \in C^1_0[a, b]$, $t \mapsto J[y + th]$ is $C^2$, and
+\[
+\frac{d^2}{dt^2}\Big|_{t = 0}J[y + th] = \mathcal{Q}[h] := \int_a^b\bigl(Ph^{\prime2} + Rh^2\bigr)\,dx .
+\]
+If $y$ is a weak local minimiser, $\mathcal{Q}[h] \geq 0$ for all $h \in C^1_0$.
+\end{proposition}
+
+\begin{proof}
+Differentiating twice under the integral sign (the second $t$-derivative of the integrand is continuous in $(x, t)$) gives $\int(R_0h^2 + 2Qhh^{\prime} + Ph^{\prime2})$. Since $2hh^{\prime} = (h^2)^{\prime}$ and $h$ vanishes at the ends,
+$\int2Qhh^{\prime} = -\int Q^{\prime}h^2$. At a local minimum of a $C^2$ function of $t$ the second derivative is $\geq 0$.
+\end{proof}
+
+\begin{theorem}[Legendre's condition]\label{calculus-of-variations:theorem-legendre}
+If $y$ is a weak local minimiser, then $L_{pp}(x, y(x), y^{\prime}(x)) \geq 0$ for all $x \in [a, b]$.
+\end{theorem}
+
+\begin{proof}
+Suppose $P(x_0) < 0$ at some $x_0 \in (a, b)$ (by continuity, this covers the endpoints too). Fix $\varphi \in C^\infty_c(-1, 1)$, not zero, and for small $\varepsilon > 0$ put $h_\varepsilon(x) = \varepsilon\varphi((x - x_0)/\varepsilon)$, so
+$h_\varepsilon^{\prime}(x) = \varphi^{\prime}((x - x_0)/\varepsilon)$. Substituting $x = x_0 + \varepsilon s$,
+\[
+\mathcal{Q}[h_\varepsilon] = \varepsilon\int_{-1}^1P(x_0 + \varepsilon s)\varphi^{\prime}(s)^2\,ds + \varepsilon^3\int_{-1}^1R(x_0 + \varepsilon s)\varphi(s)^2\,ds .
+\]
+Divided by $\varepsilon$, this tends to $P(x_0)\int\varphi^{\prime2} < 0$ as $\varepsilon \to 0$ (by uniform continuity of $P$; note $\varphi^{\prime} \neq 0$ since $\varphi$ has compact support and is not zero), so $\mathcal{Q}[h_\varepsilon] < 0$ for small $\varepsilon$,
+contradicting Proposition~\ref{calculus-of-variations:proposition-second-variation}.
+\end{proof}
+
+A rapidly oscillating variation has a large derivative but is itself small; that is why the sign of the coefficient of $h^{\prime2}$ decides. The condition is necessary but not sufficient: the interval must also not be too
+long.
+
+\begin{definition}\label{calculus-of-variations:definition-jacobi}
+Suppose $P > 0$ on $[a, b]$. The \emph{Jacobi equation} of the extremal $y$ is the linear equation
+\[
+-(Pu^{\prime})^{\prime} + Ru = 0 ,
+\]
+the Euler--Lagrange equation of $\mathcal{Q}$. Let $u_0$ be its solution with $u_0(a) = 0$, $u_0^{\prime}(a) = 1$. A point $c \in (a, b]$ is \emph{conjugate} to $a$ if $u_0(c) = 0$.
+\end{definition}
+
+The solution $u_0$ exists on all of $[a, b]$ and is unique, because the equation is the linear first-order system $u^{\prime} = w/P$, $w^{\prime} = Ru$ for $(u, w) = (u, Pu^{\prime})$ with continuous coefficients
+(Proposition~\ref{ordinary-differential-equations:proposition-linear-structure}). Geometrically, the solutions of the Jacobi equation are the derivatives $\partial_s y_s$ of families $y_s$ of extremals through $y_0 = y$, and a
+conjugate point is where infinitesimally close extremals from the same starting point meet $y$ again.
+
+\begin{theorem}[Jacobi's condition]\label{calculus-of-variations:theorem-jacobi}
+Suppose $P > 0$ on $[a, b]$.
+\begin{enumerate}
+\item If there is no point conjugate to $a$ in $(a, b]$, then $\mathcal{Q}[h] > 0$ for every $h \in C^1_0$, $h \neq 0$.
+\item If there is a point conjugate to $a$ in $(a, b)$, then $\mathcal{Q}[h] < 0$ for some $h \in C^1_0$; so $y$ is not a weak local minimiser.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) \emph{Step 1: a positive solution.} Let $u_\delta$ be the solution with $u_\delta(a) = \delta$, $u_\delta^{\prime}(a) = 1$. By continuous dependence on initial values for the linear system
+(Theorem~\ref{ordinary-differential-equations:theorem-continuous-dependence}), $(u_\delta, Pu_\delta^{\prime}) \to (u_0, Pu_0^{\prime})$ uniformly on $[a, b]$ as $\delta \to 0$. Choose $\eta > 0$ with $u_0^{\prime} \geq 1/2$ on $[a, a + \eta]$;
+on $[a + \eta, b]$, $u_0 \geq m > 0$ by hypothesis and compactness. For small $\delta > 0$, $u_\delta^{\prime} > 0$ on $[a, a + \eta]$, so $u_\delta \geq \delta > 0$ there, and $u_\delta > m/2$ on $[a + \eta, b]$. So $u = u_\delta > 0$ on
+$[a, b]$.
+
+\emph{Step 2: completing the square.} For $h \in C^1_0$, the function $Pu^{\prime}h^2/u$ is $C^1$ and vanishes at $a$ and $b$, and, using $(Pu^{\prime})^{\prime} = Ru$,
+\[
+\frac{d}{dx}\Bigl(\frac{Pu^{\prime}h^2}{u}\Bigr) = Rh^2 + 2P\frac{u^{\prime}}{u}hh^{\prime} - P\frac{u^{\prime2}}{u^2}h^2 .
+\]
+Integrating, $\int Rh^2 = -\int P(2\frac{u^{\prime}}{u}hh^{\prime} - \frac{u^{\prime2}}{u^2}h^2)$, and therefore
+\[
+\mathcal{Q}[h] = \int_a^bP\Bigl(h^{\prime} - \frac{u^{\prime}}{u}h\Bigr)^2dx \geq 0 .
+\]
+\emph{Step 3: equality.} If $\mathcal{Q}[h] = 0$, then $h^{\prime} = (u^{\prime}/u)h$, so $(h/u)^{\prime} = 0$, $h = cu$; as $h(a) = 0 \neq u(a)$, $c = 0$.
+
+(2) Let $c \in (a, b)$ with $u_0(c) = 0$. Extend $\mathcal{Q}$, and its symmetric bilinear form $\mathcal{B}(g, k) = \int(Pg^{\prime}k^{\prime} + Rgk)$, to the space $E$ of continuous, piecewise $C^1$ functions $g$ on $[a, b]$ with
+$g(a) = g(b) = 0$.
+
+\emph{Step 1: a direction of zero energy.} Let $h = u_0$ on $[a, c]$ and $h = 0$ on $[c, b]$; then $h \in E$. For $k \in E$, integrating by parts on $[a, c]$ and using the Jacobi equation,
+\[
+\mathcal{B}(h, k) = \int_a^c(Pu_0^{\prime}k^{\prime} + Ru_0k) = \bigl[Pu_0^{\prime}k\bigr]_a^c - \int_a^c\bigl((Pu_0^{\prime})^{\prime} - Ru_0\bigr)k = P(c)u_0^{\prime}(c)k(c) .
+\]
+In particular $\mathcal{Q}[h] = \mathcal{B}(h, h) = 0$, since $h(c) = 0$.
+
+\emph{Step 2: a direction of negative energy.} We have $u_0^{\prime}(c) \neq 0$, since otherwise $u_0 = 0$ by uniqueness of solutions. Choose $k \in C^1_0$ with $k(c) = 1$. Then $\mathcal{B}(h, k) \neq 0$, and
+$\mathcal{Q}[h + \varepsilon k] = 2\varepsilon\mathcal{B}(h, k) + \varepsilon^2\mathcal{Q}[k] < 0$ for $\varepsilon$ small with the sign opposite to that of $\mathcal{B}(h, k)$.
+
+\emph{Step 3: smoothing.} By Cauchy--Schwarz $|g(x)| \leq \sqrt{b - a}\|g^{\prime}\|_2$ for $g \in E$, so $|\mathcal{Q}[g_1] - \mathcal{Q}[g_2]| \leq C\|g_1^{\prime} - g_2^{\prime}\|_2(\|g_1^{\prime}\|_2 + \|g_2^{\prime}\|_2)$: $\mathcal{Q}$ is continuous for the norm $\|g^{\prime}\|_2$. Let
+$g = h + \varepsilon k$; its derivative is continuous except for a jump at $c$. For small $\delta > 0$ let $\kappa_\delta$ be the continuous function equal to $g^{\prime}$ outside $(c - \delta, c + \delta)$ and affine on
+$[c - \delta, c + \delta]$, and $g_\delta(x) = \int_a^x\kappa_\delta - \frac{x - a}{b - a}\int_a^b\kappa_\delta$. Then $g_\delta \in C^1_0$, and since $\kappa_\delta - g^{\prime}$ is bounded independently of $\delta$ and supported in an interval of
+length $2\delta$, while $\int_a^bg^{\prime} = 0$, we get $\|g_\delta^{\prime} - g^{\prime}\|_2 \to 0$. So $\mathcal{Q}[g_\delta] < 0$ for small $\delta$, and $y$ is not a weak local minimiser by
+Proposition~\ref{calculus-of-variations:proposition-second-variation}.
+\end{proof}
+
+\begin{example}\label{calculus-of-variations:example-conjugate-sine}
+Take $L = p^2 - y^2$ on $[0, b]$ with $y(0) = y(b) = 0$. Then $y = 0$ is an extremal, $P = 2$, $R = -2$, and since $J[h] = \int(h^{\prime2} - h^2)$ is itself quadratic, $\mathcal{Q}[h] = 2J[h]$. The Jacobi equation $-2u^{\prime\prime} - 2u = 0$ has
+$u_0 = \sin x$, and the first conjugate point is $\pi$. So for $b < \pi$, $\int_0^b(h^{\prime2} - h^2) > 0$ for all nonzero $h \in C^1_0[0, b]$ (a form of \emph{Wirtinger's inequality}) and $0$ is the unique minimiser; for $b > \pi$,
+$h = \sin(\pi x/b)$ gives $\int_0^b(h^{\prime2} - h^2) = \frac b2(\frac{\pi^2}{b^2} - 1) < 0$, and $J$ is unbounded below (scale $h$). Compare Exercise~\ref{sobolev-spaces:exercise-first-eigenvalue-interval} for $b = \pi$.
+\end{example}
+
+\begin{remark}\label{calculus-of-variations:remark-sufficient}
+If $P > 0$ on $[a, b]$ and there is no point conjugate to $a$ in $(a, b]$, then the extremal $y$ is a strict weak local minimiser. The proof upgrades Theorem~\ref{calculus-of-variations:theorem-jacobi}(1) to
+$\mathcal{Q}[h] \geq \kappa\int h^{\prime2}$ and controls the remainder of the Taylor expansion of $J$ \cite{gelfand-fomin-1963}. Strong local minima (close only in $C^0$) need in addition Weierstrass's excess function and
+fields of extremals. On a Riemannian manifold, the Jacobi equation of the energy functional is the equation of Jacobi fields, and a geodesic stops minimising past its first conjugate point; on the round sphere,
+past the antipode.
+\end{remark}
+
+\section{The direct method}\label{calculus-of-variations:section-direct-method}
+
+The Euler--Lagrange equation is necessary; Hilbert's idea (1900) is to prove the \emph{existence} of a minimiser directly, and so obtain a solution of the equation. Take a minimising sequence, extract a
+convergent subsequence (compactness), and show that the limit is a minimiser (lower semicontinuity). Two examples show what can go wrong.
+
+\begin{counterexample}[Weierstrass]\label{calculus-of-variations:counterexample-weierstrass}
+Let $J[y] = \int_{-1}^1x^2y^{\prime2}\,dx$ on $\mathcal{A} = \{y \in C^1[-1, 1] : y(-1) = -1, \ y(1) = 1\}$. Then $\inf_{\mathcal{A}}J = 0$, but the infimum is not attained. Indeed, $J[y] = 0$ forces $y^{\prime} = 0$ for $x \neq 0$, so $y$
+is constant on $[-1, 0)$ and on $(0, 1]$, hence (by continuity) constant, contradicting $y(-1) \neq y(1)$. On the other hand let $y_\varepsilon(x) = \arctan(x/\varepsilon)/\arctan(1/\varepsilon)$, in $\mathcal{A}$. With $A_\varepsilon = \arctan(1/\varepsilon)$,
+\[
+x^2y_\varepsilon^{\prime2} = \frac{1}{A_\varepsilon^2}\frac{x^2\varepsilon^2}{(\varepsilon^2 + x^2)^2} \leq \frac{1}{A_\varepsilon^2}\frac{\varepsilon^2}{\varepsilon^2 + x^2},
+\]
+and $\int_{-1}^1\frac{\varepsilon^2}{\varepsilon^2 + x^2}dx = 2\varepsilon A_\varepsilon$, so $J[y_\varepsilon] \leq 2\varepsilon/A_\varepsilon \to 0$. The minimising sequence tends to the sign function, which is not in the class: $J$ is not coercive, because
+the weight $x^2$ degenerates at $0$. Riemann had used Dirichlet's principle as if a minimiser always existed; examples like this one, due to Weierstrass (1870), showed that this needs proof.
+\end{counterexample}
+
+\begin{counterexample}[Bolza]\label{calculus-of-variations:counterexample-bolza}
+Let $J[y] = \int_0^1\bigl((y^{\prime2} - 1)^2 + y^2\bigr)dx$ over the piecewise $C^1$ functions with $y(0) = y(1) = 0$. Then $\inf J = 0$ and it is not attained. If $J[y] = 0$, then $y = 0$, so $y^{\prime} = 0$ and the first term
+gives $J[y] = 1$, a contradiction. The sawtooth $y_k$ with slopes $\pm1$ and $k$ teeth of height $1/(2k)$ has $y_k^{\prime2} = 1$ and $|y_k| \leq 1/(2k)$, so $J[y_k] \leq 1/(4k^2) \to 0$. Here the minimising sequence is
+bounded in every reasonable norm, but its derivatives oscillate between $\pm1$, and the limit $0$ has $J[0] = 1 > \liminf J[y_k]$: $J$ is not lower semicontinuous for weak convergence, because the integrand is not
+convex in $p$.
+\end{counterexample}
+
+The cure for both problems is to work in a Sobolev space, where bounded sets are weakly compact, and to assume convexity in the gradient. We stay in the Hilbert space $H^1_0(\Omega)$.
+
+\begin{lemma}\label{calculus-of-variations:lemma-weak-compactness}
+Every bounded sequence in a Hilbert space $H$ has a weakly convergent subsequence.
+\end{lemma}
+
+\begin{proof}
+Let $(x_k)$ be bounded and $M$ the closure of the span of the $x_k$; $M$ is a Hilbert space, separable since finite rational (or Gaussian rational) combinations of the $x_k$ are dense. By
+Theorem~\ref{functional-analysis:theorem-alaoglu} a subsequence converges weakly in $M$ to some $x \in M$. If $P$ is the orthogonal projection onto $M$, then for $y \in H$,
+$\langle x_{k_j}, y\rangle = \langle x_{k_j}, Py\rangle \to \langle x, Py\rangle = \langle x, y\rangle$. So $x_{k_j} \to x$ weakly in $H$.
+\end{proof}
+
+\begin{theorem}[Existence of minimisers]\label{calculus-of-variations:theorem-direct-method}
+Let $\Omega \subseteq \RR^n$ ($n \geq 2$) be bounded and open, and
+\[
+F[u] = \int_\Omega\bigl(f(\nabla u) + g(x, u)\bigr)dx \qquad (u \in H^1_0(\Omega)),
+\]
+where
+\begin{enumerate}
+\item $f \colon \RR^n \to \RR$ is convex, with $f(\xi) \geq \alpha|\xi|^2 - \beta$ and $f(\xi) \leq C(1 + |\xi|^2)$ for constants $\alpha > 0$, $\beta$, $C$;
+\item $g \colon \Omega \times \RR \to \RR$ is measurable in $x$ and continuous in $z$, with $g \geq -\beta$, and $g(\cdot, 0)$ integrable.
+\end{enumerate}
+Then $F$ takes values in $(-\infty, \infty]$, is finite at $0$, and attains its minimum on $H^1_0(\Omega)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: coercivity.} The integrand is $\geq -2\beta$, so $F > -\infty$; $F[0] = |\Omega|f(0) + \int g(\cdot, 0)$ is finite. By the Poincar\'e inequality ($\|u\|_2 \leq C_\Omega\|\nabla u\|_2$ on $H^1_0(\Omega)$,
+Proposition~\ref{sobolev-spaces:proposition-rayleigh}), $F[u] \geq \alpha\|\nabla u\|_2^2 - 2\beta|\Omega| \geq \kappa\|u\|_{H^1}^2 - 2\beta|\Omega|$ for some $\kappa > 0$.
+
+\emph{Step 2: a weakly convergent minimising sequence.} Let $m = \inf F \leq F[0] < \infty$ and $F[u_k] \to m$. By Step 1, $(u_k)$ is bounded in $H^1_0$, so after passing to a subsequence $u_k \to u$ weakly in $H^1_0$
+(Lemma~\ref{calculus-of-variations:lemma-weak-compactness}). By the Rellich--Kondrachov theorem (Theorem~\ref{sobolev-spaces:theorem-rellich-kondrachov}) a further subsequence converges in $L^2(\Omega)$ to some $v$; since
+$w \mapsto \int w\varphi$ is a bounded linear functional on $H^1_0$ for $\varphi \in L^2$, $\int u_k\varphi \to \int u\varphi$, so $v = u$. By Proposition~\ref{measure-theory:proposition-modes}, a further subsequence converges almost
+everywhere to $u$. Finally, the linear map $\nabla \colon H^1_0 \to L^2(\Omega, \RR^n)$ is bounded, so $\nabla u_k \to \nabla u$ weakly in $L^2(\Omega, \RR^n)$.
+
+\emph{Step 3: the lower-order term.} $g(x, u_k(x)) + \beta \geq 0$ tends to $g(x, u(x)) + \beta$ almost everywhere (continuity in $z$), so by Fatou's lemma (Corollary~\ref{measure-theory:corollary-integral-properties})
+$\int g(x, u) \leq \liminf\int g(x, u_k)$.
+
+\emph{Step 4: the gradient term is weakly lower semicontinuous.} Let $\Phi(w) = \int_\Omega f(w)$ for $w \in L^2(\Omega, \RR^n)$; by the growth bounds it is finite, and it is convex because $f$ is. It is lower semicontinuous
+for the norm: let $w_j \to w$ in $L^2$, and pass to a subsequence along which $\Phi(w_j)$ tends to $\liminf_j\Phi(w_j)$, and then to a further subsequence converging almost everywhere
+(Theorem~\ref{measure-theory:theorem-riesz-fischer}). Since a convex function on $\RR^n$ is continuous, $f(w_j) + \beta \geq 0$ tends to $f(w) + \beta$ almost everywhere, and Fatou's lemma gives
+$\Phi(w) \leq \liminf\Phi(w_j)$. So every sublevel set $\{\Phi \leq t\}$ is convex and norm closed, hence weakly closed by Mazur's theorem (Corollary~\ref{functional-analysis:corollary-mazur}(1)). If
+$t > \liminf\Phi(\nabla u_k)$, then $\nabla u_k \in \{\Phi \leq t\}$ for infinitely many $k$, and the weak limit $\nabla u$ of this subsequence lies in it too. Hence $\Phi(\nabla u) \leq \liminf\Phi(\nabla u_k)$.
+
+\emph{Step 5.} Combining, $F[u] \leq \liminf F[u_k] = m$, so $F[u] = m$.
+\end{proof}
+
+\begin{proposition}[The minimiser is a weak solution]\label{calculus-of-variations:proposition-weak-euler-lagrange}
+In Theorem~\ref{calculus-of-variations:theorem-direct-method}, suppose moreover that $f$ is $C^1$ with $|\nabla f(\xi)| \leq C(1 + |\xi|)$, and that $g$ has a partial derivative $g_z$, continuous in $z$, with $|g(x, z)| \leq C(1 + z^2)$
+and $|g_z(x, z)| \leq C(1 + |z|)$. Then the minimiser $u$ is a weak solution of the Euler--Lagrange equation: $\int_\Omega\bigl(\nabla f(\nabla u) \cdot \nabla v + g_z(x, u)v\bigr) = 0$ for all $v \in H^1_0(\Omega)$, that is,
+$-\operatorname{div}\nabla f(\nabla u) + g_z(x, u) = 0$ weakly.
+\end{proposition}
+
+\begin{proof}
+For $|t| \leq 1$, by the mean value theorem the difference quotient $\frac1t\bigl(f(\nabla u + t\nabla v) - f(\nabla u)\bigr)$ equals $\nabla f(\nabla u + s\nabla v) \cdot \nabla v$ for some $s$ between $0$ and $t$, which is bounded by
+$C(1 + |\nabla u| + |\nabla v|)|\nabla v|$, an integrable function; likewise for $g$. By dominated convergence, $t \mapsto F[u + tv]$ is differentiable at $0$ with the stated derivative, which vanishes since $0$ is a minimum.
+\end{proof}
+
+\begin{example}\label{calculus-of-variations:example-direct-method}
+\begin{enumerate}
+\item $f(\xi) = \frac12|\xi|^2$, $g(x, z) = \frac14z^4 - h(x)z$ with $h \in L^2$: here $g$ is bounded below only if $h$ is bounded, but $\frac14z^4 - hz \geq \frac14z^4 - \frac12z^2 - \frac12h^2$, and $\frac14z^4 - \frac12z^2 \geq -\frac14$; so after
+replacing $g$ by $g + \frac12h^2$ (which changes $F$ by a constant) the theorem applies. In dimensions $n \leq 4$ the minimiser is a weak solution of the nonlinear equation $-\Delta u + u^3 = h$: the growth condition of
+Proposition~\ref{calculus-of-variations:proposition-weak-euler-lagrange} fails, but it was used only to dominate difference quotients, and here $|(u + tv)^4 - u^4|/|t| \leq C(|u|^3 + |v|^3)|v|$ for $|t| \leq 1$, which is integrable because
+$H^1_0(\Omega) \subseteq L^4(\Omega)$ for $n \leq 4$: for $n = 3, 4$ by the Gagliardo--Nirenberg--Sobolev inequality (Theorem~\ref{sobolev-spaces:theorem-gns}, applied to the extension by zero,
+Lemma~\ref{sobolev-spaces:lemma-extension-zero}) and the boundedness of $\Omega$, as $2^* = 2n/(n - 2) \geq 4$; for $n = 2$ by Theorem~\ref{sobolev-spaces:theorem-rellich-kondrachov}.
+\item $f(\xi) = \sqrt{1 + |\xi|^2}$ (area) does not satisfy $f \geq \alpha|\xi|^2 - \beta$: it grows only linearly, the natural space is $W^{1,1}$, which is not reflexive, and minimising sequences can develop jumps at the
+boundary. The Dirichlet problem for the minimal surface equation on a smooth bounded domain is solvable for all smooth boundary values exactly when the boundary has nonnegative mean curvature
+(Jenkins--Serrin) \cite[Chapter 16]{gilbarg-trudinger-2001}.
+\end{enumerate}
+\end{example}
+
+\begin{remark}\label{calculus-of-variations:remark-direct-method}
+\begin{enumerate}
+\item The same proof works in $W^{1,p}_0(\Omega)$, $1 < p < \infty$, which is reflexive, with growth $|\xi|^p$; and for vector-valued $u$, convexity of $f$ can be weakened to Morrey's \emph{quasiconvexity}, which is the right
+condition for elasticity \cite[Section 8.1]{evans-2010}.
+\item The direct method gives a minimiser in a Sobolev space. Whether it is smooth is a separate question, \emph{regularity}: for $L = f(\nabla u)$ with $f$ smooth and uniformly convex, minimisers are smooth (and
+analytic if $f$ is) by the De Giorgi--Nash--Moser theorem; this is Hilbert's nineteenth problem (Remark~\ref{sobolev-spaces:remark-regularity-further}).
+\end{enumerate}
+\end{remark}
+
+\section{Constraints}\label{calculus-of-variations:section-constraints}
+
+\begin{theorem}[Euler's multiplier rule]\label{calculus-of-variations:theorem-multiplier}
+Let $L$, $M$ be Lagrangians as in Definition~\ref{calculus-of-variations:definition-functional}, $J[y] = \int L(x, y, y^{\prime})$, $K[y] = \int M(x, y, y^{\prime})$, and $c \in \RR$. Let $y \in \mathcal{A}$ with $K[y] = c$ minimise $J$
+among all $z \in \mathcal{A}$ with $K[z] = c$ and $\|z - y\|_{C^1}$ small. Suppose $y$ is not an extremal of $K$, that is, $\delta K[y](h_2) \neq 0$ for some $h_2 \in C^1_0$. Then there is $\lambda \in \RR$ such that $y$ is an extremal
+of $L - \lambda M$:
+\[
+\frac{d}{dx}\bigl(L_p - \lambda M_p\bigr) = L_y - \lambda M_y .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $h_1 \in C^1_0$, and set $\phi(s, t) = J[y + sh_1 + th_2]$ and $\psi(s, t) = K[y + sh_1 + th_2] - c$. These are $C^1$ near $(0, 0)$, with partial derivatives $\partial_s\phi(0, 0) = \delta J[y](h_1)$ and so on, by differentiation
+under the integral sign as in Lemma~\ref{calculus-of-variations:lemma-first-variation}. As $\partial_t\psi(0, 0) = \delta K[y](h_2) \neq 0$, the gradient of $\psi$ at $(0, 0)$ is nonzero, and $\phi$ restricted to $\{\psi = 0\}$ has a local minimum
+at $(0, 0)$. By the Lagrange multiplier theorem (Theorem~\ref{real-analysis:theorem-lagrange}) there is $\lambda$ with $\nabla\phi(0, 0) = \lambda\nabla\psi(0, 0)$. The second component gives
+$\lambda = \delta J[y](h_2)/\delta K[y](h_2)$, which does not depend on $h_1$, and the first gives $\delta J[y](h_1) = \lambda\delta K[y](h_1)$. As $h_1$ was arbitrary, $\delta(J - \lambda K)[y] = 0$, and the proof of
+Theorem~\ref{calculus-of-variations:theorem-euler-lagrange} gives the equation.
+\end{proof}
+
+\begin{example}[Dido's problem]\label{calculus-of-variations:example-dido}
+Among graphs $y \geq 0$ over $[-a, a]$ with $y(\pm a) = 0$ and given length $\ell = \int\sqrt{1 + y^{\prime2}} \in (2a, \pi a)$, which encloses the largest area $\int y$ with the $x$-axis? (Queen Dido, according to the legend,
+could have as much land as an ox hide could enclose, and chose a half-disc bounded by the coast.) Maximising $\int y$ is minimising $J = -\int y$. With $M = \sqrt{1 + p^2}$, the extremals of $K$ are straight lines, and a graph of length $\ell > 2a$ vanishing at $\pm a$ is not one, so the multiplier rule applies:
+$\frac{d}{dx}\bigl(-\lambda\frac{y^{\prime}}{\sqrt{1 + y^{\prime2}}}\bigr) = -1$, so $\frac{y^{\prime}}{\sqrt{1 + y^{\prime2}}} = \frac{x - x_0}{\lambda}$ for a constant $x_0$. Solving, $y^{\prime} = \pm\frac{x - x_0}{\sqrt{\lambda^2 - (x - x_0)^2}}$, and
+integrating, $(x - x_0)^2 + (y - y_0)^2 = \lambda^2$. So the extremals are arcs of circles, curves of constant curvature $1/|\lambda|$; by symmetry $x_0 = 0$, and the radius is fixed by $\ell$. The answer agrees with
+the isoperimetric inequality (Theorem~\ref{geometric-measure-theory:theorem-isoperimetric}): reflecting in the $x$-axis turns Dido's region into a region of given perimeter, and the disc encloses the most.
+\end{example}
+
+\begin{example}\label{calculus-of-variations:example-constraints}
+\begin{enumerate}
+\item \emph{The hanging chain.} A chain of length $\ell$ hangs between two points; its potential energy is proportional to $\int y\sqrt{1 + y^{\prime2}}$. The multiplier rule with $M = \sqrt{1 + p^2}$ gives the Lagrangian
+$(y - \lambda)\sqrt{1 + p^2}$, which is the Lagrangian of Example~\ref{calculus-of-variations:example-catenoid} for $y - \lambda$: the chain hangs in a catenary $y = \lambda + c\cosh((x - x_0)/c)$.
+\item \emph{Eigenvalues.} Minimising $\int_0^\pi y^{\prime2}$ subject to $\int_0^\pi y^2 = 1$, $y(0) = y(\pi) = 0$, gives $-y^{\prime\prime} = \lambda y$: the multiplier is an eigenvalue, and the minimum is the smallest one, $\lambda_1 = 1$ with
+$y = \sqrt{2/\pi}\sin x$. This is Rayleigh's principle (Proposition~\ref{sobolev-spaces:proposition-rayleigh}) in one dimension.
+\end{enumerate}
+\end{example}
+
+\section{Symmetries, conservation laws and Hamilton's equations}\label{calculus-of-variations:section-noether}
+
+In this section $L$ is $C^2$ and the curves $y \colon [a, b] \to \RR^N$ are $C^2$. In mechanics $x$ is time, $y$ the position of a system, and the \emph{principle of least action} says that motions are extremals of
+$\int(T - V)$, kinetic minus potential energy.
+
+\begin{example}[Newton's law as an Euler--Lagrange equation]\label{calculus-of-variations:example-newton}
+For $L = \frac m2|p|^2 - V(y)$ the Euler--Lagrange equation \eqref{calculus-of-variations:equation-euler-lagrange} is $my^{\prime\prime} = -\nabla V(y)$: mass times acceleration equals force. The Beltrami identity says that
+$y^{\prime} \cdot L_p - L = \frac m2|y^{\prime}|^2 + V(y)$, the total energy, is conserved.
+\end{example}
+
+\begin{theorem}[Noether]\label{calculus-of-variations:theorem-noether}
+Let $(\phi_s)_{s \in \RR}$ be a family of $C^2$ maps $\RR^N \to \RR^N$ with $\phi_0 = \mathrm{id}$, $C^2$ in $(s, y)$, and let $\xi(y) = \partial_s\phi_s(y)|_{s = 0}$. Suppose $L$ is invariant:
+$L(x, \phi_s(y), D\phi_s(y)p) = L(x, y, p)$ for all $s, x, y, p$. Then along every extremal $y$, the \emph{Noether charge}
+\[
+I = L_p\bigl(x, y, y^{\prime}\bigr) \cdot \xi(y)
+\]
+is constant.
+\end{theorem}
+
+\begin{proof}
+Differentiating the invariance at $s = 0$ (note $\partial_sD\phi_s(y)|_{s=0} = D\xi(y)$, as mixed partial derivatives commute) gives $L_y \cdot \xi(y) + L_p \cdot D\xi(y)p = 0$ for all $x, y, p$. Along the extremal, with $p = y^{\prime}$,
+\[
+\frac{dI}{dx} = \Bigl(\frac{d}{dx}L_p\Bigr) \cdot \xi(y) + L_p \cdot D\xi(y)y^{\prime} = L_y \cdot \xi(y) + L_p \cdot D\xi(y)y^{\prime} = 0 .
+\]
+\end{proof}
+
+\begin{example}\label{calculus-of-variations:example-noether}
+\begin{enumerate}
+\item \emph{Translations.} If $L$ does not depend on $y_1$, the translations $\phi_s(y) = y + se_1$ leave it invariant, $\xi = e_1$, and $I = L_{p_1}$ is conserved: the \emph{momentum} conjugate to a cyclic coordinate.
+For $N$ free particles interacting through a potential depending only on differences of positions, the total momentum is conserved.
+\item \emph{Rotations.} For $L = \frac m2|p|^2 - V(|y|)$ on $\RR^2$ (a central force), the rotations $\phi_s$ by angle $s$ leave $L$ invariant, with $\xi(y) = (-y_2, y_1)$, and $I = m(y_1y_2^{\prime} - y_2y_1^{\prime})$, the
+\emph{angular momentum}, is conserved. In polar coordinates $I = mr^2\theta^{\prime}$, and $\frac12r^2\theta^{\prime}$ is the rate at which the radius vector sweeps out area: this is \emph{Kepler's second law}, valid for every central
+force.
+\item \emph{Time translation.} Invariance under $x \mapsto x + s$ is not of the form considered in the theorem, but its conclusion, conservation of energy, is the Beltrami identity
+(Proposition~\ref{calculus-of-variations:proposition-beltrami}).
+\end{enumerate}
+\end{example}
+
+\begin{definition}\label{calculus-of-variations:definition-legendre-transform}
+Suppose that for every $(x, y)$, the map $p \mapsto L_p(x, y, p)$ is a bijection of $\RR^N$ and $L_{pp}$ is invertible everywhere (for instance $L$ uniformly convex in $p$). The \emph{momentum} is $q = L_p(x, y, p)$, and the
+\emph{Hamiltonian} is
+\[
+H(x, y, q) = q \cdot p - L(x, y, p), \qquad \text{where } p = p(x, y, q) \text{ solves } q = L_p(x, y, p) .
+\]
+\end{definition}
+
+By the inverse function theorem (Theorem~\ref{real-analysis:theorem-inverse-function}) the inverse map $q \mapsto p(x, y, q)$ is $C^1$, so $H$ is $C^1$. For $L = \frac m2|p|^2 - V(y)$ one gets $q = mp$ and $H = \frac{|q|^2}{2m} + V(y)$, the
+energy written in terms of momentum.
+
+\begin{theorem}[Hamilton's equations]\label{calculus-of-variations:theorem-hamilton}
+In the situation of the definition, $H_q = p$, $H_y = -L_y$ and $H_x = -L_x$, evaluated at corresponding points. A $C^2$ curve $y$ is an extremal of $L$ if and only if $(y, q)$, with $q = L_p(x, y, y^{\prime})$, solves
+\[
+y^{\prime} = H_q(x, y, q), \qquad q^{\prime} = -H_y(x, y, q).
+\]
+Along solutions $\frac{d}{dx}H(x, y, q) = H_x$; in particular $H$ is conserved when $L$ does not depend on $x$.
+\end{theorem}
+
+\begin{proof}
+Differentiate $H(x, y, q) = q \cdot p(x, y, q) - L(x, y, p(x, y, q))$ by the chain rule: $H_q = p + (q - L_p)D_qp = p$, since $q = L_p$; likewise $H_y = -L_y + (q - L_p)D_yp = -L_y$ and $H_x = -L_x$. Now if $q = L_p(x, y, y^{\prime})$,
+then $p(x, y, q) = y^{\prime}$, so $y^{\prime} = H_q$ holds automatically, and $q^{\prime} = -H_y$ is $\frac{d}{dx}L_p = L_y$, the Euler--Lagrange equation. Finally
+$\frac{d}{dx}H = H_x + H_y \cdot y^{\prime} + H_q \cdot q^{\prime} = H_x + H_y \cdot H_q - H_q \cdot H_y = H_x$.
+\end{proof}
+
+Hamilton's equations are a first-order system in $2N$ variables with a special structure (they preserve the symplectic form $\sum dq_i \wedge dy_i$); the geometry of such systems is developed in
+Chapter~\ref{symplectic-geometry}, and mechanics in Chapter~\ref{classical-mechanics}.
+
+\section{Optimal control}\label{calculus-of-variations:section-optimal-control}
+
+In control theory one does not choose the curve directly but a \emph{control} $u(t)$ that steers a system $x^{\prime} = f(x, u)$, and one wants to minimise a cost. Controllability of linear systems is treated in
+Section~\ref{ordinary-differential-equations:section-applications} (Theorem~\ref{ordinary-differential-equations:theorem-kalman}); here we ask for the best control.
+
+\begin{definition}\label{calculus-of-variations:definition-control-problem}
+Let $U \subseteq \RR^m$ (the \emph{control set}), $f \colon \RR^n \times U \to \RR^n$ and $\ell \colon \RR^n \times U \to \RR$ continuous, with $f$ Lipschitz in $x$ uniformly in $u$, and $g \colon \RR^n \to \RR$ continuous. An
+\emph{admissible control} on $[t_0, T]$ is a piecewise continuous $u \colon [t_0, T] \to U$; the \emph{state} $x$ is the continuous, piecewise $C^1$ solution of $x^{\prime} = f(x, u(t))$ with $x(t_0) = x_0$, and the \emph{cost} is
+\[
+C(t_0, x_0; u) = \int_{t_0}^T\ell(x(t), u(t))\,dt + g(x(T)) .
+\]
+The \emph{value function} is $V(t_0, x_0) = \inf_uC(t_0, x_0; u)$.
+\end{definition}
+
+Bellman's \emph{principle of optimality} (the tail of an optimal control is optimal for the tail problem) suggests that $V$ satisfies a partial differential equation, obtained by comparing $V$ at $(t, x)$ and at
+$(t + dt, x + f(x, u)\,dt)$.
+
+\begin{theorem}[Verification theorem for the Hamilton--Jacobi--Bellman equation]\label{calculus-of-variations:theorem-hjb}
+Let $W \colon [t_0, T] \times \RR^n \to \RR$ be $C^1$ with
+\begin{equation}\label{calculus-of-variations:equation-hjb}
+\partial_tW(t, x) + \min_{u \in U}\bigl(\ell(x, u) + \nabla_xW(t, x) \cdot f(x, u)\bigr) = 0, \qquad W(T, x) = g(x),
+\end{equation}
+the minimum being attained for every $(t, x)$. Then $C(t_0, x_0; u) \geq W(t_0, x_0)$ for every admissible control. If moreover $u^*$ is an admissible control whose state $x^*$ satisfies, for all but finitely many $t$,
+\[
+\begin{aligned}
+&\ell(x^*(t), u^*(t)) + \nabla_xW(t, x^*(t)) \cdot f(x^*(t), u^*(t))\\
+&\qquad = \min_{u \in U}\bigl(\ell(x^*(t), u) + \nabla_xW(t, x^*(t)) \cdot f(x^*(t), u)\bigr),
+\end{aligned}
+\]
+then $u^*$ is optimal and $V(t_0, x_0) = W(t_0, x_0)$.
+\end{theorem}
+
+\begin{proof}
+Let $u$ be admissible with state $x$. The function $t \mapsto W(t, x(t))$ is continuous and piecewise $C^1$, with derivative $\partial_tW + \nabla_xW \cdot f(x, u) \geq -\ell(x, u)$ by \eqref{calculus-of-variations:equation-hjb}, except at
+finitely many points. Integrating, $g(x(T)) - W(t_0, x_0) \geq -\int_{t_0}^T\ell(x, u)\,dt$, that is, $C(t_0, x_0; u) \geq W(t_0, x_0)$. For $u^*$ the inequality is an equality at all but finitely many $t$, so
+$C(t_0, x_0; u^*) = W(t_0, x_0) \leq C(t_0, x_0; u)$ for every $u$.
+\end{proof}
+
+\begin{example}[The linear-quadratic regulator]\label{calculus-of-variations:example-lqr}
+Let $x^{\prime} = Ax + Bu$ with $U = \RR^m$, and cost $\int_0^T(x^TQx + u^TRu)\,dt + x(T)^TSx(T)$, where $Q$, $S$ are symmetric positive semidefinite and $R$ is symmetric positive definite. Try $W(t, x) = x^TP(t)x$ with $P(t)$
+symmetric. The function $u \mapsto u^TRu + 2x^TPBu$ is minimised at $u = -R^{-1}B^TPx$, and \eqref{calculus-of-variations:equation-hjb} becomes $x^T(P^{\prime} + PA + A^TP - PBR^{-1}B^TP + Q)x = 0$ for all $x$. So if $P$ solves the
+\emph{Riccati equation}
+\[
+P^{\prime} = -PA - A^TP + PBR^{-1}B^TP - Q, \qquad P(T) = S,
+\]
+on $[0, T]$, then by Theorem~\ref{calculus-of-variations:theorem-hjb} the \emph{feedback} $u^*(t) = -R^{-1}B^TP(t)x(t)$ is optimal (the closed-loop system is linear, so its state exists on $[0, T]$), and the minimal cost is $x_0^TP(0)x_0$.
+For the scalar system $x^{\prime} = u$ with cost $\int_0^T(x^2 + u^2)\,dt$, the Riccati equation is $P^{\prime} = P^2 - 1$, $P(T) = 0$, solved by $P(t) = \tanh(T - t)$ (indeed $P^{\prime} = -(1 - \tanh^2(T - t)) = P^2 - 1$). The optimal control
+$u^* = -\tanh(T - t)x$ pushes the state towards $0$, less and less firmly as the deadline approaches, and the minimal cost is $\tanh(T)x_0^2$. Under the stated sign conditions the Riccati equation always has a
+solution on $[0, T]$ \cite{liberzon-2012}.
+\end{example}
+
+\begin{theorem}[Pontryagin's maximum principle]\label{calculus-of-variations:theorem-pontryagin}
+In the setting of Definition~\ref{calculus-of-variations:definition-control-problem}, assume $f$, $\ell$, $g$ are $C^1$ in $x$, and let $u^*$ be an optimal control with state $x^*$. Define the Hamiltonian
+$\mathcal{H}(x, u, \lambda) = \lambda \cdot f(x, u) - \ell(x, u)$. Then there is a continuous, piecewise $C^1$ \emph{costate} $\lambda \colon [t_0, T] \to \RR^n$ with
+\[
+\lambda^{\prime} = -\nabla_x\mathcal{H}(x^*, u^*, \lambda), \qquad \lambda(T) = -\nabla g(x^*(T)),
+\]
+such that for all but finitely many $t$, $u^*(t)$ maximises $u \mapsto \mathcal{H}(x^*(t), u, \lambda(t))$ over $U$.
+\end{theorem}
+
+This is \cite{pontryagin-1962}; see also \cite{liberzon-2012}. When $W$ is smooth, $\lambda = -\nabla_xW(t, x^*(t))$ and the maximum principle is the HJB equation along the optimal path; but the maximum principle needs no
+smoothness of the value function, and it applies when $U$ is a closed bounded set, where the optimal control typically jumps between extreme values (\emph{bang-bang control}). When $U = \RR^m$ and $\mathcal{H}$ is smooth, the
+maximum condition gives $\nabla_u\mathcal{H} = 0$, and for $f(x, u) = u$ one recovers the Euler--Lagrange equation for $L = \ell(x, x^{\prime})$, with $\lambda = L_p$ (the Hamiltonian of
+Definition~\ref{calculus-of-variations:definition-legendre-transform}).
+
+\begin{example}[Bang-bang control]\label{calculus-of-variations:example-bang-bang}
+Steer the double integrator $y^{\prime\prime} = u$, $|u| \leq 1$, from rest at $y = d > 0$ to rest at $0$ in minimal time. Intuition, confirmed by the maximum principle, says: accelerate fully towards $0$, then brake fully.
+With $u = -1$ on $[0, \tau]$ and $u = +1$ on $[\tau, 2\tau]$, the velocity is $-t$ and then $t - 2\tau$, and the distance covered is $\tau^2$; so $\tau = \sqrt d$ and the minimal time is $2\sqrt d$. No control does better: if
+$|y^{\prime\prime}| \leq 1$ and the motion takes time $T$, then $|y^{\prime}(t)| \leq \min(t, T - t)$, so the distance covered is at most $\int_0^T\min(t, T - t)\,dt = T^2/4$, and $T \geq 2\sqrt d$.
+\end{example}
+
+\noindent\textbf{Still planned in this chapter.} Weierstrass's field theory and sufficient conditions for strong minima, with the proof that the cycloid minimises; broken extremals and the Weierstrass--Erdmann
+corner conditions; the Hamilton--Jacobi equation and the method of characteristics for it; the mountain pass theorem and critical points that are not minima; $\Gamma$-convergence; a proof of the maximum
+principle; viscosity solutions of the HJB equation.
+
+\section{Exercises}\label{calculus-of-variations:section-exercises}
+
+\begin{exercise}\label{calculus-of-variations:exercise-parabola}
+Find the minimiser of $\int_0^1y^{\prime2}\,dx$ among $C^1$ functions with $y(0) = y(1) = 0$ and $\int_0^1y\,dx = 1$.
+\end{exercise}
+
+\begin{solution}
+Here $M = y$ has Euler--Lagrange expression $M_y - \frac{d}{dx}M_p = 1 \neq 0$, so no curve is an extremal of $K$ and the multiplier rule applies to a minimiser: $\frac{d}{dx}(2y^{\prime}) = -\lambda$, so $y$ is a quadratic
+polynomial vanishing at $0$ and $1$, $y = cx(1 - x)$, and $\int_0^1cx(1 - x) = c/6 = 1$ gives $y = 6x(1 - x)$. It is indeed the minimiser: for any admissible $z$, $h = z - y$ has $h(0) = h(1) = 0$ and $\int h = 0$, and
+$\int z^{\prime2} = \int y^{\prime2} + 2\int y^{\prime}h^{\prime} + \int h^{\prime2}$, where $\int y^{\prime}h^{\prime} = -\int y^{\prime\prime}h = 12\int h = 0$. So $\int z^{\prime2} \geq \int y^{\prime2} = 12$, with equality only for $h = 0$.
+\end{solution}
+
+\begin{exercise}\label{calculus-of-variations:exercise-tautochrone}
+On the inverted cycloid $x = r(\theta - \sin\theta)$, $y = r(1 - \cos\theta)$ ($y$ pointing down, the lowest point at $\theta = \pi$), a bead is released at rest at $\theta_0 \in [0, \pi)$. Show that it reaches the lowest point in time
+$\pi\sqrt{r/g}$, independent of $\theta_0$.
+\end{exercise}
+
+\begin{solution}
+The arc length element is $ds = r\sqrt{(1 - \cos\theta)^2 + \sin^2\theta}\,d\theta = 2r\sin(\theta/2)\,d\theta$, and the speed is $\sqrt{2g(y - y_0)} = \sqrt{2gr(\cos\theta_0 - \cos\theta)}$. With $\cos\theta = 2\cos^2(\theta/2) - 1$,
+\[
+T = \int_{\theta_0}^\pi\frac{2r\sin(\theta/2)\,d\theta}{\sqrt{4gr(\cos^2(\theta_0/2) - \cos^2(\theta/2))}} = \sqrt{\frac rg}\int_{\theta_0}^\pi\frac{\sin(\theta/2)\,d\theta}{\sqrt{c^2 - \cos^2(\theta/2)}},
+\]
+with $c = \cos(\theta_0/2)$. Substituting $w = \cos(\theta/2)/c$, $dw = -\sin(\theta/2)\,d\theta/(2c)$, the integral becomes $2\int_0^1\frac{dw}{\sqrt{1 - w^2}} = \pi$.
+\end{solution}
+
+\begin{exercise}\label{calculus-of-variations:exercise-scherk}
+Verify that $u(x, y) = \log\cos y - \log\cos x$ solves the minimal surface equation on $(-\pi/2, \pi/2)^2$. (Hint: the equation can be written $(1 + u_y^2)u_{xx} - 2u_xu_yu_{xy} + (1 + u_x^2)u_{yy} = 0$.)
+\end{exercise}
+
+\begin{solution}
+First, expanding $\operatorname{div}(\nabla u/W)$ with $W = \sqrt{1 + |\nabla u|^2}$ and multiplying by $W^3$ gives the form in the hint. Here $u_x = \tan x$, $u_y = -\tan y$, $u_{xx} = \sec^2x$, $u_{yy} = -\sec^2y$, $u_{xy} = 0$. So the
+left side is $(1 + \tan^2y)\sec^2x - (1 + \tan^2x)\sec^2y = \sec^2y\sec^2x - \sec^2x\sec^2y = 0$.
+\end{solution}
+
+\begin{exercise}\label{calculus-of-variations:exercise-angular-momentum}
+Let $L = \frac m2|p|^2 - V(|y|)$ on $\RR^3$. Using Theorem~\ref{calculus-of-variations:theorem-noether} with the rotations about the three coordinate axes, show that the angular momentum $my \times y^{\prime}$ is conserved, and
+deduce that the motion takes place in a plane through the origin.
+\end{exercise}
+
+\begin{solution}
+The rotation about the $e_3$-axis by angle $s$ preserves $|y|$ and $|p|$ (with $D\phi_s = \phi_s$ linear), so leaves $L$ invariant, with $\xi(y) = e_3 \times y$. The Noether charge is $L_p \cdot \xi = my^{\prime} \cdot (e_3 \times y) = e_3 \cdot (y \times my^{\prime})$,
+the third component of $my \times y^{\prime}$; likewise for the other axes. If $\Lambda = y \times y^{\prime} \neq 0$, then $y \cdot \Lambda = 0$ for all times, so $y$ stays in the plane $\Lambda^\perp$. If $\Lambda = 0$, then $y^{\prime}$ is parallel to $y$
+whenever $y \neq 0$, and the motion stays on a line through the origin (on a time interval where $y \neq 0$, $\frac{d}{dt}(y/|y|) = (y^{\prime}|y|^2 - y(y \cdot y^{\prime}))/|y|^3 = 0$).
+\end{solution}
+
+\begin{exercise}\label{calculus-of-variations:exercise-jensen-line}
+Prove directly, without the Euler--Lagrange equation, that among $C^1$ functions $y$ on $[a, b]$ with $y(a) = A$, $y(b) = B$ the length $\int_a^b\sqrt{1 + y^{\prime2}}$ is minimised exactly by the straight line.
+\end{exercise}
+
+\begin{solution}
+Let $m = (B - A)/(b - a)$, the slope of the line. The function $\varphi(p) = \sqrt{1 + p^2}$ is strictly convex, so $\varphi(p) \geq \varphi(m) + \varphi^{\prime}(m)(p - m)$ with equality only at $p = m$. Integrating with $p = y^{\prime}(x)$, and using
+$\int_a^b(y^{\prime} - m) = 0$, gives $\int\varphi(y^{\prime}) \geq (b - a)\varphi(m)$, the length of the segment, with equality only if $y^{\prime} = m$ everywhere.
+\end{solution}
