@@ -1,4 +1,4 @@
-\chapter{Partial Differential Equations}\label{sobolev-spaces}
+\chapter{Sobolev Spaces and Weak Solutions}\label{sobolev-spaces}
 \chapterstatus{draft}
 
 
@@ -360,38 +360,355 @@ $p = 2$, and Counterexample~\ref{distributions:counterexample-poincare-disconnec
 \noindent\textbf{Still planned in this section.} Extension operators for Lipschitz domains (Stein, Calder\'on) and traces on the boundary for $W^{1,p}$; the dual space $H^{-1}(\Omega)$ of $H^1_0(\Omega)$;
 chain rule and truncation ($u^+ \in W^{1,p}$); difference quotient characterisation of $W^{1,p}$.
 
-\section{Elliptic Partial Differential Equations}\label{sobolev-spaces:section-elliptic-pde}
-Laplace's equation and second-order elliptic equations: classical theory, weak solutions and
-regularity.
+\section{Elliptic equations: weak solutions}\label{sobolev-spaces:section-elliptic-pde}
 
-\noindent\textbf{Prerequisites.} Section~\ref{sobolev-spaces:section-sobolev-spaces}.
+The classical theory of the Laplace equation (mean values, maximum principles, Poisson's formula) is in Chapter~\ref{partial-differential-equations}. Explicit formulas exist only for special
+domains and for constant coefficients. For a general bounded domain and an operator with variable, possibly discontinuous, coefficients, one first finds a \emph{weak} solution in a Sobolev space by
+Hilbert space methods, and then proves that it is regular. This section carries out both steps for second-order equations in divergence form, and uses the solution operator to diagonalise the
+Laplacian. It extends the Dirichlet principle of Proposition~\ref{distributions:proposition-dirichlet-weak}. Functions are real-valued, and $H^1_0(\Omega) = W^{1,2}_0(\Omega)$; by
+Lemma~\ref{sobolev-spaces:lemma-extension-zero} this is the space $H^1_0(\Omega)$ of Chapter~\ref{distributions}. References: \cite[Chapter 6]{evans-2010}, \cite{gilbarg-trudinger-2001}.
 
-\noindent\textbf{Planned contents.}
+\noindent\textbf{Prerequisites.} Section~\ref{sobolev-spaces:section-sobolev-spaces} and Chapter~\ref{partial-differential-equations} (Partial Differential Equations).
+
+\subsection{Weak formulation and the Lax--Milgram theorem}\label{sobolev-spaces:subsection-lax-milgram}
+
+\begin{definition}\label{sobolev-spaces:definition-elliptic-operator}
+Let $\Omega \subseteq \RR^n$ be bounded and open, and let $a_{ij}, b_i, c \in L^\infty(\Omega)$ ($1 \leq i, j \leq n$) with $a_{ij} = a_{ji}$. The operator
+\[
+Lu = -\sum_{i,j=1}^n\partial_j(a_{ij}\partial_iu) + \sum_{i=1}^nb_i\partial_iu + cu
+\]
+is \emph{in divergence form}. It is \emph{uniformly elliptic} if there is $\theta > 0$ with $\sum_{i,j}a_{ij}(x)\xi_i\xi_j \geq \theta|\xi|^2$ for all $\xi \in \RR^n$ and almost every $x$. Its \emph{bilinear form} on
+$H^1_0(\Omega)$ is
+\[
+B[u, v] = \int_\Omega\Bigl(\sum_{i,j}a_{ij}\,\partial_iu\,\partial_jv + \sum_ib_i\,\partial_iu\,v + cuv\Bigr)dx .
+\]
+For $f \in L^2(\Omega)$, a \emph{weak solution} of the Dirichlet problem $Lu = f$ in $\Omega$, $u = 0$ on $\partial\Omega$, is a $u \in H^1_0(\Omega)$ with $B[u, v] = (f, v)$ for all $v \in H^1_0(\Omega)$, where
+$(f, v) = \int_\Omega fv$.
+\end{definition}
+
+The Laplacian $-\Delta$ is the case $a_{ij} = \delta_{ij}$, $b = 0$, $c = 0$, with $\theta = 1$ and $B[u, v] = \int\nabla u \cdot \nabla v$. If the coefficients are $C^1$ on $\bar\Omega$ and $u \in C^2(\bar\Omega)$ vanishes on
+$\partial\Omega$ and solves $Lu = f$ classically, then multiplying by $v \in C^\infty_c(\Omega)$ and integrating by parts (Theorem~\ref{partial-differential-equations:theorem-gauss-green}(1), applied to the compactly
+supported $a_{ij}\partial_iu\,v$) gives $B[u, v] = (f, v)$, and by density for all $v \in H^1_0(\Omega)$, if $u \in H^1_0(\Omega)$. So classical solutions are weak solutions. The divergence form keeps the
+derivatives off the coefficients, which may be discontinuous, as for heat conduction in a composite material.
+
+\begin{theorem}[Lax--Milgram]\label{sobolev-spaces:theorem-lax-milgram}
+Let $H$ be a real Hilbert space and $B \colon H \times H \to \RR$ a bilinear form which is \emph{bounded}, $|B[u, v]| \leq \alpha\|u\|\|v\|$, and \emph{coercive}, $B[u, u] \geq \beta\|u\|^2$, for constants
+$\alpha, \beta > 0$. Then for every bounded linear functional $\ell$ on $H$ there is a unique $u \in H$ with $B[u, v] = \ell(v)$ for all $v \in H$, and $\|u\| \leq \|\ell\|/\beta$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: an operator.} For fixed $u$, $v \mapsto B[u, v]$ is a bounded linear functional, so by the Riesz representation theorem (Theorem~\ref{functional-analysis:theorem-riesz-representation}) there is a
+unique $Au \in H$ with $B[u, v] = \langle Au, v\rangle$ for all $v$. The map $A$ is linear, and $\|Au\| \leq \alpha\|u\|$. Likewise $\ell(v) = \langle w, v\rangle$ for a unique $w$, with $\|w\| = \|\ell\|$; we must solve $Au = w$.
+
+\emph{Step 2: $A$ is injective with closed range.} $\beta\|u\|^2 \leq B[u, u] = \langle Au, u\rangle \leq \|Au\|\|u\|$, so $\|Au\| \geq \beta\|u\|$. If $Au_k \to y$, then $(u_k)$ is Cauchy by this inequality, so it converges
+to some $u$, and $Au = y$ by continuity.
+
+\emph{Step 3: $A$ is surjective.} If $z \perp \operatorname{range}(A)$, then $\beta\|z\|^2 \leq \langle Az, z\rangle = 0$, so $z = 0$. As the range is closed, it is $H$.
+
+\emph{Uniqueness and the bound.} Injectivity gives uniqueness, and $\beta\|u\| \leq \|Au\| = \|w\| = \|\ell\|$.
+\end{proof}
+
+When $B$ is symmetric the theorem is just the Riesz representation theorem for the inner product $B$, as in the Dirichlet principle; the point is that symmetry is not needed, so first-order terms are
+allowed.
+
+\begin{theorem}[Existence of weak solutions]\label{sobolev-spaces:theorem-weak-existence}
+Let $L$ be uniformly elliptic on the bounded open set $\Omega$.
 \begin{enumerate}
-\item Harmonic functions: mean value property, maximum principle, Harnack, Liouville; the Poisson kernel.
-\item The Dirichlet problem: Perron's method, barriers; Green's functions.
-\item Weak solutions: the Lax--Milgram theorem, existence for divergence-form equations.
-\item Interior and boundary regularity in $H^k$; Schauder estimates (statement).
-\item Maximum principles for non-divergence equations; eigenvalues of the Laplacian.
-\item Exercises with solutions.
+\item (\emph{G\aa rding's inequality}) There are $\beta > 0$, $\gamma \geq 0$, depending on $\theta$, $n$ and the $L^\infty$ norms of the coefficients, with $B[u, u] \geq \beta\|u\|_{H^1}^2 - \gamma\|u\|_{L^2}^2$ for all $u \in H^1_0(\Omega)$,
+and $|B[u, v]| \leq \alpha\|u\|_{H^1}\|v\|_{H^1}$.
+\item For every $\mu \geq \gamma$ and $f \in L^2(\Omega)$, the problem $Lu + \mu u = f$, $u \in H^1_0(\Omega)$, has a unique weak solution.
+\item If $b = 0$ and $c \geq 0$, one may take $\gamma = 0$: then $Lu = f$ has a unique weak solution, and $\|u\|_{H^1} \leq C\|f\|_{L^2}$.
 \end{enumerate}
+\end{theorem}
 
-\section{Evolution Equations}\label{sobolev-spaces:section-evolution-equations}
-The heat, wave and transport equations, and the abstract theory of evolution: semigroups and energy
-methods.
+\begin{proof}
+(1) Boundedness follows from Cauchy--Schwarz, the coefficients being bounded. For coercivity, uniform ellipticity gives $\int\sum a_{ij}\partial_iu\,\partial_ju \geq \theta\|\nabla u\|_2^2$. The first-order terms are
+bounded by $\|b\|_\infty\int|\nabla u||u| \leq \frac\theta2\|\nabla u\|_2^2 + \frac{\|b\|_\infty^2}{2\theta}\|u\|_2^2$ (with $\|b\|_\infty = \max_i\|b_i\|_\infty\sqrt n$, and $ab \leq \frac\theta2a^2 + \frac{1}{2\theta}b^2$), and
+$\int cu^2 \geq -\|c\|_\infty\|u\|_2^2$. So $B[u, u] \geq \frac\theta2\|\nabla u\|_2^2 - \gamma_0\|u\|_2^2$. By the Poincar\'e inequality on $H^1_0(\Omega)$
+(Proposition~\ref{distributions:proposition-dirichlet-weak}(1); a bounded set lies in a slab), $\|\nabla u\|_2^2 \geq \kappa\|u\|_{H^1}^2$ for some $\kappa > 0$; so (1) holds with $\beta = \theta\kappa/2$, $\gamma = \gamma_0$.
 
-\noindent\textbf{Prerequisites.} Section~\ref{sobolev-spaces:section-elliptic-pde} (Elliptic Partial Differential Equations).
+(2) The form $B_\mu[u, v] = B[u, v] + \mu(u, v)$ satisfies $B_\mu[u, u] \geq \beta\|u\|_{H^1}^2$, and $v \mapsto (f, v)$ is bounded on $H^1_0$ with norm $\leq \|f\|_2$. Apply Theorem~\ref{sobolev-spaces:theorem-lax-milgram}.
 
-\noindent\textbf{Planned contents.}
+(3) If $b = 0$ and $c \geq 0$, then $B[u, u] \geq \theta\|\nabla u\|_2^2 \geq \theta\kappa\|u\|_{H^1}^2$, and Lax--Milgram gives existence, uniqueness and the bound with $C = 1/(\theta\kappa)$.
+\end{proof}
+
+\begin{counterexample}\label{sobolev-spaces:counterexample-weak-nonuniqueness}
+Without the sign condition on $c$, uniqueness and existence can fail together. On $\Omega = (0, \pi)$ consider $-u^{\prime\prime} - u = f$ ($a = 1$, $c = -1$). For $f = 0$, both $0$ and $\sin x$ are solutions in $H^1_0$. For
+$f = \sin x$ there is no weak solution: testing with $v = \sin x$ and integrating by parts once, $B[u, \sin] = \int u^{\prime}\cos - \int u\sin = \int u(\sin - \sin) = 0$, while
+$(f, \sin) = \pi/2 \neq 0$. This is the \emph{Fredholm alternative}: by Theorem~\ref{sobolev-spaces:theorem-weak-existence}(2) and the compactness of the solution operator, $Lu = f$ is uniquely solvable for every
+$f$ unless $Lu = 0$ has a nonzero solution, and then it is solvable exactly for $f$ orthogonal to the solutions of the adjoint problem \cite[Section 6.2.3]{evans-2010}. Here $1$ is an eigenvalue of $-d^2/dx^2$.
+\end{counterexample}
+
+\subsection{Eigenvalues of the Dirichlet Laplacian}\label{sobolev-spaces:subsection-eigenvalues}
+
+\begin{theorem}\label{sobolev-spaces:theorem-dirichlet-eigenvalues}
+Let $\Omega \subseteq \RR^n$ be bounded and open, $n \geq 2$. There are an orthonormal basis $(w_k)_{k \geq 1}$ of $L^2(\Omega)$ and numbers $0 < \lambda_1 \leq \lambda_2 \leq \cdots \to \infty$ such that
+$w_k \in H^1_0(\Omega)$ and $-\Delta w_k = \lambda_kw_k$ weakly: $\int\nabla w_k \cdot \nabla v = \lambda_k\int w_kv$ for all $v \in H^1_0(\Omega)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the solution operator.} By Theorem~\ref{sobolev-spaces:theorem-weak-existence}(3), for $f \in L^2(\Omega)$ there is a unique $Sf = u \in H^1_0(\Omega)$ with $\int\nabla u \cdot \nabla v = (f, v)$ for all
+$v \in H^1_0$, and $\|Sf\|_{H^1} \leq C\|f\|_2$. View $S$ as an operator $L^2(\Omega) \to L^2(\Omega)$.
+
+\emph{Step 2: $S$ is compact, self-adjoint, positive and injective.} $S$ maps bounded sets of $L^2$ to bounded sets of $H^1_0$, which are relatively compact in $L^2$ by the Rellich--Kondrachov theorem
+(Theorem~\ref{sobolev-spaces:theorem-rellich-kondrachov}, with $p = 2$, $q = 2 < p^*$ for $n \geq 3$, and $p \geq n$, $q = 2$ for $n = 2$). For $f, g \in L^2$, testing the equation of $Sf$ with $Sg$ and that of
+$Sg$ with $Sf$ gives $(f, Sg) = \int\nabla Sf \cdot \nabla Sg = (g, Sf)$, so $S$ is self-adjoint, and $(f, Sf) = \|\nabla Sf\|_2^2 \geq 0$. If $Sf = 0$, then $(f, v) = 0$ for all $v \in H^1_0$, a dense subspace of $L^2$,
+so $f = 0$.
+
+\emph{Step 3: the spectral theorem.} By Theorem~\ref{functional-analysis:theorem-spectral-compact}, $L^2(\Omega)$ has an orthonormal basis of eigenvectors $w_k$ of $S$; the eigenvalues $\mu_k$ are nonzero (injectivity),
+positive ($\mu_k = (w_k, Sw_k) = \|\nabla Sw_k\|_2^2 > 0$), have finite multiplicities and accumulate only at $0$. Since $L^2(\Omega)$ is infinite-dimensional, there are infinitely many, and we may order them
+$\mu_1 \geq \mu_2 \geq \cdots \to 0$. Put $\lambda_k = 1/\mu_k$. From $Sw_k = \mu_kw_k$ we get $w_k = \lambda_kSw_k \in H^1_0$ and $\int\nabla w_k \cdot \nabla v = \lambda_k(\nabla Sw_k, \nabla v) = \lambda_k(w_k, v)$.
+\end{proof}
+
+\begin{proposition}[Rayleigh's principle]\label{sobolev-spaces:proposition-rayleigh}
+In the situation of the theorem, every $u \in H^1_0(\Omega)$ satisfies $\int|\nabla u|^2 = \sum_k\lambda_k(u, w_k)^2$. Consequently
+\[
+\lambda_1 = \min_{0 \neq u \in H^1_0(\Omega)}\frac{\int_\Omega|\nabla u|^2}{\int_\Omega u^2}, \qquad \lambda_k = \min\Bigl\{\frac{\int|\nabla u|^2}{\int u^2} : 0 \neq u \in H^1_0, \ u \perp w_1, \ldots, w_{k-1}\Bigr\},
+\]
+the minima being attained exactly at the eigenfunctions with eigenvalue $\lambda_1$ (respectively $\lambda_k$). In particular the best constant in the Poincar\'e inequality $\int u^2 \leq C\int|\nabla u|^2$ on $H^1_0(\Omega)$ is
+$1/\lambda_1$.
+\end{proposition}
+
+\begin{proof}
+With the inner product $\langle u, v\rangle_\nabla = \int\nabla u \cdot \nabla v$ on $H^1_0$, the functions $w_k/\sqrt{\lambda_k}$ are orthonormal: $\langle w_j, w_k\rangle_\nabla = \lambda_j(w_j, w_k) = \lambda_j\delta_{jk}$. They are
+complete: if $\langle v, w_k\rangle_\nabla = 0$ for all $k$, then $\lambda_k(v, w_k) = 0$, so $v = 0$ since the $w_k$ are a basis of $L^2$. By Parseval's identity in $(H^1_0, \langle\cdot, \cdot\rangle_\nabla)$,
+$\int|\nabla u|^2 = \sum_k\langle u, w_k\rangle_\nabla^2/\lambda_k = \sum_k\lambda_k(u, w_k)^2$. Since $\int u^2 = \sum_k(u, w_k)^2$, the quotient is a weighted average of the $\lambda_k$ with weights $(u, w_k)^2$, and
+for $u \perp w_1, \ldots, w_{k-1}$ only the $\lambda_j$ with $j \geq k$ occur; the average is $\geq \lambda_k$, with equality exactly when the weights sit on indices with $\lambda_j = \lambda_k$.
+\end{proof}
+
+\begin{example}\label{sobolev-spaces:example-dirichlet-eigenvalues}
 \begin{enumerate}
-\item The heat equation: fundamental solution, maximum principle, uniqueness and smoothing.
-\item The wave equation: d'Alembert, spherical means, Kirchhoff, finite speed of propagation, energy.
-\item First-order equations: characteristics, conservation laws, shocks, entropy solutions.
-\item Galerkin methods for parabolic and hyperbolic equations.
-\item Semigroups of operators: Hille--Yosida, Lumer--Phillips.
-\item Symmetric hyperbolic systems.
-\item Exercises with solutions.
+\item On the square $(0, \pi)^2$ the functions $\frac2\pi\sin(kx)\sin(ly)$, $k, l \geq 1$, are eigenfunctions with eigenvalues $k^2 + l^2$, and they form an orthonormal basis of $L^2$ (products of the bases of
+Lemma~\ref{partial-differential-equations:lemma-sine-basis}); so these are all the eigenvalues: $2, 5, 5, 8, 10, 10, 13, 13, \ldots$. The multiplicity of $\lambda$ is the number of representations $\lambda = k^2 + l^2$,
+which brings in the arithmetic of sums of two squares.
+\item \emph{Scaling.} The eigenvalues of $t\Omega$ are $\lambda_k(\Omega)/t^2$: larger drums have lower tones. \emph{Domain monotonicity:} if $\Omega \subseteq \Omega^{\prime}$, then $H^1_0(\Omega) \subseteq H^1_0(\Omega^{\prime})$ and
+Rayleigh's principle gives $\lambda_1(\Omega^{\prime}) \leq \lambda_1(\Omega)$.
 \end{enumerate}
+\end{example}
+
+\begin{remark}\label{sobolev-spaces:remark-weyl-law}
+\emph{Weyl's law} says $\lambda_k \sim 4\pi^2\bigl(k/(\omega_n|\Omega|)\bigr)^{2/n}$ as $k \to \infty$: the volume of $\Omega$ can be heard \cite{kac-1966}. When $\Omega$ is connected, the first eigenfunction $w_1$ can be chosen positive and $\lambda_1$ is simple
+\cite[Section 6.5]{evans-2010}.
+\end{remark}
+
+\subsection{Interior regularity}\label{sobolev-spaces:subsection-regularity}
+
+Is a weak solution of $-\Delta u = f$ a genuine solution, with second derivatives? The answer is yes in the interior, with exactly two more derivatives than $f$. The method is to differentiate the
+equation, in the form of difference quotients.
+
+\begin{definition}\label{sobolev-spaces:definition-difference-quotient}
+For a function $u$ on $\Omega$, $1 \leq k \leq n$ and $h \neq 0$, the \emph{difference quotient} is $D_k^hu(x) = \frac{u(x + he_k) - u(x)}{h}$, defined for $x \in \Omega$ with $x + he_k \in \Omega$.
+\end{definition}
+
+\begin{lemma}\label{sobolev-spaces:lemma-difference-quotients}
+Let $V \Subset W \Subset \Omega$ and $0 < |h| < \operatorname{dist}(V, \RR^n \setminus W)$.
+\begin{enumerate}
+\item If $u \in H^1(\Omega)$, then $\|D_k^hu\|_{L^2(V)} \leq \|\partial_ku\|_{L^2(W)}$.
+\item If $u \in L^2(W)$ and $\|D_k^hu\|_{L^2(V)} \leq M$ for all such $h$, then $u$ has a weak derivative $\partial_ku \in L^2(V)$ with $\|\partial_ku\|_{L^2(V)} \leq M$.
+\item (\emph{Summation by parts}) If $g \in L^2(\Omega)$ and $\varphi \in L^2(\Omega)$ vanishes outside $V$, then $\int g\,D_k^{-h}\varphi = -\int(D_k^hg)\varphi$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $u \in C^\infty(\Omega)$, $u(x + he_k) - u(x) = h\int_0^1\partial_ku(x + the_k)\,dt$, so by Cauchy--Schwarz $|D_k^hu(x)|^2 \leq \int_0^1|\partial_ku(x + the_k)|^2dt$; integrating over $V$ and exchanging the
+integrals (Fubini), $\|D_k^hu\|_{L^2(V)}^2 \leq \int_0^1\int_V|\partial_ku(x + the_k)|^2dx\,dt \leq \|\partial_ku\|_{L^2(W)}^2$. For general $u$ use smooth approximations in $H^1(\Omega)$ (Theorem~\ref{sobolev-spaces:theorem-meyers-serrin});
+both sides are continuous in $u$ for this norm.
+
+(3) Substitute $x \mapsto x - he_k$ in $\int g(x)\varphi(x - he_k)\,dx$: $\int gD_k^{-h}\varphi = \int g(x)\frac{\varphi(x) - \varphi(x - he_k)}{h}dx = \int\frac{g(x) - g(x + he_k)}{h}\varphi(x)\,dx$.
+
+(2) For $\varphi \in C_c^\infty(V)$, $D_k^{-h}\varphi \to \partial_k\varphi$ uniformly with supports in a fixed compact set, so by (3)
+$\bigl|\int_Vu\,\partial_k\varphi\bigr| = \lim_{h \to 0}\bigl|\int u\,D_k^{-h}\varphi\bigr| = \lim\bigl|\int(D_k^hu)\varphi\bigr| \leq M\|\varphi\|_{L^2(V)}$. So $\varphi \mapsto -\int u\,\partial_k\varphi$ extends to a bounded linear functional on
+$L^2(V)$ of norm $\leq M$, represented by some $g \in L^2(V)$ with $\|g\|_2 \leq M$ (Theorem~\ref{functional-analysis:theorem-riesz-representation}): $\int u\,\partial_k\varphi = -\int g\varphi$, that is, $g = \partial_ku$
+weakly.
+\end{proof}
+
+\begin{lemma}[Caccioppoli inequality]\label{sobolev-spaces:lemma-caccioppoli}
+Let $u \in H^1(\Omega)$ satisfy $\int\nabla u \cdot \nabla v = \int fv$ for all $v \in H^1(\Omega)$ vanishing outside a compact subset of $\Omega$, where $f \in L^2(\Omega)$ (a \emph{weak solution of $-\Delta u = f$ in $\Omega$}).
+For $\zeta \in C_c^\infty(\Omega)$ with $0 \leq \zeta \leq 1$,
+\[
+\int\zeta^2|\nabla u|^2 \leq 4\int|\nabla\zeta|^2u^2 + 2\int\zeta^2|f||u| .
+\]
+\end{lemma}
+
+\begin{proof}
+Take $v = \zeta^2u$, which lies in $H^1(\Omega)$ by the Leibniz rule (Lemma~\ref{sobolev-spaces:lemma-leibniz}), with $\nabla v = \zeta^2\nabla u + 2\zeta u\nabla\zeta$. Then
+$\int\zeta^2|\nabla u|^2 = -2\int\zeta u\nabla u \cdot \nabla\zeta + \int\zeta^2fu \leq \frac12\int\zeta^2|\nabla u|^2 + 2\int u^2|\nabla\zeta|^2 + \int\zeta^2|f||u|$, using $2ab \leq \frac12a^2 + 2b^2$. Rearrange.
+\end{proof}
+
+Caccioppoli's inequality is a \emph{reverse Poincar\'e inequality}: for solutions, the gradient on a smaller set is controlled by the function itself on a larger one. It is the starting point of the De Giorgi--Nash--Moser
+theory.
+
+\begin{theorem}[Interior $H^2$ regularity]\label{sobolev-spaces:theorem-interior-regularity}
+Let $u \in H^1(\Omega)$ be a weak solution of $-\Delta u = f$ in $\Omega$, with $f \in L^2(\Omega)$. Then $u \in H^2_{\mathrm{loc}}(\Omega)$, $-\Delta u = f$ almost everywhere, and for every $V \Subset \Omega$
+\[
+\|u\|_{H^2(V)} \leq C\bigl(\|f\|_{L^2(\Omega)} + \|u\|_{L^2(\Omega)}\bigr),
+\]
+with $C$ depending only on $V$ and $\Omega$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: setup.} Choose $V \Subset W \Subset W^{\prime} \Subset \Omega$ and $\zeta \in C_c^\infty(W)$ with $0 \leq \zeta \leq 1$ and $\zeta = 1$ on $V$. Fix $k$ and $h$ small. The function $v = -D_k^{-h}(\zeta^2D_k^hu)$
+lies in $H^1$ and vanishes outside a compact subset of $W^{\prime}$, so it is an admissible test function. Since difference quotients commute with weak derivatives, $\nabla(D_k^hu) = D_k^h\nabla u$.
+
+\emph{Step 2: the left side.} By Lemma~\ref{sobolev-spaces:lemma-difference-quotients}(3),
+\[
+\int\nabla u \cdot \nabla v = \int D_k^h\nabla u \cdot \nabla(\zeta^2D_k^hu) = \int\zeta^2|D_k^h\nabla u|^2 + 2\int\zeta D_k^hu\,\nabla\zeta \cdot D_k^h\nabla u .
+\]
+Write $X = \|\zeta D_k^h\nabla u\|_2$ and $Y = \|D_k^hu\|_{L^2(W)} \leq \|\nabla u\|_{L^2(W^{\prime})}$ (Lemma~\ref{sobolev-spaces:lemma-difference-quotients}(1)). Then the left side is at least $X^2 - 2\|\nabla\zeta\|_\infty XY$.
+
+\emph{Step 3: the right side.} By Lemma~\ref{sobolev-spaces:lemma-difference-quotients}(1) applied to $\zeta^2D_k^hu$,
+$\bigl|\int fv\bigr| \leq \|f\|_2\|\partial_k(\zeta^2D_k^hu)\|_2 \leq \|f\|_2(X + 2\|\nabla\zeta\|_\infty Y)$.
+
+\emph{Step 4: conclusion.} Combining, $X^2 \leq 2\|\nabla\zeta\|_\infty XY + \|f\|_2X + 2\|\nabla\zeta\|_\infty\|f\|_2Y$, and with $ab \leq \frac14a^2 + b^2$ this gives $X^2 \leq C(\|f\|_2^2 + Y^2)$, so
+$\|D_k^h\nabla u\|_{L^2(V)} \leq C(\|f\|_{L^2(\Omega)} + \|\nabla u\|_{L^2(W^{\prime})})$ for all small $h$. By Lemma~\ref{sobolev-spaces:lemma-difference-quotients}(2) the weak derivatives $\partial_k\partial_iu$ exist in $L^2(V)$
+with the same bound. Caccioppoli's inequality (Lemma~\ref{sobolev-spaces:lemma-caccioppoli}), with a cut-off equal to $1$ on $W^{\prime}$, bounds $\|\nabla u\|_{L^2(W^{\prime})}$ by $C(\|u\|_{L^2(\Omega)} + \|f\|_{L^2(\Omega)})$. Finally,
+for $\varphi \in C_c^\infty(V)$, $\int f\varphi = \int\nabla u \cdot \nabla\varphi = -\int\Delta u\,\varphi$ (weak derivatives of $\nabla u$), so $-\Delta u = f$ almost everywhere on $V$.
+\end{proof}
+
+\begin{corollary}[Higher regularity; Weyl's lemma]\label{sobolev-spaces:corollary-higher-regularity}
+If $u \in H^1(\Omega)$ is a weak solution of $-\Delta u = f$ with $f \in H^m_{\mathrm{loc}}(\Omega)$, then $u \in H^{m+2}_{\mathrm{loc}}(\Omega)$. If $f \in C^\infty(\Omega)$, then $u \in C^\infty(\Omega)$; in particular weakly
+harmonic functions in $H^1$ are smooth and harmonic.
+\end{corollary}
+
+\begin{proof}
+By induction on $m$; $m = 0$ is the theorem. Let $f \in H^{m+1}_{\mathrm{loc}}$ and $V \Subset W \Subset \Omega$. By induction $u \in H^{m+2}(W)$, so $\tilde u = \partial_ku \in H^1(W)$, and for $v \in C_c^\infty(W)$,
+$\int\nabla\tilde u \cdot \nabla v = -\int\nabla u \cdot \nabla\partial_kv = -\int f\partial_kv = \int\partial_kf\,v$. So $\tilde u$ is a weak solution of $-\Delta\tilde u = \partial_kf \in H^m(W)$ (by density for test functions in
+$H^1$ with compact support), and by induction $\tilde u \in H^{m+2}(V)$. As this holds for all $k$, $u \in H^{m+3}(V)$. If $f$ is smooth, $u \in H^m_{\mathrm{loc}}$ for every $m$; for a cut-off $\zeta$, $\zeta u \in H^m(\RR^n)$, and the Sobolev embedding
+$H^m(\RR^n) \subseteq C^j(\RR^n)$ for $m > j + n/2$ (Theorem~\ref{distributions:theorem-sobolev-embedding}) shows $u \in C^j$ for every $j$.
+\end{proof}
+
+In particular the Dirichlet eigenfunctions $w_k$ of Theorem~\ref{sobolev-spaces:theorem-dirichlet-eigenvalues} are $C^\infty$ in $\Omega$: they are weak solutions of $-\Delta w_k = \lambda_kw_k$, and the corollary
+applies repeatedly.
+
+\begin{remark}\label{sobolev-spaces:remark-regularity-further}
+\begin{enumerate}
+\item The same proof works for $Lu = f$ with $a_{ij} \in C^1(\bar\Omega)$ (the derivatives of the coefficients appear in Step 2 as lower-order terms), and with $C^{m+1}$ coefficients it gives $H^{m+2}_{\mathrm{loc}}$
+regularity. If $\partial\Omega$ is $C^2$, the estimate holds up to the boundary: $u \in H^2(\Omega)$ for $u \in H^1_0$ \cite[Section 6.3]{evans-2010}.
+\item \emph{Schauder theory}: if $f$ and the coefficients are H\"older continuous of exponent $\gamma \in (0, 1)$, then $u \in C^{2,\gamma}$. For $\gamma = 0$ this fails: $f$ continuous does not imply $u \in C^2$
+\cite{gilbarg-trudinger-2001}.
+\item \emph{De Giorgi--Nash--Moser}: for merely bounded measurable $a_{ij}$, weak solutions of $Lu = 0$ are H\"older continuous. This answered Hilbert's nineteenth problem on the analyticity of minimisers of regular
+variational problems \cite[Chapter 8]{gilbarg-trudinger-2001}.
+\end{enumerate}
+\end{remark}
+
+\noindent\textbf{Still planned in this section.} Boundary regularity with proof; the Fredholm alternative with proof; the Faber--Krahn inequality; maximum principles for weak solutions; the strong maximum principle and the simplicity
+of $\lambda_1$; Schauder estimates.
+
+\section{Evolution equations}\label{sobolev-spaces:section-evolution-equations}
+
+The classical heat and wave equations on $\RR^n$ are solved by explicit formulas in Chapter~\ref{partial-differential-equations}. On a bounded domain the eigenfunctions of
+Section~\ref{sobolev-spaces:section-elliptic-pde} diagonalise the Laplacian, and both equations become infinitely many decoupled ordinary differential equations. The abstract version of this is the
+theory of semigroups. References: \cite[Chapter 7]{evans-2010}, \cite{pazy-1983}.
+
+\noindent\textbf{Prerequisites.} Section~\ref{sobolev-spaces:section-elliptic-pde}.
+
+\subsection{The heat and wave equations on bounded domains}\label{sobolev-spaces:subsection-spectral-evolution}
+
+In this subsection $\Omega \subseteq \RR^n$ ($n \geq 2$) is bounded and open, and $(w_k, \lambda_k)$ are as in Theorem~\ref{sobolev-spaces:theorem-dirichlet-eigenvalues}. For $u \in L^2(\Omega)$ write
+$\hat u_k = (u, w_k)$, so $\|u\|_2^2 = \sum_k\hat u_k^2$ and, for $u \in H^1_0$, $\|\nabla u\|_2^2 = \sum_k\lambda_k\hat u_k^2$ (Proposition~\ref{sobolev-spaces:proposition-rayleigh}).
+
+\begin{theorem}[The heat equation]\label{sobolev-spaces:theorem-heat-bounded}
+For $g \in L^2(\Omega)$ let
+\[
+u(t) = \sum_ke^{-\lambda_kt}\hat g_k\,w_k \qquad (t \geq 0).
+\]
+\begin{enumerate}
+\item $u \colon [0, \infty) \to L^2(\Omega)$ is continuous, $u(0) = g$, and $\|u(t)\|_2 \leq e^{-\lambda_1t}\|g\|_2$.
+\item For $t > 0$, $u(t) \in H^1_0(\Omega) \cap C^\infty(\Omega)$; $u \colon (0, \infty) \to H^1_0(\Omega)$ is differentiable as a map into $L^2(\Omega)$, and $u^{\prime}(t) = \Delta u(t)$ weakly: $(u^{\prime}(t), v) = -\int\nabla u(t) \cdot \nabla v$ for
+$v \in H^1_0$.
+\item (\emph{Uniqueness}) If $\tilde u \colon [0, T] \to L^2$ is continuous with $\tilde u(0) = g$, $\tilde u(t) \in H^1_0$ and differentiable in $L^2$ for $t > 0$, with $(\tilde u^{\prime}, v) = -\int\nabla\tilde u \cdot \nabla v$ for all
+$v \in H^1_0$, then $\tilde u = u$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $\|u(t) - u(s)\|_2^2 = \sum_k(e^{-\lambda_kt} - e^{-\lambda_ks})^2\hat g_k^2 \to 0$ as $s \to t$ by dominated convergence for series (dominated by $4\sum\hat g_k^2$), and $\|u(t)\|_2^2 = \sum e^{-2\lambda_kt}\hat g_k^2 \leq e^{-2\lambda_1t}\|g\|_2^2$.
+
+(2) For $t \geq t_0 > 0$, $\sum_k\lambda_k^me^{-2\lambda_kt}\hat g_k^2 \leq \sup_\lambda(\lambda^me^{-2\lambda t_0})\|g\|_2^2 < \infty$ for every $m$. With $m = 1$, the partial sums converge in $H^1_0$ (with the norm $\|\nabla\cdot\|_2$), so
+$u(t) \in H^1_0$. The difference quotients satisfy
+$\bigl\|\frac{u(t + h) - u(t)}{h} + \sum_k\lambda_ke^{-\lambda_kt}\hat g_kw_k\bigr\|_2^2 = \sum_k\bigl(\frac{e^{-\lambda_kh} - 1}{h} + \lambda_k\bigr)^2e^{-2\lambda_kt}\hat g_k^2 \to 0$, by dominated convergence
+($|\frac{e^{-\lambda h} - 1}{h}| \leq \lambda e^{\lambda|h|}$, and $|h| \leq t/2$). So $u^{\prime}(t) = -\sum_k\lambda_ke^{-\lambda_kt}\hat g_kw_k$, and $(u^{\prime}(t), v) = -\sum_k\lambda_ke^{-\lambda_kt}\hat g_k\hat v_k = -\int\nabla u(t) \cdot \nabla v$
+by Parseval in $H^1_0$, as in the proof of Proposition~\ref{sobolev-spaces:proposition-rayleigh}. Smoothness in $x$: $u(t)$ is a weak solution of $-\Delta u(t) = -u^{\prime}(t) \in H^1_0$, and iterating (the same
+computation applies to $u^{\prime}$) and Corollary~\ref{sobolev-spaces:corollary-higher-regularity} give $u(t) \in C^\infty(\Omega)$.
+
+(3) Let $e = \tilde u - u$ and $E(t) = \|e(t)\|_2^2$. For $t > 0$, $E^{\prime}(t) = 2(e^{\prime}, e) = -2\|\nabla e\|_2^2 \leq 0$, and $E$ is continuous on $[0, T]$ with $E(0) = 0$; so $E = 0$.
+\end{proof}
+
+The solution decays at the rate $e^{-\lambda_1t}$ of the slowest mode: by Rayleigh's principle, the less "room" the domain gives, the faster it cools. The map $g \mapsto u(t)$, $T(t) = e^{t\Delta}$, is the \emph{heat
+semigroup}: $T(0) = I$, $T(t + s) = T(t)T(s)$, $\|T(t)\| \leq 1$.
+
+\begin{theorem}[The wave equation]\label{sobolev-spaces:theorem-wave-bounded}
+For $g \in H^1_0(\Omega)$ and $h \in L^2(\Omega)$ let
+\[
+u(t) = \sum_k\Bigl(\hat g_k\cos(\sqrt{\lambda_k}t) + \frac{\hat h_k}{\sqrt{\lambda_k}}\sin(\sqrt{\lambda_k}t)\Bigr)w_k \qquad (t \in \RR).
+\]
+Then $u \colon \RR \to H^1_0(\Omega)$ is continuous, differentiable as a map into $L^2(\Omega)$ with $u^{\prime}(0) = h$, $u(0) = g$, and the energy $E(t) = \frac12\bigl(\|u^{\prime}(t)\|_2^2 + \|\nabla u(t)\|_2^2\bigr)$ is constant,
+equal to $\frac12(\|h\|_2^2 + \|\nabla g\|_2^2)$.
+\end{theorem}
+
+\begin{proof}
+The $k$-th coefficient $c_k(t)$ of $u(t)$ satisfies $\lambda_kc_k(t)^2 \leq 2(\lambda_k\hat g_k^2 + \hat h_k^2)$, a summable bound independent of $t$, so the series converges in $H^1_0$ uniformly in $t$, and $u$ is continuous
+into $H^1_0$ (a uniform limit of continuous partial sums). The termwise derivative $\sum_kc_k^{\prime}(t)w_k$, with $c_k^{\prime} = -\sqrt{\lambda_k}\hat g_k\sin(\sqrt{\lambda_k}t) + \hat h_k\cos(\sqrt{\lambda_k}t)$, converges in $L^2$
+uniformly in $t$ by the same bound, and difference quotients converge to it by dominated convergence (as in the previous proof, using $|\sin a - \sin b| \leq |a - b|$). Finally
+$c_k^{\prime2} + \lambda_kc_k^2 = \lambda_k\hat g_k^2 + \hat h_k^2$ for every $k$ and $t$, and summing gives $2E(t) = \|\nabla g\|_2^2 + \|h\|_2^2$.
+\end{proof}
+
+Each eigenfunction oscillates with its own frequency $\sqrt{\lambda_k}$, the tones of the drum $\Omega$; unlike the heat equation, nothing decays, and the energy is exchanged between $u^{\prime}$ and $\nabla u$ but
+conserved in total.
+
+\subsection{Semigroups of operators}\label{sobolev-spaces:subsection-semigroups}
+
+\begin{definition}\label{sobolev-spaces:definition-semigroup}
+Let $X$ be a Banach space. A \emph{strongly continuous semigroup} (or $C_0$-semigroup) on $X$ is a family $(T(t))_{t \geq 0}$ of bounded operators with $T(0) = I$, $T(t + s) = T(t)T(s)$, and $t \mapsto T(t)x$
+continuous for every $x \in X$. It is a \emph{contraction semigroup} if $\|T(t)\| \leq 1$ for all $t$. Its \emph{generator} is the operator $Ax = \lim_{t \to 0^+}(T(t)x - x)/t$, defined on the subspace $D(A)$ of
+those $x$ for which the limit exists.
+\end{definition}
+
+\begin{example}\label{sobolev-spaces:example-semigroups}
+\begin{enumerate}
+\item If $A$ is a bounded operator, $T(t) = e^{tA} = \sum_kt^kA^k/k!$ is a semigroup with generator $A$, and $D(A) = X$. This is the linear ordinary differential equation $x^{\prime} = Ax$.
+\item The heat semigroup of Theorem~\ref{sobolev-spaces:theorem-heat-bounded} is a contraction semigroup on $L^2(\Omega)$. Its generator is the Dirichlet Laplacian $\Delta$, with domain the $g$ with
+$\sum_k\lambda_k^2\hat g_k^2 < \infty$, an unbounded operator.
+\item On $X = L^p(\RR)$, $1 \leq p < \infty$, translation $(T(t)f)(x) = f(x + t)$ is a contraction semigroup (strong continuity is the continuity of translation in $L^p$); its generator is $d/dx$, with domain $W^{1,p}(\RR)$.
+It solves the transport equation $u_t = u_x$. On $L^\infty(\RR)$ translation is not strongly continuous.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{sobolev-spaces:proposition-generator}
+Let $T$ be a strongly continuous semigroup with generator $A$.
+\begin{enumerate}
+\item $\|T(t)\| \leq Me^{\omega t}$ for some constants $M \geq 1$, $\omega \in \RR$.
+\item For $x \in D(A)$ and $t \geq 0$, $T(t)x \in D(A)$, $AT(t)x = T(t)Ax$, and $t \mapsto T(t)x$ is differentiable with derivative $AT(t)x$.
+\item $D(A)$ is dense in $X$, and $A$ is closed (its graph is closed).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) For each $x$, $t \mapsto T(t)x$ is continuous, hence bounded on $[0, 1]$; by the uniform boundedness principle (Chapter~\ref{functional-analysis}), $M = \sup_{t \leq 1}\|T(t)\| < \infty$, and $M \geq \|T(0)\| = 1$.
+Writing $t = m + s$ with $m$ an integer and $s \in [0, 1)$, $\|T(t)\| \leq M^{m+1} \leq Me^{\omega t}$ with $\omega = \log M$.
+
+(2) $\frac{T(s)T(t)x - T(t)x}{s} = T(t)\frac{T(s)x - x}{s} \to T(t)Ax$ as $s \to 0^+$, so $T(t)x \in D(A)$ with $AT(t)x = T(t)Ax$; this is the right derivative. For the left derivative,
+$\frac{T(t)x - T(t - s)x}{s} - T(t)Ax = T(t - s)\bigl(\frac{T(s)x - x}{s} - Ax\bigr) + (T(t - s)Ax - T(t)Ax)$, which tends to $0$ by (1) and strong continuity.
+
+(3) For $x \in X$ and $t > 0$ let $x_t = \frac1t\int_0^tT(s)x\,ds$ (a Riemann integral of a continuous $X$-valued function). Then $x_t \to x$ as $t \to 0$ by continuity at $0$, and
+$\frac{T(h)x_t - x_t}{h} = \frac1{th}\bigl(\int_t^{t+h}T(s)x\,ds - \int_0^hT(s)x\,ds\bigr) \to \frac1t(T(t)x - x)$, so $x_t \in D(A)$: $D(A)$ is dense. For closedness, if $x_k \in D(A)$, $x_k \to x$ and $Ax_k \to y$, then by (2)
+$T(t)x_k - x_k = \int_0^tT(s)Ax_k\,ds$; letting $k \to \infty$, $T(t)x - x = \int_0^tT(s)y\,ds$; dividing by $t$ and letting $t \to 0$, $x \in D(A)$ and $Ax = y$.
+\end{proof}
+
+So $u(t) = T(t)x$ solves the abstract Cauchy problem $u^{\prime} = Au$, $u(0) = x$, for $x \in D(A)$. Which operators generate semigroups?
+
+\begin{theorem}[Hille--Yosida]\label{sobolev-spaces:theorem-hille-yosida}
+A linear operator $A$ with domain $D(A) \subseteq X$ generates a contraction semigroup if and only if $A$ is closed and densely defined, and for every $\lambda > 0$ the operator $\lambda - A \colon D(A) \to X$ is bijective
+with $\|(\lambda - A)^{-1}\| \leq 1/\lambda$.
+\end{theorem}
+
+See \cite[Section 1.3]{pazy-1983}. The necessity is the formula $(\lambda - A)^{-1}x = \int_0^\infty e^{-\lambda t}T(t)x\,dt$ (the Laplace transform of the semigroup); the sufficiency approximates $A$ by the bounded
+\emph{Yosida approximations} $A_\lambda = \lambda A(\lambda - A)^{-1}$ and sets $T(t) = \lim_{\lambda \to \infty}e^{tA_\lambda}$. In a Hilbert space, the \emph{Lumer--Phillips theorem} replaces the resolvent condition by:
+$A$ is \emph{dissipative}, $\langle Ax, x\rangle \leq 0$, and $\lambda - A$ is surjective for one $\lambda > 0$. For $A = \Delta$ on $H^2 \cap H^1_0$, dissipativity is $-\int|\nabla u|^2 \leq 0$ and surjectivity is the
+existence of weak solutions (Theorem~\ref{sobolev-spaces:theorem-weak-existence}) plus regularity; this gives the heat semigroup without eigenfunctions, on any domain.
+
+\noindent\textbf{Still planned in this section.} Galerkin approximations and energy estimates for general parabolic and hyperbolic equations with variable coefficients; the proof of Hille--Yosida; analytic
+semigroups; symmetric hyperbolic systems; nonlinear evolution equations (survey).
 
 \section{Exercises}\label{sobolev-spaces:section-exercises}
 
@@ -425,4 +742,40 @@ Let $w(x) = \int_a^xu^{\prime}$, which is absolutely continuous, and for $\varph
 $\int_Iw\varphi^{\prime} = \int_a^b\int_a^x u^{\prime}(t)\,dt\,\varphi^{\prime}(x)\,dx = \int_a^bu^{\prime}(t)\int_t^b\varphi^{\prime}(x)\,dx\,dt = -\int_Iu^{\prime}\varphi$. So $u - w$ has weak derivative $0$ and is constant
 almost everywhere (Proposition~\ref{distributions:proposition-zero-derivative}): $\bar u = w + c$. Then $|\bar u(y) - \bar u(x)| \leq \int_x^y|u^{\prime}| \leq \|u^{\prime}\|_p|y - x|^{1 - 1/p}$ by H\"older.
 Choosing $x$ with $|\bar u(x)| \leq \frac{1}{b - a}\int_I|u|$ (the average), $|\bar u(y)| \leq |\bar u(x)| + \|u^{\prime}\|_1$ for all $y$.
+\end{solution}
+
+\subsection{Elliptic and evolution equations}\label{sobolev-spaces:subsection-exercises-elliptic}
+
+\begin{exercise}\label{sobolev-spaces:exercise-lax-milgram-energy}
+Let $B$ be bounded, coercive and symmetric on a real Hilbert space $H$, and $\ell \in H^*$. Show that the solution $u$ of $B[u, v] = \ell(v)$ for all $v$ is the unique minimiser of $E(v) = \frac12B[v, v] - \ell(v)$.
+\end{exercise}
+
+\begin{solution}
+For $v = u + w$, symmetry gives
+\[
+\begin{aligned}
+E(u + w) &= E(u) + B[u, w] - \ell(w) + \tfrac12B[w, w]\\
+&= E(u) + \tfrac12B[w, w] \geq E(u) + \tfrac\beta2\|w\|^2,
+\end{aligned}
+\]
+with equality only for $w = 0$.
+\end{solution}
+
+\begin{exercise}\label{sobolev-spaces:exercise-first-eigenvalue-interval}
+Show that $\int_0^\pi u^{\prime2}\,dx \geq \int_0^\pi u^2\,dx$ for all $u \in H^1_0(0, \pi)$, with equality exactly for the multiples of $\sin x$ (Wirtinger's inequality).
+\end{exercise}
+
+\begin{solution}
+Expand $u = \sum_kb_k\sqrt{2/\pi}\sin(kx)$ in the basis of Lemma~\ref{partial-differential-equations:lemma-sine-basis}. Since $u \in H^1_0$, integration by parts against $\cos(kx)$ shows that $u^{\prime}$ has
+coefficients $kb_k$ in the orthonormal system $\sqrt{2/\pi}\cos(kx)$, so by Bessel's inequality (in fact equality) $\int u^{\prime2} \geq \sum_kk^2b_k^2 \geq \sum_kb_k^2 = \int u^2$. Equality forces $b_k = 0$ for $k \geq 2$; and
+$\sin x$ gives equality.
+\end{solution}
+
+\begin{exercise}\label{sobolev-spaces:exercise-heat-semigroup}
+Show that the heat semigroup $T(t)$ of Theorem~\ref{sobolev-spaces:theorem-heat-bounded} satisfies $T(t + s) = T(t)T(s)$, $\|T(t)\| = e^{-\lambda_1t}$, and that $T(t)$ is a compact operator for $t > 0$.
+\end{exercise}
+
+\begin{solution}
+In the basis $(w_k)$, $T(t)$ is diagonal with entries $e^{-\lambda_kt}$, and $e^{-\lambda_k(t+s)} = e^{-\lambda_kt}e^{-\lambda_ks}$. The norm of a diagonal operator is the supremum of its entries, here $e^{-\lambda_1t}$, attained at
+$w_1$. For $t > 0$, $e^{-\lambda_kt} \to 0$, so $T(t)$ is the norm limit of the finite-rank operators keeping only the first $N$ entries (the error has norm $e^{-\lambda_{N+1}t}$), hence compact.
 \end{solution}
