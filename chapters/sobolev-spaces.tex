@@ -1,22 +1,364 @@
 \chapter{Partial Differential Equations}\label{sobolev-spaces}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
 
-\section{Sobolev Spaces}\label{sobolev-spaces:section-sobolev-spaces}
-The function spaces in which partial differential equations are solved, on domains of $\RR^n$,
-extending Section~\ref{distributions:section-sobolev}.
+\section{Sobolev spaces}\label{sobolev-spaces:section-sobolev-spaces}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{distributions} (Distributions and Sobolev Spaces), Chapter~\ref{measure-theory} (Measure and Integration) and Chapter~\ref{functional-analysis} (Functional Analysis).
+The spaces $H^s(\RR^n)$ of Section~\ref{distributions:section-sobolev} measure derivatives in $L^2$, and the Fourier transform makes them easy to handle. Nonlinear equations, the calculus of
+variations and geometric problems need derivatives in $L^p$ for $p \neq 2$, and functions defined on a domain $\Omega \subseteq \RR^n$ rather than on all of $\RR^n$. This section develops the
+spaces $W^{k,p}(\Omega)$: weak derivatives, approximation by smooth functions, and the embedding theorems, which say how much integrability or continuity $k$ derivatives in $L^p$ buy. The
+answer is governed by the number $k - n/p$; the $H^s$ results of Chapter~\ref{distributions} are the case $p = 2$. References: \cite[Chapter 9]{brezis-functional}, \cite{adams-fournier-2003}.
 
-\noindent\textbf{Planned contents.}
+\noindent\textbf{Prerequisites.} Chapter~\ref{distributions} (Distributions and Sobolev Spaces), Chapter~\ref{measure-theory} (Measure and Integration), Chapter~\ref{geometric-measure-theory}
+(polar coordinates) and Chapter~\ref{functional-analysis} (Functional Analysis).
+
+\begin{notation}\label{sobolev-spaces:notation-sobolev}
+Throughout, $\Omega \subseteq \RR^n$ is open, $1 \leq p \leq \infty$, and $p^{\prime} = p/(p - 1)$ is the conjugate exponent. For a multi-index $\alpha = (\alpha_1, \ldots, \alpha_n)$,
+$|\alpha| = \alpha_1 + \cdots + \alpha_n$ and $D^\alpha = \partial_1^{\alpha_1}\cdots\partial_n^{\alpha_n}$; $\beta \leq \alpha$ means $\beta_i \leq \alpha_i$ for all $i$. For $\varepsilon > 0$,
+$\Omega_\varepsilon = \{x \in \Omega : \operatorname{dist}(x, \RR^n \setminus \Omega) > \varepsilon\}$, and $u_\varepsilon = \eta_\varepsilon * u$ is the mollification of
+Definition~\ref{measure-theory:definition-mollifier} (of $u$ extended by $0$ outside $\Omega$). We write $V \Subset \Omega$ if $\overline{V}$ is a compact subset of $\Omega$. The letter $C$ denotes
+constants depending only on $n$, $p$, $k$ and the other exponents, which may change from line to line. The volume of the unit ball is $\omega_n$, and $|S^{n-1}| = n\omega_n$
+(Corollary~\ref{geometric-measure-theory:corollary-polar}).
+\end{notation}
+
+\subsection{Weak derivatives}\label{sobolev-spaces:subsection-weak-derivatives}
+
+If $u \in C^1(\Omega)$ and $\varphi \in C_c^\infty(\Omega)$, integration by parts in the variable $x_i$ (the boundary term vanishes because $\varphi$ has compact support) gives
+$\int_\Omega u\,\partial_i\varphi = -\int_\Omega\partial_iu\,\varphi$. The right side makes sense when $\partial_iu$ is only integrable, and this is the definition.
+
+\begin{definition}\label{sobolev-spaces:definition-weak-derivative}
+Let $u, v \in L^1_{\mathrm{loc}}(\Omega)$ and $\alpha$ a multi-index. Then $v$ is the \emph{weak derivative} $D^\alpha u$ of $u$ if
+\[
+\int_\Omega u\,D^\alpha\varphi\,dx = (-1)^{|\alpha|}\int_\Omega v\,\varphi\,dx \qquad \text{for all } \varphi \in C_c^\infty(\Omega).
+\]
+Equivalently, the distributional derivative of $u$ (Definition~\ref{distributions:definition-derivative}) is the locally integrable function $v$.
+\end{definition}
+
+A weak derivative is unique up to a null set, by the fundamental lemma of the calculus of variations (Corollary~\ref{measure-theory:corollary-mollification-consequences}(3)), and for $u \in C^k$
+it is the classical derivative.
+
+\begin{example}\label{sobolev-spaces:example-weak-derivatives}
 \begin{enumerate}
-\item Weak derivatives; $W^{k,p}(\Omega)$; approximation by smooth functions (Meyers--Serrin).
-\item Extension operators for Lipschitz domains; traces on the boundary.
-\item Embedding theorems: Gagliardo--Nirenberg--Sobolev, Morrey; the Rellich--Kondrachov compactness theorem.
-\item Poincar\'e inequalities; the spaces $W^{k,p}_0$ and $H^{-1}$.
-\item Fractional Sobolev spaces (introduction).
-\item Exercises with solutions.
+\item On $\Omega = (-1, 1)$, $u(x) = |x|$ has weak derivative $\operatorname{sgn}(x)$: splitting the integral at $0$ and integrating by parts on each half (the boundary terms at $0$ are $0 \cdot \varphi(0)$, and those at $\pm 1$ vanish),
+$\int_{-1}^0(-x)\varphi^{\prime}(x)\,dx = \int_{-1}^0\varphi$ and $\int_0^1x\varphi^{\prime}(x)\,dx = -\int_0^1\varphi$, so $\int_{-1}^1|x|\varphi^{\prime} = -\int_{-1}^1\operatorname{sgn}(x)\varphi(x)\,dx$.
+\item The Heaviside function $\mathbf{1}_{(0,1)}$ on $(-1, 1)$ has no weak derivative: its distributional derivative is $\delta_0$ (Example~\ref{distributions:example-heaviside}), which is not a
+function, since a locally integrable $v$ with $\int v\varphi = \varphi(0)$ for all $\varphi$ would vanish almost everywhere on $(-1, 0)$ and on $(0, 1)$.
+\item Let $u(x) = |x|^{-a}$ on the unit ball $B \subseteq \RR^n$, $a > 0$. Away from $0$, $\nabla u = -a|x|^{-a-2}x$, with $|\nabla u| = a|x|^{-a-1}$. By polar coordinates,
+$\nabla u \in L^p(B)$ if and only if $(a + 1)p < n$, and then (exercise~\ref{sobolev-spaces:exercise-power-weak-derivative}) the classical gradient is the weak gradient. So for $p < n$ the space of functions
+with $u, \nabla u \in L^p$ contains functions unbounded near a point; for $p > n$ the condition $(a + 1)p < n$ has no solution $a > 0$, in accordance with Morrey's theorem below.
 \end{enumerate}
+\end{example}
+
+\begin{definition}\label{sobolev-spaces:definition-sobolev-space}
+For an integer $k \geq 0$ and $1 \leq p \leq \infty$, the \emph{Sobolev space} $W^{k,p}(\Omega)$ is the space of $u \in L^p(\Omega)$ such that the weak derivatives $D^\alpha u$ exist and lie in
+$L^p(\Omega)$ for all $|\alpha| \leq k$, with the norm
+\[
+\|u\|_{W^{k,p}(\Omega)} = \Bigl(\sum_{|\alpha| \leq k}\|D^\alpha u\|_{L^p(\Omega)}^p\Bigr)^{1/p} \quad (p < \infty), \qquad \|u\|_{W^{k,\infty}(\Omega)} = \max_{|\alpha| \leq k}\|D^\alpha u\|_{L^\infty(\Omega)} .
+\]
+$W^{k,p}_{\mathrm{loc}}(\Omega)$ is the space of $u$ with $u|_V \in W^{k,p}(V)$ for every $V \Subset \Omega$. The closure of $C_c^\infty(\Omega)$ in $W^{k,p}(\Omega)$ is $W^{k,p}_0(\Omega)$, and
+$H^k(\Omega) = W^{k,2}(\Omega)$, $H^k_0(\Omega) = W^{k,2}_0(\Omega)$. We write $|\nabla u|$ for the Euclidean length of the weak gradient and $\|\nabla u\|_p = \||\nabla u|\|_p$.
+\end{definition}
+
+For $\Omega = \RR^n$ and $p = 2$, $H^k(\RR^n)$ agrees with the space of Definition~\ref{distributions:definition-sobolev}, with an equivalent norm, by
+Proposition~\ref{distributions:proposition-sobolev-basic}.
+
+\begin{proposition}\label{sobolev-spaces:proposition-banach}
+$W^{k,p}(\Omega)$ is a Banach space, and $W^{k,2}(\Omega)$ is a Hilbert space with inner product $\sum_{|\alpha| \leq k}\int_\Omega D^\alpha u\,\overline{D^\alpha v}$.
+\end{proposition}
+
+\begin{proof}
+The norm axioms follow from those of $L^p$ (Minkowski's inequality in $L^p$ and in $\RR^N$ with the $p$-norm). Let $(u_m)$ be Cauchy. Then each $(D^\alpha u_m)$ is Cauchy in $L^p(\Omega)$, which
+is complete (Chapter~\ref{measure-theory}), so $D^\alpha u_m \to u_\alpha$ in $L^p$; write $u = u_0$. For $\varphi \in C_c^\infty(\Omega)$, H\"older's inequality gives
+$\int u_mD^\alpha\varphi \to \int uD^\alpha\varphi$ and $\int D^\alpha u_m\,\varphi \to \int u_\alpha\varphi$, so $\int uD^\alpha\varphi = (-1)^{|\alpha|}\int u_\alpha\varphi$: $u_\alpha = D^\alpha u$, and
+$u_m \to u$ in $W^{k,p}$. For $p = 2$ the inner product induces the norm.
+\end{proof}
+
+\begin{lemma}[Leibniz rule]\label{sobolev-spaces:lemma-leibniz}
+Let $u \in W^{k,p}(\Omega)$ and $\zeta \in C^\infty(\Omega)$. Then $\zeta u$ has weak derivatives
+\[
+D^\alpha(\zeta u) = \sum_{\beta \leq \alpha}\binom{\alpha}{\beta}D^\beta\zeta\,D^{\alpha - \beta}u \qquad (|\alpha| \leq k),
+\]
+where $\binom{\alpha}{\beta} = \prod_i\binom{\alpha_i}{\beta_i}$. In particular $\zeta u \in W^{k,p}(\Omega)$ if $\zeta$ and its derivatives up to order $k$ are bounded, for instance if
+$\zeta \in C_c^\infty(\RR^n)$.
+\end{lemma}
+
+\begin{proof}
+For $|\alpha| = 1$, $\alpha = e_i$: for $\varphi \in C_c^\infty(\Omega)$, $\zeta\varphi \in C_c^\infty(\Omega)$ and
+$\int\zeta u\,\partial_i\varphi = \int u\,(\partial_i(\zeta\varphi) - \varphi\,\partial_i\zeta) = -\int(\zeta\,\partial_iu + u\,\partial_i\zeta)\varphi$. The general case follows by induction on $|\alpha|$,
+applying the case $|\alpha| = 1$ to each term $D^\beta\zeta\,D^{\alpha - \beta}u$ and collecting terms with Pascal's rule, exactly as for the classical Leibniz rule.
+\end{proof}
+
+\subsection{Approximation by smooth functions}\label{sobolev-spaces:subsection-approximation}
+
+\begin{lemma}\label{sobolev-spaces:lemma-mollify-weak}
+Let $u \in L^1_{\mathrm{loc}}(\Omega)$ have a weak derivative $D^\alpha u \in L^1_{\mathrm{loc}}(\Omega)$. Then $D^\alpha(u_\varepsilon) = (D^\alpha u)_\varepsilon$ on $\Omega_\varepsilon$. Consequently, if
+$u \in W^{k,p}_{\mathrm{loc}}(\Omega)$ with $p < \infty$, then $u_\varepsilon \to u$ in $W^{k,p}(V)$ for every $V \Subset \Omega$.
+\end{lemma}
+
+\begin{proof}
+For $x \in \Omega_\varepsilon$, the function $\varphi = \eta_\varepsilon(x - \cdot)$ lies in $C_c^\infty(\Omega)$. By Theorem~\ref{measure-theory:theorem-mollification}(1),
+\[\begin{aligned}
+D^\alpha u_\varepsilon(x) &= \int_\Omega D^\alpha_x\eta_\varepsilon(x - y)\,u(y)\,dy = (-1)^{|\alpha|}\int_\Omega D^\alpha_y\bigl(\eta_\varepsilon(x - y)\bigr)u(y)\,dy\\
+&= \int_\Omega\eta_\varepsilon(x - y)D^\alpha u(y)\,dy .
+\end{aligned}\]
+For the second statement choose $V \Subset W \Subset \Omega$ and $\varepsilon < \operatorname{dist}(V, \RR^n \setminus W)$. On $V$, $D^\alpha u_\varepsilon$ is the mollification of $D^\alpha u\,\mathbf{1}_W \in L^p(\RR^n)$,
+which converges to $D^\alpha u$ in $L^p(V)$ by Theorem~\ref{measure-theory:theorem-mollification}(3).
+\end{proof}
+
+\begin{theorem}[Meyers--Serrin]\label{sobolev-spaces:theorem-meyers-serrin}
+Let $1 \leq p < \infty$. Then $C^\infty(\Omega) \cap W^{k,p}(\Omega)$ is dense in $W^{k,p}(\Omega)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: a partition of unity.} Let $U_j = \{x \in \Omega : |x| < j,\ \operatorname{dist}(x, \RR^n \setminus \Omega) > 1/j\}$ for $j \geq 1$ and $U_0 = U_{-1} = \emptyset$; then
+$U_j \Subset U_{j+1}$ and $\bigcup_jU_j = \Omega$. The compact sets $K_j = \overline{U_{j+1}} \setminus U_j$ ($j \geq 0$) cover $\Omega$, and $K_j$ lies in the open set $W_j = U_{j+2} \setminus \overline{U_{j-1}}$.
+By the smooth Urysohn lemma (Corollary~\ref{measure-theory:corollary-mollification-consequences}(2)) choose $\psi_j \in C_c^\infty(W_j)$ with $0 \leq \psi_j \leq 1$ and $\psi_j = 1$ on $K_j$. A point of
+$\Omega$ lies in at most three of the $W_j$, so $\Psi = \sum_j\psi_j$ is a locally finite sum, smooth, with $\Psi \geq 1$ on $\Omega$. Then $\zeta_j = \psi_j/\Psi \in C_c^\infty(W_j)$ and
+$\sum_j\zeta_j = 1$ on $\Omega$.
+
+\emph{Step 2: mollifying the pieces.} Let $u \in W^{k,p}(\Omega)$ and $\delta > 0$. By Lemma~\ref{sobolev-spaces:lemma-leibniz}, $\zeta_ju \in W^{k,p}(\Omega)$, with support in $\overline{W_j}$. By
+Lemma~\ref{sobolev-spaces:lemma-mollify-weak} (applied on a neighbourhood of $\overline{W_j}$; extended by $0$, $\zeta_ju$ has weak derivatives $D^\alpha(\zeta_ju)$ on $\RR^n$ because $\zeta_j$ has compact
+support in $\Omega$) there is $\varepsilon_j > 0$ such that $v_j = (\zeta_ju)_{\varepsilon_j}$ has support in $W^{\prime}_j = U_{j+3} \setminus \overline{U_{j-2}}$ and
+$\|v_j - \zeta_ju\|_{W^{k,p}(\Omega)} < \delta2^{-j-1}$.
+
+\emph{Step 3: summing.} Every point has a neighbourhood meeting only finitely many $W^{\prime}_j$, so $v = \sum_jv_j$ is smooth on $\Omega$, and $u = \sum_j\zeta_ju$. On each $U_m$ only finitely many terms
+are nonzero, so $\|v - u\|_{W^{k,p}(U_m)} \leq \sum_j\|v_j - \zeta_ju\|_{W^{k,p}(\Omega)} < \delta$. Letting $m \to \infty$ (monotone convergence), $\|v - u\|_{W^{k,p}(\Omega)} \leq \delta$; in
+particular $v \in W^{k,p}(\Omega)$.
+\end{proof}
+
+\begin{corollary}\label{sobolev-spaces:corollary-density-rn}
+For $1 \leq p < \infty$, $C_c^\infty(\RR^n)$ is dense in $W^{k,p}(\RR^n)$; that is, $W^{k,p}_0(\RR^n) = W^{k,p}(\RR^n)$.
+\end{corollary}
+
+\begin{proof}
+Let $\chi \in C_c^\infty(\RR^n)$ with $\chi = 1$ on $B(0, 1)$ and $\chi_R(x) = \chi(x/R)$. By Lemma~\ref{sobolev-spaces:lemma-leibniz}, $D^\alpha(\chi_Ru) - \chi_RD^\alpha u$ is a sum of terms
+$R^{-|\beta|}(D^\beta\chi)(x/R)D^{\alpha-\beta}u$ with $\beta \neq 0$, whose $L^p$ norms are at most $R^{-1}\|D^\beta\chi\|_\infty\|D^{\alpha - \beta}u\|_p$ for $R \geq 1$; and
+$\chi_RD^\alpha u \to D^\alpha u$ in $L^p$ by dominated convergence. So $\chi_Ru \to u$ in $W^{k,p}$. A function in $W^{k,p}$ with compact support is a $W^{k,p}$-limit of its mollifications, by
+Lemma~\ref{sobolev-spaces:lemma-mollify-weak} with $\Omega = \RR^n$, which lie in $C_c^\infty$.
+\end{proof}
+
+\begin{lemma}[Extension by zero]\label{sobolev-spaces:lemma-extension-zero}
+Let $u \in W^{1,p}_0(\Omega)$, $1 \leq p < \infty$, and let $\tilde u$, $\widetilde{\nabla u}$ be the extensions by zero to $\RR^n$. Then $\tilde u \in W^{1,p}(\RR^n)$ with weak gradient
+$\widetilde{\nabla u}$. This fails in general for $u \in W^{1,p}(\Omega)$.
+\end{lemma}
+
+\begin{proof}
+Let $u_m \in C_c^\infty(\Omega)$ with $u_m \to u$ in $W^{1,p}(\Omega)$. The extensions $\tilde u_m$ lie in $C_c^\infty(\RR^n)$ and $\|\tilde u_m - \tilde u_l\|_{W^{1,p}(\RR^n)} = \|u_m - u_l\|_{W^{1,p}(\Omega)}$, so
+$(\tilde u_m)$ is Cauchy in $W^{1,p}(\RR^n)$, and converges (Proposition~\ref{sobolev-spaces:proposition-banach}) to some $v$, with $\nabla\tilde u_m \to \nabla v$ in $L^p$. But $\tilde u_m \to \tilde u$ and
+$\nabla\tilde u_m = \widetilde{\nabla u_m} \to \widetilde{\nabla u}$ in $L^p(\RR^n)$; so $v = \tilde u$ and $\nabla v = \widetilde{\nabla u}$. For the last statement take $u = 1$ on $\Omega = (0, 1)$: the
+extension by zero is $\mathbf{1}_{(0,1)}$, whose distributional derivative $\delta_0 - \delta_1$ is not a function, as in Example~\ref{sobolev-spaces:example-weak-derivatives}(2).
+\end{proof}
+
+\begin{counterexample}\label{sobolev-spaces:counterexample-density}
+\begin{enumerate}
+\item \emph{$p = \infty$.} $u(x) = |x|$ lies in $W^{1,\infty}(-1, 1)$, but no $v \in C^1(-1, 1)$ has $\|v^{\prime} - \operatorname{sgn}\|_\infty < 1$: a continuous $v^{\prime}$ that is $> 0$ almost everywhere on
+$(0, 1)$ and $< 0$ almost everywhere on $(-1, 0)$ would have to vanish at $0$ and be close to $\pm 1$ near $0$. So Theorem~\ref{sobolev-spaces:theorem-meyers-serrin} fails for $p = \infty$.
+\item \emph{$W^{1,p}_0(\Omega) \neq W^{1,p}(\Omega)$ for bounded $\Omega$.} The constant $1$ lies in $W^{1,p}(\Omega)$. If $\Omega$ lies in a slab of width $L$, Poincar\'e's inequality
+(Theorem~\ref{distributions:theorem-poincare-dirichlet} for $p = 2$; for general $p$ see Corollary~\ref{sobolev-spaces:corollary-poincare-lp}) gives $\|u\|_2 \leq (L/\pi)\|\nabla u\|_2$ for
+$u \in C_c^\infty(\Omega)$, hence for $u \in H^1_0(\Omega)$; the constant $1$ violates it. Functions in $W^{1,p}_0$ "vanish on $\partial\Omega$", in a sense made precise by traces.
+\item \emph{Smooth up to the boundary needs a regular boundary.} On the slit disc $\Omega = B(0, 1) \setminus [0, 1)$ the angle function $\theta \in (0, 2\pi)$ lies in $W^{1,p}(\Omega)$ for $p < 2$
+(as $|\nabla\theta| = 1/|x|$) and even in $W^{1,\infty}_{\mathrm{loc}}$, but it is not a $W^{1,1}(\Omega)$-limit of restrictions of functions in $C^1(\overline{B(0, 1)})$: those have no jump across the slit, $\theta$ jumps by $2\pi$, and a trace argument shows
+that the jump is continuous for the $W^{1,1}$ norm. So Meyers--Serrin gives smoothness only in the interior, and smoothness up to the boundary needs conditions on $\partial\Omega$.
+\end{enumerate}
+\end{counterexample}
+
+\subsection{The embedding theorems}\label{sobolev-spaces:subsection-embeddings}
+
+By scaling (Section~\ref{distributions:section-sobolev}), an estimate $\|u\|_q \leq C\|\nabla u\|_p$ on $\RR^n$ forces $q = p^* = np/(n - p)$, the \emph{Sobolev exponent}, which exists for $p < n$.
+The three regimes are $p < n$ (gain of integrability), $p > n$ (continuity), and the borderline $p = n$.
+
+\begin{theorem}[Gagliardo--Nirenberg--Sobolev for $W^{1,p}$]\label{sobolev-spaces:theorem-gns}
+Let $n \geq 2$ and $1 \leq p < n$. Every $u \in W^{1,p}(\RR^n)$ lies in $L^{p^*}(\RR^n)$, and $\|u\|_{p^*} \leq C_{n,p}\|\nabla u\|_p$. Consequently $W^{1,p}(\RR^n) \subseteq L^q(\RR^n)$ continuously
+for every $q \in [p, p^*]$.
+\end{theorem}
+
+\begin{proof}
+For $u \in C_c^\infty(\RR^n)$ this is Theorem~\ref{distributions:theorem-gns}. For $u \in W^{1,p}(\RR^n)$ choose $u_m \in C_c^\infty$ with $u_m \to u$ in $W^{1,p}$
+(Corollary~\ref{sobolev-spaces:corollary-density-rn}). Then $(u_m)$ is Cauchy in $L^{p^*}$, by the inequality applied to $u_m - u_l$, so $u_m \to v$ in $L^{p^*}$. On each ball $B$, H\"older's
+inequality shows that $u_m \to u$ and $u_m \to v$ in $L^1(B)$, so $u = v$ almost everywhere, and $\|u\|_{p^*} = \lim\|u_m\|_{p^*} \leq C\lim\|\nabla u_m\|_p = C\|\nabla u\|_p$. For
+$p \leq q \leq p^*$ write $\frac1q = \frac{\theta}{p} + \frac{1 - \theta}{p^*}$ with $\theta \in [0, 1]$; H\"older's inequality with exponents $\frac{p}{\theta q}$ and $\frac{p^*}{(1 - \theta)q}$ applied
+to $|u|^{\theta q}|u|^{(1-\theta)q}$ gives the interpolation inequality $\|u\|_q \leq \|u\|_p^\theta\|u\|_{p^*}^{1 - \theta} \leq \|u\|_{W^{1,p}}^\theta(C\|u\|_{W^{1,p}})^{1-\theta}$.
+\end{proof}
+
+\begin{lemma}\label{sobolev-spaces:lemma-morrey-potential}
+Let $u \in C^1(\RR^n)$, $x \in \RR^n$ and $r > 0$. Then
+\[
+\frac{1}{|B(x, r)|}\int_{B(x, r)}|u(z) - u(x)|\,dz \leq \frac{1}{n\omega_n}\int_{B(x, r)}\frac{|\nabla u(z)|}{|z - x|^{n-1}}\,dz .
+\]
+\end{lemma}
+
+\begin{proof}
+For $\theta \in S^{n-1}$ and $0 < s < r$, $u(x + s\theta) - u(x) = \int_0^s\nabla u(x + t\theta) \cdot \theta\,dt$, so $|u(x + s\theta) - u(x)| \leq \int_0^s|\nabla u(x + t\theta)|\,dt$. Integrate over
+$\theta \in S^{n-1}$ with respect to $\mathcal{H}^{n-1}$ and write $1 = t^{n-1}/t^{n-1}$:
+\[\begin{aligned}
+\int_{S^{n-1}}|u(x + s\theta) - u(x)|\,d\theta &\leq \int_0^r\int_{S^{n-1}}\frac{|\nabla u(x + t\theta)|}{t^{n-1}}\,t^{n-1}\,d\theta\,dt\\
+&= \int_{B(x, r)}\frac{|\nabla u(z)|}{|z - x|^{n-1}}\,dz ,
+\end{aligned}\]
+by polar coordinates around $x$ (Corollary~\ref{geometric-measure-theory:corollary-polar}). Multiply by $s^{n-1}$ and integrate over $s \in (0, r)$; by polar coordinates again the left side becomes
+$\int_{B(x, r)}|u(z) - u(x)|\,dz$ and the right side is multiplied by $r^n/n$. Divide by $|B(x, r)| = \omega_nr^n$.
+\end{proof}
+
+\begin{theorem}[Morrey]\label{sobolev-spaces:theorem-morrey}
+Let $n < p < \infty$ and $\gamma = 1 - n/p$. Every $u \in W^{1,p}(\RR^n)$ has a representative $\bar u$ (equal to $u$ almost everywhere) that is bounded and H\"older continuous with exponent
+$\gamma$:
+\[
+\sup|\bar u| \leq C\|u\|_{W^{1,p}}, \qquad |\bar u(x) - \bar u(y)| \leq C\|\nabla u\|_p\,|x - y|^\gamma \quad \text{for all } x, y .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: a potential estimate.} Let $u \in C^1(\RR^n) \cap W^{1,p}(\RR^n)$. By H\"older's inequality and polar coordinates, with $(n - 1)p^{\prime} < n$ because $p > n$,
+\[
+\int_{B(x, r)}\frac{|\nabla u(z)|}{|z - x|^{n-1}}\,dz \leq \|\nabla u\|_p\Bigl(n\omega_n\int_0^rt^{(1-n)p^{\prime}}t^{n-1}\,dt\Bigr)^{1/p^{\prime}} = C\|\nabla u\|_p\,r^{1 - n/p},
+\]
+since $n - (n-1)p^{\prime} > 0$ and $\bigl(r^{n - (n-1)p^{\prime}}\bigr)^{1/p^{\prime}} = r^{n/p^{\prime} - n + 1} = r^{1 - n/p}$ With Lemma~\ref{sobolev-spaces:lemma-morrey-potential},
+\begin{equation}\label{sobolev-spaces:equation-morrey-mean}
+\frac{1}{|B(x, r)|}\int_{B(x, r)}|u(z) - u(x)|\,dz \leq C\|\nabla u\|_p\,r^{1 - n/p} .
+\end{equation}
+
+\emph{Step 2: boundedness.} With $r = 1$, $|u(x)| \leq \frac{1}{\omega_n}\int_{B(x, 1)}|u(z) - u(x)|\,dz + \frac{1}{\omega_n}\int_{B(x, 1)}|u| \leq C\|\nabla u\|_p + C\|u\|_p$, by
+\eqref{sobolev-spaces:equation-morrey-mean} and H\"older's inequality on $B(x, 1)$.
+
+\emph{Step 3: H\"older continuity.} Let $x \neq y$, $r = |x - y|$, and $W = B(x, r) \cap B(y, r)$, which contains the ball $B(\frac{x + y}{2}, \frac r2)$, so $|W| \geq 2^{-n}\omega_nr^n$. Averaging
+$|u(x) - u(y)| \leq |u(x) - u(z)| + |u(z) - u(y)|$ over $z \in W$,
+\[\begin{aligned}
+|u(x) - u(y)| &\leq \frac{2^n}{|B(x, r)|}\int_{B(x, r)}|u(x) - u(z)|\,dz + \frac{2^n}{|B(y, r)|}\int_{B(y, r)}|u(y) - u(z)|\,dz\\
+&\leq C\|\nabla u\|_p\,r^{1 - n/p} .
+\end{aligned}\]
+
+\emph{Step 4: general $u$.} For $p < \infty$ choose $u_m \in C_c^\infty$ with $u_m \to u$ in $W^{1,p}$ (Corollary~\ref{sobolev-spaces:corollary-density-rn}). By Step 2 applied to $u_m - u_l$, $(u_m)$ is Cauchy
+in the supremum norm, so it converges uniformly to a continuous function $\bar u$; a subsequence of $u_m$ converges to $u$ almost everywhere (it converges in $L^p$), so $\bar u = u$ almost
+everywhere. The inequalities of Steps 2 and 3 pass to the limit.
+\end{proof}
+
+\begin{remark}\label{sobolev-spaces:remark-morrey}
+For $p = \infty$: a function $u \in W^{1,\infty}(\RR^n)$ has a Lipschitz representative with constant $\|\nabla u\|_\infty$. Indeed $\nabla u_\varepsilon = (\nabla u)_\varepsilon$ by
+Lemma~\ref{sobolev-spaces:lemma-mollify-weak}, so $|\nabla u_\varepsilon| \leq \|\nabla u\|_\infty$ and $|u_\varepsilon(x) - u_\varepsilon(y)| \leq \|\nabla u\|_\infty|x - y|$ by the mean value theorem along the
+segment; also $|u_\varepsilon| \leq \|u\|_\infty$. By Arzel\`a--Ascoli (Theorem~\ref{real-analysis:theorem-arzela-ascoli}) on balls and a diagonal argument, a sequence $u_{\varepsilon_j}$ converges locally
+uniformly to a Lipschitz function, which equals $u$ almost everywhere because $u_\varepsilon \to u$ in $L^1_{\mathrm{loc}}$. The converse, that Lipschitz functions have bounded weak gradient and are differentiable almost everywhere, is Rademacher's theorem (Chapter~\ref{geometric-measure-theory}). So
+$W^{1,\infty}_{\mathrm{loc}}(\RR^n)$ is the space of locally Lipschitz functions.
+\end{remark}
+
+\begin{counterexample}\label{sobolev-spaces:counterexample-borderline}
+\begin{enumerate}
+\item \emph{$p = n$: no embedding into $L^\infty$.} For $n \geq 2$, $u(x) = \log\log(1 + 1/|x|)$ near $0$, multiplied by a cut-off, has $|\nabla u| \leq C/(|x|\log(1 + 1/|x|))$ near $0$, and
+$\int_{|x| < 1/2}(|x|\log(1/|x|))^{-n}\,dx = n\omega_n\int_0^{1/2}\frac{dr}{r\log(1/r)^n} < \infty$; so $u \in W^{1,n}(\RR^n)$, but $u$ is unbounded near $0$. (By Theorem~\ref{sobolev-spaces:theorem-gns}
+applied with exponents $p < n$ on bounded sets, $u \in L^q_{\mathrm{loc}}$ for all $q < \infty$; Trudinger's inequality says that $\exp(c|u|^{n/(n-1)})$ is locally integrable
+\cite[Chapter 8]{adams-fournier-2003}.)
+\item \emph{$p > n$: the exponent $\gamma$ is optimal.} For $0 < \gamma^{\prime} < 1$ the function $|x|^{\gamma^{\prime}}$, multiplied by a cut-off equal to $1$ near $0$, has gradient of size
+$\gamma^{\prime}|x|^{\gamma^{\prime} - 1}$ near $0$, which lies in $L^p$ if and only if $(1 - \gamma^{\prime})p < n$, that is, $\gamma^{\prime} > \gamma$. Such a function is not H\"older continuous at $0$ with
+any exponent larger than $\gamma^{\prime}$. Letting $\gamma^{\prime}$ decrease to $\gamma$, no exponent larger than $\gamma$ works for all of $W^{1,p}$.
+\item \emph{$p < n$: no embedding into $L^q$ for $q > p^*$ or $q < p$ on $\RR^n$.} By scaling, as above, $q = p^*$ is the only exponent with $\|u\|_q \leq C\|\nabla u\|_p$; and if $q < p$, the sum $u$ of $N$ translates of a fixed bump $v \in C_c^\infty$ with disjoint supports has
+$\|u\|_q = N^{1/q}\|v\|_q$ and $\|u\|_{W^{1,p}} = N^{1/p}\|v\|_{W^{1,p}}$, and $N^{1/q - 1/p} \to \infty$.
+\end{enumerate}
+\end{counterexample}
+
+Iterating Theorems~\ref{sobolev-spaces:theorem-gns} and~\ref{sobolev-spaces:theorem-morrey} gives the general picture: each derivative in $L^p$ is worth $n/p$ against the dimension.
+
+\begin{theorem}[Sobolev embedding for $W^{k,p}$]\label{sobolev-spaces:theorem-sobolev-embedding}
+Let $n \geq 2$, $k \geq 1$ and $1 \leq p < \infty$, and $u \in W^{k,p}(\RR^n)$.
+\begin{enumerate}
+\item If $kp < n$, then $u \in L^q(\RR^n)$ for $\frac1q = \frac1p - \frac kn$, and for every $q$ between $p$ and this value, with $\|u\|_q \leq C\|u\|_{W^{k,p}}$.
+\item If $kp > n$ and $n/p$ is not an integer, let $m = \lfloor n/p\rfloor$ and $\gamma = m + 1 - n/p \in (0, 1)$. Then $u$ has a representative of class $C^{k - m - 1}$, whose derivatives of order
+$\leq k - m - 1$ are bounded by $C\|u\|_{W^{k,p}}$, and those of order $k - m - 1$ are H\"older continuous with exponent $\gamma$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By induction on $k$, the case $k = 1$ being Theorem~\ref{sobolev-spaces:theorem-gns}. Let $kp < n$ and $p_1 = p^* = np/(n - p)$. For $|\alpha| \leq k - 1$, $D^\alpha u \in W^{1,p}$, so
+$D^\alpha u \in L^{p_1}$ with norm $\leq C\|u\|_{W^{k,p}}$; hence $u \in W^{k-1,p_1}$ (it is also in $L^p$, and the weak derivatives are the same functions). Now $(k - 1)p_1 < n$, because
+$\frac{1}{p_1} - \frac{k-1}{n} = \frac1p - \frac kn > 0$, and by induction $u \in L^q$ with $\frac1q = \frac1{p_1} - \frac{k-1}{n} = \frac1p - \frac kn$. The intermediate exponents follow by the
+interpolation inequality in the proof of Theorem~\ref{sobolev-spaces:theorem-gns}, as $u \in L^p$.
+
+(2) Since $n/p$ is not an integer, $m < n/p < m + 1$, so $mp < n$ and $m \leq k - 1$. If $m \geq 1$, apply (1) to $D^\alpha u \in W^{m,p}$ for $|\alpha| \leq k - m$: $D^\alpha u \in L^r$ with
+$\frac1r = \frac1p - \frac mn$, and also in $L^p$, so $u \in W^{k-m,r}$, with $r > n$ because $\frac1r < \frac1n$ (equivalently $n/p < m + 1$). If $m = 0$, take $r = p > n$. By
+Theorem~\ref{sobolev-spaces:theorem-morrey} applied to $D^\alpha u \in W^{1,r}$ for $|\alpha| \leq k - m - 1$, every such derivative has a bounded H\"older continuous representative with exponent
+$1 - \frac nr = 1 - \frac np + m = \gamma$. A function whose weak first derivatives are continuous is $C^1$ with these as classical derivatives (mollify and use
+Lemma~\ref{sobolev-spaces:lemma-mollify-weak}: $u_\varepsilon \to \bar u$ and $\partial_iu_\varepsilon \to \overline{\partial_iu}$ locally uniformly, and uniform limits of $C^1$ functions with uniformly
+convergent derivatives are $C^1$); by induction the representative of $u$ is $C^{k-m-1}$.
+\end{proof}
+
+\begin{remark}\label{sobolev-spaces:remark-sobolev-embedding}
+\begin{enumerate}
+\item If $n/p$ is an integer and $kp > n$, the same proof gives $C^{k - n/p - 1, \gamma}$ for every $\gamma < 1$, using the borderline embedding $W^{1,n} \subseteq L^q_{\mathrm{loc}}$ for $q < \infty$
+\cite[Chapter 4]{adams-fournier-2003}, \cite[Chapter 9]{brezis-functional}.
+\item For $p = 2$, (2) says that $H^k \subseteq C^j$ if $k > j + n/2$, which is Theorem~\ref{distributions:theorem-sobolev-embedding} for integer $s$; the Fourier proof given there works only for $p = 2$.
+\item On a bounded domain $\Omega$ with Lipschitz boundary the same embeddings hold for $W^{k,p}(\Omega)$, by extending functions to $\RR^n$ \cite[Chapter 5]{adams-fournier-2003}, and for
+$W^{k,p}_0(\Omega)$ on any open $\Omega$, by extending by zero (Lemma~\ref{sobolev-spaces:lemma-extension-zero}). On a bounded domain the lower bound $q \geq p$ disappears, since
+$L^q(\Omega) \subseteq L^{q^{\prime\prime}}(\Omega)$ for $q^{\prime\prime} < q$.
+\end{enumerate}
+\end{remark}
+
+\begin{corollary}[Poincar\'e inequality in $W^{1,p}_0$]\label{sobolev-spaces:corollary-poincare-lp}
+Let $\Omega$ be bounded, $n \geq 2$ and $1 \leq p < n$. Then $\|u\|_{L^p(\Omega)} \leq C|\Omega|^{1/n}\|\nabla u\|_{L^p(\Omega)}$ for $u \in W^{1,p}_0(\Omega)$. So
+$u \mapsto \|\nabla u\|_p$ is an equivalent norm on $W^{1,p}_0(\Omega)$.
+\end{corollary}
+
+\begin{proof}
+Extended by zero, $u \in W^{1,p}(\RR^n)$ with $\nabla u$ extended by zero (Lemma~\ref{sobolev-spaces:lemma-extension-zero}). By H\"older's inequality on $\Omega$ with exponents $p^*/p$ and
+$n/p$ (note $\frac{p}{p^*} + \frac pn = 1$), $\|u\|_p \leq |\Omega|^{1/n}\|u\|_{p^*} \leq C|\Omega|^{1/n}\|\nabla u\|_p$ by Theorem~\ref{sobolev-spaces:theorem-gns}.
+\end{proof}
+
+\subsection{Compactness: the Rellich--Kondrachov theorem}\label{sobolev-spaces:subsection-rellich-kondrachov}
+
+\begin{theorem}[Rellich--Kondrachov]\label{sobolev-spaces:theorem-rellich-kondrachov}
+Let $\Omega \subseteq \RR^n$ be bounded and open, $n \geq 2$, and $1 \leq p < n$. Then the inclusion $W^{1,p}_0(\Omega) \to L^q(\Omega)$ is compact for every $1 \leq q < p^*$: every bounded sequence in
+$W^{1,p}_0(\Omega)$ has a subsequence converging in $L^q(\Omega)$. The same holds for $p \geq n$ and every $1 \leq q < \infty$.
+\end{theorem}
+
+\begin{proof}
+Extend functions by zero to $\RR^n$ (Lemma~\ref{sobolev-spaces:lemma-extension-zero}); they become elements of $W^{1,p}(\RR^n)$ supported in $\overline{\Omega}$, and we may assume $\Omega \subseteq B(0, R)$.
+Let $(u_m)$ be bounded in $W^{1,p}_0(\Omega)$, say $\|u_m\|_{W^{1,p}} \leq M$. We may assume $q \geq p$, since on the bounded set $V = B(0, R + 1)$ convergence in $L^q$ implies convergence in
+$L^{q^{\prime\prime}}$ for $q^{\prime\prime} < q$.
+
+\emph{Step 1: mollification is uniformly close in $L^1$.} For $v \in C_c^\infty(\RR^n)$, $v_\varepsilon(x) - v(x) = \int_{B(0,1)}\eta(z)\bigl(v(x - \varepsilon z) - v(x)\bigr)\,dz$ and
+$v(x - \varepsilon z) - v(x) = -\varepsilon\int_0^1\nabla v(x - \varepsilon tz) \cdot z\,dt$, so integrating in $x$, $\|v_\varepsilon - v\|_1 \leq \varepsilon\|\nabla v\|_1$. By density
+(Corollary~\ref{sobolev-spaces:corollary-density-rn}; both sides are continuous in $W^{1,1}$) this holds for $v \in W^{1,1}(\RR^n)$, in particular for $v = u_m$, which lie in $W^{1,1}$ because $\Omega$
+is bounded. So $\|(u_m)_\varepsilon - u_m\|_{L^1(V)} \leq \varepsilon\|\nabla u_m\|_1 \leq \varepsilon C_RM$, uniformly in $m$, for $\varepsilon < 1$.
+
+\emph{Step 2: interpolation.} Write $\frac1q = \theta + \frac{1-\theta}{p^*}$ with $\theta \in (0, 1]$, possible as $q < p^*$. The interpolation inequality and
+Theorem~\ref{sobolev-spaces:theorem-gns} give $\|(u_m)_\varepsilon - u_m\|_q \leq \|(u_m)_\varepsilon - u_m\|_1^\theta\,\|(u_m)_\varepsilon - u_m\|_{p^*}^{1-\theta} \leq (\varepsilon C_RM)^\theta(2CM)^{1-\theta}$,
+using $\|(u_m)_\varepsilon\|_{p^*} \leq \|u_m\|_{p^*}$. This tends to $0$ as $\varepsilon \to 0$, uniformly in $m$.
+
+\emph{Step 3: fixed $\varepsilon$.} For fixed $\varepsilon$ the functions $(u_m)_\varepsilon$ are supported in $\overline{V}$, and $|(u_m)_\varepsilon| \leq \|\eta_\varepsilon\|_\infty\|u_m\|_1$,
+$|\nabla(u_m)_\varepsilon| \leq \|\nabla\eta_\varepsilon\|_\infty\|u_m\|_1$, both bounded uniformly in $m$. So the family is pointwise bounded and equicontinuous on the compact set $\overline{V}$ (by the
+mean value theorem), and by the Arzel\`a--Ascoli theorem (Theorem~\ref{real-analysis:theorem-arzela-ascoli}) it has a uniformly convergent subsequence, which converges in $L^q(V)$ too.
+
+\emph{Step 4: diagonal argument.} Given $\delta > 0$, choose $\varepsilon$ with $\|(u_m)_\varepsilon - u_m\|_q < \delta/3$ for all $m$, and a subsequence along which $(u_m)_\varepsilon$ is Cauchy in $L^q$; along
+it, $\limsup_{j,l}\|u_{m_j} - u_{m_l}\|_q \leq 2\delta/3 < \delta$. Doing this successively for $\delta = 1, \frac12, \frac13, \ldots$, each time passing to a further subsequence, and taking the diagonal
+subsequence, we obtain a subsequence that is Cauchy in $L^q$, hence convergent ($L^q$ is complete).
+
+\emph{Step 5: $p \geq n$.} On the bounded set $\Omega$, $W^{1,p}_0(\Omega) \subseteq W^{1,\tilde p}_0(\Omega)$ continuously for every $\tilde p < p$ (H\"older), and for $\tilde p < n$ close to $n$ the
+exponent $\tilde p^* = n\tilde p/(n - \tilde p)$ exceeds any given $q < \infty$; apply the case already proved.
+\end{proof}
+
+\begin{counterexample}\label{sobolev-spaces:counterexample-rellich}
+\begin{enumerate}
+\item \emph{$q = p^*$.} Let $v \in C_c^\infty(B(0, 1))$, $v \neq 0$, and $v_\lambda(x) = \lambda^{(n - p)/p}v(\lambda x)$ for $\lambda \geq 1$, supported in $B(0, 1)$. Then $\|\nabla v_\lambda\|_p$ and
+$\|v_\lambda\|_{p^*}$ do not depend on $\lambda$, while $v_\lambda \to 0$ almost everywhere; so no subsequence converges in $L^{p^*}$ (a limit would be $0$, of norm $0 \neq \|v\|_{p^*}$). The
+embedding $W^{1,p}_0 \subseteq L^{p^*}$ is continuous but not compact: concentration is the obstruction.
+\item \emph{Unbounded domains.} On $\RR^n$ the translates $v(x - x_m)$ with $|x_m| \to \infty$ are bounded in $W^{1,p}$ and have no subsequence converging in any $L^q$: mass escapes to infinity, as
+in Counterexample~\ref{distributions:counterexample-rellich-rn}.
+\end{enumerate}
+\end{counterexample}
+
+\begin{corollary}[Poincar\'e--Wirtinger inequality]\label{sobolev-spaces:corollary-poincare-wirtinger}
+Let $\Omega$ be a bounded connected open set such that the inclusion $W^{1,p}(\Omega) \to L^p(\Omega)$ is compact (for instance a ball, or a bounded Lipschitz domain \cite[Chapter 6]{adams-fournier-2003}).
+Then there is $C$ with $\|u - u_\Omega\|_{L^p(\Omega)} \leq C\|\nabla u\|_{L^p(\Omega)}$ for all $u \in W^{1,p}(\Omega)$, where $u_\Omega = |\Omega|^{-1}\int_\Omega u$.
+\end{corollary}
+
+\begin{proof}
+Otherwise there are $u_m$ with $\|u_m - (u_m)_\Omega\|_p > m\|\nabla u_m\|_p$; replacing $u_m$ by $(u_m - (u_m)_\Omega)/\|u_m - (u_m)_\Omega\|_p$ we may assume $(u_m)_\Omega = 0$, $\|u_m\|_p = 1$ and
+$\|\nabla u_m\|_p < 1/m$. The sequence is bounded in $W^{1,p}$, so a subsequence converges in $L^p$ to some $u$ with $\|u\|_p = 1$ and $u_\Omega = 0$. For $\varphi \in C_c^\infty(\Omega)$,
+$\int u\,\partial_i\varphi = \lim\int u_m\,\partial_i\varphi = -\lim\int\partial_iu_m\,\varphi = 0$, so $u \in W^{1,p}$ with $\nabla u = 0$, and $u$ is constant on the connected set $\Omega$
+(Proposition~\ref{distributions:proposition-zero-derivative}). Then $u_\Omega = 0$ forces $u = 0$, contradicting $\|u\|_p = 1$.
+\end{proof}
+
+The argument shows the typical use of compactness: it gives the existence of a constant without computing it. On a cube, Theorem~\ref{distributions:theorem-poincare-cube} computes the constant for
+$p = 2$, and Counterexample~\ref{distributions:counterexample-poincare-disconnected} shows that connectedness is needed.
+
+\noindent\textbf{Still planned in this section.} Extension operators for Lipschitz domains (Stein, Calder\'on) and traces on the boundary for $W^{1,p}$; the dual space $H^{-1}(\Omega)$ of $H^1_0(\Omega)$;
+chain rule and truncation ($u^+ \in W^{1,p}$); difference quotient characterisation of $W^{1,p}$.
 
 \section{Elliptic Partial Differential Equations}\label{sobolev-spaces:section-elliptic-pde}
 Laplace's equation and second-order elliptic equations: classical theory, weak solutions and
@@ -50,3 +392,37 @@ methods.
 \item Symmetric hyperbolic systems.
 \item Exercises with solutions.
 \end{enumerate}
+
+\section{Exercises}\label{sobolev-spaces:section-exercises}
+
+\subsection{Sobolev spaces}\label{sobolev-spaces:subsection-exercises-sobolev}
+
+\begin{exercise}\label{sobolev-spaces:exercise-power-weak-derivative}
+Let $B$ be the unit ball of $\RR^n$, $n \geq 2$, $a > 0$, and $u(x) = |x|^{-a}$. Show that if $a + 1 < n$, the classical gradient $\nabla u = -a|x|^{-a-2}x$ (defined for $x \neq 0$) is the weak gradient
+of $u$ on $B$. Deduce that $u \in W^{1,p}(B)$ if and only if $(a + 1)p < n$.
+\end{exercise}
+
+\begin{solution}
+Let $\chi \in C^\infty(\RR)$ with $\chi = 1$ on $(-\infty, 1]$, $\chi = 0$ on $[2, \infty)$, and $\chi_\delta(x) = \chi(|x|/\delta)$. For $\varphi \in C_c^\infty(B)$ the function $(1 - \chi_\delta)\varphi$ is smooth
+with compact support in $B \setminus \{0\}$, where $u$ is smooth, so classical integration by parts gives
+$\int u\,\partial_i((1 - \chi_\delta)\varphi) = -\int\partial_iu\,(1 - \chi_\delta)\varphi$. Since $\partial_i((1 - \chi_\delta)\varphi) = (1 - \chi_\delta)\partial_i\varphi - \varphi\,\partial_i\chi_\delta$, this reads
+$\int u(1 - \chi_\delta)\partial_i\varphi - \int u\varphi\,\partial_i\chi_\delta = -\int\partial_iu\,(1 - \chi_\delta)\varphi$. As $\delta \to 0$, dominated convergence ($u$ and $\partial_iu$ are integrable,
+since $a + 1 < n$, by polar coordinates) turns the first and last integrals into $\int u\,\partial_i\varphi$ and $-\int\partial_iu\,\varphi$, and the middle one is bounded by
+$\|\varphi\|_\infty\|\chi^{\prime}\|_\infty\delta^{-1}\int_{|x| < 2\delta}|x|^{-a}\,dx = C\delta^{-1}\delta^{n - a} \to 0$, since $n - a - 1 > 0$. So $\int u\,\partial_i\varphi = -\int\partial_iu\,\varphi$. By
+polar coordinates, $|\nabla u| = a|x|^{-a-1} \in L^p(B)$ if and only if $(a + 1)p < n$, and then also $u \in L^p(B)$ since $ap < n$. If $(a + 1)p \geq n$ with $a + 1 < n$, the weak gradient is the classical
+one but is not in $L^p$; if $a + 1 \geq n$, then $(a+1)p \geq n$ and $u \notin W^{1,p}$ for any $p \geq 1$, because $u \notin W^{1,1}$: a weak gradient would agree with the classical one on
+$B \setminus \{0\}$ (test with $\varphi$ supported there), which is not integrable.
+\end{solution}
+
+\begin{exercise}\label{sobolev-spaces:exercise-sobolev-one-dimension}
+Let $I = (a, b)$ be a bounded interval and $u \in W^{1,1}(I)$. Show that $u$ has a representative that is absolutely continuous, $\bar u(y) - \bar u(x) = \int_x^yu^{\prime}$, and deduce that
+$\sup|\bar u| \leq \frac{1}{b - a}\|u\|_{L^1} + \|u^{\prime}\|_{L^1}$ and that $\bar u$ is H\"older continuous with exponent $1 - 1/p$ if $u \in W^{1,p}(I)$. (This is the case $n = 1$ of Morrey's theorem, now
+including $p = n = 1$.)
+\end{exercise}
+
+\begin{solution}
+Let $w(x) = \int_a^xu^{\prime}$, which is absolutely continuous, and for $\varphi \in C_c^\infty(I)$, by Fubini's theorem,
+$\int_Iw\varphi^{\prime} = \int_a^b\int_a^x u^{\prime}(t)\,dt\,\varphi^{\prime}(x)\,dx = \int_a^bu^{\prime}(t)\int_t^b\varphi^{\prime}(x)\,dx\,dt = -\int_Iu^{\prime}\varphi$. So $u - w$ has weak derivative $0$ and is constant
+almost everywhere (Proposition~\ref{distributions:proposition-zero-derivative}): $\bar u = w + c$. Then $|\bar u(y) - \bar u(x)| \leq \int_x^y|u^{\prime}| \leq \|u^{\prime}\|_p|y - x|^{1 - 1/p}$ by H\"older.
+Choosing $x$ with $|\bar u(x)| \leq \frac{1}{b - a}\int_I|u|$ (the average), $|\bar u(y)| \leq |\bar u(x)| + \|u^{\prime}\|_1$ for all $y$.
+\end{solution}

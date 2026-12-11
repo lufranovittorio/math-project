@@ -10,13 +10,6 @@ Done with a short summary.
 
 ## Requested by the user on 2026-12-09 (planned, not started; do these next)
 
-- [ ] Sobolev embeddings for W^{k,p}, not only H^s (user, 2026-12-09). Now: distributions:theorem-sobolev-embedding is
-  only H^s -> C^k (p = 2, via Fourier), GNS is proved for C^1_c (the W^{1,p} case), Morrey is only quoted. When
-  drafting sobolev-spaces (planned): full theorems for W^{k,p} on R^n and on domains with the extension property:
-  W^{1,p} in L^{p*} for p < n (GNS by density), Morrey W^{1,p} in C^{0,1-n/p} for p > n with proof, the borderline
-  p = n (all L^q, q < infinity; Trudinger-Moser quoted), iterated version W^{k,p} in L^q with 1/q = 1/p - k/n for
-  kp < n and in C^{r,alpha} for kp > n, Rellich-Kondrachov for W^{k,p}; counterexamples at the endpoints. Point the
-  H^s theorem of distributions to the general one (as the case p = 2), without repeating it.
 - [ ] Alexander horned sphere: in low-dimensional-topology (planned; Schoenflies section) with a pointer from the
   Jordan-Schoenflies statement in topological-manifolds: construction, the exterior is not simply connected
   (fundamental group not finitely generated), so the topological Schoenflies theorem fails in dimension 3; contrast
@@ -720,6 +713,13 @@ spectral-sequences 300 (then everything below about 800 lines).
   parts).
 
 ## Done
+
+- [x] 2026-12-11: sobolev-spaces (now draft): section "Sobolev spaces" written: weak derivatives, W^{k,p}, Leibniz,
+  mollification, Meyers-Serrin, density on R^n, extension by zero, GNS for W^{1,p}, Morrey (full proof), W^{k,p}
+  embeddings (kp < n; kp > n with n/p non-integer), Poincare in W_0^{1,p}, Rellich-Kondrachov (full proof),
+  Poincare-Wirtinger by compactness; counterexamples at the endpoints; 2 exercises. Still planned in that section:
+  extension operators, traces, H^{-1}, chain rule/truncation, difference quotients; the integer case n/p of the
+  embedding and Trudinger are quoted. Sections "Elliptic PDE" and "Evolution equations" still planned.
 
 - [x] 2026-12-11: model-theory: section "Nonstandard analysis" (hyperreals as ultrapower over a nonprincipal ultrafilter,
   transfer, infinitesimals, standard part, nonstandard limits/continuity/uniform continuity/derivative, IVT proof,
