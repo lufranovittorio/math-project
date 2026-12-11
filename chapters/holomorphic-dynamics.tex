@@ -1,23 +1,409 @@
 \chapter{Holomorphic Dynamics}\label{holomorphic-dynamics}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Iteration of rational maps of the Riemann sphere: the Fatou and Julia sets, Montel's theorem, the classification of periodic points and of Fatou components, the quadratic family
-$z^2 + c$ and the Mandelbrot set, and a survey of the deeper theorems (Sullivan, Douady--Hubbard, Shishikura).
+\section{Introduction}\label{holomorphic-dynamics:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{general-topology} (General Topology), Chapter~\ref{complex-analysis} (Complex Analysis),
+Holomorphic dynamics studies the iterates $R^n = R \circ \cdots \circ R$ of a rational map $R$ of the Riemann sphere. Even for $R(z) = z^2 + c$ the behaviour is extraordinarily rich. The sphere splits into
+the \emph{Fatou set}, where the dynamics is tame (nearby points stay nearby under iteration), and the \emph{Julia set}, where it is chaotic. Julia sets are typically fractals, and the parameter space of
+the family $z^2 + c$ contains the Mandelbrot set. The subject was founded by Fatou and Julia around 1918, using Montel's theory of normal families, and revived in the 1980s by computer pictures
+and by the work of Douady, Hubbard, Sullivan and others. Section~\ref{holomorphic-dynamics:section-fatou-julia} defines the Fatou and Julia sets; Section~\ref{holomorphic-dynamics:section-periodic}
+studies periodic points and their local normal forms; Section~\ref{holomorphic-dynamics:section-julia-structure} proves the basic structure theorems for the Julia set from Montel's theorem;
+Section~\ref{holomorphic-dynamics:section-polynomials} treats polynomials and filled Julia sets; Section~\ref{holomorphic-dynamics:section-mandelbrot} the Mandelbrot set; and
+Section~\ref{holomorphic-dynamics:section-survey} surveys the deeper theorems. References: \cite{milnor-2006}, \cite{carleson-gamelin-1993}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{general-topology} (General Topology), Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{complex-analysis} (Complex Analysis),
 Chapter~\ref{ordinary-differential-equations} (Ordinary Differential Equations, for iterated maps) and Chapter~\ref{ergodic-theory} (Ergodic Theory).
 
-\noindent\textbf{Planned contents.}
+\begin{notation}\label{holomorphic-dynamics:notation-dynamics}
+$\hat{\CC} = \CC \cup \{\infty\}$ is the Riemann sphere (Definition~\ref{complex-analysis:definition-riemann-sphere}) with the \emph{chordal metric} $\sigma(z, w) = \|\tau(z) - \tau(w)\|$, where $\tau$ is the
+stereographic identification with $S^2 \subseteq \RR^3$ (Proposition~\ref{complex-analysis:proposition-chordal}). $R$ is a rational map of degree $d$ (Proposition~\ref{complex-analysis:proposition-rational-degree}),
+viewed as a continuous map $\hat{\CC} \to \hat{\CC}$; $R^n$ is the $n$-th iterate, $R^0 = \mathrm{id}$, and $R^{-n}(A)$ the preimage of a set. The \emph{forward orbit} of $z$ is $\{R^n(z) : n \geq 0\}$. $\mathbb{D}$ is the
+open unit disc.
+\end{notation}
+
+\section{Normal families, the Fatou set and the Julia set}\label{holomorphic-dynamics:section-fatou-julia}
+
+\begin{definition}\label{holomorphic-dynamics:definition-normal-family}
+Let $U \subseteq \hat{\CC}$ be open. A family $\mathcal{F}$ of continuous maps $U \to \hat{\CC}$ is \emph{normal} if every sequence in $\mathcal{F}$ has a subsequence converging uniformly on compact subsets of $U$,
+for the chordal metric.
+\end{definition}
+
+The chordal metric is essential: the sequence $z \mapsto nz$ on $\mathbb{D} \setminus \{0\}$ converges uniformly to the constant $\infty$ in the chordal metric, and counts as convergent. The bounded version of
+Montel's theorem (Theorem~\ref{complex-analysis:theorem-montel}) says that a locally uniformly bounded family of holomorphic functions is normal.
+
+\begin{lemma}\label{holomorphic-dynamics:lemma-normal-equicontinuous}
+A family of continuous maps $U \to \hat{\CC}$ is normal if and only if it is equicontinuous (for the chordal metric) on every compact subset of $U$.
+\end{lemma}
+
+\begin{proof}
+Composing with $\tau$, the maps take values in the bounded set $S^2 \subseteq \RR^3$. If the family is equicontinuous on a compact $K$, Arzel\`a--Ascoli (Theorem~\ref{real-analysis:theorem-arzela-ascoli}) gives a
+uniformly convergent subsequence on $K$, with limit in the closed set $S^2$; exhausting $U$ by compact sets and taking a diagonal subsequence gives normality. Conversely, if the family were normal but not
+equicontinuous on $K$, there would be $\varepsilon > 0$, $f_k \in \mathcal{F}$ and points $x_k, y_k \in K$ with $\sigma(x_k, y_k) \to 0$ and $\sigma(f_k(x_k), f_k(y_k)) \geq \varepsilon$. Passing to subsequences,
+$f_k \to f$ uniformly on $K$ and $x_k, y_k \to x$; then $f_k(x_k), f_k(y_k) \to f(x)$ by uniform convergence and continuity of $f$, a contradiction.
+\end{proof}
+
+\begin{definition}\label{holomorphic-dynamics:definition-fatou-julia}
+Let $R$ be rational of degree $d \geq 1$. The \emph{Fatou set} $F(R)$ is the set of $z \in \hat{\CC}$ having a neighbourhood $U$ on which the iterates $\{R^n|_U : n \geq 0\}$ form a normal family. The
+\emph{Julia set} is $J(R) = \hat{\CC} \setminus F(R)$.
+\end{definition}
+
+By definition $F(R)$ is open and $J(R)$ is closed, hence compact. On the Fatou set the iterates are equicontinuous, so nearby points have nearby orbits forever. On the Julia set, arbitrarily close
+points eventually separate: this is \emph{sensitive dependence on initial conditions}.
+
+\begin{example}\label{holomorphic-dynamics:example-squaring}
+Let $R(z) = z^2$. Then $F(R) = \{|z| \neq 1\}$ and $J(R)$ is the unit circle. Indeed, $R^n(z) = z^{2^n}$ converges to $0$ uniformly on $|z| \leq r < 1$ and to $\infty$ uniformly (in the chordal metric) on
+$|z| \geq 1/r$, so the open sets $\{|z| < 1\}$ and $\{|z| > 1\}$ (with $\infty$) lie in $F(R)$. If $|z_0| = 1$ and $U$ is a disc around $z_0$, a limit $g$ of a subsequence $R^{n_k}$ on $U$ would be continuous, with $g = 0$ on $U \cap \mathbb{D}$ and $g = \infty$ on $U \setminus \bar{\mathbb{D}}$; approaching
+$z_0$ from inside and from outside, $g(z_0)$ would be both $0$ and $\infty$. So $z_0 \in J(R)$.
+\end{example}
+
+\begin{proposition}\label{holomorphic-dynamics:proposition-invariance}
+Let $R$ be rational of degree $d \geq 1$.
 \begin{enumerate}
-\item Rational maps of $\hat{\CC}$, degree, conjugacy; normal families and Montel's theorem; the Fatou and Julia sets and their basic properties (invariance, the Julia set is perfect
-and is the closure of the repelling periodic points).
-\item Local theory: attracting fixed points and K\oe nigs linearisation, superattracting points and B\"ottcher coordinates, parabolic points and the Leau--Fatou flower, Siegel discs
-and Brjuno's condition (statement), Cremer points.
-\item Fatou components: the classification of periodic components, Sullivan's no wandering domains theorem (statement), the bound on the number of non-repelling cycles
-(Fatou--Shishikura).
-\item Polynomials: the filled Julia set, the Green function, connectedness of the Julia set and boundedness of the critical orbits, Cantor Julia sets.
-\item The Mandelbrot set: definition, connectedness (Douady--Hubbard), the main cardioid and the bulbs, external rays, local connectivity (MLC conjecture, survey),
-the Hausdorff dimension of its boundary (Shishikura, statement).
-\item Measure and dimension: the measure of maximal entropy (Lyubich, Freire--Lopes--Ma\~n\'e), Julia sets of positive area (survey), Newton's method as a dynamical system.
-\item Exercises with solutions.
+\item $F(R)$ and $J(R)$ are \emph{completely invariant}: $z \in F(R)$ if and only if $R(z) \in F(R)$. Equivalently $R^{-1}(J(R)) = J(R)$, and then $R(J(R)) = J(R)$.
+\item $F(R^k) = F(R)$ and $J(R^k) = J(R)$ for every $k \geq 1$.
+\item If $\phi$ is a M\"obius transformation, $J(\phi \circ R \circ \phi^{-1}) = \phi(J(R))$.
 \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Suppose $R(z) \in F(R)$, with a neighbourhood $V$ on which $\{R^n\}$ is normal. On the neighbourhood $U = R^{-1}(V)$ of $z$, every sequence $R^{n_k} \circ R$ has a subsequence along which $R^{n_k}$ converges
+uniformly on the compact set $R(K)$ for each compact $K \subseteq U$, so $R^{n_k} \circ R$ converges uniformly on $K$. Since $R^{n+1} = R^n \circ R$, $\{R^n\}$ is normal on $U$ (adding the single map $R^0$ changes
+nothing). Conversely suppose $z \in F(R)$, with a neighbourhood $U$ on which $\{R^n\}$ is normal. $R$ is open (Theorem~\ref{complex-analysis:theorem-open-mapping}, in local coordinates), so $V = R(U)$ is a
+neighbourhood of $R(z)$. Given a compact $L \subseteq V$, cover it by finitely many sets $R(\bar D_i)$ with closed discs $\bar D_i \subseteq U$ (each point of $L$ is $R(u)$ with $u \in U$, and $R$ of a small open disc around
+$u$ is open), and let $K = \bigcup\bar D_i$. If $R^{n_k + 1}$ converges uniformly on $K$, then for $w \in L$, choosing $u \in K$ with $R(u) = w$, $\sigma(R^{n_k}(w), R^{n_l}(w)) = \sigma(R^{n_k+1}(u), R^{n_l+1}(u))$; so $(R^{n_k})$ is
+uniformly Cauchy on $L$ and converges uniformly, $\hat{\CC}$ being complete. Hence $\{R^n\}$ is normal on $V$. The statement about $J$ follows by taking complements, and $R(J) = J$ because $R$ is surjective.
+
+(2) A sequence of iterates of $R^k$ is a sequence of iterates of $R$, so normality of $\{R^n\}$ implies that of $\{R^{kn}\}$. Conversely, if $\{R^{kn}\}$ is normal on $U$, so is each family $\{R^j \circ R^{kn}\}$,
+$0 \leq j < k$ (compose with the uniformly continuous $R^j$), and a finite union of normal families is normal.
+
+(3) $\phi$ is a homeomorphism of the compact space $\hat{\CC}$, hence uniformly continuous with uniformly continuous inverse, so composing with $\phi$ and $\phi^{-1}$ preserves uniform convergence on
+compact sets, and
+$(\phi \circ R \circ \phi^{-1})^n = \phi \circ R^n \circ \phi^{-1}$.
+\end{proof}
+
+\begin{example}\label{holomorphic-dynamics:example-degree-one}
+For $d = 1$ the Julia set is small: a M\"obius map is conjugate to $z \mapsto \lambda z$ or $z \mapsto z + 1$ (Theorem~\ref{complex-analysis:theorem-mobius-classification}). For $z \mapsto z + 1$ the iterates converge to
+$\infty$ locally uniformly on $\CC$, and near $\infty$ the family is equicontinuous too (in the coordinate $w = 1/z$ the maps are $w \mapsto w/(1 + nw)$); so $J = \emptyset$. For $z \mapsto \lambda z$: if $|\lambda| \neq 1$,
+$J = \emptyset$; if $|\lambda| = 1$ all iterates are rotations of the sphere, isometries, and $J = \emptyset$. From now on we assume $d \geq 2$, where $J(R)$ is never empty
+(Theorem~\ref{holomorphic-dynamics:theorem-julia-nonempty}).
+\end{example}
+
+\section{Periodic points}\label{holomorphic-dynamics:section-periodic}
+
+\begin{definition}\label{holomorphic-dynamics:definition-multiplier}
+A point $z_0$ is \emph{periodic} of period $p \geq 1$ if $R^p(z_0) = z_0$ and $p$ is minimal; its orbit is a \emph{cycle}. If $z_0 \in \CC$, its \emph{multiplier} is $\lambda = (R^p)^{\prime}(z_0)$; if $z_0 = \infty$, one
+uses the coordinate $w = 1/z$, that is, the multiplier of $\phi \circ R^p \circ \phi^{-1}$ at $0$ with $\phi(z) = 1/z$. The cycle is \emph{superattracting} if $\lambda = 0$, \emph{attracting} if $|\lambda| < 1$,
+\emph{repelling} if $|\lambda| > 1$, and \emph{indifferent} if $|\lambda| = 1$; an indifferent cycle is \emph{parabolic} if $\lambda$ is a root of unity and \emph{irrationally indifferent} otherwise.
+\end{definition}
+
+By the chain rule the multiplier is the product of the derivatives of $R$ along the cycle, $\lambda = \prod_{j<p}R^{\prime}(R^j(z_0))$ (for finite points), so all points of a cycle have the same multiplier; and it
+does not change under conjugation by a M\"obius map $\phi$, since $(\phi R\phi^{-1})^{\prime}(\phi(z_0)) = \phi^{\prime}(R(z_0))R^{\prime}(z_0)/\phi^{\prime}(z_0)$ for a fixed point.
+
+\begin{proposition}\label{holomorphic-dynamics:proposition-cycles-fatou-julia}
+Attracting cycles lie in the Fatou set, and repelling cycles lie in the Julia set.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{holomorphic-dynamics:proposition-invariance}(2),(3) we may replace $R$ by $R^p$ and conjugate, so that $z_0 = 0$ is a fixed point with multiplier $\lambda$.
+
+\emph{Attracting.} Choose $c$ with $|\lambda| < c < 1$. Since $R(z) = \lambda z + O(z^2)$, there is $r > 0$ with $|R(z)| \leq c|z|$ for $|z| \leq r$. Then $|R^n(z)| \leq c^nr$ on $D(0, r)$, so $R^n \to 0$ uniformly there and
+$0 \in F(R)$.
+
+\emph{Repelling.} Suppose $\{R^n\}$ normal on a disc $D$ around $0$, so some subsequence $R^{n_k} \to g$ uniformly on $D$. As $R^{n_k}(0) = 0$, $g(0) = 0$, and by continuity $g$ maps a smaller disc $D^{\prime}$
+into $D(0, 1)$; then for large $k$ the $R^{n_k}$ are bounded holomorphic functions on $D^{\prime}$ converging uniformly, so $(R^{n_k})^{\prime}(0) \to g^{\prime}(0)$ (Corollary~\ref{complex-analysis:corollary-liouville}(4)). But
+$(R^{n_k})^{\prime}(0) = \lambda^{n_k} \to \infty$. So $0 \in J(R)$.
+\end{proof}
+
+\begin{theorem}[K\oe nigs linearisation]\label{holomorphic-dynamics:theorem-koenigs}
+Let $f$ be holomorphic near $0$ with $f(0) = 0$ and $f^{\prime}(0) = \lambda$, $0 < |\lambda| < 1$. There is a holomorphic $\phi$ near $0$ with $\phi(0) = 0$, $\phi^{\prime}(0) = 1$ and
+\[
+\phi \circ f = \lambda\,\phi ;
+\]
+it is unique. So near an attracting, not superattracting, fixed point the map is conjugate to its linear part $w \mapsto \lambda w$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: estimates.} There are $C, r_0 > 0$ with $|f(z) - \lambda z| \leq C|z|^2$ for $|z| \leq r_0$. Choose $r \leq r_0$ so small that $c = |\lambda| + Cr$ satisfies $c < 1$ and $c^2 < |\lambda|$ (possible since
+$|\lambda|^2 < |\lambda|$). Then $|f(z)| \leq c|z|$ for $|z| \leq r$, so $|f^n(z)| \leq c^n|z| \leq c^nr$.
+
+\emph{Step 2: convergence.} Let $\phi_n = \lambda^{-n}f^n$. Then
+\[
+|\phi_{n+1}(z) - \phi_n(z)| = |\lambda|^{-n-1}\,|f(f^n(z)) - \lambda f^n(z)| \leq |\lambda|^{-n-1}C|f^n(z)|^2 \leq \frac{Cr^2}{|\lambda|}\Bigl(\frac{c^2}{|\lambda|}\Bigr)^n,
+\]
+a geometric series. So $\phi_n$ converges uniformly on $D(0, r)$ to a holomorphic $\phi$ (Corollary~\ref{complex-analysis:corollary-liouville}(4)), with $\phi(0) = 0$ and $\phi^{\prime}(0) = \lim\phi_n^{\prime}(0) = 1$, since
+$(f^n)^{\prime}(0) = \lambda^n$.
+
+\emph{Step 3: the equation.} $\phi_n \circ f = \lambda^{-n}f^{n+1} = \lambda\phi_{n+1}$; let $n \to \infty$.
+
+\emph{Uniqueness.} If $\psi$ is another solution, $h = \psi \circ \phi^{-1}$ (defined near $0$, since $\phi^{\prime}(0) \neq 0$) satisfies $h(\lambda w) = \lambda h(w)$ and $h^{\prime}(0) = 1$. Comparing power series,
+$a_k\lambda^k = \lambda a_k$, so $a_k = 0$ for $k \geq 2$ because $\lambda^{k-1} \neq 1$; hence $h(w) = w$.
+\end{proof}
+
+\begin{remark}\label{holomorphic-dynamics:remark-local-theory}
+\begin{enumerate}
+\item \emph{Superattracting points} (B\"ottcher). If $f(z) = az^k + O(z^{k+1})$ with $k \geq 2$, $a \neq 0$, then $f$ is conjugate near $0$ to $w \mapsto w^k$ \cite[Section 9]{milnor-2006}. For a polynomial of degree
+$k$ this applies at $\infty$, and the B\"ottcher coordinate is the key to the Mandelbrot set.
+\item \emph{Parabolic points} (Leau--Fatou flower theorem). If $f(z) = z + az^{m+1} + \cdots$, $a \neq 0$, there are $m$ disjoint "petals" at $0$, attracting for $f$, alternating with $m$ repelling petals \cite[Section 10]{milnor-2006}.
+\item \emph{Irrationally indifferent points.} If $\lambda = e^{2\pi i\theta}$ with $\theta$ irrational, $f$ may or may not be linearisable. Siegel proved that it is when $\theta$ is Diophantine
+($|\theta - p/q| \geq c/q^\mu$ for some $c, \mu$; by Section~\ref{continued-fractions:section-metric} this holds for almost every $\theta$), and Brjuno proved linearisability under the weaker condition
+$\sum_n\log q_{n+1}/q_n < \infty$ on the continued fraction denominators of $\theta$, which Yoccoz showed to be sharp for quadratic polynomials \cite{milnor-2006}. A linearisable point lies in a \emph{Siegel disc}, a Fatou component on which $f$ is
+conjugate to a rotation; a non-linearisable one (a \emph{Cremer point}) lies in the Julia set.
+\end{enumerate}
+\end{remark}
+
+\section{The structure of the Julia set}\label{holomorphic-dynamics:section-julia-structure}
+
+The basic tool is a much stronger normality criterion than the bounded one, proved with the modular function (or with Picard-type arguments).
+
+\begin{theorem}[Montel's theorem on omitted values]\label{holomorphic-dynamics:theorem-montel-three}
+A family of holomorphic maps from an open set $U \subseteq \hat{\CC}$ to $\hat{\CC}$ that all omit the same three points of $\hat{\CC}$ is normal.
+\end{theorem}
+
+See \cite[Section 3]{milnor-2006}. Conjugating by a M\"obius map we may take the three points to be $0$, $1$, $\infty$; the proof lifts the maps through the universal covering
+$\mathbb{D} \to \CC \setminus \{0, 1\}$ given by the modular function, and applies the bounded Montel theorem to the lifts.
+
+\begin{theorem}\label{holomorphic-dynamics:theorem-julia-nonempty}
+If $\deg R = d \geq 2$, then $J(R) \neq \emptyset$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: degrees of iterates.} $\deg R^n = d^n$: for $w$ outside the finitely many critical values of $R^n$ (images of zeros of the derivative, in local coordinates), $R^n(z) = w$ has $d^n$ distinct
+solutions, $R(y) = w$ having $d$ distinct solutions $y$ and each $R^{n-1}(z) = y$ having $d^{n-1}$ (by induction, choosing $w$ such that all these $y$ avoid the critical values of $R^{n-1}$), and the
+degree is the number of solutions counted with multiplicity (Proposition~\ref{complex-analysis:proposition-rational-degree}).
+
+\emph{Step 2: uniform limits of rational maps.} Suppose $J(R) = \emptyset$. Then $\{R^n\}$ is normal on the compact $\hat{\CC}$, and some $R^{n_k}$ converges uniformly on $\hat{\CC}$ to a continuous $g$. If $g$
+is constant, equal to $c$, choose $w \neq c$; for large $k$, $\sigma(R^{n_k}(z), c) < \sigma(w, c)$ for all $z$, so $R^{n_k}$ omits $w$, contradicting the surjectivity of nonconstant rational maps. Otherwise
+$g$ is holomorphic as a map of the sphere, hence rational (Theorem~\ref{complex-analysis:theorem-rational}), of some degree $e \geq 1$. Choose a finite $w$, not a critical value of $g$ and with $g(\infty) \neq w$,
+so that $g^{-1}(w)$ consists of $e$ finite points $a_1, \ldots, a_e$ with $g^{\prime}(a_i) \neq 0$. Choose small disjoint discs $D_i$ around the $a_i$ on whose closures $g$ is finite and $g - w$ has no zero other
+than $a_i$. On the compact set $\hat{\CC} \setminus \bigcup D_i$, $\sigma(g, w) \geq \delta > 0$, so for large $k$, $R^{n_k} \neq w$ there. On each $\bar D_i$, $g$ is bounded, so $R^{n_k} \to g$ uniformly in the Euclidean
+metric, and by Rouch\'e's theorem (Theorem~\ref{complex-analysis:theorem-argument-principle}) $R^{n_k} - w$ has exactly one zero in $D_i$ for large $k$. So $R^{n_k}(z) = w$ has exactly $e$ solutions, counted with
+multiplicity, and $d^{n_k} = e$ for all large $k$, which is absurd.
+\end{proof}
+
+\begin{definition}\label{holomorphic-dynamics:definition-exceptional}
+A point $z \in \hat{\CC}$ is \emph{exceptional} for $R$ if its \emph{backward orbit} $\bigcup_{n \geq 0}R^{-n}(z)$ is finite. The set of exceptional points is denoted $E(R)$.
+\end{definition}
+
+\begin{example}\label{holomorphic-dynamics:example-exceptional}
+For a polynomial $P$ of degree $d \geq 2$, $\infty$ is exceptional: $P^{-1}(\infty) = \{\infty\}$. For $R(z) = z^d$ ($d \geq 2$), $E(R) = \{0, \infty\}$, and for $R(z) = 1/z^2$ too. A rational map of degree $d \geq 2$ has at
+most two exceptional points; if it has two, it is conjugate to $z^{\pm d}$, and if it has one, to a polynomial \cite[Section 4]{milnor-2006}.
+\end{example}
+
+\begin{theorem}\label{holomorphic-dynamics:theorem-julia-structure}
+Let $R$ be rational of degree $d \geq 2$.
+\begin{enumerate}
+\item If $U$ is open and meets $J(R)$, then $\bigcup_{n \geq 0}R^n(U) \supseteq \hat{\CC} \setminus E(R)$.
+\item $E(R) \subseteq F(R)$, and for every $z \in J(R)$ the backward orbit of $z$ is dense in $J(R)$.
+\item Either $J(R) = \hat{\CC}$, or $J(R)$ has empty interior.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $\Omega = \hat{\CC} \setminus \bigcup_nR^n(U)$, the set of values omitted by all iterates on $U$. If $\Omega$ had three points, $\{R^n|_U\}$ would be normal by
+Theorem~\ref{holomorphic-dynamics:theorem-montel-three}, so $U \subseteq F(R)$, a contradiction. So $\Omega$ is finite. If $w \in \Omega$ and $R(y) = w$, then $y \in \Omega$ (if $y = R^n(u)$, then $w = R^{n+1}(u)$). So
+$R^{-1}(\Omega) \subseteq \Omega$, and every point of $\Omega$ has its whole backward orbit in the finite set $\Omega$: $\Omega \subseteq E(R)$.
+
+(2) Let $z \in E(R)$ with finite backward orbit $O$, so $R^{-1}(O) \subseteq O$. Since $R$ is surjective, every point of $O$ has a preimage, which lies in $O$; so $R$ maps the finite set $O$ onto itself, hence
+bijectively, and every $y \in O$ has exactly one preimage in $\hat{\CC}$. By Proposition~\ref{complex-analysis:proposition-rational-degree} this preimage has multiplicity $d \geq 2$, so the derivative of $R$ (in local
+coordinates) vanishes there. As $R$ permutes $O$, every point of $O$ is periodic, and the multiplier of its cycle is a product of derivatives that vanish: the cycle is superattracting, and lies in $F(R)$ by
+Proposition~\ref{holomorphic-dynamics:proposition-cycles-fatou-julia}. Now let $z \in J(R)$ and $U$ open meeting $J(R)$. As $z \notin E(R)$, (1) gives $u \in U$ and $n$ with $R^n(u) = z$, so the backward orbit of
+$z$ meets $U$; and it lies in $J(R)$ by complete invariance.
+
+(3) If $J(R)$ contains a nonempty open set $U$, then $R^n(U) \subseteq J(R)$ for all $n$ (complete invariance), so $J(R) \supseteq \hat{\CC} \setminus E(R)$ by (1). As $E(R)$ is finite and $J(R)$ closed, $J(R) = \hat{\CC}$.
+\end{proof}
+
+Part (2) is the basis of the standard algorithm for drawing Julia sets: iterate backwards from any point of $J$, choosing preimages at random. For the next statements we refer to the literature.
+
+\begin{theorem}[Fatou, Julia]\label{holomorphic-dynamics:theorem-julia-perfect}
+For $d \geq 2$, the Julia set $J(R)$ is a perfect set (it has no isolated points), hence uncountable, and it is the closure of the set of repelling periodic points of $R$.
+\end{theorem}
+
+See \cite[Sections 4 and 14]{milnor-2006}. Perfectness follows from Theorem~\ref{holomorphic-dynamics:theorem-julia-structure}(2) with a little more work; the density of repelling cycles
+needs Fatou's bound on the number of non-repelling cycles (Section~\ref{holomorphic-dynamics:section-survey}).
+
+\begin{example}\label{holomorphic-dynamics:example-lattes}
+\begin{enumerate}
+\item \emph{Chebyshev.} For $P(z) = z^2 - 2$, $J(P) = [-2, 2]$. The map $h(w) = w + 1/w$ satisfies $P(h(w)) = h(w^2)$, and it maps the unit circle onto $[-2, 2]$ and $\{|w| > 1\}$ biholomorphically onto
+$\CC \setminus [-2, 2]$; so points off $[-2, 2]$ escape to $\infty$ locally uniformly, while every neighbourhood of a point of $[-2, 2]$ contains escaping points and points with bounded orbits.
+\item \emph{Latt\`es.} There are rational maps with $J(R) = \hat{\CC}$, for example $R(z) = \frac{(z^2 + 1)^2}{4z(z^2 - 1)}$, induced by doubling on an elliptic curve via the Weierstrass $\wp$-function
+\cite{milnor-2006}. Then the dynamics is chaotic everywhere.
+\end{enumerate}
+\end{example}
+
+\section{Polynomials}\label{holomorphic-dynamics:section-polynomials}
+
+\begin{definition}\label{holomorphic-dynamics:definition-filled-julia}
+For a polynomial $P$ of degree $d \geq 2$, the \emph{filled Julia set} $K(P)$ is the set of $z \in \CC$ whose forward orbit is bounded, and $A(\infty) = \hat{\CC} \setminus K(P)$ is the \emph{basin of infinity}.
+\end{definition}
+
+\begin{lemma}[Escape radius]\label{holomorphic-dynamics:lemma-escape}
+There is $\rho > 0$ such that $|P(z)| \geq 2|z|$ for $|z| \geq \rho$. Consequently, if $|P^n(z)| \geq \rho$ for some $n$, then $P^m(z) \to \infty$; and $K(P) = \bigcap_n P^{-n}(\bar D(0, \rho))$ is compact.
+\end{lemma}
+
+\begin{proof}
+Write $P(z) = a_dz^d(1 + h(z))$ with $h(z) \to 0$ as $z \to \infty$. For $|z|$ large, $|1 + h(z)| \geq 1/2$ and $|a_d||z|^{d-1}/2 \geq 2$, so $|P(z)| \geq 2|z|$. If $|P^n(z)| \geq \rho$, then
+$|P^{n+m}(z)| \geq 2^m\rho \to \infty$. So $z \in K(P)$ if and only if $|P^n(z)| \leq \rho$ for all $n$; this exhibits $K(P)$ as an intersection of closed sets inside $\bar D(0, \rho)$.
+\end{proof}
+
+\begin{theorem}\label{holomorphic-dynamics:theorem-filled-julia}
+Let $P$ be a polynomial of degree $d \geq 2$.
+\begin{enumerate}
+\item $A(\infty)$ is open and connected, contained in $F(P)$, and $P^n \to \infty$ locally uniformly on it.
+\item The interior of $K(P)$ is contained in $F(P)$.
+\item $J(P) = \partial K(P)$. In particular $K(P)$ is nonempty and $J(P) \subseteq \CC$ is bounded.
+\item $K(P)$ is \emph{full}: $\hat{\CC} \setminus K(P)$ is connected.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $A(\infty) = \bigcup_nP^{-n}(\{|z| > \rho\} \cup \{\infty\})$ is open. On $P^{-n}(\{|z| > \rho\})$ the iterates $P^{n+m}$ tend to $\infty$ uniformly on compact subsets by the lemma, so $A(\infty) \subseteq F(P)$.
+Connectedness is (4).
+
+(2) On the interior of $K(P)$, $|P^n| \leq \rho$ for all $n$, so $\{P^n\}$ is normal there by Montel's theorem (Theorem~\ref{complex-analysis:theorem-montel}).
+
+(3) By (1) and (2), $J(P) \subseteq \partial K(P)$. Conversely let $z_0 \in \partial K(P)$, and suppose $P^{n_k} \to g$ uniformly on a disc $D$ around $z_0$. The disc contains points $a$ of $A(\infty)$, where $g(a) = \infty$, and
+points $b$ of $K(P)$, where $|g(b)| \leq \rho$. Near a point $a$ with $g(a) = \infty$, the functions $1/P^{n_k}$ are holomorphic (polynomials have no poles in $\CC$) and nowhere zero, and converge uniformly to
+$1/g$, which vanishes at $a$; by Hurwitz's theorem (Theorem~\ref{complex-analysis:theorem-hurwitz}) $1/g \equiv 0$ near $a$. So $\{z \in D : g(z) = \infty\}$ is open, closed by continuity, and nonempty; by
+connectedness it is all of $D$, contradicting $|g(b)| \leq \rho$. So $z_0 \in J(P)$. $K(P)$ is nonempty because $J(P) \neq \emptyset$ (Theorem~\ref{holomorphic-dynamics:theorem-julia-nonempty}) and $J(P)$ avoids
+$A(\infty)$.
+
+(4) Let $W$ be a connected component of $\CC \setminus K(P)$ that is bounded. Its boundary lies in $K(P)$, so $|P^n| \leq \rho$ on $\partial W$, and by the maximum modulus principle
+(Theorem~\ref{complex-analysis:theorem-maximum-modulus}) $|P^n| \leq \rho$ on $W$ for all $n$; so $W \subseteq K(P)$, a contradiction. Hence every component of $\CC \setminus K(P)$ is unbounded, so meets the
+connected set $\{|z| > \rho\}$ contained in $A(\infty)$; so $\hat{\CC} \setminus K(P) = A(\infty)$ is connected.
+\end{proof}
+
+\begin{remark}\label{holomorphic-dynamics:remark-green}
+The \emph{Green function} $G(z) = \lim_n d^{-n}\log|P^n(z)|$ on $A(\infty)$, extended by $0$ on $K(P)$, is continuous, harmonic on $A(\infty)$, and $G(P(z)) = dG(z)$; it is the Green function of the complement of
+$K(P)$ with pole at $\infty$ in the sense of potential theory, and $\frac{1}{2\pi}\Delta G$ is the \emph{equilibrium measure} of $K(P)$, a probability measure on $J(P)$, invariant under $P$. Brolin showed that
+it describes the distribution of the preimages $P^{-n}(z)$ for every non-exceptional $z$; Lyubich proved that it is the unique measure of maximal entropy $\log d$ \cite{lyubich-1983}.
+\end{remark}
+
+\begin{theorem}[The fundamental dichotomy]\label{holomorphic-dynamics:theorem-dichotomy}
+Let $P$ be a polynomial of degree $d \geq 2$. If every critical point of $P$ (zero of $P^{\prime}$) lies in $K(P)$, then $K(P)$ and $J(P)$ are connected. If some critical point escapes to $\infty$, then $J(P)$ has
+uncountably many components; if all critical points escape, $J(P) = K(P)$ is a Cantor set.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+For the connected case, the sets $K_n = P^{-n}(\bar D(0, \rho))$ decrease to $K(P)$; if no critical value of $P$ lies outside $K_{n}$, the Riemann--Hurwitz formula shows that $P \colon K_{n+1} \to K_n$ is a
+branched covering of closed topological discs, so each $K_n$ is a closed disc (verification omitted), and a decreasing intersection of connected compact sets is connected. For the Cantor case, the
+preimage of a disc containing all critical values splits into $d$ disjoint discs, and iterating gives a nested family of $d^n$ discs whose diameters tend to $0$ by the Schwarz lemma in the hyperbolic
+metric (verification omitted). See \cite[Section 9]{milnor-2006} and \cite[Chapter III]{carleson-gamelin-1993}.
+\end{proof}
+
+\section{The Mandelbrot set}\label{holomorphic-dynamics:section-mandelbrot}
+
+Every quadratic polynomial is conjugate by an affine map to exactly one $P_c(z) = z^2 + c$, with its single critical point $0$. By the dichotomy, $J(P_c)$ is connected or a Cantor set according to the fate
+of $0$.
+
+\begin{definition}\label{holomorphic-dynamics:definition-mandelbrot}
+The \emph{Mandelbrot set} $M$ is the set of $c \in \CC$ such that the orbit $0, c, c^2 + c, \ldots$ of the critical point $0$ under $P_c$ is bounded. By
+Theorem~\ref{holomorphic-dynamics:theorem-dichotomy}, $M = \{c : J(P_c) \text{ is connected}\}$.
+\end{definition}
+
+\begin{proposition}\label{holomorphic-dynamics:proposition-mandelbrot-basic}
+$c \in M$ if and only if $|P_c^n(0)| \leq 2$ for all $n$. Consequently $M$ is a compact subset of $\bar D(0, 2)$, and $M \cap \RR = [-2, 1/4]$.
+\end{proposition}
+
+\begin{proof}
+\emph{Escape.} If $|z| > 2$ and $|z| \geq |c|$, then $|z^2 + c| \geq |z|^2 - |c| \geq |z|(|z| - 1)$; since $|z| - 1 > 1$, the next point again satisfies both conditions, and the moduli grow at least geometrically with
+ratio $|z| - 1$. If $|c| > 2$, then $z_1 = c$ satisfies the conditions, so the orbit of $0$ escapes. If $|c| \leq 2$ and $|P_c^n(0)| > 2$ for some $n$, the point $P_c^n(0)$ satisfies the conditions and the orbit
+escapes. Conversely, bounded orbits are those that never leave $\bar D(0, 2)$. So $M = \bigcap_n\{c : |P_c^n(0)| \leq 2\}$, an intersection of closed sets (each $P_c^n(0)$ is a polynomial in $c$) inside
+$\bar D(0, 2)$. \emph{The real slice.} If $c > 1/4$, then $x^2 + c - x = (x - \frac12)^2 + c - \frac14 \geq c - \frac14 > 0$, so the real orbit of $0$ increases by at least $c - \frac14$ at each step and is unbounded. If $c < -2$, $|c| > 2$ and $c \notin M$
+by Proposition~\ref{holomorphic-dynamics:proposition-mandelbrot-basic}. Let $-2 \leq c \leq 1/4$ and $\beta = \frac{1 + \sqrt{1 - 4c}}{2}$, the larger fixed point. For $|x| \leq \beta$, $x^2 + c \leq \beta^2 + c = \beta$ and
+$x^2 + c \geq c$; and $c \geq -\beta$: this is clear if $c \geq 0$, and for $-2 \leq c < 0$ it amounts to $\sqrt{1 - 4c} \geq -2c - 1$, which holds if $-2c - 1 \leq 0$ and otherwise, after squaring, to
+$0 \geq 4c^2 + 8c = 4c(c + 2)$, true for $-2 \leq c \leq 0$. So $[-\beta, \beta]$ is mapped into itself and contains $0$: the orbit of $0$ is bounded.
+\end{proof}
+
+\begin{proposition}[Cardioid and disc]\label{holomorphic-dynamics:proposition-cardioid}
+\begin{enumerate}
+\item $P_c$ has an attracting fixed point if and only if $c = \frac\lambda2 - \frac{\lambda^2}{4}$ with $|\lambda| < 1$; these $c$ form the open region bounded by the \emph{main cardioid}
+$\{\frac{e^{it}}{2} - \frac{e^{2it}}{4}\}$.
+\item $P_c$ has an attracting cycle of period $2$ if and only if $|c + 1| < 1/4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) A fixed point $z$ has multiplier $P_c^{\prime}(z) = 2z = \lambda$, and $z^2 + c = z$ gives $c = z - z^2 = \lambda/2 - \lambda^2/4$. Conversely for such $c$, $z = \lambda/2$ is a fixed point with multiplier $\lambda$.
+
+(2) $P_c^2(z) - z = (z^4 + 2cz^2 + c^2 + c) - z = (z^2 - z + c)(z^2 + z + c + 1)$, as one checks by expanding; the first factor gives the fixed points, so the points of period $2$ are the roots $z_1, z_2$ of
+$z^2 + z + c + 1$ (distinct from the fixed points unless $c = -3/4$). The multiplier of the cycle is $P_c^{\prime}(z_1)P_c^{\prime}(z_2) = 4z_1z_2 = 4(c + 1)$, and $|4(c + 1)| < 1$ if and only if $|c + 1| < 1/4$.
+\end{proof}
+
+The cardioid and the disc lie in $M$: an attracting cycle always attracts a critical point (Fatou; \cite[Section 8]{milnor-2006}), here $0$, whose orbit is then bounded. They are the first two
+\emph{hyperbolic components} of $M$; attached to the cardioid at $c = \frac{e^{2\pi ip/q}}{2} - \frac{e^{4\pi ip/q}}{4}$ is a bulb of period $q$ for each reduced fraction $p/q$. Along the real axis the period-doubling
+cascade, with attracting cycles of period $2^k$ appearing at $c = -3/4, -5/4, \ldots$, accumulates at $c = -1.4011\ldots$ with the Feigenbaum ratio $4.6692\ldots$. The logistic map $\mu x(1 - x)$ is affinely
+conjugate to $z^2 + c$ with $c = \mu/2 - \mu^2/4$ (the same formula as for the cardioid), so this is the cascade of Section~\ref{ordinary-differential-equations:section-one-dimensional}, and
+$\mu \in [1, 4]$ corresponds to $c \in [-2, 1/4]$.
+
+\begin{theorem}[Douady--Hubbard]\label{holomorphic-dynamics:theorem-mandelbrot-connected}
+The Mandelbrot set is connected, and its complement in $\hat{\CC}$ is conformally isomorphic to the complement of the closed unit disc, by a map $\Phi$ with $\Phi(c) \sim c$ as $c \to \infty$.
+\end{theorem}
+
+This is \cite{douady-hubbard-1982}. The map is $\Phi(c) = \phi_c(c)$, the B\"ottcher coordinate (Remark~\ref{holomorphic-dynamics:remark-local-theory}(1)) of the critical value $c$ of $P_c$, which is defined
+because $c$ escapes when $c \notin M$. Whether $M$ is \emph{locally connected} is the central open problem of the subject (the MLC conjecture); it would imply that hyperbolic components are dense in $M$
+(the density of hyperbolicity). Shishikura proved that the boundary of $M$ has Hausdorff dimension $2$ \cite{shishikura-1998}.
+
+\section{A survey of the global theory}\label{holomorphic-dynamics:section-survey}
+
+\begin{remark}\label{holomorphic-dynamics:remark-global}
+\begin{enumerate}
+\item \emph{Fatou components.} $R$ permutes the connected components of $F(R)$. Sullivan's \emph{no wandering domains theorem} says that every component is eventually periodic \cite{sullivan-1985}; the
+proof uses quasiconformal deformations. A periodic component is an attracting basin, a parabolic basin, a Siegel disc or a Herman ring (an annulus on which $R^p$ is conjugate to an irrational rotation)
+\cite[Section 16]{milnor-2006}.
+\item \emph{Counting cycles.} A rational map of degree $d$ has $2d - 2$ critical points counted with multiplicity, and every attracting or parabolic cycle attracts one; Shishikura showed that the number of
+non-repelling cycles is at most $2d - 2$. In particular a quadratic polynomial has at most one non-repelling cycle besides $\infty$.
+\item \emph{Julia sets of positive area.} Buff and Ch\'eritat proved the existence of quadratic polynomials whose Julia set has positive Lebesgue measure \cite{buff-cheritat-2012}, settling a long-standing
+question; such Julia sets are not equal to the sphere and still have positive area.
+\end{enumerate}
+\end{remark}
+
+\begin{proposition}[Newton's method]\label{holomorphic-dynamics:proposition-newton}
+Let $p$ be a polynomial of degree $\geq 2$ and $N(z) = z - p(z)/p^{\prime}(z)$ its Newton map, a rational map. Every simple root of $p$ is a superattracting fixed point of $N$, and $\infty$ is a repelling fixed point
+with multiplier $\frac{d}{d - 1}$ if $\deg p = d$.
+\end{proposition}
+
+\begin{proof}
+$N^{\prime} = 1 - \frac{p^{\prime2} - pp^{\prime\prime}}{p^{\prime2}} = \frac{pp^{\prime\prime}}{p^{\prime2}}$, which vanishes at a simple root (where $p = 0 \neq p^{\prime}$), and $N$ fixes it. Near $\infty$,
+$p/p^{\prime} = z/d + O(1)$, so $N(z) = \frac{d - 1}{d}z + O(1)$; in the coordinate $w = 1/z$, $w \mapsto \frac{d}{d - 1}w + O(w^2)$.
+\end{proof}
+
+So Newton's method converges quadratically near simple roots, and the basins of the roots are Fatou components. Their common boundary, the Julia set of $N$, is where the method behaves chaotically; for
+$p(z) = z^3 - 1$ it is a fractal in which the three basins meet at every boundary point. For $z^2 - 1$ everything is simple (Exercise~\ref{holomorphic-dynamics:exercise-newton-quadratic}), which is Cayley's
+observation of 1879; his failure to understand the cubic case is one of the origins of the subject.
+
+\noindent\textbf{Still planned in this chapter.} Proofs of Montel's three-point theorem (via the modular function or Zalcman's lemma), of the density of repelling cycles and of B\"ottcher's theorem;
+the Leau--Fatou flower theorem; the Green function and external rays; Yoccoz puzzles (survey); Lyubich's measure of maximal entropy.
+
+\section{Exercises}\label{holomorphic-dynamics:section-exercises}
+
+\begin{exercise}\label{holomorphic-dynamics:exercise-newton-quadratic}
+Let $N(z) = \frac{z^2 + 1}{2z}$ be the Newton map of $p(z) = z^2 - 1$, and $\phi(z) = \frac{z - 1}{z + 1}$. Show that $\phi \circ N = Q \circ \phi$ with $Q(w) = w^2$, and deduce that $J(N)$ is the imaginary axis together with
+$\infty$: Newton's method converges to the root closer to the starting point.
+\end{exercise}
+
+\begin{solution}
+$N(z) - 1 = \frac{(z - 1)^2}{2z}$ and $N(z) + 1 = \frac{(z + 1)^2}{2z}$, so $\phi(N(z)) = \bigl(\frac{z - 1}{z + 1}\bigr)^2 = Q(\phi(z))$. By Proposition~\ref{holomorphic-dynamics:proposition-invariance}(3) and
+Example~\ref{holomorphic-dynamics:example-squaring}, $J(N) = \phi^{-1}(\{|w| = 1\})$, the set of $z$ with $|z - 1| = |z + 1|$, the imaginary axis with $\infty$. For $\operatorname{Re}z > 0$, $|\phi(z)| < 1$ and
+$Q^n(\phi(z)) \to 0$, so $N^n(z) \to \phi^{-1}(0) = 1$; for $\operatorname{Re}z < 0$, $N^n(z) \to \phi^{-1}(\infty) = -1$.
+\end{solution}
+
+\begin{exercise}\label{holomorphic-dynamics:exercise-mandelbrot-points}
+Show that $c = i$ lies in $M$, although $0$ is not periodic for $P_i$, and that $c = 1$ and $c = -2.1$ do not.
+\end{exercise}
+
+\begin{solution}
+For $c = i$ the orbit of $0$ is $0, i, -1 + i, -i, -1 + i, -i, \ldots$: indeed $i^2 + i = -1 + i$, $(-1 + i)^2 + i = -2i + i = -i$ and $(-i)^2 + i = -1 + i$. It is eventually periodic, hence bounded, so
+$i \in M$, while $0$ itself never returns. For $c = 1$ the orbit $0, 1, 2, 5, \ldots$ leaves $\bar D(0, 2)$, and $|-2.1| > 2$; so neither lies in $M$ by
+Proposition~\ref{holomorphic-dynamics:proposition-mandelbrot-basic}.
+\end{solution}
+
+\begin{exercise}\label{holomorphic-dynamics:exercise-julia-symmetric}
+Show that $J(P_c)$ is symmetric under $z \mapsto -z$, and that $J(P_{\bar c})$ is the complex conjugate of $J(P_c)$. Deduce that $M$ is symmetric under complex conjugation.
+\end{exercise}
+
+\begin{solution}
+$P_c(-z) = P_c(z)$, so $z$ and $-z$ have the same orbit from time $1$ on, and the same holds for nearby points: $K(P_c)$ is symmetric, hence so is $J(P_c) = \partial K(P_c)$
+(Theorem~\ref{holomorphic-dynamics:theorem-filled-julia}). Complex conjugation $\kappa$ satisfies $\kappa \circ P_c = P_{\bar c} \circ \kappa$, so $P_{\bar c}^n(\bar z) = \overline{P_c^n(z)}$, and $\bar z$ has a bounded orbit
+under $P_{\bar c}$ if and only if $z$ has one under $P_c$; so $K(P_{\bar c}) = \overline{K(P_c)}$ and the same for the boundaries. For $z = 0$: the orbit of $0$ under $P_{\bar c}$ is the conjugate of that under
+$P_c$, so $\bar c \in M$ if and only if $c \in M$.
+\end{solution}
