@@ -1,18 +1,565 @@
 \chapter{Ergodic Theory}\label{ergodic-theory}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Measure-preserving dynamics: recurrence, ergodic theorems, mixing and entropy.
+\section{Introduction}\label{ergodic-theory:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{measure-theory} (Measure and Integration), Chapter~\ref{functional-analysis} (Functional Analysis) and Section~\ref{ordinary-differential-equations:section-dynamical-systems} (Dynamical Systems).
+Ergodic theory studies the long-term statistical behaviour of dynamical systems that preserve a measure. The name comes from Boltzmann's \emph{ergodic hypothesis} in statistical mechanics: a gas
+explores all states of given energy, so that time averages along one trajectory equal averages over the space of states. The basic objects are a probability space and a measurable map preserving the
+measure (Section~\ref{ergodic-theory:section-measure-preserving}). Poincar\'e's recurrence theorem says that almost every point comes back near where it started
+(Section~\ref{ergodic-theory:section-recurrence}). The ergodic theorems of von Neumann and Birkhoff say that time averages converge (Section~\ref{ergodic-theory:section-ergodic-theorems}), and
+\emph{ergodicity} is the condition under which the limit is the space average (Section~\ref{ergodic-theory:section-ergodicity}). The theory turns out to contain classical number theory: Borel's theorem
+on normal numbers, the Gauss--Kuzmin statistics of continued fractions, Khinchin's constant and Weyl's equidistribution theorem are all consequences of ergodic theorems
+(Sections~\ref{ergodic-theory:section-ergodicity} and~\ref{ergodic-theory:section-unique-ergodicity}). Entropy (Section~\ref{ergodic-theory:section-entropy}) measures the rate at which a system creates
+information, and distinguishes systems that look alike, such as coin tossing and die throwing. Section~\ref{ergodic-theory:section-toral} treats the cat map, the simplest chaotic system. References:
+\cite{walters-1982}, \cite{einsiedler-ward}.
 
-\noindent\textbf{Planned contents.}
+\noindent\textbf{Prerequisites.} Chapter~\ref{measure-theory} (Measure Theory), Chapter~\ref{radon-measures} (Radon Measures), Chapter~\ref{functional-analysis} (Functional Analysis),
+Chapter~\ref{probability} (Probability), Chapter~\ref{continued-fractions} (Continued Fractions) and Section~\ref{ordinary-differential-equations:section-dynamical-systems} (Dynamical Systems).
+
+\begin{notation}\label{ergodic-theory:notation-ergodic}
+$(X, \mathcal{B}, \mu)$ is a probability space and $T \colon X \to X$ a measurable map. $T^n$ is the $n$-fold composite ($T^0 = \mathrm{id}$), and $T^{-n}A = (T^n)^{-1}(A)$ is a preimage; $T$ need not be
+invertible. For $f \colon X \to \RR$ we write $S_nf = \sum_{k=0}^{n-1}f \circ T^k$ for the \emph{Birkhoff sums} and $A_nf = S_nf/n$ for the \emph{ergodic averages}. $\mathbb{T} = \RR/\ZZ$ is the circle,
+identified with $[0, 1)$, with Lebesgue measure $\lambda$; $e_m(x) = e^{2\pi imx}$. $A \,\triangle\, B$ is the symmetric difference, and "a.e." means $\mu$-almost everywhere.
+\end{notation}
+
+\section{Measure-preserving transformations}\label{ergodic-theory:section-measure-preserving}
+
+\begin{definition}\label{ergodic-theory:definition-measure-preserving}
+A measurable map $T \colon X \to X$ \emph{preserves} $\mu$ (and $\mu$ is \emph{$T$-invariant}) if $\mu(T^{-1}A) = \mu(A)$ for every $A \in \mathcal{B}$. The quadruple $(X, \mathcal{B}, \mu, T)$ is then a
+\emph{measure-preserving system}. It is \emph{invertible} if $T$ is a bijection with measurable inverse.
+\end{definition}
+
+The definition uses preimages, not images: $\mu$ is invariant when the pushforward $T_*\mu$, $A \mapsto \mu(T^{-1}A)$, equals $\mu$. Preimages are what one needs to compute $\mu(\{x : T(x) \in A\})$, the
+probability that the next state lies in $A$.
+
+\begin{lemma}\label{ergodic-theory:lemma-invariance-generators}
+Let $\mathcal{P} \subseteq \mathcal{B}$ be closed under finite intersections with $\sigma(\mathcal{P}) = \mathcal{B}$. If $\mu(T^{-1}A) = \mu(A)$ for all $A \in \mathcal{P}$, then $T$ preserves $\mu$. If $T$
+preserves $\mu$, then $\int f \circ T\,d\mu = \int f\,d\mu$ for every $f \in L^1(\mu)$ (and every measurable $f \geq 0$), and $U_Tf = f \circ T$ is a linear isometry of $L^p(\mu)$ for $1 \leq p \leq \infty$,
+the \emph{Koopman operator}; it is unitary on $L^2$ if the system is invertible.
+\end{lemma}
+
+\begin{proof}
+The measures $\mu$ and $T_*\mu$ are probability measures agreeing on $\mathcal{P}$, so they agree on $\mathcal{B}$ by Dynkin's lemma (Lemma~\ref{measure-theory:lemma-dynkin}). For an indicator function,
+$\int\mathbf{1}_A \circ T = \mu(T^{-1}A) = \mu(A)$; by linearity this holds for simple functions, by monotone convergence for $f \geq 0$, and by splitting into positive and negative parts for $f \in L^1$.
+Applied to $|f|^p$ it gives $\|f \circ T\|_p = \|f\|_p$ (for $p = \infty$, $\{|f \circ T| > c\} = T^{-1}\{|f| > c\}$ has the same measure as $\{|f| > c\}$). If $T$ is invertible, $U_{T^{-1}}$ is an inverse of
+$U_T$, so $U_T$ is a surjective isometry of $L^2$, that is, unitary.
+\end{proof}
+
+\begin{example}\label{ergodic-theory:example-measure-preserving}
 \begin{enumerate}
-\item Measure-preserving transformations; Poincar\'e recurrence.
-\item The von Neumann mean ergodic theorem and the Birkhoff pointwise ergodic theorem.
-\item Ergodicity and mixing; examples: rotations, the doubling map, Bernoulli shifts, continued fractions.
-\item Unique ergodicity and Weyl equidistribution.
-\item Kolmogorov--Sinai entropy.
-\item Holomorphic dynamics: iteration of rational maps, Fatou and Julia sets, Montel's theorem in dynamics, the Mandelbrot set and its connectedness (Douady--Hubbard, statement).
-\item Hyperbolic dynamics: Anosov diffeomorphisms, the cat map, stable manifolds, structural stability, symbolic dynamics and Markov partitions (survey).
-\item Exercises with solutions.
+\item \emph{Rotations.} For $\alpha \in \RR$, $R_\alpha(x) = x + \alpha$ on $\mathbb{T}$ preserves $\lambda$, which is translation invariant. It is invertible.
+\item \emph{The doubling map.} $T(x) = 2x \bmod 1$ on $[0, 1)$ preserves $\lambda$: $T^{-1}[a, b) = [a/2, b/2) \cup [(a + 1)/2, (b + 1)/2)$ has length $b - a$, and the intervals $[a, b)$ form a family as in
+Lemma~\ref{ergodic-theory:lemma-invariance-generators}. It is two-to-one. More generally $x \mapsto kx \bmod 1$, $k \geq 2$.
+\item \emph{Bernoulli shifts.} Let $p = (p_0, \ldots, p_{k-1})$ be a probability vector, $X = \{0, \ldots, k - 1\}^{\NN}$ with the product $\sigma$-algebra and the product measure $\mu_p = p^{\otimes\NN}$
+(Theorem~\ref{measure-theory:theorem-infinite-product}), and $\sigma(x_0, x_1, \ldots) = (x_1, x_2, \ldots)$ the \emph{shift}. A \emph{cylinder} is a set
+$[a_0, \ldots, a_{m-1}] = \{x : x_i = a_i \text{ for } i < m\}$, of measure $p_{a_0}\cdots p_{a_{m-1}}$; then $\sigma^{-1}[a_0, \ldots, a_{m-1}] = \bigcup_b[b, a_0, \ldots, a_{m-1}]$ has measure
+$\sum_bp_bp_{a_0}\cdots p_{a_{m-1}}$, the same. Cylinders (with $\emptyset$) are closed under intersections and generate, so $\sigma$ preserves $\mu_p$. This is the model of independent identically distributed
+trials: $x_n$ is the outcome of the $n$-th throw of a $k$-sided die with probabilities $p$.
+\item \emph{The Gauss map} $T(x) = \{1/x\}$ preserves the Gauss measure $\frac{dx}{(1 + x)\log 2}$ (Theorem~\ref{continued-fractions:theorem-gauss-measure}).
+\item \emph{Hamiltonian flows.} The time-$t$ map of a Hamiltonian flow preserves Lebesgue measure on phase space (Liouville's theorem: the vector field has divergence $0$), and restricted to a compact
+energy surface it preserves a finite measure. This is the origin of the theory.
 \end{enumerate}
+\end{example}
+
+\begin{counterexample}\label{ergodic-theory:counterexample-images}
+\begin{enumerate}
+\item Preserving measure is not the same as preserving the measure of images: for the doubling map, $T([0, 1/2)) = [0, 1)$ has measure $1$, twice that of $[0, 1/2)$.
+\item $T(x) = x/2$ on $[0, 1]$ does not preserve $\lambda$: $T^{-1}[0, 1/2] = [0, 1]$. It preserves the Dirac measure $\delta_0$, and only it among probability measures, because every orbit tends to $0$.
+\end{enumerate}
+\end{counterexample}
+
+\section{Recurrence}\label{ergodic-theory:section-recurrence}
+
+\begin{theorem}[Poincar\'e recurrence]\label{ergodic-theory:theorem-poincare-recurrence}
+Let $(X, \mathcal{B}, \mu, T)$ be a measure-preserving system with $\mu(X) < \infty$, and $A \in \mathcal{B}$. Then almost every $x \in A$ returns to $A$ infinitely often: $T^nx \in A$ for infinitely many $n$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: returning once.} Let $B = A \setminus \bigcup_{n \geq 1}T^{-n}A$, the points of $A$ that never return. The sets $T^{-k}B$, $k \geq 0$, are pairwise disjoint: if $x \in T^{-k}B \cap T^{-l}B$ with
+$k < l$, then $y = T^kx \in B \subseteq A$ and $T^{l-k}y = T^lx \in B \subseteq A$, so $y$ returns to $A$, contradicting $y \in B$. They all have measure $\mu(B)$, and their union has measure at most $\mu(X) < \infty$;
+hence $\mu(B) = 0$.
+
+\emph{Step 2: returning infinitely often.} Apply Step 1 to $T^m$, which also preserves $\mu$: almost every point of $A$ satisfies $T^{mn}x \in A$ for some $n \geq 1$. A point of $A$ returning only finitely often,
+with last return at time $N$, lies in the set $B_m = A \setminus \bigcup_{n \geq 1}T^{-mn}A$ for $m = N + 1$, a null set. So the exceptional set lies in the null set $\bigcup_mB_m$.
+\end{proof}
+
+\begin{counterexample}\label{ergodic-theory:counterexample-recurrence-infinite}
+Finiteness of $\mu$ is needed: the translation $x \mapsto x + 1$ on $\RR$ preserves Lebesgue measure, but no point of $A = [0, 1)$ ever returns to $A$.
+\end{counterexample}
+
+\begin{corollary}\label{ergodic-theory:corollary-topological-recurrence}
+Let $X$ be a separable metric space, $\mu$ a Borel probability measure and $T$ a measure-preserving Borel map. Then almost every $x$ is \emph{recurrent}: $\liminf_{n \to \infty}d(T^nx, x) = 0$.
+\end{corollary}
+
+\begin{proof}
+Let $U_1, U_2, \ldots$ be a countable basis of balls with radii tending to $0$ around each point (balls of radius $1/j$ around a countable dense set). By the theorem, outside a null set $N$, every
+$x \in U_i$ returns to $U_i$ infinitely often, for every $i$. For $x \notin N$ and $\varepsilon > 0$, choose a basic ball $U_i \ni x$ of diameter $< \varepsilon$; then $d(T^nx, x) < \varepsilon$ for infinitely many $n$.
+\end{proof}
+
+\begin{remark}\label{ergodic-theory:remark-zermelo}
+Recurrence caused a famous controversy. Zermelo objected to Boltzmann that a gas in a box, a Hamiltonian system on a compact energy surface, must return arbitrarily close to its initial state, say with
+all molecules in one half of the box; so the entropy cannot increase forever. Boltzmann's answer was that the expected return time is astronomically large: by Kac's lemma
+(Exercise~\ref{ergodic-theory:exercise-kac}) the mean return time to a set $A$ is $1/\mu(A)$, and for the set of states with all $10^{23}$ molecules in one half this is of the order of $2^{10^{23}}$.
+\end{remark}
+
+\section{The ergodic theorems}\label{ergodic-theory:section-ergodic-theorems}
+
+\begin{theorem}[von Neumann's mean ergodic theorem]\label{ergodic-theory:theorem-mean-ergodic}
+Let $U$ be a linear isometry of a Hilbert space $H$, and $P$ the orthogonal projection onto the closed subspace $\{v : Uv = v\}$ of fixed vectors. For every $v \in H$,
+\[
+\frac1N\sum_{n=0}^{N-1}U^nv \longrightarrow Pv \qquad (N \to \infty) \text{ in norm.}
+\]
+In particular, for a measure-preserving system and $f \in L^2(\mu)$, $A_Nf \to Pf$ in $L^2$, where $P$ projects onto the $T$-invariant functions.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: fixed vectors of $U$ and $U^*$.} Let $F = \ker(U - I)$. We claim $F = \ker(U^* - I)$. If $Uv = v$, then $\langle U^*v, v\rangle = \langle v, Uv\rangle = \|v\|^2$ and $\|U^*v\| \leq \|v\|$, so
+$\|U^*v - v\|^2 = \|U^*v\|^2 - 2\|v\|^2 + \|v\|^2 \leq 0$. If $U^*v = v$, then $\langle Uv, v\rangle = \|v\|^2$ and $\|Uv\| = \|v\|$, so $\|Uv - v\|^2 = 0$.
+
+\emph{Step 2: a decomposition.} Let $W$ be the closure of the range $\{Uu - u : u \in H\}$ of $U - I$. Its orthogonal complement is $\ker(U^* - I) = F$, so $H = F \oplus W$
+(Chapter~\ref{functional-analysis}).
+
+\emph{Step 3: averages on each part.} Write $A_N = \frac1N\sum_{n<N}U^n$, so $\|A_N\| \leq 1$. For $v \in F$, $A_Nv = v = Pv$. For $w = Uu - u$, the sum telescopes: $A_Nw = (U^Nu - u)/N$, of norm at most
+$2\|u\|/N \to 0$. For $w \in W$ and $\varepsilon > 0$, choose $w^{\prime} = Uu - u$ with $\|w - w^{\prime}\| < \varepsilon$; then $\|A_Nw\| \leq \varepsilon + \|A_Nw^{\prime}\| < 2\varepsilon$ for large $N$. So $A_Nw \to 0 = Pw$. The
+last statement applies this to the Koopman operator (Lemma~\ref{ergodic-theory:lemma-invariance-generators}).
+\end{proof}
+
+\begin{lemma}[Maximal ergodic theorem]\label{ergodic-theory:lemma-maximal}
+Let $T$ preserve the probability measure $\mu$, $f \in L^1(\mu)$, and $E = \{x : \sup_{n \geq 1}S_nf(x) > 0\}$. Then $\int_Ef\,d\mu \geq 0$.
+\end{lemma}
+
+\begin{proof}
+(After Garsia.) Let $M_N = \max(0, S_1f, \ldots, S_Nf) \geq 0$ and $E_N = \{M_N > 0\}$. For $2 \leq k \leq N$, $S_kf = f + S_{k-1}f \circ T \leq f + M_N \circ T$, and $S_1f = f \leq f + M_N \circ T$. Hence
+$\max_{1 \leq k \leq N}S_kf \leq f + M_N \circ T$. On $E_N$, $M_N = \max_{1 \leq k \leq N}S_kf$, so $f \geq M_N - M_N \circ T$ there, and
+\[
+\int_{E_N}f \geq \int_{E_N}M_N - \int_{E_N}M_N \circ T \geq \int_XM_N - \int_XM_N \circ T = 0 ,
+\]
+because $M_N = 0$ off $E_N$, $M_N \circ T \geq 0$, and $\int M_N \circ T = \int M_N$. As $E_N$ increases to $E$, dominated convergence gives $\int_Ef \geq 0$.
+\end{proof}
+
+\begin{theorem}[Birkhoff's pointwise ergodic theorem]\label{ergodic-theory:theorem-birkhoff}
+Let $T$ preserve the probability measure $\mu$ and $f \in L^1(\mu)$. Then $A_nf$ converges almost everywhere and in $L^1$ to a function $f^* \in L^1(\mu)$ with $f^* \circ T = f^*$ a.e. and
+$\int_Af^*\,d\mu = \int_Af\,d\mu$ for every $A \in \mathcal{B}$ with $T^{-1}A = A$; in particular $\int f^* = \int f$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the limits are invariant.} Let $\bar f = \limsup A_nf$ and $\underline f = \liminf A_nf$, with values in $[-\infty, \infty]$. From $S_{n+1}f = f + S_nf \circ T$ we get
+$A_nf \circ T = \frac{n+1}{n}A_{n+1}f - \frac fn$, so $\bar f \circ T = \bar f$ and $\underline f \circ T = \underline f$ wherever $f$ is finite.
+
+\emph{Step 2: convergence.} For rationals $a < b$ let $E = \{\underline f < a, \ \bar f > b\}$; by Step 1, $T^{-1}E = E$ up to the null set where $f$ is infinite, and we may remove that set. Apply
+Lemma~\ref{ergodic-theory:lemma-maximal} to $g = (f - b)\mathbf{1}_E$: since $\mathbf{1}_E \circ T^k = \mathbf{1}_E$, $S_ng = \mathbf{1}_ES_n(f - b)$, and on $E$ some $A_n(f - b) = A_nf - b$ is positive because
+$\bar f > b$. So $\{\sup_nS_ng > 0\} = E$ and $\int_E(f - b) \geq 0$. Applied to $(a - f)\mathbf{1}_E$, the same argument gives $\int_E(a - f) \geq 0$. Adding, $(a - b)\mu(E) \geq 0$, so $\mu(E) = 0$. Taking the
+union over all rational pairs, $\underline f = \bar f$ a.e.: $A_nf$ converges a.e. to $f^* = \bar f$, with values in $[-\infty, \infty]$.
+
+\emph{Step 3: integrability and $L^1$ convergence.} By Fatou's lemma, $\int|f^*| \leq \liminf\int|A_nf| \leq \|f\|_1$, since $\|A_nf\|_1 \leq \|f\|_1$ by Lemma~\ref{ergodic-theory:lemma-invariance-generators}. So $f^*$ is
+finite a.e. and integrable, and applying this to $f - g$, $\|f^* - g^*\|_1 \leq \|f - g\|_1$. For bounded $g$, $A_ng \to g^*$ in $L^1$ by dominated convergence. For general $f$ and $\varepsilon > 0$ choose a
+bounded $g$ with $\|f - g\|_1 < \varepsilon$ (truncation); then $\|A_nf - f^*\|_1 \leq \|A_n(f - g)\|_1 + \|A_ng - g^*\|_1 + \|g^* - f^*\|_1 < 3\varepsilon$ for large $n$.
+
+\emph{Step 4: integrals.} If $T^{-1}A = A$, then $A_n(f\mathbf{1}_A) = \mathbf{1}_AA_nf$, and $\int_AA_nf = \frac1n\sum_k\int\mathbf{1}_A \circ T^k \cdot f \circ T^k = \int_Af$ for every $n$. Passing to the limit in $L^1$ gives
+$\int_Af^* = \int_Af$.
+\end{proof}
+
+The limit $f^*$ is the conditional expectation of $f$ given the $\sigma$-algebra of invariant sets. When $T$ is ergodic (next section) it is the constant $\int f$, and Birkhoff's theorem says
+\emph{time average = space average}.
+
+\begin{remark}\label{ergodic-theory:remark-strong-law}
+Birkhoff's theorem contains the strong law of large numbers (Theorem~\ref{probability:theorem-strong-law}) for integrable i.i.d.\ random variables: a sequence $(Y_n)$ of i.i.d.\ variables can be realised as
+$Y_n = f \circ \sigma^n$ on a product space with the shift $\sigma$, which is ergodic (Theorem~\ref{ergodic-theory:theorem-bernoulli-mixing} below, for finitely many values; the general case is the same
+proof). The ergodic theorem is the strong law without independence, for stationary sequences.
+\end{remark}
+
+\section{Ergodicity and mixing}\label{ergodic-theory:section-ergodicity}
+
+\subsection{Ergodicity}\label{ergodic-theory:subsection-ergodicity}
+
+\begin{definition}\label{ergodic-theory:definition-ergodic}
+A measure-preserving system on a probability space is \emph{ergodic} if every $A \in \mathcal{B}$ with $T^{-1}A = A$ has $\mu(A) \in \{0, 1\}$.
+\end{definition}
+
+An ergodic system cannot be split into two invariant parts of positive measure that could be studied separately: it is indecomposable.
+
+\begin{lemma}\label{ergodic-theory:lemma-almost-invariant}
+If $A \in \mathcal{B}$ satisfies $\mu(T^{-1}A \,\triangle\, A) = 0$, there is $A_\infty \in \mathcal{B}$ with $T^{-1}A_\infty = A_\infty$ and $\mu(A \,\triangle\, A_\infty) = 0$.
+\end{lemma}
+
+\begin{proof}
+$\mu(T^{-n}A \,\triangle\, A) \leq \sum_{k<n}\mu(T^{-k-1}A \,\triangle\, T^{-k}A) = n\mu(T^{-1}A \,\triangle\, A) = 0$, using $T^{-k}(T^{-1}A \,\triangle\, A) = T^{-k-1}A \,\triangle\, T^{-k}A$ and invariance of $\mu$. Let
+$A_\infty = \bigcap_{N \geq 0}\bigcup_{n \geq N}T^{-n}A$, the set of points whose orbit visits $A$ infinitely often. Then $T^{-1}A_\infty = \bigcap_N\bigcup_{n \geq N}T^{-n-1}A = A_\infty$, and
+$A_\infty \,\triangle\, A \subseteq \bigcup_n(T^{-n}A \,\triangle\, A)$, a null set.
+\end{proof}
+
+\begin{proposition}\label{ergodic-theory:proposition-ergodic-equivalent}
+For a measure-preserving system on a probability space the following are equivalent.
+\begin{enumerate}
+\item $T$ is ergodic.
+\item Every measurable $f \colon X \to \RR$ with $f \circ T = f$ a.e. is constant a.e.
+\item Every $f \in L^2(\mu)$ with $f \circ T = f$ a.e. is constant a.e.
+\item For every $f \in L^1(\mu)$, $A_nf \to \int f\,d\mu$ almost everywhere.
+\item For all $A, B \in \mathcal{B}$, $\frac1n\sum_{k<n}\mu(T^{-k}A \cap B) \to \mu(A)\mu(B)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $\Rightarrow$ (2): for $c \in \RR$ the set $\{f > c\}$ is invariant up to a null set, hence by Lemma~\ref{ergodic-theory:lemma-almost-invariant} has measure $0$ or $1$. The function $c \mapsto \mu(f > c)$ is
+nonincreasing, takes only the values $0$ and $1$, tends to $1$ at $-\infty$ and to $0$ at $+\infty$; with $c_0$ the point where it jumps, $f = c_0$ a.e. (2) $\Rightarrow$ (3) is clear. (3) $\Rightarrow$ (1): if
+$T^{-1}A = A$, then $\mathbf{1}_A \in L^2$ is invariant, hence a.e. constant, so $\mu(A) \in \{0, 1\}$.
+
+(1) $\Rightarrow$ (4): the limit $f^*$ of Theorem~\ref{ergodic-theory:theorem-birkhoff} satisfies $f^* \circ T = f^*$ a.e., so by (2), which follows from (1), it is a.e. constant, and the constant is
+$\int f^* = \int f$. (4) $\Rightarrow$ (5): multiply $A_n\mathbf{1}_A \to \mu(A)$ a.e. by $\mathbf{1}_B$ and integrate, by dominated convergence; note $\int\mathbf{1}_A \circ T^k \cdot \mathbf{1}_B = \mu(T^{-k}A \cap B)$.
+(5) $\Rightarrow$ (1): if $T^{-1}A = A$, take $B = A$: every term is $\mu(A)$, so $\mu(A) = \mu(A)^2$.
+\end{proof}
+
+\begin{corollary}\label{ergodic-theory:corollary-visit-frequency}
+If $T$ is ergodic and $A \in \mathcal{B}$, then for almost every $x$ the frequency of visits $\frac1n\#\{k < n : T^kx \in A\}$ tends to $\mu(A)$.
+\end{corollary}
+
+\begin{proof}
+Apply (4) to $f = \mathbf{1}_A$.
+\end{proof}
+
+\begin{theorem}\label{ergodic-theory:theorem-rotation-ergodic}
+The rotation $R_\alpha$ of $\mathbb{T}$ is ergodic if and only if $\alpha$ is irrational.
+\end{theorem}
+
+\begin{proof}
+If $\alpha = p/q$ in lowest terms, $R_\alpha^q = \mathrm{id}$, and $A = \bigcup_{j=0}^{q-1}(j/q + [0, 1/2q))$ is invariant (it is a union of a full orbit of intervals) with $\lambda(A) = 1/2$. If $\alpha$ is
+irrational, let $f \in L^2(\mathbb{T})$ with $f \circ R_\alpha = f$. Its Fourier coefficients satisfy $\widehat{f \circ R_\alpha}(m) = \int f(x + \alpha)e^{-2\pi imx}\,dx = e^{2\pi im\alpha}\hat f(m)$, so
+$(e^{2\pi im\alpha} - 1)\hat f(m) = 0$. For $m \neq 0$, $e^{2\pi im\alpha} \neq 1$, so $\hat f(m) = 0$. Since the $e_m$ form an orthonormal basis (Example~\ref{functional-analysis:example-fourier}), $f$ is
+constant a.e. Conclude by Proposition~\ref{ergodic-theory:proposition-ergodic-equivalent}.
+\end{proof}
+
+\subsection{Mixing}\label{ergodic-theory:subsection-mixing}
+
+\begin{definition}\label{ergodic-theory:definition-mixing}
+A measure-preserving system is \emph{mixing} if $\mu(T^{-n}A \cap B) \to \mu(A)\mu(B)$ as $n \to \infty$, for all $A, B \in \mathcal{B}$.
+\end{definition}
+
+Mixing says that the events "$x \in B$ now" and "$x \in A$ after $n$ steps" become independent: the system forgets its past. By Proposition~\ref{ergodic-theory:proposition-ergodic-equivalent}(5),
+ergodicity says the same thing on average over $n$, so \emph{mixing implies ergodic}.
+
+\begin{counterexample}\label{ergodic-theory:counterexample-rotation-not-mixing}
+An irrational rotation is ergodic but not mixing. Let $A = B = [0, 1/2)$. By Dirichlet's theorem there are infinitely many $n$ with $\|n\alpha\| < 1/10$ ($\|\cdot\|$ the distance to $\ZZ$), and for these
+$\lambda(R_\alpha^{-n}A \cap A) \geq 1/2 - 1/10 > 1/4$; so the limit cannot be $\lambda(A)^2 = 1/4$. Rotations are rigid: they move sets around without spreading them.
+\end{counterexample}
+
+\begin{lemma}\label{ergodic-theory:lemma-mixing-dense}
+Let $\mathcal{A}$ be an algebra of sets with $\sigma(\mathcal{A}) = \mathcal{B}$. If $\mu(T^{-n}A \cap B) \to \mu(A)\mu(B)$ for all $A, B \in \mathcal{A}$, then $T$ is mixing.
+\end{lemma}
+
+\begin{proof}
+Let $A, B \in \mathcal{B}$ and $\varepsilon > 0$. The sets $E \in \mathcal{B}$ that can be approximated by elements of $\mathcal{A}$ (for every $\varepsilon$ some $A^{\prime} \in \mathcal{A}$ has
+$\mu(E \,\triangle\, A^{\prime}) < \varepsilon$) form a $\sigma$-algebra containing $\mathcal{A}$, by the argument of Step 2 in the proof of Lemma~\ref{measure-theory:lemma-countable-approximation} (which only
+uses that $\mathcal{A}$ is an algebra and $\mu$ is finite); so it is $\mathcal{B}$. Hence there
+are $A^{\prime}, B^{\prime} \in \mathcal{A}$ with $\mu(A \,\triangle\, A^{\prime}) < \varepsilon$ and $\mu(B \,\triangle\, B^{\prime}) < \varepsilon$. Then
+$|\mu(T^{-n}A \cap B) - \mu(T^{-n}A^{\prime} \cap B^{\prime})| \leq \mu(T^{-n}(A \,\triangle\, A^{\prime})) + \mu(B \,\triangle\, B^{\prime}) < 2\varepsilon$, and $|\mu(A)\mu(B) - \mu(A^{\prime})\mu(B^{\prime})| < 2\varepsilon$.
+So $\limsup_n|\mu(T^{-n}A \cap B) - \mu(A)\mu(B)| \leq 4\varepsilon$.
+\end{proof}
+
+\begin{theorem}\label{ergodic-theory:theorem-bernoulli-mixing}
+Every Bernoulli shift is mixing, hence ergodic.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal{A}$ be the algebra of finite unions of cylinders; every $A \in \mathcal{A}$ is determined by the coordinates $x_0, \ldots, x_{m-1}$ for some $m$, and $\sigma(\mathcal{A})$ is the product
+$\sigma$-algebra. If $A, B \in \mathcal{A}$ are determined by the first $m$ coordinates and $n \geq m$, then $\sigma^{-n}A$ is determined by $x_n, \ldots, x_{n+m-1}$, disjoint from the coordinates of $B$, so
+$\mu_p(\sigma^{-n}A \cap B) = \mu_p(\sigma^{-n}A)\mu_p(B) = \mu_p(A)\mu_p(B)$ by the product formula of Theorem~\ref{measure-theory:theorem-infinite-product} (applied to cylinders, then summed). Conclude
+by Lemma~\ref{ergodic-theory:lemma-mixing-dense}.
+\end{proof}
+
+\begin{definition}\label{ergodic-theory:definition-factor}
+A measure-preserving system $(Y, \mathcal{C}, \nu, S)$ is a \emph{factor} of $(X, \mathcal{B}, \mu, T)$ if there is a measurable $\pi \colon X \to Y$ with $\pi_*\mu = \nu$ and $\pi \circ T = S \circ \pi$. It is
+\emph{isomorphic} to it if moreover $\pi$ is a bijection between invariant sets of full measure, with measurable inverse.
+\end{definition}
+
+A factor of a mixing (or ergodic) system is mixing (or ergodic): $\nu(S^{-n}A \cap B) = \mu(\pi^{-1}S^{-n}A \cap \pi^{-1}B) = \mu(T^{-n}\pi^{-1}A \cap \pi^{-1}B)$.
+
+\begin{corollary}\label{ergodic-theory:corollary-doubling-mixing}
+The doubling map is mixing. More precisely, the binary expansion map $\pi(x_0, x_1, \ldots) = \sum_kx_k2^{-k-1}$ makes $([0, 1), \lambda, T)$ a factor (indeed an isomorphic copy) of the Bernoulli shift with
+$p = (\frac12, \frac12)$.
+\end{corollary}
+
+\begin{proof}
+$\pi$ is continuous, and $\pi \circ \sigma = T \circ \pi$ (shifting the digits doubles the number modulo $1$). The preimage of the dyadic interval $[j2^{-m}, (j + 1)2^{-m})$ is the cylinder of the $m$ binary
+digits of $j$, minus the countable (null) set of sequences ending in $1, 1, 1, \ldots$; it has measure $2^{-m}$. Dyadic intervals form a family as in Lemma~\ref{ergodic-theory:lemma-invariance-generators}
+generating the Borel sets, so $\pi_*\mu_p = \lambda$. Apply Theorem~\ref{ergodic-theory:theorem-bernoulli-mixing} and the remark above.
+\end{proof}
+
+\begin{theorem}[Borel's normal number theorem]\label{ergodic-theory:theorem-normal-numbers}
+Almost every $x \in [0, 1)$ is \emph{normal in base $2$}: every finite block $w$ of $m$ binary digits occurs in the binary expansion of $x$ with frequency $2^{-m}$. The same holds in every base $b \geq 2$, and
+almost every $x$ is normal in all bases simultaneously.
+\end{theorem}
+
+\begin{proof}
+The block $w$ occurs at position $k$ in the expansion of $x$ exactly when $T^kx$ lies in the dyadic interval $I_w$ of numbers whose expansion begins with $w$, of length $2^{-m}$. By
+Corollary~\ref{ergodic-theory:corollary-visit-frequency} (the doubling map being ergodic), the frequency is $\lambda(I_w) = 2^{-m}$ for $x$ outside a null set $N_w$. There are countably many blocks, so the
+union of the $N_w$ is null. For base $b$ use $x \mapsto bx \bmod 1$, which is a factor of the Bernoulli shift with $p = (1/b, \ldots, 1/b)$ by the same proof; and countably many bases give a null set.
+\end{proof}
+
+No explicit number is known to be normal in all bases (although such numbers exist, by the theorem); Champernowne's number $0.123456789101112\ldots$ is normal in base $10$, and it is unknown whether
+$\sqrt2$, $\pi$ or $e$ is normal in any base.
+
+\subsection{The Gauss map and continued fractions}\label{ergodic-theory:subsection-gauss}
+
+\begin{theorem}\label{ergodic-theory:theorem-gauss-ergodic}
+The Gauss map $T(x) = \{1/x\}$ is ergodic with respect to the Gauss measure $\mu$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: cylinders.} For positive integers $a_1, \ldots, a_n$ let $I = I(a_1, \ldots, a_n)$ be the cylinder of Proposition~\ref{continued-fractions:proposition-cylinders}. The map $T^n$ sends the
+irrationals of $I$ bijectively onto the irrationals of $(0, 1)$, with inverse $\psi(y) = (p_n + p_{n-1}y)/(q_n + q_{n-1}y)$ (by \eqref{continued-fractions:equation-moebius} with $y = 1/\alpha_{n+1}$), and
+$|\psi^{\prime}(y)| = (q_n + q_{n-1}y)^{-2}$. On $[0, 1]$ this varies at most by the factor $((q_n + q_{n-1})/q_n)^2 \leq 4$. Hence for every Borel set $A \subseteq [0, 1)$,
+\[
+\lambda(I \cap T^{-n}A) = \int_A|\psi^{\prime}|\,d\lambda \geq \min|\psi^{\prime}|\,\lambda(A) \geq \tfrac14\max|\psi^{\prime}|\,\lambda(A) \geq \tfrac14\lambda(I)\lambda(A).
+\]
+\emph{Step 2: invariant sets.} Let $T^{-1}A = A$ with $\lambda(A) > 0$, so $T^{-n}A = A$ and $\lambda(I \cap A) \geq \frac14\lambda(A)\lambda(I)$, that is $\lambda(I \setminus A) \leq (1 - c)\lambda(I)$ with
+$c = \lambda(A)/4 > 0$, for every cylinder $I$. Fix $N$; the cylinders of rank $N$ partition the irrationals of $(0, 1)$, so the inequality holds for every countable union $E$ of cylinders of rank $N$.
+
+\emph{Step 3: approximation.} Cylinders of rank $n$ have length at most $1/q_n^2 \leq 2^{-(n-1)}$ (as $q_n \geq 2^{(n-1)/2}$), so every open interval is, up to rationals, a countable union of cylinders, and
+cylinders generate the Borel sets. The algebra $\mathcal{A}$ generated by the cylinders consists of sets that are, up to rationals, countable unions of cylinders of a single rank $N$ (every cylinder of rank $\leq N$
+is a union of cylinders of rank $N$, and complements and finite unions preserve this). By Lemma~\ref{measure-theory:lemma-countable-approximation}, for $\varepsilon > 0$ there is $E \in \mathcal{A}$ with
+$\lambda((X \setminus A) \,\triangle\, E) < \varepsilon$. Then $\lambda(X \setminus A) \leq \lambda(E \setminus A) + \varepsilon \leq (1 - c)\lambda(E) + \varepsilon \leq (1 - c)(\lambda(X \setminus A) + \varepsilon) + \varepsilon$, so
+$c\lambda(X \setminus A) \leq 2\varepsilon$. Hence $\lambda(X \setminus A) = 0$, and $\mu(A) = 1$, the two measures having the same null sets.
+\end{proof}
+
+\begin{corollary}[Gauss--Kuzmin--L\'evy, Khinchin]\label{ergodic-theory:corollary-continued-fraction-statistics}
+For almost every $x \in (0, 1)$, with partial quotients $a_1(x), a_2(x), \ldots$:
+\begin{enumerate}
+\item for each $k \geq 1$, the digit $k$ occurs with frequency $\log_2\Bigl(1 + \frac{1}{k(k + 2)}\Bigr)$; so about $41.5\%$ of the digits are $1$;
+\item $\bigl(a_1(x)a_2(x)\cdots a_n(x)\bigr)^{1/n} \to K_0 = \prod_{k=1}^\infty\Bigl(1 + \frac{1}{k(k + 2)}\Bigr)^{\log_2k} = 2.6854\ldots$ (\emph{Khinchin's constant});
+\item $\frac1n(a_1(x) + \cdots + a_n(x)) \to \infty$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Since $a_n(x) = a_1(T^{n-1}x)$, all three are statements about ergodic averages of functions of $a_1$, and Birkhoff's theorem with Theorem~\ref{ergodic-theory:theorem-gauss-ergodic} gives the limits
+$\int f\,d\mu$ for $\mu$-almost every, hence $\lambda$-almost every, $x$. (1) $f = \mathbf{1}_{\{a_1 = k\}}$, and $\{a_1 = k\} = (1/(k + 1), 1/k]$ has Gauss measure
+$\log_2\frac{1 + 1/k}{1 + 1/(k + 1)} = \log_2\frac{(k + 1)^2}{k(k + 2)}$. (2) $f = \log a_1$, which is integrable since $\sum_k\log k \cdot \mu(a_1 = k) \leq \sum_k\log k/(k^2\log 2) < \infty$
+($\mu(a_1 = k) \leq \lambda(a_1 = k)/\log 2 \leq 1/(k^2\log 2)$); its integral is $\sum_k\log k\,\log_2(1 + \frac{1}{k(k+2)})$, and we exponentiate. (3) $a_1$ is not integrable
+($\mu(a_1 = k) \geq \frac{1}{2\log 2}\cdot\frac{1}{k(k + 1)}$), but for each $M$, $A_na_1 \geq A_n\min(a_1, M) \to \int\min(a_1, M)\,d\mu$, which tends to $\infty$ with $M$ by monotone convergence.
+\end{proof}
+
+\begin{remark}\label{ergodic-theory:remark-levy}
+L\'evy showed similarly that $\frac1n\log q_n(x) \to \frac{\pi^2}{12\log 2}$ for almost every $x$, so the convergents approach $x$ at the exponential rate $|x - p_n/q_n| \approx e^{-n\pi^2/(6\log 2)}$
+\cite{einsiedler-ward}. Khinchin's constant is not known to be irrational, and no explicit number is known whose geometric mean of partial quotients tends to $K_0$ (for $e$ and for quadratic
+irrationals it does not).
+\end{remark}
+
+\section{Unique ergodicity and equidistribution}\label{ergodic-theory:section-unique-ergodicity}
+
+Birkhoff's theorem gives convergence for almost every point, with no information about a given point. For some continuous systems the convergence holds for every point.
+
+\begin{theorem}[Krylov--Bogolyubov]\label{ergodic-theory:theorem-krylov-bogolyubov}
+Every continuous map $T$ of a compact metric space $X$ preserves some Borel probability measure. More precisely, for every $x \in X$ and every sequence $n_j \to \infty$, every weak limit point of
+$\nu_j = \frac{1}{n_j}\sum_{k<n_j}\delta_{T^kx}$ is $T$-invariant.
+\end{theorem}
+
+\begin{proof}
+By Corollary~\ref{radon-measures:corollary-probability-compact} some subsequence of $(\nu_j)$ converges weakly to a probability measure $\nu$ (Definition~\ref{radon-measures:definition-weak-convergence}). For
+$f \in C(X)$, $f \circ T$ is continuous and $\int f \circ T\,d\nu_j - \int f\,d\nu_j = (f(T^{n_j}x) - f(x))/n_j$ has absolute value at most $2\|f\|_\infty/n_j$. In the limit $\int f \circ T\,d\nu = \int f\,d\nu$, that is,
+$\int f\,d(T_*\nu) = \int f\,d\nu$ for all $f \in C(X)$. By the uniqueness in the Riesz--Markov theorem (Theorem~\ref{radon-measures:theorem-riesz-markov}), $T_*\nu = \nu$.
+\end{proof}
+
+\begin{definition}\label{ergodic-theory:definition-uniquely-ergodic}
+A continuous map of a compact metric space is \emph{uniquely ergodic} if it preserves exactly one Borel probability measure.
+\end{definition}
+
+\begin{theorem}[Oxtoby]\label{ergodic-theory:theorem-oxtoby}
+Let $T$ be uniquely ergodic with invariant measure $\mu$. For every $f \in C(X)$, $A_nf(x) \to \int f\,d\mu$ uniformly in $x \in X$.
+\end{theorem}
+
+\begin{proof}
+Otherwise there are $f$, $\varepsilon > 0$, points $x_j$ and $n_j \to \infty$ with $|A_{n_j}f(x_j) - \int f\,d\mu| \geq \varepsilon$. The measures $\nu_j = \frac{1}{n_j}\sum_{k<n_j}\delta_{T^kx_j}$ satisfy
+$\int f\,d\nu_j = A_{n_j}f(x_j)$. As in the proof of Theorem~\ref{ergodic-theory:theorem-krylov-bogolyubov} (the estimate $2\|f\|_\infty/n_j$ does not depend on the point), a subsequence converges weakly to an
+invariant probability measure, which is $\mu$ by unique ergodicity; but then $\int f\,d\nu_j \to \int f\,d\mu$ along it, a contradiction.
+\end{proof}
+
+A uniquely ergodic system is ergodic: if $A$ were invariant with $0 < \mu(A) < 1$, the normalised restriction $\mu(\cdot \cap A)/\mu(A)$ would be a second invariant probability measure.
+
+\begin{theorem}\label{ergodic-theory:theorem-rotation-uniquely-ergodic}
+For irrational $\alpha$ the rotation $R_\alpha$ is uniquely ergodic. Consequently, for every $x \in \mathbb{T}$ and every continuous, or Riemann-integrable, $f$ on $\mathbb{T}$,
+$\frac1n\sum_{k<n}f(x + k\alpha) \to \int_0^1f\,d\lambda$; in particular $(x + n\alpha)$ is equidistributed modulo $1$.
+\end{theorem}
+
+\begin{proof}
+Let $\nu$ be an invariant Borel probability measure, with Fourier coefficients $\hat\nu(m) = \int e^{-2\pi imx}\,d\nu$. Invariance gives $\hat\nu(m) = \int e^{-2\pi im(x + \alpha)}\,d\nu = e^{-2\pi im\alpha}\hat\nu(m)$, so
+$\hat\nu(m) = 0$ for $m \neq 0$, and $\hat\nu(0) = 1$. So $\int p\,d\nu = \int p\,d\lambda$ for every trigonometric polynomial $p$, hence for every $f \in C(\mathbb{T})$ by density
+(Corollary~\ref{real-analysis:corollary-weierstrass}), and $\nu = \lambda$ by uniqueness in Riesz--Markov. Oxtoby's theorem gives the convergence for continuous $f$, and for an interval (or Riemann-integrable
+$f$) one sandwiches the indicator between continuous functions whose integrals differ by less than $\varepsilon$, as in the proof of Weyl's criterion (Theorem~\ref{continued-fractions:theorem-weyl-criterion}).
+\end{proof}
+
+This is a second proof of the equidistribution theorem of Bohl, Sierpi\'nski and Weyl (Theorem~\ref{continued-fractions:theorem-weyl-linear}). The rotation $x \mapsto 2x$ is far from uniquely ergodic: $\delta_0$,
+$\lambda$, and the measures equidistributed on periodic orbits are all invariant, and for $x = 0$ the averages are $f(0)$.
+
+\begin{example}[Leading digits of powers of $2$]\label{ergodic-theory:example-benford}
+The leading decimal digit of $2^n$ is $d$ exactly when $\{n\log_{10}2\} \in [\log_{10}d, \log_{10}(d + 1))$. Since $\log_{10}2$ is irrational ($2^q = 10^p$ is impossible for $q \geq 1$), the theorem shows that
+the digit $d$ occurs with frequency $\log_{10}(1 + 1/d)$: the digit $1$ in about $30.1\%$ of the cases, $9$ in about $4.6\%$. This is \emph{Benford's law}, observed in many real-life data sets that range over
+several orders of magnitude.
+\end{example}
+
+\begin{remark}\label{ergodic-theory:remark-furstenberg}
+Furstenberg proved Weyl's polynomial equidistribution theorem (Theorem~\ref{continued-fractions:theorem-weyl-polynomial}) in the same spirit: the skew product $(x, y) \mapsto (x + \alpha, y + x)$ on
+$\mathbb{T}^2$ is uniquely ergodic for irrational $\alpha$, and its orbits contain the sequence $n^2\alpha/2$ up to lower order terms. His later \emph{multiple recurrence theorem} (for every set $A$ of positive
+measure and every $k$, $\mu(A \cap T^{-n}A \cap \cdots \cap T^{-kn}A) > 0$ for some $n \geq 1$) gives an ergodic proof of Szemer\'edi's theorem on arithmetic progressions in sets of positive density
+\cite{einsiedler-ward}.
+\end{remark}
+
+\section{Entropy}\label{ergodic-theory:section-entropy}
+
+Two Bernoulli shifts, the fair coin $(\frac12, \frac12)$ and the fair die $(\frac16, \ldots, \frac16)$, are both mixing and look alike from the point of view of ergodicity. Are they isomorphic
+(Definition~\ref{ergodic-theory:definition-factor})? Kolmogorov answered this question in 1958 by importing Shannon's entropy from information theory.
+
+\begin{definition}\label{ergodic-theory:definition-entropy-partition}
+A \emph{partition} is a finite family $\xi = \{P_1, \ldots, P_r\}$ of disjoint measurable sets covering $X$. Its \emph{entropy} is $H(\xi) = -\sum_i\mu(P_i)\log\mu(P_i)$ (with $0\log 0 = 0$). The \emph{join}
+$\xi \vee \eta$ consists of the nonempty $P \cap Q$, $P \in \xi$, $Q \in \eta$, and $T^{-1}\xi = \{T^{-1}P : P \in \xi\}$. The \emph{entropy of $T$ relative to $\xi$} and the \emph{(Kolmogorov--Sinai) entropy} of $T$ are
+\[
+h(T, \xi) = \lim_{n \to \infty}\frac1nH\Bigl(\bigvee_{k=0}^{n-1}T^{-k}\xi\Bigr), \qquad h(T) = \sup_\xi h(T, \xi).
+\]
+\end{definition}
+
+$H(\xi)$ is the expected information (in nats) gained by learning which atom of $\xi$ contains a random point; the atoms of $\bigvee_{k<n}T^{-k}\xi$ record the itinerary of a point through $\xi$ during $n$ steps,
+and $h(T, \xi)$ is the information produced per step.
+
+\begin{lemma}\label{ergodic-theory:lemma-entropy-subadditive}
+$H(\xi \vee \eta) \leq H(\xi) + H(\eta)$, with equality if every $P \in \xi$ is independent of every $Q \in \eta$; and $H(\xi) \leq \log r$ for a partition into $r$ sets. Consequently the limit defining
+$h(T, \xi)$ exists and equals $\inf_n\frac1nH(\bigvee_{k<n}T^{-k}\xi)$, and $h(T, \xi) \leq H(\xi)$.
+\end{lemma}
+
+\begin{proof}
+\emph{Subadditivity.} Let $\phi(t) = -t\log t$, which is concave on $[0, 1]$, and discard atoms of measure $0$. Writing
+$\log\mu(P \cap Q) = \log\mu(P) + \log(\mu(P \cap Q)/\mu(P))$ and summing first over $Q$,
+\[\begin{aligned}
+H(\xi \vee \eta) &= H(\xi) + \sum_Q\sum_P\mu(P)\,\phi\Bigl(\frac{\mu(P \cap Q)}{\mu(P)}\Bigr)\\
+&\leq H(\xi) + \sum_Q\phi\Bigl(\sum_P\mu(P \cap Q)\Bigr) = H(\xi) + H(\eta),
+\end{aligned}\]
+by Jensen's inequality for the concave $\phi$ with the weights $\mu(P)$, which sum to $1$. Under independence, $\mu(P \cap Q)/\mu(P) = \mu(Q)$ does not depend on $P$, and Jensen's inequality is an equality. The bound $\log r$ is Jensen's inequality
+for $\phi$ with weights $1/r$.
+
+\emph{The limit.} Let $a_n = H(\bigvee_{k<n}T^{-k}\xi)$. Since $T^{-n}$ preserves $\mu$, $H(\bigvee_{k=n}^{n+m-1}T^{-k}\xi) = a_m$, so $a_{n+m} \leq a_n + a_m$. For such a subadditive sequence (\emph{Fekete's lemma})
+$a_n/n \to \inf_na_n/n$: fix $m$, write $n = qm + r$ with $0 \leq r < m$; then $a_n \leq qa_m + a_r$, so $\limsup a_n/n \leq a_m/m$ for every $m$.
+\end{proof}
+
+\begin{proposition}\label{ergodic-theory:proposition-entropy-invariant}
+Isomorphic systems have the same entropy.
+\end{proposition}
+
+\begin{proof}
+If $\pi$ is an isomorphism, $\xi \mapsto \pi^{-1}\xi$ is a bijection between partitions (up to null sets) commuting with joins and with $T^{-1}$ and $S^{-1}$, and preserving measures, hence entropies. So
+$h(T, \pi^{-1}\xi) = h(S, \xi)$, and taking suprema gives $h(T) = h(S)$.
+\end{proof}
+
+The supremum over all partitions is in general hard to compute. The \emph{Kolmogorov--Sinai theorem} says that it is attained at a \emph{generator}, a partition $\xi$ such that the sets of
+$\bigvee_{k \in \ZZ}T^{-k}\xi$ (or $\bigvee_{k \geq 0}$ for non-invertible $T$) generate $\mathcal{B}$ up to null sets: then $h(T) = h(T, \xi)$ \cite[Chapter 4]{walters-1982}.
+
+\begin{example}\label{ergodic-theory:example-entropy}
+\begin{enumerate}
+\item \emph{Bernoulli shifts.} For the partition $\xi = \{[0], \ldots, [k - 1]\}$ by the first coordinate, $\bigvee_{j<n}\sigma^{-j}\xi$ is the partition into cylinders of length $n$, and since the coordinates are
+independent, Lemma~\ref{ergodic-theory:lemma-entropy-subadditive} gives $H = nH(\xi)$ exactly. So $h(\sigma, \xi) = -\sum_ip_i\log p_i$, and since $\xi$ is a generator, $h(\sigma) = -\sum_ip_i\log p_i$. The coin
+has entropy $\log 2$ and the die $\log 6$: \emph{they are not isomorphic}.
+\item \emph{Rotations have entropy $0$.} Let $\xi$ be a partition of $\mathbb{T}$ into $r$ intervals. The atoms of $\bigvee_{k<n}R_\alpha^{-k}\xi$ are intervals cut out by at most $rn$ endpoints, so there are at
+most $rn$ of them, and $\frac1nH \leq \frac1n\log(rn) \to 0$. For irrational $\alpha$, a partition into two intervals is a generator (the orbits of its endpoints are dense), so
+$h(R_\alpha) = 0$.
+\item The doubling map has entropy $\log 2$, being isomorphic to the fair coin (Corollary~\ref{ergodic-theory:corollary-doubling-mixing} and Proposition~\ref{ergodic-theory:proposition-entropy-invariant}).
+\end{enumerate}
+\end{example}
+
+\begin{remark}\label{ergodic-theory:remark-ornstein}
+Ornstein proved the converse for Bernoulli shifts: \emph{two Bernoulli shifts with the same entropy are isomorphic} \cite{ornstein-1970}. So $(\frac14, \frac14, \frac14, \frac14)$ and
+$(\frac12, \frac18, \frac18, \frac18, \frac18)$, both of entropy $\log 4$, are isomorphic, which Me\v{s}alkin had shown by an explicit construction. The \emph{Shannon--McMillan--Breiman theorem} gives the pointwise
+meaning of entropy: for an ergodic $T$ and a generator $\xi$, the atom of $\bigvee_{k<n}T^{-k}\xi$ containing $x$ has measure $e^{-n(h + o(1))}$ for almost every $x$.
+\end{remark}
+
+\section{Toral automorphisms}\label{ergodic-theory:section-toral}
+
+\begin{definition}\label{ergodic-theory:definition-toral-automorphism}
+Let $M \in \mathrm{GL}_d(\ZZ)$, an integer matrix with determinant $\pm1$. It maps $\ZZ^d$ onto itself, so it induces a bijection $T_M(x) = Mx \bmod \ZZ^d$ of the torus $\mathbb{T}^d = \RR^d/\ZZ^d$, a \emph{toral
+automorphism}. It is \emph{hyperbolic} if $M$ has no eigenvalue of absolute value $1$. The \emph{cat map} is $T_M$ for $M = \begin{pmatrix} 2 & 1 \\ 1 & 1\end{pmatrix}$ on $\mathbb{T}^2$.
+\end{definition}
+
+$T_M$ preserves Lebesgue measure $\lambda$ on $\mathbb{T}^d$. Indeed, for $e_m(x) = e^{2\pi im \cdot x}$ ($m \in \ZZ^d$) we have $e_m \circ T_M = e_{M^Tm}$, because $m \cdot Mx = M^Tm \cdot x$, and $M^Tm = 0$ only for
+$m = 0$; so $\int e_m \circ T_M\,d\lambda = \int e_m\,d\lambda$ for all $m$. Trigonometric polynomials are dense in $C(\mathbb{T}^d)$ (Stone--Weierstrass,
+Theorem~\ref{real-analysis:theorem-stone-weierstrass}: real trigonometric polynomials form an algebra containing the constants and separating points), so $\int f \circ T_M = \int f$ for all continuous $f$,
+and $(T_M)_*\lambda = \lambda$ by the uniqueness in the Riesz--Markov theorem (Theorem~\ref{radon-measures:theorem-riesz-markov}). The cat map's eigenvalues are
+$\lambda_\pm = (3 \pm \sqrt5)/2$, with $\lambda_+ > 1 > \lambda_- = 1/\lambda_+ > 0$: it stretches along one direction and contracts along another, the prototype of chaotic (Anosov) behaviour.
+
+\begin{theorem}\label{ergodic-theory:theorem-cat-mixing}
+A toral automorphism $T_M$ such that no $m \in \ZZ^d \setminus \{0\}$ has a finite orbit under $M^T$ is mixing for Lebesgue measure. This holds when $M$ is hyperbolic; in particular the cat map is mixing.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: correlations of characters.} As $e_m \circ T_M = e_{M^Tm}$,
+$\int e_m \circ T_M^n\,\overline{e_k}\,d\lambda = 1$ if $(M^T)^nm = k$ and $0$ otherwise. If $m \neq 0$, the points $(M^T)^nm$ are pairwise distinct (by hypothesis), so $(M^T)^nm = k$ for at most one $n$. Hence
+$\int e_m \circ T_M^n\,\overline{e_k} \to 0 = \int e_m\int\overline{e_k}$ for $m \neq 0$, and for $m = 0$ the integral is $\int\overline{e_k}$ for all $n$. So $\int f \circ T_M^n\,\bar g \to \int f\int\bar g$ for all
+trigonometric polynomials $f$, $g$.
+
+\emph{Step 2: density.} Trigonometric polynomials are dense in $C(\mathbb{T}^d)$, as recalled above, hence in $L^2(\mathbb{T}^d)$, in which continuous functions are dense. Since $U_{T_M}$ is an isometry of $L^2$, an $\varepsilon/3$ argument extends Step 1 to all $f, g \in L^2$. For $f = \mathbf{1}_A$, $g = \mathbf{1}_B$
+this is $\lambda(T_M^{-n}A \cap B) \to \lambda(A)\lambda(B)$.
+
+\emph{Step 3: hyperbolic $M$.} If $(M^T)^pm = m$ with $p \geq 1$ and $m \neq 0$, then $(M^T)^p$ has eigenvalue $1$, so $M^T$ (which has the same eigenvalues as $M$) has an eigenvalue $\zeta$ with $\zeta^p = 1$,
+$|\zeta| = 1$. An orbit that is finite but not periodic is impossible since $M^T$ is invertible. So hyperbolic automorphisms satisfy the hypothesis. The cat map's eigenvalues are $(3 \pm \sqrt5)/2$.
+\end{proof}
+
+\begin{remark}\label{ergodic-theory:remark-anosov}
+The cat map has dense periodic points (every point with rational coordinates of denominator $q$ is periodic, since $T_M$ permutes the finite set of such points), so it combines mixing with an
+abundance of periodic orbits: two of the defining features of chaos. Its stable and unstable directions are the eigenlines, of irrational slope, whose images in $\mathbb{T}^2$ are dense. Such systems are
+\emph{Anosov}: every small $C^1$ perturbation is topologically conjugate to the original (\emph{structural stability}), and Markov partitions code them by subshifts of finite type, which reduces their
+study to symbolic dynamics.
+\end{remark}
+
+\noindent\textbf{Still planned in this chapter.} Kac's lemma and induced transformations (beyond the exercise); weak mixing and spectral characterisations; the ergodic decomposition; the
+Kolmogorov--Sinai theorem with proof and the Shannon--McMillan--Breiman theorem; topological entropy and the variational principle; Anosov diffeomorphisms, stable manifolds, structural stability and
+Markov partitions; Furstenberg's multiple recurrence theorem; homogeneous dynamics (the geodesic flow on the modular surface and continued fractions, Ratner's theorems, survey).
+
+\section{Exercises}\label{ergodic-theory:section-exercises}
+
+\begin{exercise}[Kac's lemma]\label{ergodic-theory:exercise-kac}
+Let $T$ be an ergodic, invertible measure-preserving transformation of a probability space, $A \in \mathcal{B}$ with $\mu(A) > 0$, and $r_A(x) = \min\{n \geq 1 : T^nx \in A\}$ for $x \in A$, the first return
+time (finite a.e. by Theorem~\ref{ergodic-theory:theorem-poincare-recurrence}). Show that $\int_Ar_A\,d\mu = 1$: the mean return time is $1/\mu(A)$.
+\end{exercise}
+
+\begin{solution}
+Let $A_n = \{x \in A : r_A(x) = n\}$; these are disjoint and cover $A$ up to a null set.
+
+\emph{Disjointness.} The sets $T^kA_n$ with $n \geq 1$ and $0 \leq k < n$ are pairwise disjoint. Indeed, if $y = T^kx$ with $x \in A_n$ and $k < n$, then $T^{-k}y = x \in A$ and
+$T^{-i}y = T^{k-i}x \notin A$ for $0 \leq i < k$ (as $0 < k - i < n = r_A(x)$); so $k = \min\{i \geq 0 : T^{-i}y \in A\}$ is determined by $y$, then $x = T^{-k}y$, and then $n = r_A(x)$.
+
+\emph{They cover $X$.} Let $C = \bigcup_{j \geq 0}T^jA$. Then $T(C) \subseteq C$, so $C \subseteq T^{-1}C$, and since $\mu(T^{-1}C) = \mu(C)$, $\mu(T^{-1}C \,\triangle\, C) = 0$. By
+Lemma~\ref{ergodic-theory:lemma-almost-invariant} and ergodicity $\mu(C) \in \{0, 1\}$, and $C \supseteq A$, so $\mu(C) = 1$. Every $y \in C$, say $y = T^jx$ with $x \in A$, lies in some $T^kA_n$: take
+$k = \min\{i \geq 0 : T^{-i}y \in A\} \leq j$ and $x^{\prime} = T^{-k}y \in A$; then $T^ix^{\prime} \notin A$ for $0 < i \leq k$, so $r_A(x^{\prime}) = n > k$ unless $r_A(x^{\prime}) = \infty$, which happens only on a null set.
+
+\emph{Counting.} Since $T$ is invertible and preserves $\mu$, $\mu(T^kA_n) = \mu(A_n)$. Hence
+$1 = \sum_n\sum_{k<n}\mu(T^kA_n) = \sum_nn\mu(A_n) = \int_Ar_A\,d\mu$.
+\end{solution}
+
+\begin{exercise}\label{ergodic-theory:exercise-rotation-orbits}
+Show that for irrational $\alpha$ every orbit of $R_\alpha$ is dense in $\mathbb{T}$, and that for rational $\alpha$ no orbit is dense.
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{ergodic-theory:theorem-rotation-uniquely-ergodic}, for every $x$ and every nonempty open interval $I$ the frequency of $k$ with $x + k\alpha \in I$ is $\lambda(I) > 0$, so the orbit meets $I$. If
+$\alpha = p/q$, the orbit of $x$ is the finite set $\{x + j/q\}$.
+\end{solution}
+
+\begin{exercise}\label{ergodic-theory:exercise-powers-of-two-seven}
+Show that there is a power of $2$ whose decimal expansion begins with $7777$.
+\end{exercise}
+
+\begin{solution}
+$2^n$ begins with $7777$ exactly when $\{n\log_{10}2\} \in [\log_{10}7777 - 3, \log_{10}7778 - 3)$, an interval of positive length. Since $\log_{10}2$ is irrational, the sequence $(n\log_{10}2)$ is
+equidistributed modulo $1$ (Theorem~\ref{ergodic-theory:theorem-rotation-uniquely-ergodic}), so it enters this interval, indeed with frequency $\log_{10}(7778/7777)$.
+\end{solution}
+
+\begin{exercise}\label{ergodic-theory:exercise-ergodic-not-weak}
+Let $T$ be a measure-preserving transformation and $T \times T$ the product map on $(X \times X, \mu \otimes \mu)$. Show that if $T$ is mixing then $T \times T$ is mixing, but that for an irrational rotation
+$R_\alpha \times R_\alpha$ is not ergodic.
+\end{exercise}
+
+\begin{solution}
+For product sets,
+\[\begin{aligned}
+(\mu \otimes \mu)\bigl((T \times T)^{-n}(A_1 \times A_2) \cap (B_1 \times B_2)\bigr) &= \mu(T^{-n}A_1 \cap B_1)\,\mu(T^{-n}A_2 \cap B_2)\\
+&\to \mu(A_1)\mu(A_2)\mu(B_1)\mu(B_2).
+\end{aligned}\] Finite disjoint unions of product
+sets form an algebra generating the product $\sigma$-algebra, so Lemma~\ref{ergodic-theory:lemma-mixing-dense} applies. For the rotation, the function $f(x, y) = e^{2\pi i(x - y)}$ is invariant under
+$(x, y) \mapsto (x + \alpha, y + \alpha)$ and not constant; its real part is a nonconstant real invariant function, so the product is not ergodic by
+Proposition~\ref{ergodic-theory:proposition-ergodic-equivalent}. (Equivalently, the sets $\{(x, y) : x - y \in I\}$ are invariant.)
+\end{solution}
