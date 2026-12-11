@@ -1,48 +1,612 @@
 \chapter{Convex Analysis and Optimisation}\label{convex-analysis}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
+\section{Introduction}\label{convex-analysis:section-introduction}
 
-\section{Convex Analysis}\label{convex-analysis:section-convex-analysis}
-Convex sets and convex functions in $\RR^n$ and in normed spaces: separation, duality and Fenchel
-conjugation.
+Optimisation asks for the smallest value of a function on a set. In general this is hopeless: a function can have many local minima, and finding the global one may require searching everywhere. Convexity
+is the property that makes optimisation tractable: a local minimum of a convex function on a convex set is global, the first-order conditions are sufficient, and duality provides certificates of
+optimality. Section~\ref{convex-analysis:section-convex-analysis} develops convex sets and functions in $\RR^n$: the theorems of Carath\'eodory, Radon and Helly, separation, extreme points, subgradients,
+the Fenchel conjugate and Lagrangian duality. Section~\ref{convex-analysis:section-linear-programming} treats linear programming, the most important special case: duality, vertices, the simplex method and
+integrality. Section~\ref{convex-analysis:section-nonlinear-optimisation} analyses the basic algorithms for smooth convex problems.
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{general-topology} (General Topology) and Chapter~\ref{functional-analysis} (Functional Analysis).
+The book already contains several pieces of this subject, which we use without repeating them: convex functions of one variable (Definition~\ref{real-analysis:definition-convex}), the Lagrange multiplier
+and Karush--Kuhn--Tucker theorems with Farkas' lemma and the sufficiency of the KKT conditions for convex problems (Section~\ref{real-analysis:section-extrema}), Jensen's inequality
+(Proposition~\ref{measure-theory:proposition-jensen}), separation of convex sets in normed spaces (Section~\ref{functional-analysis:section-separation}), and the max-flow min-cut theorem
+(Theorem~\ref{graph-theory:theorem-max-flow}). References: \cite{rockafellar-1970}, \cite{boyd-vandenberghe}, \cite{schrijver-1986}, \cite{nesterov-2004}.
 
-\noindent\textbf{Planned contents.}
+\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{general-topology} (General Topology), Chapter~\ref{functional-analysis} (Functional Analysis),
+Chapter~\ref{graph-theory} (Graph Theory) and Chapter~\ref{numerical-analysis} (Numerical Analysis).
+
+\begin{notation}\label{convex-analysis:notation-convex}
+$\langle x, y\rangle = \sum x_iy_i$ is the standard inner product on $\RR^n$ and $\|x\|$ the Euclidean norm. For vectors, $x \leq y$ means $x_i \leq y_i$ for all $i$, and $x \geq 0$ means $x$ lies in the nonnegative orthant
+$\RR^n_+$. We use the extended real line $\bar{\RR} = \RR \cup \{+\infty\}$ for values of convex functions, with the conventions $t + \infty = \infty$ and $t < \infty$ for $t \in \RR$.
+\end{notation}
+
+\section{Convex sets and convex functions}\label{convex-analysis:section-convex-analysis}
+
+\subsection{Convex sets and convex hulls}\label{convex-analysis:subsection-convex-sets}
+
+\begin{definition}\label{convex-analysis:definition-convex-set}
+A subset $C \subseteq \RR^n$ is \emph{convex} if $(1 - t)x + ty \in C$ for all $x, y \in C$ and $t \in [0, 1]$. A \emph{convex combination} of $x_1, \ldots, x_m$ is $\sum t_ix_i$ with $t_i \geq 0$, $\sum t_i = 1$. The \emph{convex hull}
+$\operatorname{conv}S$ of a set $S$ is the smallest convex set containing $S$. A \emph{cone} is a set $K$ with $tx \in K$ for $x \in K$, $t \geq 0$; a \emph{convex cone} is a cone that is convex.
+\end{definition}
+
+\begin{example}\label{convex-analysis:example-convex-sets}
+Balls of any norm, half-spaces $\{\langle a, x\rangle \leq b\}$, affine subspaces, and intersections of any family of convex sets are convex. The \emph{standard simplex} $\Delta_{m-1} = \{t \in \RR^m : t \geq 0, \sum t_i = 1\}$ is the set of
+probability vectors. The positive semidefinite symmetric matrices form a convex cone in the space of symmetric matrices, and so do the polynomials that are nonnegative on $\RR$. The union of two disjoint
+balls is not convex.
+\end{example}
+
+\begin{proposition}\label{convex-analysis:proposition-convex-hull}
+$\operatorname{conv}S$ is the set of all convex combinations of finitely many points of $S$.
+\end{proposition}
+
+\begin{proof}
+A convex set contains all convex combinations of its points, by induction on the number of points: $\sum_{i \leq m}t_ix_i = (1 - t_m)\sum_{i < m}\frac{t_i}{1 - t_m}x_i + t_mx_m$ if $t_m < 1$. Conversely, the set of convex combinations of points
+of $S$ is convex (a convex combination of two convex combinations is one) and contains $S$.
+\end{proof}
+
+\begin{theorem}[Carath\'eodory]\label{convex-analysis:theorem-caratheodory}
+If $S \subseteq \RR^n$, every point of $\operatorname{conv}S$ is a convex combination of at most $n + 1$ points of $S$.
+\end{theorem}
+
+\begin{proof}
+Let $x = \sum_{i=1}^mt_ix_i$ with $t_i > 0$, $\sum t_i = 1$, and $m$ minimal. If $m > n + 1$, the $m - 1 > n$ vectors $x_i - x_1$ ($i \geq 2$) are linearly dependent, so there are $\lambda_i$, not all zero, with $\sum_i\lambda_ix_i = 0$ and
+$\sum_i\lambda_i = 0$ (put $\lambda_1 = -\sum_{i \geq 2}\lambda_i$). Some $\lambda_i > 0$; let $s = \min\{t_i/\lambda_i : \lambda_i > 0\}$. Then $x = \sum(t_i - s\lambda_i)x_i$ with coefficients $\geq 0$, summing to $1$, and at least one of them zero,
+contradicting the minimality of $m$.
+\end{proof}
+
+\begin{corollary}\label{convex-analysis:corollary-hull-compact}
+The convex hull of a compact subset of $\RR^n$ is compact.
+\end{corollary}
+
+\begin{proof}
+By Carath\'eodory's theorem $\operatorname{conv}K$ is the image of the compact set $K^{n+1} \times \Delta_n$ under the continuous map $(x_0, \ldots, x_n, t) \mapsto \sum t_ix_i$.
+\end{proof}
+
+The convex hull of a closed set need not be closed: for $S = \{(0, 1)\} \cup \{(x, 0) : x \in \RR\}$ the hull is $\{(x, y) : 0 \leq y < 1\} \cup \{(0, 1)\}$, which is not closed.
+
+\begin{theorem}[Radon]\label{convex-analysis:theorem-radon}
+Any $n + 2$ points of $\RR^n$ can be partitioned into two sets whose convex hulls intersect.
+\end{theorem}
+
+\begin{proof}
+As in the previous proof, there are $\lambda_1, \ldots, \lambda_{n+2}$, not all zero, with $\sum\lambda_ix_i = 0$ and $\sum\lambda_i = 0$. Let $I = \{i : \lambda_i > 0\}$, $J$ its complement, and $\Lambda = \sum_{i \in I}\lambda_i = -\sum_{j \in J}\lambda_j > 0$. Then
+$\sum_{i \in I}\frac{\lambda_i}{\Lambda}x_i = \sum_{j \in J}\frac{-\lambda_j}{\Lambda}x_j$ lies in both hulls.
+\end{proof}
+
+\begin{theorem}[Helly]\label{convex-analysis:theorem-helly}
+Let $C_1, \ldots, C_m$ be convex subsets of $\RR^n$, $m \geq n + 1$. If every $n + 1$ of them have a common point, then all of them have a common point. The same holds for an infinite family of compact convex sets.
+\end{theorem}
+
+\begin{proof}
+By induction on $m$, the case $m = n + 1$ being the hypothesis. Let $m > n + 1$ and suppose the statement holds for $m - 1$ sets. Then for each $i$ there is $x_i \in \bigcap_{j \neq i}C_j$. Apply Radon's theorem to
+$x_1, \ldots, x_m$ (at least $n + 2$ points; if two coincide, that point lies in all $C_j$): there is a partition $I \sqcup J$ and $x \in \operatorname{conv}\{x_i : i \in I\} \cap \operatorname{conv}\{x_j : j \in J\}$. For each $k$, either $k \notin I$, and then
+$x_i \in C_k$ for all $i \in I$, so $x \in C_k$ by convexity; or $k \in I$, so $k \notin J$, and similarly $x \in C_k$. For an infinite family of compact sets, every finite subfamily has nonempty intersection, and compactness
+(the finite intersection property, Proposition~\ref{general-topology:proposition-fip}) gives a common point.
+\end{proof}
+
+\begin{counterexample}\label{convex-analysis:counterexample-helly}
+Compactness cannot be dropped for infinite families: the half-lines $[k, \infty) \subseteq \RR$, $k \in \NN$, are closed and convex, any finitely many intersect, but all of them do not. The number $n + 1$ is optimal: the $n + 1$
+facets of a simplex in $\RR^n$ (closed convex sets) meet $n$ at a time but have no common point.
+\end{counterexample}
+
+\begin{example}[A centrepoint]\label{convex-analysis:example-centrepoint}
+For every finite set $P$ of $N$ points in the plane there is a point $c$ such that every closed half-plane containing $c$ contains at least $N/3$ points of $P$. Indeed, consider the convex hulls of the subsets of $P$ of size $>
+\frac23N$ (compact convex sets). Any three of them meet, since three subsets each missing fewer than $\frac13N$ points have a common point of $P$. By Helly's theorem there is $c$ in all of them. If an open half-plane $H$ contained
+more than $\frac23N$ points, it would contain the hull of those points, hence $c$; so every open half-plane avoiding $c$, the complement of a closed half-plane containing $c$, contains at most $\frac23N$ points.
+\end{example}
+
+\subsection{Projection and separation}\label{convex-analysis:subsection-separation}
+
+\begin{theorem}[Projection onto a closed convex set]\label{convex-analysis:theorem-projection}
+Let $C \subseteq \RR^n$ be nonempty, closed and convex. For every $x \in \RR^n$ there is a unique $P_C(x) \in C$ nearest to $x$, characterised by
+\[
+\langle x - P_C(x), y - P_C(x)\rangle \leq 0 \qquad \text{for all } y \in C.
+\]
+Moreover $\|P_C(x) - P_C(x^{\prime})\| \leq \|x - x^{\prime}\|$.
+\end{theorem}
+
+\begin{proof}
+\emph{Existence.} Fix $c_0 \in C$; a nearest point lies in the compact set $C \cap \bar B(x, \|x - c_0\|)$, on which the distance to $x$ attains its minimum. \emph{Characterisation.} If $p \in C$ and $y \in C$, then $p + t(y - p) \in C$ for
+$t \in [0, 1]$, and $\|x - p - t(y - p)\|^2 = \|x - p\|^2 - 2t\langle x - p, y - p\rangle + t^2\|y - p\|^2$. This is $\geq \|x - p\|^2$ for all small $t > 0$ if and only if $\langle x - p, y - p\rangle \leq 0$; and if the inequality holds for all $y$, the
+expansion at $t = 1$ shows that $p$ is nearest. \emph{Uniqueness and the Lipschitz bound.} Let $p = P_C(x)$, $p^{\prime} = P_C(x^{\prime})$. Adding $\langle x - p, p^{\prime} - p\rangle \leq 0$ and $\langle x^{\prime} - p^{\prime}, p - p^{\prime}\rangle \leq 0$ gives
+$\|p - p^{\prime}\|^2 \leq \langle x - x^{\prime}, p - p^{\prime}\rangle \leq \|x - x^{\prime}\|\|p - p^{\prime}\|$. For $x = x^{\prime}$ this gives uniqueness.
+\end{proof}
+
+\begin{lemma}\label{convex-analysis:lemma-interior-segment}
+Let $C \subseteq \RR^n$ be convex, $c_0$ an interior point of $C$ and $z \in \bar C$. Then $(1 - t)z + tc_0$ is an interior point of $C$ for every $t \in (0, 1]$.
+\end{lemma}
+
+\begin{proof}
+Let $B(c_0, r) \subseteq C$, $t \in (0, 1)$ and $w = (1 - t)z + tc_0$. Choose $z^{\prime} \in C$ with $(1 - t)\|z - z^{\prime}\| < tr/2$. For $\|v\| < tr/2$,
+$w + v = (1 - t)z^{\prime} + t\bigl(c_0 + \frac{(1 - t)(z - z^{\prime}) + v}{t}\bigr)$, and the point in the bracket lies in $B(c_0, r) \subseteq C$; so $w + v \in C$ by convexity, and $B(w, tr/2) \subseteq C$.
+\end{proof}
+
+\begin{corollary}[Separation in $\RR^n$]\label{convex-analysis:corollary-separation}
+Let $C \subseteq \RR^n$ be nonempty, closed and convex.
 \begin{enumerate}
-\item Convex sets, Carath\'eodory, Radon and Helly's theorems; extreme points, Krein--Milman.
-\item Separation and supporting hyperplanes; polar sets, cones.
-\item Convex functions: continuity, subdifferentials, Fenchel conjugates and the Fenchel--Moreau theorem.
-\item Lagrangian duality, Slater's condition.
-\item Exercises with solutions.
+\item If $x \notin C$, there is $a \neq 0$ with $\langle a, y\rangle \leq \langle a, x\rangle - \|a\|^2 < \langle a, x\rangle$ for all $y \in C$ (strict separation).
+\item (\emph{Supporting hyperplanes}) If $x$ is a boundary point of a convex set $C$ (not necessarily closed), there is $a \neq 0$ with $\langle a, y\rangle \leq \langle a, x\rangle$ for all $y \in C$.
+\item $C$ is the intersection of the closed half-spaces containing it.
 \end{enumerate}
+\end{corollary}
 
-\section{Linear Programming}\label{convex-analysis:section-linear-programming}
-Optimising a linear function over a polyhedron: the geometry of polyhedra, the simplex method and
-duality.
+\begin{proof}
+(1) Take $a = x - P_C(x)$: the characterisation gives $\langle a, y - x + a\rangle \leq 0$. (2) If $C$ has no interior point, it lies in an affine hyperplane (otherwise it would contain $n + 1$ affinely independent points, hence
+a simplex with interior), and a normal vector $a$ of that hyperplane works. Otherwise fix an interior point $c_0$, and let $x_k = x + \frac1k(x - c_0)$. If $x_k \in \bar C$, then $x = \frac{k}{k + 1}x_k + \frac{1}{k + 1}c_0$ would be
+interior by Lemma~\ref{convex-analysis:lemma-interior-segment}, which it is not. So $x_k \notin \bar C$, and (1) applied to $\bar C$ gives $a_k$, which we normalise to $\|a_k\| = 1$, with $\langle a_k, y\rangle < \langle a_k, x_k\rangle$ for $y \in C$. A
+subsequence of $(a_k)$ converges to some unit vector $a$, and the inequality passes to the limit. (3) follows from (1).
+\end{proof}
 
-\noindent\textbf{Prerequisites.} Section~\ref{convex-analysis:section-convex-analysis}.
+\begin{definition}\label{convex-analysis:definition-polar}
+The \emph{polar} of $S \subseteq \RR^n$ is $S^\circ = \{y : \langle x, y\rangle \leq 1 \text{ for all } x \in S\}$, and the \emph{dual cone} of a cone $K$ is $K^* = \{y : \langle x, y\rangle \geq 0 \text{ for all } x \in K\}$.
+\end{definition}
 
-\noindent\textbf{Planned contents.}
+\begin{theorem}[Bipolar theorem]\label{convex-analysis:theorem-bipolar}
+If $C$ is closed, convex and contains $0$, then $C^{\circ\circ} = C$. If $K$ is a closed convex cone, then $K^{**} = K$.
+\end{theorem}
+
+\begin{proof}
+Clearly $C \subseteq C^{\circ\circ}$. If $x \notin C$, Corollary~\ref{convex-analysis:corollary-separation}(1) gives $a$ and $\beta = \langle a, x\rangle - \|a\|^2$ with $\langle a, y\rangle \leq \beta < \langle a, x\rangle$ on $C$; since $0 \in C$, $\beta \geq 0$, and replacing $\beta$
+by a slightly larger positive number we may assume $0 < \beta < \langle a, x\rangle$. Then $a/\beta \in C^\circ$ and $\langle a/\beta, x\rangle > 1$, so $x \notin C^{\circ\circ}$. For cones, $K^* = -K^\circ$ (if $\langle x, y\rangle \leq 1$ for all $x$ in a cone,
+then $\langle x, y\rangle \leq 0$), and the first statement applies.
+\end{proof}
+
+Farkas' lemma (Lemma~\ref{real-analysis:lemma-farkas}) is the bipolar theorem for the finitely generated cone $K = \{\sum c_iv_i : c \geq 0\}$, which is closed (Exercise~\ref{convex-analysis:exercise-finitely-generated-closed}).
+
+\subsection{Extreme points}\label{convex-analysis:subsection-extreme-points}
+
+\begin{definition}\label{convex-analysis:definition-extreme-point}
+A point $x$ of a convex set $C$ is \emph{extreme} if it is not an interior point of a segment in $C$: $x = (1 - t)y + tz$ with $y, z \in C$, $0 < t < 1$ implies $y = z = x$. We write $\operatorname{ext}C$ for the set of extreme points.
+\end{definition}
+
+The extreme points of a closed ball are its boundary sphere; of a polygon, its vertices; a half-space or an open ball has none.
+
+\begin{theorem}[Minkowski]\label{convex-analysis:theorem-minkowski}
+A compact convex set $C \subseteq \RR^n$ is the convex hull of its extreme points.
+\end{theorem}
+
+\begin{proof}
+By induction on $n$; for $n = 0$ it is clear. We may assume $C \neq \emptyset$ and, replacing $\RR^n$ by the affine hull of $C$, that $C$ has interior points. Let $x \in C$. If $x$ is a boundary point, there is a supporting
+hyperplane $H = \{\langle a, y\rangle = \langle a, x\rangle\}$ (Corollary~\ref{convex-analysis:corollary-separation}(2)), and $F = C \cap H$ is compact, convex and of lower dimension; by induction $x$ is a convex combination of extreme points
+of $F$. An extreme point of $F$ is extreme in $C$: if $e = (1 - t)y + tz$ with $y, z \in C$, then $\langle a, y\rangle, \langle a, z\rangle \leq \langle a, e\rangle$ and their convex combination is equal to it, so $y, z \in H$, hence in $F$, and $y = z = e$. If $x$
+is interior, a line through $x$ meets $C$ in a segment whose endpoints are boundary points, and $x$ is a convex combination of them.
+\end{proof}
+
+In infinite dimensions, the \emph{Krein--Milman theorem} says that a compact convex subset of a locally convex space is the closed convex hull of its extreme points \cite[Chapter 3]{rudin-fa}; it is the basis of Choquet
+theory, which represents points of $C$ as barycentres of measures on $\operatorname{ext}C$.
+
+\begin{theorem}[Birkhoff--von Neumann]\label{convex-analysis:theorem-birkhoff}
+The set of \emph{doubly stochastic} $n \times n$ matrices (nonnegative entries, all row and column sums equal to $1$) is the convex hull of the $n!$ permutation matrices, which are its extreme points.
+\end{theorem}
+
+\begin{proof}
+The doubly stochastic matrices form a compact convex set $D$, and by Theorem~\ref{convex-analysis:theorem-minkowski} it suffices to show that every extreme point is a permutation matrix (permutation matrices are extreme,
+since their entries are $0$ or $1$). Let $A \in D$ not be a permutation matrix. Consider the bipartite graph on rows and columns with an edge $(i, j)$ when $0 < a_{ij} < 1$. Every row and column touching this graph meets at
+least two of its edges (its entries sum to $1$, and one of them is fractional), so the graph, which is nonempty, contains a cycle, necessarily of even length $i_1j_1i_2j_2\ldots i_kj_k$. Let $E$ have entries $+1$ at
+$(i_1, j_1), (i_2, j_2), \ldots$ and $-1$ at $(i_2, j_1), (i_3, j_2), \ldots, (i_1, j_k)$, and $0$ elsewhere; $E$ has zero row and column sums. For small $\varepsilon > 0$, $A \pm \varepsilon E \in D$, and $A = \frac12(A + \varepsilon E) + \frac12(A - \varepsilon E)$, so
+$A$ is not extreme.
+\end{proof}
+
+\subsection{Convex functions and subgradients}\label{convex-analysis:subsection-convex-functions}
+
+\begin{definition}\label{convex-analysis:definition-convex-function}
+A function $f \colon \RR^n \to \bar{\RR}$ is \emph{convex} if its \emph{epigraph} $\operatorname{epi}f = \{(x, t) : f(x) \leq t\} \subseteq \RR^{n+1}$ is convex, equivalently $f((1 - s)x + sy) \leq (1 - s)f(x) + sf(y)$ for all $x, y$ and $s \in [0, 1]$. Its \emph{domain} is
+$\operatorname{dom}f = \{f < \infty\}$; it is \emph{proper} if the domain is nonempty, and \emph{closed} if $\operatorname{epi}f$ is closed (equivalently, $f$ is lower semicontinuous). A vector $g$ is a \emph{subgradient} of $f$ at
+$x \in \operatorname{dom}f$ if
+\[
+f(y) \geq f(x) + \langle g, y - x\rangle \qquad \text{for all } y,
+\]
+and the set $\partial f(x)$ of subgradients is the \emph{subdifferential}.
+\end{definition}
+
+A convex function on a convex set $C$ is extended by $+\infty$ outside $C$; so constraints are built into the function. The \emph{indicator function} $\iota_C$ of a convex set ($0$ on $C$, $\infty$ outside) is convex.
+
+\begin{proposition}\label{convex-analysis:proposition-convex-continuous}
+A convex function $f \colon U \to \RR$ on an open convex set $U \subseteq \RR^n$ is locally Lipschitz, in particular continuous.
+\end{proposition}
+
+\begin{proof}
+\emph{Locally bounded above:} around $x_0 \in U$ choose a simplex $\operatorname{conv}\{v_0, \ldots, v_n\} \subseteq U$ containing a ball $B(x_0, 2r)$; by convexity $f \leq M = \max_if(v_i)$ on it. \emph{Bounded below:} for $y \in B(x_0, 2r)$,
+$2x_0 - y$ also lies in the ball, and $f(x_0) \leq \frac12f(y) + \frac12f(2x_0 - y)$, so $f(y) \geq 2f(x_0) - M$. So $|f| \leq M^{\prime}$ on $B(x_0, 2r)$. \emph{Lipschitz:} for $x \neq y$ in $B(x_0, r)$, let $z = y + r\frac{y - x}{\|y - x\|} \in B(x_0, 2r)$. Then
+$y = \frac{r}{r + \|y - x\|}x + \frac{\|y - x\|}{r + \|y - x\|}z$, and convexity gives $f(y) - f(x) \leq \frac{\|y - x\|}{r + \|y - x\|}(f(z) - f(x)) \leq \frac{2M^{\prime}}{r}\|y - x\|$; exchange $x$ and $y$.
+\end{proof}
+
+On a non-open domain a convex function can jump at the boundary ($f = 0$ on $(0, 1)$, $f(0) = f(1) = 1$), and in infinite dimensions a linear functional, which is convex, need not be continuous.
+
+\begin{proposition}\label{convex-analysis:proposition-subdifferential}
+Let $f \colon \RR^n \to \bar{\RR}$ be convex.
 \begin{enumerate}
-\item Polyhedra, vertices, the Minkowski--Weyl theorem.
-\item Farkas' lemma revisited; strong duality and complementary slackness.
-\item The simplex method, degeneracy, Bland's rule.
-\item Integrality: totally unimodular matrices, network flows.
-\item Interior point methods and the ellipsoid method (introduction).
-\item Exercises with solutions.
+\item If $x$ is an interior point of $\operatorname{dom}f$, then $\partial f(x)$ is nonempty, convex and compact.
+\item If $f$ is differentiable at $x$, then $\partial f(x) = \{\nabla f(x)\}$.
+\item $x$ is a global minimum of $f$ if and only if $0 \in \partial f(x)$.
 \end{enumerate}
+\end{proposition}
 
-\section{Nonlinear Optimisation}\label{convex-analysis:section-nonlinear-optimisation}
-Optimality conditions and algorithms for smooth and convex optimisation.
+\begin{proof}
+(1) $(x, f(x))$ is a boundary point of the convex set $\operatorname{epi}f$, so there is a supporting hyperplane: $(a, \alpha) \neq 0$ with $\langle a, y\rangle + \alpha t \leq \langle a, x\rangle + \alpha f(x)$ for $(y, t) \in \operatorname{epi}f$. Letting $t \to \infty$ shows
+$\alpha \leq 0$; if $\alpha = 0$, then $\langle a, y - x\rangle \leq 0$ for all $y$ in a neighbourhood of $x$, forcing $a = 0$. So $\alpha < 0$, and $g = -a/\alpha$ satisfies $f(y) \geq f(x) + \langle g, y - x\rangle$. Convexity and closedness of $\partial f(x)$
+are clear from the definition; boundedness follows from the local Lipschitz bound of Proposition~\ref{convex-analysis:proposition-convex-continuous}: $\langle g, h\rangle \leq f(x + h) - f(x) \leq L\|h\|$ for small $h$.
 
-\noindent\textbf{Prerequisites.} Section~\ref{convex-analysis:section-convex-analysis} and Chapter~\ref{numerical-analysis} (Numerical Analysis).
+(2) For $g \in \partial f(x)$ and $h \in \RR^n$, $f(x + th) - f(x) \geq t\langle g, h\rangle$; dividing by $t > 0$ and letting $t \to 0$ gives $\langle\nabla f(x), h\rangle \geq \langle g, h\rangle$ for all $h$, so $g = \nabla f(x)$. Conversely, for $y \in \RR^n$ the
+function $\varphi(t) = f(x + t(y - x))$ is convex, so its difference quotients $\frac{\varphi(t) - \varphi(0)}{t}$ increase with $t$ (Proposition~\ref{real-analysis:proposition-convex}); hence
+$f(y) - f(x) = \varphi(1) - \varphi(0) \geq \lim_{t \to 0^+}\frac{\varphi(t) - \varphi(0)}{t} = \langle\nabla f(x), y - x\rangle$, and $\nabla f(x) \in \partial f(x)$.
 
-\noindent\textbf{Planned contents.}
+(3) is the definition with $g = 0$.
+\end{proof}
+
+\begin{example}\label{convex-analysis:example-subdifferential}
+For $f(x) = |x|$ on $\RR$, $\partial f(0) = [-1, 1]$. For a norm, $\partial\|\cdot\|(0)$ is the unit ball of the dual norm, and $\partial\|\cdot\|(x) = \{g : \|g\|_* \leq 1, \langle g, x\rangle = \|x\|\}$ for $x \neq 0$. For the indicator of a convex set, $\partial\iota_C(x)$ is
+the \emph{normal cone} $\{g : \langle g, y - x\rangle \leq 0 \text{ for } y \in C\}$, and (3) for $f + \iota_C$ (with $f$ differentiable) says that $-\nabla f(x)$ is in the normal cone of $C$ at $x$: the first-order condition of constrained optimisation.
+\end{example}
+
+\subsection{The Fenchel conjugate}\label{convex-analysis:subsection-conjugate}
+
+\begin{definition}\label{convex-analysis:definition-conjugate}
+The \emph{Fenchel conjugate} of $f \colon \RR^n \to \bar{\RR}$ is $f^*(y) = \sup_x\bigl(\langle x, y\rangle - f(x)\bigr)$.
+\end{definition}
+
+$f^*$ is a supremum of affine functions of $y$, hence convex and closed, whatever $f$ is. Geometrically, $-f^*(y)$ is the intercept of the highest affine function with slope $y$ lying below $f$. Directly from the
+definition we get the \emph{Fenchel--Young inequality}
+\[
+f(x) + f^*(y) \geq \langle x, y\rangle,
+\]
+with equality if and only if $y \in \partial f(x)$.
+
+\begin{example}\label{convex-analysis:example-conjugates}
 \begin{enumerate}
-\item First- and second-order conditions; Lagrange multipliers and KKT revisited, constraint qualifications.
-\item Gradient descent, line search, convergence rates for convex and strongly convex functions.
-\item Newton and quasi-Newton methods.
-\item Constrained methods: projection, penalties, augmented Lagrangian.
-\item Exercises with solutions.
+\item $f(x) = \frac12\|x\|^2$ is its own conjugate. More generally for $A$ positive definite, $(\frac12\langle Ax, x\rangle)^* = \frac12\langle A^{-1}y, y\rangle$.
+\item For $f(x) = \frac{|x|^p}{p}$ on $\RR$, $1 < p < \infty$, $f^*(y) = \frac{|y|^q}{q}$ with $\frac1p + \frac1q = 1$; Fenchel--Young becomes \emph{Young's inequality} $xy \leq \frac{|x|^p}{p} + \frac{|y|^q}{q}$, the source of H\"older's inequality.
+\item $(e^x)^* = y\log y - y$ for $y > 0$, $0$ at $y = 0$, and $\infty$ for $y < 0$: the conjugate of the exponential is the entropy function.
+\item The conjugate of the indicator $\iota_C$ is the \emph{support function} $\sigma_C(y) = \sup_{x \in C}\langle x, y\rangle$, and the conjugate of a norm is the indicator of the dual unit ball.
 \end{enumerate}
+\end{example}
+
+\begin{theorem}[Fenchel--Moreau]\label{convex-analysis:theorem-fenchel-moreau}
+Let $f \colon \RR^n \to \bar{\RR}$ be proper. Then $f^{**} = f$ if and only if $f$ is convex and closed. In general $f^{**}$ is the largest closed convex function below $f$.
+\end{theorem}
+
+\begin{proof}
+By Fenchel--Young, $f^{**}(x) = \sup_y(\langle x, y\rangle - f^*(y)) \leq f(x)$; and $f^{**}$ is closed and convex. It remains to show $f^{**} \geq f$ when $f$ is closed, convex and proper. Since $f^{**}$ is the supremum of the affine
+functions $x \mapsto \langle x, y\rangle - c$ with $c \geq f^*(y)$, that is, of the affine functions below $f$, we must show: for $x_0 \in \RR^n$ and $t_0 < f(x_0)$ there is an affine function $\ell \leq f$ with $\ell(x_0) > t_0$.
+
+The point $(x_0, t_0)$ is not in the closed convex set $\operatorname{epi}f$, so by Corollary~\ref{convex-analysis:corollary-separation}(1) there are $(a, \alpha)$ and $\beta$ with $\langle a, x\rangle + \alpha t \leq \beta < \langle a, x_0\rangle + \alpha t_0$ for all
+$(x, t) \in \operatorname{epi}f$. Letting $t \to \infty$ gives $\alpha \leq 0$. If $\alpha < 0$, then $\ell(x) = (\beta - \langle a, x\rangle)/\alpha$ satisfies $\ell \leq f$ and $\ell(x_0) > t_0$. If $\alpha = 0$ (a vertical hyperplane, possible only if
+$x_0 \notin \operatorname{dom}f$), we first need some affine minorant $\ell_0$ of $f$: applying the case just treated at a point of $\operatorname{dom}f$, where the separating hyperplane cannot be vertical, gives one. Then for $s > 0$,
+$\ell_s(x) = \ell_0(x) + s(\langle a, x\rangle - \beta)$ is below $f$ on $\operatorname{dom}f$ (as $\langle a, x\rangle - \beta \leq 0$ there) and $\ell_s(x_0) \to \infty$ as $s \to \infty$, since $\langle a, x_0\rangle - \beta > 0$.
+
+For the last statement, every closed convex $h \leq f$ satisfies $h = h^{**} \leq f^{**}$, conjugation reversing inequalities twice.
+\end{proof}
+
+For a proper closed convex $f$, the conjugacy $f \leftrightarrow f^*$ is a bijection, and $y \in \partial f(x) \iff x \in \partial f^*(y)$: the \emph{Legendre transform} of mechanics (Definition~\ref{calculus-of-variations:definition-legendre-transform})
+in the differentiable, strictly convex case.
+
+\subsection{Lagrangian duality}\label{convex-analysis:subsection-duality}
+
+\begin{definition}\label{convex-analysis:definition-lagrange-dual}
+Consider the \emph{primal problem}
+\[
+p^* = \inf\{f(x) : g_i(x) \leq 0 \ (1 \leq i \leq m), \ x \in X\}
+\]
+with $X \subseteq \RR^n$ and $f, g_i \colon X \to \RR$. Its \emph{Lagrangian} is $L(x, \mu) = f(x) + \sum_i\mu_ig_i(x)$, its \emph{dual function} $q(\mu) = \inf_{x \in X}L(x, \mu)$ (possibly $-\infty$), and the \emph{dual problem} is
+$d^* = \sup_{\mu \geq 0}q(\mu)$.
+\end{definition}
+
+\begin{proposition}[Weak duality]\label{convex-analysis:proposition-weak-duality}
+$d^* \leq p^*$. The dual function is concave, so the dual problem is a convex problem, whatever the primal is.
+\end{proposition}
+
+\begin{proof}
+For $x$ feasible and $\mu \geq 0$, $q(\mu) \leq L(x, \mu) \leq f(x)$ since $\mu_ig_i(x) \leq 0$. And $q$ is an infimum of affine functions of $\mu$.
+\end{proof}
+
+\begin{theorem}[Strong duality under Slater's condition]\label{convex-analysis:theorem-slater}
+Let $X$ be convex, $f$ and $g_i$ convex, and suppose \emph{Slater's condition}: there is $\bar x \in X$ with $g_i(\bar x) < 0$ for all $i$. If $p^*$ is finite, then $d^* = p^*$, and the dual problem has an optimal solution $\mu^* \geq 0$.
+If moreover $x^*$ is primal optimal, then $\mu_i^*g_i(x^*) = 0$ for all $i$ (complementary slackness) and $x^*$ minimises $L(\cdot, \mu^*)$ on $X$.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal{A} = \{(u, t) \in \RR^m \times \RR : \exists x \in X, \ g_i(x) \leq u_i \ \forall i, \ f(x) \leq t\}$, a convex set (by convexity of $X$, $f$, $g_i$), and $\mathcal{B} = \{(u, t) : u < 0, \ t < p^*\}$, convex and open. They are disjoint, by the
+definition of $p^*$. By Theorem~\ref{functional-analysis:theorem-separation}(1) there is $(\lambda, \lambda_0) \neq 0$ and $c$ with $\langle\lambda, u\rangle + \lambda_0t \geq c$ on $\mathcal{A}$ and $\leq c$ on $\mathcal{B}$ (we use the version with
+$\mathcal B$ open). Since $\mathcal{A}$ is closed upwards in every coordinate, $\lambda \geq 0$ and $\lambda_0 \geq 0$. Letting $(u, t) \to (0, p^*)$ in $\mathcal{B}$ gives $\lambda_0p^* \leq c$, so $\sum_i\lambda_ig_i(x) + \lambda_0f(x) \geq \lambda_0p^*$ for
+all $x \in X$. If $\lambda_0 = 0$, then $\sum\lambda_ig_i(\bar x) \geq 0$ with $\lambda \geq 0$, $\lambda \neq 0$ and $g_i(\bar x) < 0$, impossible. So $\lambda_0 > 0$, and $\mu^* = \lambda/\lambda_0$ gives $L(x, \mu^*) \geq p^*$ for all $x \in X$, that is,
+$q(\mu^*) \geq p^* \geq d^*$. With weak duality, $q(\mu^*) = d^* = p^*$. If $x^*$ is optimal, $p^* = q(\mu^*) \leq L(x^*, \mu^*) = f(x^*) + \sum\mu_i^*g_i(x^*) \leq f(x^*) = p^*$, so equality holds throughout.
+\end{proof}
+
+\begin{counterexample}\label{convex-analysis:counterexample-duality-gap}
+Without Slater's condition the dual optimum may not be attained, or there may be a gap. Minimise $x$ on $\RR$ subject to $x^2 \leq 0$: $p^* = 0$, $q(\mu) = \inf_x(x + \mu x^2) = -\frac{1}{4\mu}$ for $\mu > 0$, so $d^* = 0$ but no $\mu$ attains it. For a
+gap, minimise $e^{-x}$ on $X = \{(x, y) : y > 0\}$ subject to $x^2/y \leq 0$: feasibility forces $x = 0$, so $p^* = 1$, while $q(\mu) = \inf(e^{-x} + \mu x^2/y) = 0$ (take $y = x^3$, $x \to \infty$), so $d^* = 0$.
+\end{counterexample}
+
+\section{Linear programming}\label{convex-analysis:section-linear-programming}
+
+\subsection{Polyhedra and vertices}\label{convex-analysis:subsection-polyhedra}
+
+\begin{definition}\label{convex-analysis:definition-polyhedron}
+A \emph{polyhedron} is a set $P = \{x \in \RR^n : Ax \leq b\}$, an intersection of finitely many closed half-spaces; a \emph{polytope} is a bounded polyhedron. A \emph{vertex} of $P$ is an extreme point. For $x \in P$, the
+constraints with $(Ax)_i = b_i$ are \emph{active}.
+\end{definition}
+
+\begin{lemma}\label{convex-analysis:lemma-vertex}
+A point $x \in P$ is a vertex if and only if the rows $a_i$ of the active constraints span $\RR^n$. Consequently $P$ has finitely many vertices.
+\end{lemma}
+
+\begin{proof}
+If the active rows do not span, there is $d \neq 0$ with $\langle a_i, d\rangle = 0$ for all active $i$; for small $\varepsilon$, $x \pm \varepsilon d \in P$ (the inactive constraints have slack), so $x$ is not a vertex. If they span and
+$x = \frac12(y + z)$ with $y, z \in P$, then for active $i$, $\langle a_i, y\rangle, \langle a_i, z\rangle \leq b_i$ average to $b_i$, so both equal $b_i$; as the active rows span, $y = z = x$. A vertex is the unique solution of $n$ independent
+active equations, and there are finitely many choices of these.
+\end{proof}
+
+\begin{theorem}[Minkowski--Weyl for polytopes]\label{convex-analysis:theorem-minkowski-weyl}
+A polytope is the convex hull of its finitely many vertices; conversely, the convex hull of finitely many points is a polytope.
+\end{theorem}
+
+\begin{proof}
+The first statement is Theorem~\ref{convex-analysis:theorem-minkowski} with Lemma~\ref{convex-analysis:lemma-vertex}. Conversely let $Q = \operatorname{conv}V$, $V$ finite. Working in the affine hull and translating, we may assume $0$ is an interior
+point of $Q$. Then $Q^\circ = \{y : \langle v, y\rangle \leq 1 \ (v \in V)\}$ is a polyhedron, bounded since $Q$ contains a ball around $0$. By the first part $Q^\circ = \operatorname{conv}W$ for a finite set $W$, and by the bipolar theorem
+(Theorem~\ref{convex-analysis:theorem-bipolar}) $Q = Q^{\circ\circ} = (\operatorname{conv}W)^\circ = \{x : \langle w, x\rangle \leq 1 \ (w \in W)\}$, a polyhedron.
+\end{proof}
+
+\begin{theorem}[Optimal vertices]\label{convex-analysis:theorem-lp-vertices}
+Let $P = \{x : Ax \leq b\}$ be nonempty and contain no line (for instance $P \subseteq \RR^n_+$). If $\langle c, x\rangle$ is bounded above on $P$, it attains its maximum at a vertex.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: moving to a vertex without decreasing the objective.} Let $x \in P$ be a point which is not a vertex, and $d \neq 0$ orthogonal to the active rows, as in Lemma~\ref{convex-analysis:lemma-vertex}; replacing $d$ by $-d$ we may
+assume $\langle c, d\rangle \geq 0$. Since $P$ contains no line, $x + td$ leaves $P$ for $t$ large positive or large negative; if $\langle c, d\rangle > 0$ it leaves for $t > 0$ (as the objective is bounded), and if $\langle c, d\rangle = 0$ we choose the sign of
+$d$ for which it leaves for $t > 0$. At the largest $t$ with $x + td \in P$, a new constraint becomes active, and its row is not in the span of the previous active rows (it is not orthogonal to $d$). The objective has not
+decreased, and the rank of the active rows has increased; after at most $n$ steps we reach a vertex.
+
+\emph{Step 2.} So $\sup_P\langle c, x\rangle = \max$ over the finitely many vertices, and it is attained.
+\end{proof}
+
+\subsection{Duality}\label{convex-analysis:subsection-lp-duality}
+
+\begin{definition}\label{convex-analysis:definition-linear-program}
+A \emph{linear program} in \emph{standard inequality form} is
+\[
+\begin{aligned}
+&\text{(P)} \quad \max\{\langle c, x\rangle : Ax \leq b, \ x \geq 0\}, \qquad \text{with dual}\\
+&\text{(D)} \quad \min\{\langle b, y\rangle : A^Ty \geq c, \ y \geq 0\},
+\end{aligned}
+\]
+for $A \in M_{m \times n}(\RR)$, $b \in \RR^m$, $c \in \RR^n$. A \emph{feasible} solution satisfies the constraints; the program is \emph{unbounded} if the objective is unbounded on the feasible set.
+\end{definition}
+
+The dual is the Lagrangian dual of the primal: a multiplier $y \geq 0$ for $Ax \leq b$ bounds $\langle c, x\rangle \leq \langle A^Ty, x\rangle \leq \langle y, b\rangle$ whenever $A^Ty \geq c$. The dual variables are \emph{prices}: in a production problem with
+resources $b$, $y_i$ is the marginal value of resource $i$.
+
+\begin{theorem}[Duality theorem of linear programming]\label{convex-analysis:theorem-lp-duality}
+\begin{enumerate}
+\item (\emph{Weak duality}) If $x$ is feasible for (P) and $y$ for (D), then $\langle c, x\rangle \leq \langle b, y\rangle$.
+\item (\emph{Strong duality}) If both (P) and (D) are feasible, both have optimal solutions and the optimal values are equal. If (P) is feasible and (D) is not, (P) is unbounded.
+\item (\emph{Complementary slackness}) Feasible $x$, $y$ are both optimal if and only if $y_i(b - Ax)_i = 0$ for all $i$ and $x_j(A^Ty - c)_j = 0$ for all $j$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $\langle c, x\rangle \leq \langle A^Ty, x\rangle = \langle y, Ax\rangle \leq \langle y, b\rangle$, using $x, y \geq 0$. This also proves (3): equality holds in both steps exactly under the stated conditions, and by (1) and (2) optimality means
+equality of the objectives.
+
+We use Farkas' lemma (Lemma~\ref{real-analysis:lemma-farkas}) in the following form: for a matrix $M$ and a vector $q$, \emph{either there is $x \geq 0$ with $Mx \leq q$, or there is $z \geq 0$ with $M^Tz \geq 0$
+and $\langle q, z\rangle < 0$.} Indeed, $Mx \leq q$ with $x \geq 0$ means $q = Mx + s$ with $x, s \geq 0$, that is, $q$ lies in the cone generated by the columns of $M$ and the unit vectors; otherwise Farkas' lemma gives $w$
+with $\langle w, Me_j\rangle \leq 0$, $\langle w, e_i\rangle \leq 0$ and $\langle w, q\rangle > 0$, and $z = -w$ works.
+
+(2) \emph{(P) feasible, (D) infeasible.} There is no $y \geq 0$ with $-A^Ty \leq -c$, so there is $z \geq 0$ with $-Az \geq 0$ and $\langle -c, z\rangle < 0$, that is, $Az \leq 0$, $z \geq 0$,
+$\langle c, z\rangle > 0$. If $x$ is feasible for (P), so is $x + tz$ for $t \geq 0$, and $\langle c, x + tz\rangle \to \infty$.
+
+\emph{Both feasible.} Let $p^* = \sup$ (P) and $d^* = \inf$ (D); by (1) they are finite and $p^* \leq d^*$. Let $\delta > p^*$. Then there is no $x \geq 0$ with $Ax \leq b$ and $-\langle c, x\rangle \leq -\delta$, so the alternative gives
+$(y, s) \geq 0$ with $A^Ty - sc \geq 0$ and $\langle b, y\rangle - s\delta < 0$. If $s = 0$, then for a feasible $x_0$ of (P), $0 \leq \langle A^Ty, x_0\rangle = \langle y, Ax_0\rangle \leq \langle y, b\rangle < 0$, a contradiction. So $s > 0$, and $y/s$ is feasible
+for (D) with $\langle b, y/s\rangle < \delta$. Hence $d^* < \delta$ for every $\delta > p^*$, and $d^* = p^*$. The feasible set of (P) lies in $\RR^n_+$, so contains no line, and Theorem~\ref{convex-analysis:theorem-lp-vertices} shows that the
+maximum is attained; the same applies to (D), written as $\max\{-\langle b, y\rangle : -A^Ty \leq -c, \ y \geq 0\}$.
+\end{proof}
+
+\begin{example}\label{convex-analysis:example-lp-duality}
+\begin{enumerate}
+\item \emph{The diet problem.} Foods $j$ cost $c_j$ and contain $a_{ij}$ of nutrient $i$, of which at least $b_i$ is needed: $\min\{\langle c, x\rangle : Ax \geq b, x \geq 0\}$. The dual $\max\{\langle b, y\rangle : A^Ty \leq c, y \geq 0\}$ is the problem of a
+seller of pure nutrients choosing prices $y_i$ that make every food no cheaper than its nutrient content.
+\item \emph{Max-flow min-cut} (Theorem~\ref{graph-theory:theorem-max-flow}) is the duality theorem for the flow program, together with integrality of optimal solutions (Subsection~\ref{convex-analysis:subsection-integrality}).
+\item \emph{Zero-sum games}: von Neumann's minimax theorem is equivalent to linear programming duality (Chapter~\ref{game-theory}).
+\end{enumerate}
+\end{example}
+
+\subsection{The simplex method}\label{convex-analysis:subsection-simplex}
+
+The theorem suggests an algorithm: walk from vertex to vertex along edges, improving the objective, until no improving edge exists. Write the problem in \emph{standard equality form} $\max\{\langle c, x\rangle : Ax = b, x \geq 0\}$ with
+$A$ of rank $m$ (slack variables convert inequalities). A \emph{basis} is a set $B$ of $m$ columns with $A_B$ invertible; its \emph{basic solution} is $x_B = A_B^{-1}b$, $x_N = 0$ for the other columns $N$, and it is \emph{feasible} if $x_B \geq 0$.
+By Lemma~\ref{convex-analysis:lemma-vertex}, the vertices are exactly the basic feasible solutions. For a feasible basis, the \emph{reduced costs} are $\bar c_N = c_N - A_N^TA_B^{-T}c_B$; then for every feasible $x$,
+\[
+\langle c, x\rangle = \langle c_B, A_B^{-1}b\rangle + \langle\bar c_N, x_N\rangle .
+\]
+
+\begin{theorem}[The simplex method]\label{convex-analysis:theorem-simplex}
+Let $B$ be a feasible basis.
+\begin{enumerate}
+\item If $\bar c_N \leq 0$, the basic solution is optimal.
+\item Otherwise choose $j \in N$ with $\bar c_j > 0$ and let $d = A_B^{-1}A_j$. If $d \leq 0$, the program is unbounded. Otherwise let $t^* = \min\{x_i/d_i : i \in B, d_i > 0\}$, attained at some $i^*$ (the \emph{ratio test}); then $B^{\prime} = B \setminus \{i^*\} \cup \{j\}$ is a feasible
+basis, and its basic solution has objective larger by $t^*\bar c_j \geq 0$.
+\item If every basic feasible solution is \emph{nondegenerate} ($x_B > 0$), the method terminates after finitely many steps, in case (1) or in the unbounded case of (2).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The displayed identity, with $x_N \geq 0$, gives $\langle c, x\rangle \leq \langle c_B, A_B^{-1}b\rangle$. (2) Increasing $x_j$ to $t$ and keeping $Ax = b$ forces $x_B = A_B^{-1}b - td$, and the objective grows by $t\bar c_j$. If $d \leq 0$, this stays feasible for all
+$t \geq 0$. Otherwise feasibility holds exactly for $t \leq t^*$, and at $t = t^*$ the variable $x_{i^*}$ becomes $0$; the columns of $B^{\prime}$ are independent since $d_{i^*} \neq 0$. (3) Under nondegeneracy $t^* > 0$, so the objective
+increases strictly, no basis is repeated, and there are finitely many bases.
+\end{proof}
+
+Under degeneracy the method can \emph{cycle}; \emph{Bland's rule} (choose the smallest eligible index for both $j$ and $i^*$) prevents this \cite{schrijver-1986}. A feasible starting basis is found by solving an auxiliary problem
+(phase one). In practice the simplex method takes a modest number of steps, but Klee and Minty constructed deformed cubes on which it visits all $2^n$ vertices \cite{klee-minty-1972}; the \emph{ellipsoid method}
+(Khachiyan, 1979) and \emph{interior point methods} (Karmarkar, 1984) solve linear programs in polynomial time \cite{schrijver-1986}.
+
+\subsection{Integrality}\label{convex-analysis:subsection-integrality}
+
+In many problems the variables must be integers (assignments, routes, schedules), and \emph{integer programming} is NP-hard in general. Sometimes the linear relaxation already has integral optimal vertices.
+
+\begin{definition}\label{convex-analysis:definition-totally-unimodular}
+A matrix is \emph{totally unimodular} if every square submatrix has determinant $0$, $1$ or $-1$.
+\end{definition}
+
+\begin{theorem}\label{convex-analysis:theorem-tu-integral}
+If $A$ is totally unimodular and $b$ is integral, every vertex of $\{x : Ax \leq b, x \geq 0\}$ is integral.
+\end{theorem}
+
+\begin{proof}
+The constraint matrix $\binom{A}{-I}$ is again totally unimodular (expand along rows of $-I$). By Lemma~\ref{convex-analysis:lemma-vertex}, a vertex solves $Mx = b^{\prime}$ for an invertible $n \times n$ submatrix $M$ of it and an integral $b^{\prime}$; as
+$\det M = \pm1$, Cramer's rule (Proposition~\ref{linear-algebra:proposition-cramer}) gives $x$ integral.
+\end{proof}
+
+\begin{proposition}\label{convex-analysis:proposition-bipartite-tu}
+The incidence matrix of a bipartite graph (rows = vertices, columns = edges, entry $1$ when the vertex lies on the edge) is totally unimodular.
+\end{proposition}
+
+\begin{proof}
+Induction on the size of a square submatrix $M$. If $M$ has a zero column, $\det M = 0$; if a column with a single $1$, expand along it. Otherwise every column of $M$ has exactly two ones, one in a row of each side of the
+bipartition; the sum of the rows of the first side minus the sum of the rows of the second side is $0$, so $\det M = 0$.
+\end{proof}
+
+\begin{corollary}[K\H{o}nig via linear programming]\label{convex-analysis:corollary-konig-lp}
+In a bipartite graph the maximum size of a matching equals the minimum size of a vertex cover.
+\end{corollary}
+
+\begin{proof}
+With the incidence matrix $A$, the maximum matching is $\max\{\langle\mathbf{1}, x\rangle : Ax \leq \mathbf{1}, x \geq 0, x \text{ integral}\}$ and the minimum cover is $\min\{\langle\mathbf{1}, y\rangle : A^Ty \geq \mathbf{1}, y \geq 0, y \text{ integral}\}$. Both linear relaxations are
+feasible ($x = 0$, $y = \mathbf{1}$) and bounded, they are dual to each other, and by Theorems~\ref{convex-analysis:theorem-tu-integral} and~\ref{convex-analysis:theorem-lp-vertices} both have integral optimal vertices ($A^T$ is totally unimodular too, and the
+dual can be written as $\max\{-\langle\mathbf{1}, y\rangle : -A^Ty \leq -\mathbf{1}, y \geq 0\}$). An integral optimal $x$ is a $0$/$1$ vector, a matching, and an integral optimal $y$ may be taken with entries in $\{0, 1\}$ (lowering an entry above $1$ to $1$ keeps feasibility), a vertex cover. By
+Theorem~\ref{convex-analysis:theorem-lp-duality} the optimal values agree.
+\end{proof}
+
+This recovers Theorem~\ref{graph-theory:theorem-konig}, and in the same way the Birkhoff--von Neumann theorem (Theorem~\ref{convex-analysis:theorem-birkhoff}): the doubly stochastic matrices form the polytope
+$\{Ax = \mathbf{1}, x \geq 0\}$ for the incidence matrix of the complete bipartite graph $K_{n,n}$, so its vertices are integral, that is, permutation matrices.
+
+\section{Nonlinear optimisation}\label{convex-analysis:section-nonlinear-optimisation}
+
+First- and second-order optimality conditions, with and without constraints, were proved in Section~\ref{real-analysis:section-extrema} (the Hessian test, Lagrange multipliers with second-order conditions,
+Karush--Kuhn--Tucker); for convex problems the KKT conditions are sufficient (Theorem~\ref{real-analysis:theorem-kkt-convex}) and, under Slater's condition, necessary (Theorem~\ref{convex-analysis:theorem-slater}).
+Here we analyse algorithms.
+
+\subsection{Gradient descent}\label{convex-analysis:subsection-gradient-descent}
+
+\begin{definition}\label{convex-analysis:definition-smooth-strongly-convex}
+A differentiable $f \colon \RR^n \to \RR$ is \emph{$L$-smooth} if $\|\nabla f(x) - \nabla f(y)\| \leq L\|x - y\|$, and \emph{$\mu$-strongly convex} ($\mu > 0$) if $f(y) \geq f(x) + \langle\nabla f(x), y - x\rangle + \frac\mu2\|y - x\|^2$ for all $x, y$. For a $C^2$
+function these mean $D^2f \leq LI$ and $D^2f \geq \mu I$ respectively. The ratio $\kappa = L/\mu$ is the \emph{condition number} of $f$.
+\end{definition}
+
+\begin{lemma}[Descent lemma]\label{convex-analysis:lemma-descent}
+If $f$ is $L$-smooth, then $f(y) \leq f(x) + \langle\nabla f(x), y - x\rangle + \frac L2\|y - x\|^2$. In particular the gradient step $x^+ = x - \frac1L\nabla f(x)$ satisfies $f(x^+) \leq f(x) - \frac{1}{2L}\|\nabla f(x)\|^2$.
+\end{lemma}
+
+\begin{proof}
+By the fundamental theorem of calculus along the segment and Cauchy--Schwarz,
+\[
+\begin{aligned}
+f(y) - f(x) - \langle\nabla f(x), y - x\rangle &= \int_0^1\langle\nabla f(x + s(y - x)) - \nabla f(x), y - x\rangle\,ds\\
+&\leq \int_0^1Ls\|y - x\|^2\,ds = \tfrac L2\|y - x\|^2 .
+\end{aligned}
+\]
+Substitute $y = x^+$.
+\end{proof}
+
+\begin{theorem}[Convergence of gradient descent]\label{convex-analysis:theorem-gradient-descent}
+Let $f$ be convex and $L$-smooth with a minimiser $x^*$, and $x_{k+1} = x_k - \frac1L\nabla f(x_k)$. Then
+\begin{enumerate}
+\item $f(x_k) - f(x^*) \leq \frac{L\|x_0 - x^*\|^2}{2k}$;
+\item if $f$ is moreover $\mu$-strongly convex, $\|x_k - x^*\|^2 \leq (1 - \frac\mu L)^k\|x_0 - x^*\|^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Write $g = \nabla f(x_k)$. By convexity $f(x^*) \geq f(x_k) + \langle g, x^* - x_k\rangle$, and by the descent lemma
+\[
+\begin{aligned}
+f(x_{k+1}) &\leq f(x^*) + \langle g, x_k - x^*\rangle - \frac{1}{2L}\|g\|^2\\
+&= f(x^*) + \frac L2\bigl(\|x_k - x^*\|^2 - \|x_{k+1} - x^*\|^2\bigr),
+\end{aligned}
+\]
+the last step by expanding $\|x_k - x^* - g/L\|^2$. Summing over $k = 0, \ldots, K - 1$ telescopes: $\sum_{k \leq K-1}(f(x_{k+1}) - f(x^*)) \leq \frac L2\|x_0 - x^*\|^2$. As $f(x_k)$ is decreasing (descent lemma), the left side is at least
+$K(f(x_K) - f(x^*))$.
+
+(2) Strong convexity gives $f(x^*) \geq f(x_k) + \langle g, x^* - x_k\rangle + \frac\mu2\|x_k - x^*\|^2$. Inserting this instead of plain convexity in the display gives
+$f(x_{k+1}) - f(x^*) \leq \frac L2\bigl((1 - \frac\mu L)\|x_k - x^*\|^2 - \|x_{k+1} - x^*\|^2\bigr)$, and the left side is $\geq 0$.
+\end{proof}
+
+\begin{example}\label{convex-analysis:example-gradient-quadratic}
+For $f(x) = \frac12\langle Ax, x\rangle - \langle b, x\rangle$ with $A$ positive definite, $\mu$ and $L$ are the extreme eigenvalues and the minimiser solves $Ax = b$. Gradient descent needs about $\kappa$ iterations per digit,
+while conjugate gradients need about $\sqrt\kappa$ (Theorem~\ref{numerical-analysis:theorem-cg}). Nesterov's \emph{accelerated gradient method}, which adds a momentum term, achieves $O(L\|x_0 - x^*\|^2/k^2)$ for every convex
+$L$-smooth $f$, and no method using only gradients at the iterates in their span can do better in general \cite{nesterov-2004}.
+\end{example}
+
+\subsection{Other methods}\label{convex-analysis:subsection-other-methods}
+
+\begin{remark}\label{convex-analysis:remark-methods}
+\begin{enumerate}
+\item \emph{Newton's method} for minimisation applies Newton's method for systems (Remark~\ref{numerical-analysis:remark-newton-systems}) to $\nabla f = 0$: $x_{k+1} = x_k - D^2f(x_k)^{-1}\nabla f(x_k)$. It converges quadratically near a
+minimiser with positive definite Hessian, and with a line search (\emph{damped} Newton) globally for strongly convex $f$; for self-concordant functions Nesterov and Nemirovski proved complexity bounds independent of
+the conditioning, which are the basis of interior point methods \cite{nesterov-2004}.
+\item \emph{Quasi-Newton methods} (BFGS) replace the Hessian by an approximation updated from successive gradients by a rank-two formula, and converge superlinearly \cite{nocedal-wright-2006}.
+\item \emph{Projected gradient}: for a closed convex constraint set $C$, $x_{k+1} = P_C(x_k - \frac1L\nabla f(x_k))$, with the projection of Theorem~\ref{convex-analysis:theorem-projection}; it has the same rates as in
+Theorem~\ref{convex-analysis:theorem-gradient-descent} \cite{nesterov-2004}.
+\item \emph{Penalty and augmented Lagrangian methods} replace constraints $h(x) = 0$ by penalties $\frac\rho2\|h(x)\|^2$, and in the augmented Lagrangian $f + \langle\lambda, h\rangle + \frac\rho2\|h\|^2$ also update the multiplier $\lambda \leftarrow \lambda + \rho h(x)$,
+which avoids letting $\rho \to \infty$ \cite{nocedal-wright-2006}.
+\end{enumerate}
+\end{remark}
+
+\noindent\textbf{Still planned in this chapter.} Krein--Milman with proof; the Shapley--Folkman lemma; Fenchel duality and the minimax theorem for convex-concave functions; conic and semidefinite programming
+(with the Goemans--Williamson max-cut relaxation); the ellipsoid method with proof; interior point methods; network flows and transportation problems; the accelerated gradient method with proof; stochastic
+gradient descent; proximal methods and $\ell^1$ regularisation.
+
+\section{Exercises}\label{convex-analysis:section-exercises}
+
+\begin{exercise}\label{convex-analysis:exercise-finitely-generated-closed}
+Show that a finitely generated cone $K = \{\sum_{i=1}^rc_iv_i : c \geq 0\}$ in $\RR^n$ is closed.
+\end{exercise}
+
+\begin{solution}
+By the argument of Carath\'eodory's theorem (with $\sum c_i = 1$ dropped), every point of $K$ is a nonnegative combination of linearly independent $v_i$: if $x = \sum_{i \in I}c_iv_i$ with $c_i > 0$ and the $v_i$ dependent,
+$\sum\lambda_iv_i = 0$ with some $\lambda_i > 0$, subtract $s\lambda$ with $s = \min\{c_i/\lambda_i : \lambda_i > 0\}$. So $K$ is the union of the finitely many cones generated by linearly independent subsets, each of which is the image of
+$\RR^k_+$ under an injective linear map, hence closed. A finite union of closed sets is closed.
+\end{solution}
+
+\begin{exercise}\label{convex-analysis:exercise-dual-of-dual}
+Show that the dual of the dual linear program (D) is the primal (P).
+\end{exercise}
+
+\begin{solution}
+Write (D) in standard inequality form: $-\min\{\langle b, y\rangle : A^Ty \geq c, y \geq 0\} = \max\{\langle -b, y\rangle : (-A^T)y \leq -c, \ y \geq 0\}$. By Definition~\ref{convex-analysis:definition-linear-program} its dual is
+$\min\{\langle -c, x\rangle : (-A^T)^Tx \geq -b, \ x \geq 0\} = -\max\{\langle c, x\rangle : Ax \leq b, \ x \geq 0\}$, which is (P) up to the overall sign changes.
+\end{solution}
+
+\begin{exercise}\label{convex-analysis:exercise-conjugate-exp}
+Compute the conjugate of $f(x) = e^x$, and deduce the inequality $xy \leq e^x + y\log y - y$ for $y > 0$.
+\end{exercise}
+
+\begin{solution}
+For $y > 0$, $x \mapsto xy - e^x$ is concave with maximum where $e^x = y$, so $f^*(y) = y\log y - y$. For $y = 0$, $\sup(-e^x) = 0$; for $y < 0$, $xy - e^x \to \infty$ as $x \to -\infty$. The inequality is Fenchel--Young.
+\end{solution}
+
+\begin{exercise}\label{convex-analysis:exercise-helly-intervals}
+Let $I_1, \ldots, I_m$ be closed bounded intervals in $\RR$ which pairwise intersect. Show directly that all of them have a common point, as Helly's theorem predicts for $n = 1$.
+\end{exercise}
+
+\begin{solution}
+Let $I_k = [a_k, b_k]$ and $a = \max_ka_k = a_p$. For every $k$, $I_p \cap I_k \neq \emptyset$ gives $a_p \leq b_k$. So $a_k \leq a \leq b_k$ for all $k$, and $a$ lies in every $I_k$.
+\end{solution}
+
+\begin{exercise}\label{convex-analysis:exercise-lp-dual-example}
+Solve $\max\{x_1 + x_2 : x_1 + 2x_2 \leq 4, \ 3x_1 + x_2 \leq 6, \ x \geq 0\}$ and verify optimality with a dual solution.
+\end{exercise}
+
+\begin{solution}
+The vertices are $(0, 0)$, $(2, 0)$, $(0, 2)$ and the intersection $(\frac85, \frac65)$ of the two lines, with objectives $0, 2, 2, \frac{14}{5}$; so the optimum is $\frac{14}5$ at $(\frac85, \frac65)$. Both constraints are active, so by complementary
+slackness the dual solution solves $y_1 + 3y_2 = 1$, $2y_1 + y_2 = 1$: $y = (\frac25, \frac15) \geq 0$, with dual objective $4 \cdot \frac25 + 6 \cdot \frac15 = \frac{14}{5}$. Equal objectives certify optimality.
+\end{solution}
+
+\begin{exercise}\label{convex-analysis:exercise-strongly-convex-unique}
+Show that a $\mu$-strongly convex differentiable function on $\RR^n$ has a unique minimiser $x^*$, and that $f(x) - f(x^*) \leq \frac{1}{2\mu}\|\nabla f(x)\|^2$ for all $x$.
+\end{exercise}
+
+\begin{solution}
+From $f(y) \geq f(0) + \langle\nabla f(0), y\rangle + \frac\mu2\|y\|^2$, $f$ is coercive, so it attains a minimum on a large closed ball, which is a global minimum; uniqueness: two minimisers $x \neq x^{\prime}$ would give
+$f(x^{\prime}) \geq f(x) + \frac\mu2\|x^{\prime} - x\|^2 > f(x)$, as $\nabla f(x) = 0$. For the inequality, minimise the right side of the strong convexity inequality over $y$: $f(x^*) \geq \min_y\bigl(f(x) + \langle\nabla f(x), y - x\rangle + \frac\mu2\|y - x\|^2\bigr) = f(x) - \frac{1}{2\mu}\|\nabla f(x)\|^2$.
+\end{solution}
