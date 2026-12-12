@@ -1,0 +1,409 @@
+\chapter{Nonlinear Analysis}\label{nonlinear-analysis}
+\chapterstatus{draft}
+
+\section{Introduction}\label{nonlinear-analysis:section-introduction}
+
+Linear functional analysis solves $Au = f$ for linear operators by duality, compactness and spectral theory. Most equations of mathematics and physics are nonlinear: $-\Delta u = f(u)$, $u^{\prime\prime} + \lambda\sin u = 0$, the Navier--Stokes equations. Nonlinear analysis has four main tools for them, and this chapter develops each in turn:
+\begin{enumerate}
+\item \emph{Calculus in Banach spaces}: the derivative of a map between Banach spaces, and the inverse and implicit function theorems, which solve equations near a known solution (Section~\ref{nonlinear-analysis:section-calculus}).
+\item \emph{Fixed point theorems}: Banach's for contractions, and the theorems of Brouwer and Schauder, which use compactness instead of contraction and give existence without uniqueness (Section~\ref{nonlinear-analysis:section-fixed-points}).
+\item \emph{Topological degree}, which counts solutions with signs and is invariant under deformation (Section~\ref{nonlinear-analysis:section-degree}); \emph{monotonicity}, a nonlinear substitute for coercivity (Section~\ref{nonlinear-analysis:section-monotone}); and \emph{bifurcation theory}, which describes how new solutions branch off a known family (Section~\ref{nonlinear-analysis:section-bifurcation}).
+\item \emph{Variational methods}: solutions as critical points of a functional, found by minimisation (Ekeland's principle) or by minimax (the mountain pass theorem) (Section~\ref{nonlinear-analysis:section-variational}).
+\end{enumerate}
+The general references are \cite{deimling-1985} and \cite{struwe-variational}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis: the inverse function theorem), Chapter~\ref{general-topology} (General Topology: the Banach fixed point theorem, Arzel\`a--Ascoli), Chapter~\ref{singular-homology} (Singular Homology: the Brouwer fixed point theorem and degree), Chapter~\ref{functional-analysis} (Functional Analysis) and Chapter~\ref{sobolev-spaces} (Sobolev Spaces and Elliptic Equations, for the applications to partial differential equations).
+
+\begin{notation}\label{nonlinear-analysis:notation-banach}
+$X$, $Y$, $Z$ are real Banach spaces with norms $\|\cdot\|$, and $L(X, Y)$ is the Banach space of bounded linear maps $X \to Y$ with the operator norm. $B(x, r)$ is the open ball and $\bar B(x, r)$ the closed ball. A map is \emph{compact} if it is continuous and maps bounded sets to relatively compact sets. In a Hilbert space $H$ the inner product is $\langle\cdot, \cdot\rangle$.
+\end{notation}
+
+\section{Calculus in Banach spaces}\label{nonlinear-analysis:section-calculus}
+
+\subsection{The Fr\'echet derivative}\label{nonlinear-analysis:subsection-frechet}
+
+\begin{definition}\label{nonlinear-analysis:definition-frechet}
+Let $U \subseteq X$ be open. A map $F \colon U \to Y$ is \emph{Fr\'echet differentiable} at $x \in U$ if there is $DF(x) \in L(X, Y)$ with
+\[
+\|F(x + h) - F(x) - DF(x)h\| = o(\|h\|) \qquad (h \to 0).
+\]
+$F$ is $C^1$ if it is differentiable at every point and $DF \colon U \to L(X, Y)$ is continuous. $F$ is \emph{G\^ateaux differentiable} at $x$ if for every $h$ the directional derivative $\frac{d}{dt}F(x + th)|_{t=0}$ exists and is a bounded linear function of $h$.
+\end{definition}
+
+The derivative is unique when it exists, a differentiable map is continuous, and the proofs of the chain rule $D(G \circ F)(x) = DG(F(x)) \circ DF(x)$ and of the rules for sums are those of Chapter~\ref{real-analysis}, with absolute values replaced by norms.
+
+\begin{example}\label{nonlinear-analysis:example-frechet}
+\begin{enumerate}
+\item A bounded linear map $A$ is its own derivative at every point; a bounded bilinear map $\beta \colon X \times X \to Y$ has $D\beta(x, y)(h, k) = \beta(h, y) + \beta(x, k)$.
+\item A functional on a Hilbert space: $F(u) = \frac12\|u\|^2$ has $DF(u)h = \langle u, h\rangle$, since $F(u + h) - F(u) - \langle u, h\rangle = \frac12\|h\|^2$.
+\item A \emph{Nemytskii operator}: for $f \in C^1(\RR)$, the map $N \colon C([0, 1]) \to C([0, 1])$, $N(u) = f \circ u$, is $C^1$ with $DN(u)h = f^{\prime}(u)h$. Indeed $f(u + h) - f(u) - f^{\prime}(u)h = \int_0^1(f^{\prime}(u + sh) - f^{\prime}(u))\,ds\,h$, and $f^{\prime}$ is uniformly continuous on bounded intervals, so the sup norm of the integral tends to $0$ with $\|h\|_\infty$.
+\end{enumerate}
+\end{example}
+
+\begin{counterexample}\label{nonlinear-analysis:counterexample-nemytskii-l2}
+On $L^2(0, 1)$ the operator $N(u) = \sin u$ is G\^ateaux differentiable at $0$ with directional derivatives $h$, but not Fr\'echet differentiable there. Let $c = \pi/2$ and $h_\epsilon = c\mathbf{1}_{[0, \epsilon]}$. Then $\|h_\epsilon\|_2 = c\sqrt\epsilon \to 0$, but
+\[
+\frac{\|\sin h_\epsilon - h_\epsilon\|_2}{\|h_\epsilon\|_2} = \frac{|\sin c - c|\sqrt\epsilon}{c\sqrt\epsilon} = \frac{c - 1}{c} \neq 0.
+\]
+The sup norm controls the size of $h$ at every point; the $L^2$ norm does not, and a large value on a small set is invisible to it. This is why nonlinear problems are often posed in spaces of continuous or H\"older functions, or why growth conditions on $f$ are imposed.
+\end{counterexample}
+
+\begin{proposition}[Mean value inequality]\label{nonlinear-analysis:proposition-mean-value}
+If $F \colon U \to Y$ is differentiable on an open set containing the segment $[x, y]$, then $\|F(y) - F(x)\| \leq \sup_{z \in [x, y]}\|DF(z)\|\,\|y - x\|$.
+\end{proposition}
+
+\begin{proof}
+By the Hahn--Banach theorem (Theorem~\ref{functional-analysis:theorem-hahn-banach}) choose $\Lambda \in Y^*$ with $\|\Lambda\| = 1$ and $\Lambda(F(y) - F(x)) = \|F(y) - F(x)\|$. The real function $\phi(t) = \Lambda F(x + t(y - x))$ is differentiable with $\phi^{\prime}(t) = \Lambda DF(x + t(y - x))(y - x)$; by the one-variable mean value theorem, $\|F(y) - F(x)\| = \phi(1) - \phi(0) = \phi^{\prime}(t)$ for some $t$, and $|\phi^{\prime}(t)| \leq \sup\|DF\|\,\|y - x\|$.
+\end{proof}
+
+The equality form $F(y) - F(x) = DF(z)(y - x)$ is false already for $X = \RR$, $Y = \RR^2$: the curve $t \mapsto (\cos t, \sin t)$ returns to its start at $t = 2\pi$ while its derivative never vanishes.
+
+\subsection{The inverse and implicit function theorems}\label{nonlinear-analysis:subsection-inverse}
+
+\begin{theorem}[Inverse function theorem]\label{nonlinear-analysis:theorem-inverse-function}
+Let $U \subseteq X$ be open, $F \colon U \to Y$ a $C^1$ map and $x_0 \in U$ such that $DF(x_0)$ is an isomorphism (bijective, hence with bounded inverse by the open mapping theorem). Then there are open sets $V \ni x_0$ and $W \ni F(x_0)$ such that $F \colon V \to W$ is bijective with a $C^1$ inverse, and $D(F^{-1})(F(x)) = DF(x)^{-1}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Reduction.} Replacing $F$ by $DF(x_0)^{-1}(F(x_0 + x) - F(x_0))$ we may assume $Y = X$, $x_0 = 0$, $F(0) = 0$ and $DF(0) = \mathrm{id}$. Let $\phi(x) = x - F(x)$; then $D\phi(0) = 0$, and by continuity there is $r > 0$ with $\|D\phi(x)\| \leq \frac12$ for $\|x\| \leq 2r$, so $\phi$ is $\frac12$-Lipschitz on $\bar B(0, 2r)$ (Proposition~\ref{nonlinear-analysis:proposition-mean-value}).
+
+\emph{Solving $F(x) = y$ by contraction.} For $\|y\| < r$, the map $T_y(x) = y + \phi(x)$ satisfies $\|T_y(x)\| \leq \|y\| + \frac12\|x\| < 2r$ on $\bar B(0, 2r)$ and is a contraction there with constant $\frac12$; by the Banach fixed point theorem (Theorem~\ref{general-topology:theorem-banach-fixed-point}) it has a unique fixed point $x = G(y)$ in $\bar B(0, 2r)$, and $T_y(x) = x$ means $F(x) = y$. Put $W = B(0, r)$ and $V = F^{-1}(W) \cap B(0, 2r)$; then $F \colon V \to W$ is bijective with inverse $G$.
+
+\emph{Lipschitz continuity of $G$.} From $x - x^{\prime} = F(x) - F(x^{\prime}) + \phi(x) - \phi(x^{\prime})$ we get $\|x - x^{\prime}\| \leq \|F(x) - F(x^{\prime})\| + \frac12\|x - x^{\prime}\|$, so $\|G(y) - G(y^{\prime})\| \leq 2\|y - y^{\prime}\|$.
+
+\emph{Differentiability of $G$.} For $x \in V$, $DF(x) = \mathrm{id} - D\phi(x)$ is invertible by the Neumann series (Lemma~\ref{functional-analysis:lemma-neumann}), since $\|D\phi(x)\| \leq \frac12$. With $y = F(x)$, $y + k = F(x + h)$, $h = G(y + k) - G(y)$:
+\[
+\begin{aligned}
+G(y + k) - G(y) - DF(x)^{-1}k &= -DF(x)^{-1}\bigl(F(x + h) - F(x) - DF(x)h\bigr)\\
+&= o(\|h\|) = o(\|k\|),
+\end{aligned}
+\]
+using $\|h\| \leq 2\|k\|$. So $DG(y) = DF(G(y))^{-1}$, which is continuous in $y$ because $G$, $DF$ and inversion of operators are continuous.
+\end{proof}
+
+\begin{corollary}[Implicit function theorem]\label{nonlinear-analysis:corollary-implicit-function}
+Let $F \colon U \to Z$ be $C^1$ on an open set $U \subseteq X \times Y$, with $F(x_0, y_0) = 0$ and $D_yF(x_0, y_0) \in L(Y, Z)$ an isomorphism. Then there are neighbourhoods $V$ of $x_0$ and $W$ of $y_0$ and a $C^1$ map $g \colon V \to W$ such that, for $(x, y) \in V \times W$, $F(x, y) = 0$ if and only if $y = g(x)$.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{nonlinear-analysis:theorem-inverse-function} to $\Phi(x, y) = (x, F(x, y))$, from $X \times Y$ to $X \times Z$, whose derivative $(h, k) \mapsto (h, D_xF\,h + D_yF\,k)$ is invertible at $(x_0, y_0)$ with inverse $(h, l) \mapsto (h, D_yF^{-1}(l - D_xF\,h))$. On a neighbourhood, $\Phi^{-1}(x, 0) = (x, g(x))$ defines $g$; the neighbourhoods are shrunk to a product, as in the finite-dimensional case (Theorem~\ref{real-analysis:theorem-implicit-function}).
+\end{proof}
+
+\begin{example}\label{nonlinear-analysis:example-perturbation}
+\emph{A perturbed boundary value problem.} Let $X = \{u \in C^2([0, 1]) : u(0) = u(1) = 0\}$ with the norm $\|u\|_{C^2} = \sum_{k \leq 2}\|u^{(k)}\|_\infty$, $Y = C([0, 1])$, and
+\[
+F(\epsilon, u) = -u^{\prime\prime} + \epsilon u^3 - f
+\]
+for a fixed $f \in Y$. $F \colon \RR \times X \to Y$ is $C^1$ (Example~\ref{nonlinear-analysis:example-frechet}), and $D_uF(0, u) = -\frac{d^2}{dx^2}$ is an isomorphism $X \to Y$: its inverse is $f \mapsto \int_0^1G(x, y)f(y)\,dy$ with the Green function $G(x, y) = \min(x, y)(1 - \max(x, y))$. So for $|\epsilon|$ small there is a unique solution $u_\epsilon$ near the solution $u_0$ of $-u^{\prime\prime} = f$, depending smoothly on $\epsilon$.
+\end{example}
+
+\section{Fixed point theorems}\label{nonlinear-analysis:section-fixed-points}
+
+\subsection{Brouwer and Schauder}\label{nonlinear-analysis:subsection-schauder}
+
+Banach's fixed point theorem gives existence, uniqueness and an algorithm, but it needs a contraction. Brouwer's theorem needs only continuity, at the price of compactness and of uniqueness. By Corollary~\ref{singular-homology:corollary-sphere-applications}, every continuous map of a closed ball of $\RR^n$ to itself has a fixed point.
+
+\begin{proposition}[Brouwer for convex sets]\label{nonlinear-analysis:proposition-brouwer-convex}
+Every continuous map $f \colon K \to K$ of a nonempty compact convex subset of a finite-dimensional normed space has a fixed point.
+\end{proposition}
+
+\begin{proof}
+All norms on a finite-dimensional space are equivalent, so we may take $K \subseteq \RR^n$ with the Euclidean norm. Let $\bar B$ be a closed ball containing $K$ and $P \colon \bar B \to K$ the nearest point projection, well defined by Theorem~\ref{functional-analysis:theorem-projection}. It is continuous: if $x_k \to x$, the points $P(x_k)$ lie in the compact set $K$, and any limit point $p$ of them satisfies $|x - p| = \lim|x_k - P(x_k)| \leq \lim|x_k - P(x)| = |x - P(x)|$, so $p = P(x)$ by uniqueness of the nearest point. Then $f \circ P \colon \bar B \to K \subseteq \bar B$ has a fixed point $x$; it lies in $K$, so $P(x) = x$ and $f(x) = x$.
+\end{proof}
+
+\begin{counterexample}\label{nonlinear-analysis:counterexample-brouwer-hypotheses}
+Each hypothesis is needed. On the annulus $1 \leq |x| \leq 2$ in $\RR^2$ (not convex) a rotation has no fixed point; on $\RR$ (not compact) $x \mapsto x + 1$ has none; and on the closed unit ball of the Hilbert space $\ell^2$ (convex, bounded and closed, but not compact) Kakutani's map $f(x) = (\sqrt{1 - \|x\|^2}, x_1, x_2, \ldots)$ is continuous with $\|f(x)\| = 1$, and a fixed point would satisfy $\|x\| = 1$, hence $x_1 = 0$, and then $x_{k+1} = x_k$ for all $k$, so $x = 0$, a contradiction.
+\end{counterexample}
+
+\begin{lemma}\label{nonlinear-analysis:lemma-convex-hull-compact}
+In a Banach space, the closed convex hull of a relatively compact set is compact.
+\end{lemma}
+
+\begin{proof}
+Let $A$ be relatively compact and $\epsilon > 0$. Cover $A$ by balls $B(a_i, \epsilon)$, $i = 1, \ldots, m$. The convex hull $C$ of $\{a_1, \ldots, a_m\}$ is compact, as the image of the standard simplex under $(t_i) \mapsto \sum t_ia_i$, and $\operatorname{conv}A \subseteq C + B(0, \epsilon)$, because a convex combination of points within $\epsilon$ of $C$ is within $\epsilon$ of $C$. Covering $C$ by finitely many $\epsilon$-balls, $\operatorname{conv}A$ is covered by finitely many $2\epsilon$-balls. So $\operatorname{conv}A$ is totally bounded, and so is its closure, which is complete, hence compact.
+\end{proof}
+
+\begin{theorem}[Schauder fixed point theorem]\label{nonlinear-analysis:theorem-schauder}
+\begin{enumerate}
+\item Every continuous map $f \colon K \to K$ of a nonempty compact convex subset of a normed space has a fixed point.
+\item Every continuous map $f \colon C \to C$ of a nonempty closed convex subset of a Banach space with $f(C)$ relatively compact has a fixed point.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1) The Schauder projection.} Let $\epsilon > 0$ and choose $y_1, \ldots, y_m \in K$ with $K \subseteq \bigcup_iB(y_i, \epsilon)$. The functions $\phi_i(x) = \max(0, \epsilon - \|x - y_i\|)$ are continuous and do not all vanish at any $x \in K$, so
+\[
+P_\epsilon(x) = \frac{\sum_i\phi_i(x)y_i}{\sum_i\phi_i(x)}
+\]
+is a continuous map $K \to K_\epsilon = \operatorname{conv}\{y_1, \ldots, y_m\} \subseteq K$. It moves points by less than $\epsilon$: $P_\epsilon(x)$ is a convex combination of points $y_i$ with $\|x - y_i\| < \epsilon$.
+
+\emph{Approximate fixed points.} $K_\epsilon$ is a compact convex subset of a finite-dimensional space, so $P_\epsilon \circ f \colon K_\epsilon \to K_\epsilon$ has a fixed point $x_\epsilon$ by Proposition~\ref{nonlinear-analysis:proposition-brouwer-convex}. Then $\|f(x_\epsilon) - x_\epsilon\| = \|f(x_\epsilon) - P_\epsilon f(x_\epsilon)\| < \epsilon$.
+
+\emph{Limit.} By compactness, a sequence $x_{\epsilon_k}$ with $\epsilon_k \to 0$ has a subsequence converging to some $x \in K$, and by continuity $f(x) = x$.
+
+(2) The set $K = \overline{\operatorname{conv}}\,f(C)$ is compact by Lemma~\ref{nonlinear-analysis:lemma-convex-hull-compact}, convex, contained in $C$ (which is closed and convex), and $f(K) \subseteq f(C) \subseteq K$. Apply (1).
+\end{proof}
+
+\begin{theorem}[Schaefer; Leray--Schauder alternative]\label{nonlinear-analysis:theorem-schaefer}
+Let $T \colon X \to X$ be a compact map. If the set $\{x \in X : x = \lambda T(x) \text{ for some } \lambda \in [0, 1]\}$ is bounded, then $T$ has a fixed point.
+\end{theorem}
+
+\begin{proof}
+Let $M$ bound that set and $r > M$. Define $\tilde T(x) = T(x)$ if $\|T(x)\| \leq r$ and $\tilde T(x) = rT(x)/\|T(x)\|$ otherwise. Then $\tilde T$ is continuous, maps $\bar B(0, r)$ into itself, and $\tilde T(\bar B(0, r))$ is relatively compact (it lies in the union of $T(\bar B(0, r))$ and its radial projection to the sphere of radius $r$, both relatively compact). By Theorem~\ref{nonlinear-analysis:theorem-schauder}(2), $\tilde T(x) = x$ for some $x$. If $\|T(x)\| \leq r$, $x = T(x)$. Otherwise $x = \lambda T(x)$ with $\lambda = r/\|T(x)\| < 1$ and $\|x\| = r > M$, which is impossible.
+\end{proof}
+
+The theorem converts the existence problem into an \emph{a priori estimate}: if all solutions of the family of equations $x = \lambda T(x)$ obey a bound independent of $\lambda$, a solution exists for $\lambda = 1$. This is the pattern of most existence proofs for nonlinear elliptic equations.
+
+\subsection{Applications}\label{nonlinear-analysis:subsection-fixed-point-applications}
+
+\begin{example}\label{nonlinear-analysis:example-peano}
+\emph{Peano's theorem via Schauder.} Let $f \colon [0, a] \times \RR^n \to \RR^n$ be continuous and bounded by $M$. On $C = C([0, a], \RR^n)$ let $T(u)(t) = x_0 + \int_0^tf(s, u(s))\,ds$. Then $T$ is continuous, and its image consists of functions bounded by $|x_0| + aM$ and $M$-Lipschitz, a relatively compact set by Arzel\`a--Ascoli (Theorem~\ref{general-topology:theorem-arzela-ascoli}). Schauder's theorem (2) gives a fixed point, a solution of $u^{\prime} = f(t, u)$, $u(0) = x_0$ (compare Theorem~\ref{ordinary-differential-equations:theorem-peano}). Uniqueness may fail: $u^{\prime} = 3u^{2/3}$, $u(0) = 0$ has the solutions $0$ and $t^3$.
+\end{example}
+
+\begin{theorem}\label{nonlinear-analysis:theorem-semilinear-bounded}
+Let $\Omega \subseteq \RR^n$, $n \geq 2$, be a bounded open set and $f \colon \Omega \times \RR \to \RR$ continuous with $|f| \leq M$. Then the problem $-\Delta u = f(x, u)$ in $\Omega$, $u = 0$ on $\partial\Omega$, has a weak solution $u \in H^1_0(\Omega)$.
+\end{theorem}
+
+\begin{proof}
+\emph{The solution operator.} For $v \in L^2(\Omega)$ the function $f(\cdot, v)$ is measurable and bounded by $M$, so it lies in $L^2$ with norm at most $M|\Omega|^{1/2}$. By Theorem~\ref{sobolev-spaces:theorem-weak-existence}(3) there is a unique $T(v) \in H^1_0(\Omega)$ with $-\Delta T(v) = f(\cdot, v)$ weakly, and $\|T(v)\|_{H^1} \leq CM|\Omega|^{1/2}$.
+
+\emph{Continuity.} If $v_k \to v$ in $L^2$, every subsequence has a further subsequence converging almost everywhere; along it $f(x, v_k(x)) \to f(x, v(x))$ almost everywhere, with the bound $M$, so in $L^2$ by dominated convergence. Hence $f(\cdot, v_k) \to f(\cdot, v)$ in $L^2$, and $T(v_k) \to T(v)$ in $H^1_0$, by the estimate applied to differences (the solution operator is linear in the right-hand side).
+
+\emph{Compactness.} $T(L^2)$ is bounded in $H^1_0$, hence relatively compact in $L^2$ by Rellich--Kondrachov (Theorem~\ref{sobolev-spaces:theorem-rellich-kondrachov}).
+
+\emph{Fixed point.} Theorem~\ref{nonlinear-analysis:theorem-schauder}(2), applied to $T$ on the closed convex set $C = L^2(\Omega)$, gives $u = T(u)$, a weak solution.
+\end{proof}
+
+For unbounded nonlinearities the bound on $T$ is replaced by an a priori estimate and Theorem~\ref{nonlinear-analysis:theorem-schaefer}. Brouwer's theorem also yields \emph{Kakutani's theorem} for set-valued maps with closed graph and nonempty convex values on a compact convex subset of $\RR^n$, the tool used for Nash equilibria in Chapter~\ref{game-theory}.
+
+\section{Degree theory}\label{nonlinear-analysis:section-degree}
+
+The degree of a map counts the solutions of $f(x) = y$ with signs; unlike the number of solutions, it does not change under continuous deformations, as long as no solution escapes through the boundary.
+
+\begin{definition}\label{nonlinear-analysis:definition-brouwer-degree}
+Let $\Omega \subseteq \RR^n$ be bounded and open, $f \colon \bar\Omega \to \RR^n$ continuous and $C^1$ on $\Omega$, and $y \notin f(\partial\Omega)$ a \emph{regular value} of $f$: $\det Df(x) \neq 0$ for every $x \in f^{-1}(y)$. The \emph{Brouwer degree} is
+\[
+\deg(f, \Omega, y) = \sum_{x \in f^{-1}(y)}\operatorname{sign}\det Df(x).
+\]
+\end{definition}
+
+The sum is finite: $f^{-1}(y)$ is a compact subset of $\Omega$ (closed in $\bar\Omega$ and disjoint from $\partial\Omega$), and its points are isolated by the inverse function theorem.
+
+\begin{theorem}[Properties of the degree]\label{nonlinear-analysis:theorem-degree}
+The degree extends uniquely to all continuous $f \colon \bar\Omega \to \RR^n$ and all $y \notin f(\partial\Omega)$, with values in $\ZZ$, such that:
+\begin{enumerate}
+\item (Normalisation) $\deg(\mathrm{id}, \Omega, y) = 1$ for $y \in \Omega$.
+\item (Additivity) If $\Omega_1$, $\Omega_2$ are disjoint open subsets of $\Omega$ and $y \notin f(\bar\Omega \setminus (\Omega_1 \cup \Omega_2))$, then $\deg(f, \Omega, y) = \deg(f, \Omega_1, y) + \deg(f, \Omega_2, y)$.
+\item (Homotopy invariance) If $H \colon [0, 1] \times \bar\Omega \to \RR^n$ is continuous and $y \notin H(t, \partial\Omega)$ for all $t$, then $\deg(H(t, \cdot), \Omega, y)$ does not depend on $t$.
+\item (Existence) If $\deg(f, \Omega, y) \neq 0$, then $f(x) = y$ has a solution in $\Omega$.
+\item (Topological degree) If $\Omega$ is the open unit ball and $f(\partial\Omega) \not\ni 0$, then $\deg(f, \Omega, 0)$ is the degree of the map $x \mapsto f(x)/|f(x)|$ of the sphere $S^{n-1}$ (Definition~\ref{singular-homology:definition-degree}).
+\end{enumerate}
+\end{theorem}
+
+The construction uses Sard's theorem (regular values are dense) to define the degree at all $y$ by approximation, and an integral formula, $\deg(f, \Omega, y) = \int_\Omega\phi(f(x))\det Df(x)\,dx$ for any $\phi$ with integral $1$ supported near $y$, to prove the independence of choices \cite{deimling-1985}. Property (4) follows from the others: if $y \notin f(\bar\Omega)$, additivity with $\Omega_1 = \Omega_2 = \emptyset$ gives degree $0$.
+
+\begin{example}\label{nonlinear-analysis:example-degree-complex}
+\emph{Holomorphic maps have positive local degree.} Identify $\RR^2 = \CC$. For $f$ holomorphic, $\det Df = |f^{\prime}|^2 \geq 0$, so every regular preimage counts $+1$. Thus $\deg(z^k, D, 0) = k$ on the unit disc $D$: a small regular value $w \neq 0$ has the $k$ preimages $w^{1/k}$, and the degree at $0$ equals the degree at nearby values. The conjugation $z \mapsto \bar z$ has $\det D = -1$ and degree $-1$.
+\end{example}
+
+\begin{corollary}[Fundamental theorem of algebra]\label{nonlinear-analysis:corollary-fta}
+Every polynomial $p(z) = z^k + a_{k-1}z^{k-1} + \cdots + a_0$ with complex coefficients and $k \geq 1$ has a root.
+\end{corollary}
+
+\begin{proof}
+Let $R > 1 + \sum|a_i|$ and $H(t, z) = z^k + t(a_{k-1}z^{k-1} + \cdots + a_0)$. For $|z| = R$, $|H(t, z)| \geq R^k - R^{k-1}\sum|a_i| > 0$. By homotopy invariance, $\deg(p, B(0, R), 0) = \deg(z^k, B(0, R), 0) = k \neq 0$, and by the existence property $p$ has a root in $B(0, R)$.
+\end{proof}
+
+\begin{corollary}[Acute angle lemma]\label{nonlinear-analysis:corollary-boundary-condition}
+Let $f \colon \bar B(0, r) \to \RR^n$ be continuous with $\langle f(x), x\rangle \geq 0$ for $|x| = r$. Then $f$ has a zero in $\bar B(0, r)$.
+\end{corollary}
+
+\begin{proof}
+If $f$ has a zero on the sphere we are done. Otherwise the homotopy $H(t, x) = tf(x) + (1 - t)x$ has no zero on $|x| = r$, since $\langle H(t, x), x\rangle \geq (1 - t)r^2 > 0$ for $t < 1$ and $H(1, x) = f(x) \neq 0$. So $\deg(f, B(0, r), 0) = \deg(\mathrm{id}, B(0, r), 0) = 1$, and $f$ has a zero.
+\end{proof}
+
+Applied to $f(x) = x - g(x)$ for a map $g$ of the ball to itself, Corollary~\ref{nonlinear-analysis:corollary-boundary-condition} gives Brouwer's theorem again, since $\langle x - g(x), x\rangle \geq r^2 - r^2 = 0$ on the sphere. Leray and Schauder extended the degree to maps $\mathrm{id} - K$ on Banach spaces, with $K$ compact, by approximating $K$ by finite-dimensional maps as in the proof of Theorem~\ref{nonlinear-analysis:theorem-schauder}; it has the same four properties \cite{leray-schauder-1934}.
+
+\section{Monotone operators}\label{nonlinear-analysis:section-monotone}
+
+\begin{definition}\label{nonlinear-analysis:definition-monotone}
+A map $A \colon H \to H$ on a real Hilbert space is \emph{monotone} if $\langle A(u) - A(v), u - v\rangle \geq 0$ for all $u$, $v$, and \emph{strongly monotone} with constant $c > 0$ if $\langle A(u) - A(v), u - v\rangle \geq c\|u - v\|^2$.
+\end{definition}
+
+For $H = \RR$, monotone means nondecreasing. Gradients of convex functions are monotone (Exercise~\ref{nonlinear-analysis:exercise-convex-gradient}), and a bounded linear operator $A$ is strongly monotone exactly when it is coercive, $\langle Au, u\rangle \geq c\|u\|^2$, as in the Lax--Milgram theorem (Theorem~\ref{sobolev-spaces:theorem-lax-milgram}).
+
+\begin{theorem}[Zarantonello]\label{nonlinear-analysis:theorem-zarantonello}
+Let $A \colon H \to H$ be Lipschitz with constant $L$ and strongly monotone with constant $c$. Then $A$ is bijective, and $A^{-1}$ is Lipschitz with constant $1/c$.
+\end{theorem}
+
+\begin{proof}
+\emph{Injectivity and the inverse.} By Cauchy--Schwarz, $c\|u - v\|^2 \leq \|A(u) - A(v)\|\,\|u - v\|$, so $\|u - v\| \leq c^{-1}\|A(u) - A(v)\|$.
+
+\emph{Surjectivity.} Given $f \in H$ and $t > 0$, the solutions of $A(u) = f$ are the fixed points of $T(u) = u - t(A(u) - f)$. Then
+\[
+\begin{aligned}
+\|T(u) - T(v)\|^2 &= \|u - v\|^2 - 2t\langle A(u) - A(v), u - v\rangle + t^2\|A(u) - A(v)\|^2\\
+&\leq (1 - 2tc + t^2L^2)\|u - v\|^2.
+\end{aligned}
+\]
+For $t = c/L^2$ the factor is $1 - c^2/L^2 < 1$ (note $c \leq L$), so $T$ is a contraction, with a unique fixed point by Theorem~\ref{general-topology:theorem-banach-fixed-point}.
+\end{proof}
+
+For linear $A$ this is the Lax--Milgram theorem in the symmetric and nonsymmetric cases alike. Without the Lipschitz condition one uses Brouwer's theorem and weak compactness instead:
+
+\begin{theorem}[Minty--Browder]\label{nonlinear-analysis:theorem-minty-browder}
+Let $A \colon H \to H$ be monotone, continuous on finite-dimensional subspaces, bounded on bounded sets, and coercive: $\langle A(u), u\rangle/\|u\| \to \infty$ as $\|u\| \to \infty$. Then $A$ is surjective.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+We may assume $H$ separable, and it suffices to solve $A(u) = 0$ (replace $A$ by $A - f$). \emph{Galerkin approximation.} Let $H_m$ be increasing finite-dimensional subspaces with dense union and $P_m$ the orthogonal projections. By coercivity there is $r$ with $\langle A(u), u\rangle > 0$ for $\|u\| = r$, so by Corollary~\ref{nonlinear-analysis:corollary-boundary-condition} applied to $P_mA$ on $H_m$ there is $u_m \in H_m$, $\|u_m\| \leq r$, with $P_mA(u_m) = 0$. \emph{Weak limit.} A subsequence converges weakly to some $u$ (Theorem~\ref{functional-analysis:theorem-alaoglu}), and $A(u_m)$, being bounded, converges weakly to some $\xi$ along a further subsequence; $\langle A(u_m), u_m\rangle = 0$ and $\langle\xi, w\rangle = 0$ for $w$ in the union of the $H_m$, hence $\xi = 0$. \emph{Minty's trick.} For every $v$, monotonicity gives $\langle A(v) - A(u_m), v - u_m\rangle \geq 0$; passing to the limit, $\langle A(v), v - u\rangle \geq 0$. Taking $v = u - tw$ with $t > 0$, dividing by $t$, and letting $t \to 0$ using continuity on the line through $u$ and $w$, $\langle A(u), w\rangle \geq 0$ for every $w$, so $A(u) = 0$. The omitted verification is the passage to the limit in $\langle A(u_m), v - u_m\rangle$, which uses $\langle A(u_m), u_m\rangle = 0$ \cite{deimling-1985}.
+\end{proof}
+
+The theorem extends to monotone operators $A \colon V \to V^*$ on reflexive Banach spaces (Browder, Minty \cite{minty-1962}, \cite{browder-1963}), and applies to quasilinear equations: for $1 < p < \infty$ the \emph{$p$-Laplace equation} $-\operatorname{div}(|\nabla u|^{p-2}\nabla u) = f$ has a unique weak solution in $W^{1,p}_0(\Omega)$ for every $f \in W^{-1,p^{\prime}}(\Omega)$, the map $u \mapsto -\operatorname{div}(|\nabla u|^{p-2}\nabla u)$ being the derivative of the convex functional $\frac1p\int|\nabla u|^p$.
+
+\section{Bifurcation}\label{nonlinear-analysis:section-bifurcation}
+
+Consider an equation $F(\lambda, x) = 0$ depending on a real parameter, with a known branch of \emph{trivial} solutions $F(\lambda, 0) = 0$. By the implicit function theorem, nontrivial solutions can appear near $(\lambda_0, 0)$ only if $D_xF(\lambda_0, 0)$ is not an isomorphism. A point $(\lambda_0, 0)$ is a \emph{bifurcation point} if every neighbourhood of it contains solutions with $x \neq 0$.
+
+\begin{example}\label{nonlinear-analysis:example-pitchfork}
+For $F(\lambda, x) = \lambda x - x^3$ on $\RR$, the solutions are $x = 0$ and $x^2 = \lambda$: for $\lambda > 0$ two new solutions $\pm\sqrt\lambda$ branch off at $\lambda = 0$, the \emph{pitchfork}. Here $D_xF(\lambda, 0) = \lambda$ fails to be invertible exactly at $\lambda = 0$. A degenerate linearisation does not guarantee bifurcation: $F(\lambda, x) = \lambda x + x^3$ only has the trivial solution for $\lambda > 0$, and the branch $x^2 = -\lambda$ for $\lambda < 0$; but $F(\lambda, (x, y)) = \lambda(x, y) + (x^2 + y^2)(-y, x)$ on $\RR^2$ has no nontrivial solutions at all, although $D_xF(0, 0) = 0$: the inner product of $F(\lambda, (x, y))$ with $(x, y)$ is $\lambda(x^2 + y^2)$, which forces $\lambda = 0$ for a nontrivial solution, and then $(x^2 + y^2)(-y, x) = 0$ forces $x = y = 0$. Here the kernel of the linearisation is two-dimensional; Krasnosel'ski\u{\i}'s theorem says that a characteristic value of \emph{odd} multiplicity of a compact linear operator is always a bifurcation point.
+\end{example}
+
+\begin{theorem}[Crandall--Rabinowitz, bifurcation from a simple eigenvalue]\label{nonlinear-analysis:theorem-crandall-rabinowitz}
+Let $F \colon \RR \times X \to Y$ be $C^2$ with $F(\lambda, 0) = 0$ for all $\lambda$. Suppose that $L = D_xF(\lambda_0, 0)$ has a one-dimensional kernel spanned by $x_0$, that its range $R$ is closed of codimension one, and the \emph{transversality condition}
+\[
+D_\lambda D_xF(\lambda_0, 0)x_0 \notin R.
+\]
+Then there are $\delta > 0$ and $C^1$ functions $\lambda(s)$, $z(s)$ on $(-\delta, \delta)$, with $\lambda(0) = \lambda_0$, $z(0) = 0$, $z(s)$ in a fixed complement $Z$ of $\RR x_0$, such that $x(s) = s(x_0 + z(s))$ satisfies $F(\lambda(s), x(s)) = 0$; and near $(\lambda_0, 0)$ these and the trivial solutions are the only solutions.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+\emph{Dividing out the trivial branch.} Define $G(s, \lambda, z) = \frac1sF(\lambda, s(x_0 + z))$ for $s \neq 0$ and $G(0, \lambda, z) = D_xF(\lambda, 0)(x_0 + z)$; since $F(\lambda, 0) = 0$, $G(s, \lambda, z) = \int_0^1D_xF(\lambda, ts(x_0 + z))(x_0 + z)\,dt$, so $G$ is $C^1$. \emph{Implicit function theorem.} $G(0, \lambda_0, 0) = Lx_0 = 0$, and the derivative of $G$ in $(\lambda, z)$ at this point is $(\mu, w) \mapsto \mu D_\lambda D_xF(\lambda_0, 0)x_0 + Lw$, a map $\RR \times Z \to Y$. It is injective (if $Lw = -\mu D_\lambda D_xFx_0$, transversality forces $\mu = 0$, then $w \in \ker L \cap Z = 0$) and surjective ($L(Z) = R$ and the transversal vector spans a complement of $R$). Corollary~\ref{nonlinear-analysis:corollary-implicit-function} solves $G(s, \lambda, z) = 0$ by $C^1$ functions $\lambda(s)$, $z(s)$. The omitted verification is the uniqueness statement, which follows from the uniqueness part of the implicit function theorem after writing any solution near $(\lambda_0, 0)$ as $s(x_0 + z)$ \cite{crandall-rabinowitz-1971}.
+\end{proof}
+
+\begin{example}\label{nonlinear-analysis:example-elastica}
+\emph{The pendulum and buckling.} The equation $u^{\prime\prime} + \lambda\sin u = 0$ describes a pendulum, and also the angle of an elastic rod under a compressive load $\lambda$ (Euler's elastica, where the ends impose Neumann conditions). We treat the Dirichlet problem $u(0) = u(\pi) = 0$, a pendulum leaving the bottom position at time $0$ and returning to it at time $\pi$. Take $X = \{u \in C^2([0, \pi]) : u(0) = u(\pi) = 0\}$, $Y = C([0, \pi])$ and $F(\lambda, u) = u^{\prime\prime} + \lambda\sin u$. The linearisation $L = \frac{d^2}{dx^2} + \lambda_0$ has a nontrivial kernel exactly when $\lambda_0 = k^2$, $k = 1, 2, \ldots$, spanned by $\sin kx$; its range is the closed hyperplane $\{f : \int_0^\pi f(x)\sin kx\,dx = 0\}$ (by integration by parts and the solvability of the ODE), and $D_\lambda D_uF(k^2, 0)\sin kx = \sin kx$ is not in it. So a branch of nontrivial solutions, oscillations with $k - 1$ interior zeros, bifurcates from each $\lambda = k^2$. With Neumann conditions the same computation, with $\cos kx$ in place of $\sin kx$, gives Euler's critical loads $\lambda = k^2$ for the rod, the first of which is the load at which a straight rod buckles.
+\end{example}
+
+Rabinowitz's \emph{global bifurcation theorem} says that, for $F(\lambda, x) = x - \lambda Kx - N(\lambda, x)$ with $K$ compact linear and $N$ compact and of higher order, the branch bifurcating from a characteristic value of odd multiplicity is either unbounded or returns to the trivial branch at another characteristic value; its proof uses the Leray--Schauder degree \cite{rabinowitz-1971}.
+
+\section{Variational methods}\label{nonlinear-analysis:section-variational}
+
+Many equations are the Euler--Lagrange equations $D\Phi(u) = 0$ of a functional $\Phi$; for instance weak solutions of $-\Delta u = g(u)$ in $H^1_0(\Omega)$ are the critical points of $\Phi(u) = \int_\Omega\bigl(\frac12|\nabla u|^2 - G(u)\bigr)$, $G^{\prime} = g$. When $\Phi$ is bounded below one looks for minimisers; when it is not, for saddle points.
+
+\subsection{Ekeland's variational principle}\label{nonlinear-analysis:subsection-ekeland}
+
+\begin{theorem}[Ekeland]\label{nonlinear-analysis:theorem-ekeland}
+Let $(M, d)$ be a complete metric space and $\Phi \colon M \to (-\infty, \infty]$ lower semicontinuous, bounded below, and not identically $\infty$. Let $\epsilon > 0$, $\lambda > 0$ and $u \in M$ with $\Phi(u) \leq \inf\Phi + \epsilon$. Then there is $v \in M$ with
+\[
+\Phi(v) \leq \Phi(u), \qquad d(u, v) \leq \lambda, \qquad \Phi(w) > \Phi(v) - \tfrac{\epsilon}{\lambda}d(v, w) \ \text{ for all } w \neq v.
+\]
+\end{theorem}
+
+\begin{proof}
+Replacing $d$ by $d/\lambda$, we may assume $\lambda = 1$. For $x \in M$ let $S(x) = \{w : \Phi(w) + \epsilon d(x, w) \leq \Phi(x)\}$, a closed set (by lower semicontinuity) containing $x$. If $w \in S(x)$ then $S(w) \subseteq S(x)$, by the triangle inequality.
+
+\emph{A nested sequence.} Put $u_0 = u$, and choose $u_{n+1} \in S(u_n)$ with $\Phi(u_{n+1}) \leq \inf_{S(u_n)}\Phi + 2^{-n}$. Then $S(u_{n+1}) \subseteq S(u_n)$, and for $w \in S(u_{n+1})$,
+\[
+\epsilon d(w, u_{n+1}) \leq \Phi(u_{n+1}) - \Phi(w) \leq \Phi(u_{n+1}) - \inf_{S(u_n)}\Phi \leq 2^{-n},
+\]
+since $w \in S(u_n)$. So the diameters of the closed sets $S(u_n)$ tend to $0$, and by completeness their intersection is a single point $v$.
+
+\emph{Properties of $v$.} $v \in S(u_0)$ gives $\Phi(v) + \epsilon d(u, v) \leq \Phi(u)$, so $\Phi(v) \leq \Phi(u)$ and $\epsilon d(u, v) \leq \Phi(u) - \inf\Phi \leq \epsilon$. If $w$ satisfied $\Phi(w) \leq \Phi(v) - \epsilon d(v, w)$, then $w \in S(v) \subseteq S(u_n)$ for every $n$ (as $v \in S(u_n)$), so $w = v$.
+\end{proof}
+
+\begin{corollary}\label{nonlinear-analysis:corollary-almost-critical}
+Let $\Phi \colon X \to \RR$ be $C^1$ and bounded below. Then there is a sequence $(v_n)$ with $\Phi(v_n) \to \inf\Phi$ and $\|D\Phi(v_n)\| \to 0$.
+\end{corollary}
+
+\begin{proof}
+Take $\epsilon_n = 1/n^2$, $\lambda_n = 1/n$ and $u_n$ with $\Phi(u_n) \leq \inf\Phi + \epsilon_n$, and let $v_n$ be given by Theorem~\ref{nonlinear-analysis:theorem-ekeland}. Then $\Phi(v_n) \leq \Phi(u_n) \to \inf\Phi$, and for every $h$ with $\|h\| = 1$ and $t > 0$, $\Phi(v_n + th) - \Phi(v_n) > -\frac1nt$; dividing by $t$ and letting $t \to 0$, $D\Phi(v_n)h \geq -\frac1n$. Applied to $-h$ as well, $\|D\Phi(v_n)\| \leq \frac1n$.
+\end{proof}
+
+\begin{definition}\label{nonlinear-analysis:definition-palais-smale}
+A $C^1$ functional $\Phi \colon X \to \RR$ satisfies the \emph{Palais--Smale condition} if every sequence $(u_n)$ with $\Phi(u_n)$ bounded and $D\Phi(u_n) \to 0$ has a convergent subsequence.
+\end{definition}
+
+\begin{corollary}\label{nonlinear-analysis:corollary-ps-minimum}
+A $C^1$ functional that is bounded below and satisfies the Palais--Smale condition attains its infimum, at a critical point.
+\end{corollary}
+
+\begin{proof}
+The sequence of Corollary~\ref{nonlinear-analysis:corollary-almost-critical} has a subsequence converging to some $v$; by continuity $\Phi(v) = \inf\Phi$ and $D\Phi(v) = 0$.
+\end{proof}
+
+The function $\Phi(x) = e^x$ on $\RR$ is bounded below and has $\Phi^{\prime}(x_n) \to 0$ along $x_n \to -\infty$, but no minimum: it fails the Palais--Smale condition.
+
+\subsection{The mountain pass theorem}\label{nonlinear-analysis:subsection-mountain-pass}
+
+\begin{theorem}[Ambrosetti--Rabinowitz]\label{nonlinear-analysis:theorem-mountain-pass}
+Let $\Phi \colon X \to \RR$ be $C^1$ and satisfy the Palais--Smale condition. Suppose that $\Phi(0) = 0$, that there are $r > 0$ and $a > 0$ with $\Phi \geq a$ on the sphere $\|u\| = r$, and that $\Phi(e) \leq 0$ for some $e$ with $\|e\| > r$. Let $\Gamma$ be the set of paths $\gamma \in C([0, 1], X)$ from $0$ to $e$. Then
+\[
+c = \inf_{\gamma \in \Gamma}\max_{t \in [0, 1]}\Phi(\gamma(t)) \geq a
+\]
+is a critical value of $\Phi$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+Every path from $0$ to $e$ crosses the sphere $\|u\| = r$, so $c \geq a$. If $c$ were not a critical value, the Palais--Smale condition would give $\epsilon > 0$ and $\delta > 0$ with $\|D\Phi(u)\| \geq \delta$ whenever $|\Phi(u) - c| \leq 2\epsilon$. The \emph{deformation lemma} then constructs, by following a pseudo-gradient flow of $-\Phi$ for a finite time, a continuous map $\eta \colon X \to X$ fixing $0$ and $e$ and mapping $\{\Phi \leq c + \epsilon\}$ into $\{\Phi \leq c - \epsilon\}$. Applying $\eta$ to a path $\gamma$ with $\max\Phi \circ \gamma \leq c + \epsilon$ yields a path in $\Gamma$ with $\max \leq c - \epsilon$, contradicting the definition of $c$. The omitted verification is the deformation lemma \cite{ambrosetti-rabinowitz-1973}, \cite{struwe-variational}.
+\end{proof}
+
+The geometry is that of a valley at $0$ surrounded by a ring of mountains, with a lower point $e$ beyond them: the lowest pass over the mountains is a critical point, a saddle. In finite dimensions the Palais--Smale condition is not automatic, and without it the conclusion fails:
+
+\begin{counterexample}\label{nonlinear-analysis:counterexample-mountain-pass}
+Let $\Phi(x, y) = x^2 + (1 - x)^3y^2$ on $\RR^2$. Its gradient $(2x - 3(1 - x)^2y^2, 2(1 - x)^3y)$ vanishes only at the origin: the second component forces $x = 1$ or $y = 0$; $x = 1$ makes the first component $2$, and $y = 0$ forces $x = 0$. The origin is a strict local minimum (the Hessian is $2I$), and $\Phi(4, 1) = 16 - 27 < 0$. So $\Phi$ has the mountain pass geometry but no second critical point: a function on $\RR^2$ with a single critical point, a local minimum that is not a global one. The Palais--Smale condition fails along a sequence escaping to infinity.
+\end{counterexample}
+
+The main application is to superlinear elliptic equations: for a bounded smooth domain $\Omega \subseteq \RR^n$ and $1 < p < \frac{n + 2}{n - 2}$ ($p > 1$ if $n \leq 2$), the problem $-\Delta u = |u|^{p-1}u$, $u = 0$ on $\partial\Omega$, has a nontrivial solution: the functional $\int\frac12|\nabla u|^2 - \frac{1}{p + 1}|u|^{p+1}$ on $H^1_0(\Omega)$ has the mountain pass geometry, and the subcritical exponent gives the Palais--Smale condition via Rellich--Kondrachov \cite{struwe-variational}. For the critical exponent $p = \frac{n + 2}{n - 2}$ compactness fails, and Pohozaev's identity shows there is no nontrivial solution on star-shaped domains. Lusternik--Schnirelmann theory similarly bounds below the number of critical points of an even functional on a sphere by a topological invariant, the genus.
+
+\noindent\textbf{Still planned in this chapter.} The construction of the Brouwer and Leray--Schauder degrees with proofs; Sard's theorem in this setting; Borsuk's odd mapping theorem and the invariance of domain in Banach spaces; Kakutani's fixed point theorem with proof; the Minty--Browder theorem in reflexive Banach spaces with full proof; Rabinowitz's global bifurcation theorem; the deformation lemma and the mountain pass theorem with full proof; Lusternik--Schnirelmann category and genus; Nash--Moser iteration (survey); accretive operators and nonlinear semigroups.
+
+\section{Exercises}\label{nonlinear-analysis:section-exercises}
+
+\begin{exercise}\label{nonlinear-analysis:exercise-derivative-integral}
+Show that $\Phi(u) = \int_0^1u(t)^3\,dt$ is Fr\'echet differentiable on $C([0, 1])$ with $D\Phi(u)h = 3\int_0^1u^2h$.
+\end{exercise}
+
+\begin{solution}
+$\Phi(u + h) - \Phi(u) - 3\int u^2h = \int(3uh^2 + h^3)$, whose absolute value is at most $(3\|u\|_\infty + \|h\|_\infty)\|h\|_\infty^2 = o(\|h\|_\infty)$. The map $h \mapsto 3\int u^2h$ is linear and bounded by $3\|u\|_\infty^2\|h\|_\infty$.
+\end{solution}
+
+\begin{exercise}\label{nonlinear-analysis:exercise-integral-equation}
+Let $k \colon [0, 1]^2 \to \RR$ and $g \colon \RR \to \RR$ be continuous, with $|g| \leq M$. Show that the integral equation $u(t) = \int_0^1k(t, s)g(u(s))\,ds$ has a continuous solution.
+\end{exercise}
+
+\begin{solution}
+Let $T(u)(t) = \int_0^1k(t, s)g(u(s))\,ds$ on $C([0, 1])$. $T$ is continuous: $|T(u) - T(v)| \leq \|k\|_\infty\int|g(u) - g(v)|$, and $g$ is uniformly continuous on the bounded set of values involved. Its image is bounded by $M\|k\|_\infty$ and equicontinuous: $|T(u)(t) - T(u)(t^{\prime})| \leq M\sup_s|k(t, s) - k(t^{\prime}, s)|$, which is small for $|t - t^{\prime}|$ small by uniform continuity of $k$. By Arzel\`a--Ascoli $T(C([0, 1]))$ is relatively compact, and Theorem~\ref{nonlinear-analysis:theorem-schauder}(2) gives a fixed point.
+\end{solution}
+
+\begin{exercise}\label{nonlinear-analysis:exercise-degree-square}
+Compute $\deg(f, B(0, 1), 0)$ for $f(x, y) = (x^2 - y^2, 2xy)$ and for $f(x, y) = (x^2 - y^2, -2xy)$.
+\end{exercise}
+
+\begin{solution}
+In complex notation the first map is $z \mapsto z^2$, of degree $2$ by Example~\ref{nonlinear-analysis:example-degree-complex}. The second is $z \mapsto \bar z^2$: a small regular value $w$ has two preimages, at each of which $\det Df = -|2\bar z|^2 < 0$ (it is the composite of $z^2$ with conjugation), so the degree is $-2$.
+\end{solution}
+
+\begin{exercise}\label{nonlinear-analysis:exercise-convex-gradient}
+Let $\psi \colon \RR^n \to \RR$ be convex and $C^1$ with $\nabla\psi$ Lipschitz. Show that $\nabla\psi$ is monotone, and that $x \mapsto x + \nabla\psi(x)$ is a bijection of $\RR^n$ with $1$-Lipschitz inverse.
+\end{exercise}
+
+\begin{solution}
+Convexity gives $\psi(y) \geq \psi(x) + \langle\nabla\psi(x), y - x\rangle$ and $\psi(x) \geq \psi(y) + \langle\nabla\psi(y), x - y\rangle$; adding, $\langle\nabla\psi(x) - \nabla\psi(y), x - y\rangle \geq 0$. Then $A = \mathrm{id} + \nabla\psi$ satisfies $\langle A(x) - A(y), x - y\rangle \geq |x - y|^2$ and is Lipschitz, so Theorem~\ref{nonlinear-analysis:theorem-zarantonello} applies with $c = 1$.
+\end{solution}
+
+\begin{exercise}\label{nonlinear-analysis:exercise-pitchfork-hypotheses}
+Check the hypotheses of Theorem~\ref{nonlinear-analysis:theorem-crandall-rabinowitz} for $F(\lambda, x) = \lambda x - x^3$ at $\lambda_0 = 0$, and find $\lambda(s)$ and $z(s)$.
+\end{exercise}
+
+\begin{solution}
+$D_xF(0, 0) = 0$ on $\RR$, with kernel $\RR$ spanned by $x_0 = 1$ and range $\{0\}$, closed of codimension one. $D_\lambda D_xF(0, 0)x_0 = 1 \notin \{0\}$. The complement $Z$ of $\RR x_0$ in $\RR$ is $\{0\}$, so $z(s) = 0$ and $x(s) = s$; then $F(\lambda, s) = s(\lambda - s^2) = 0$ gives $\lambda(s) = s^2$.
+\end{solution}
+
+\begin{exercise}\label{nonlinear-analysis:exercise-ekeland-exact}
+Show that Theorem~\ref{nonlinear-analysis:theorem-ekeland} fails without completeness: on $M = (0, 1]$ with $\Phi(x) = x$, find $\epsilon$ and $u$ for which no $v$ exists.
+\end{exercise}
+
+\begin{solution}
+Here $\inf\Phi = 0$ is not attained. Take $\lambda = 1$, $\epsilon = \frac12$ and $u = \frac12$. A point $v$ as in the theorem would satisfy $\Phi(w) > \Phi(v) - \frac12|v - w|$ for all $w \neq v$; but $w = v/2$ gives $\frac v2 > v - \frac v4 = \frac{3v}{4}$, which is false. So no such $v$ exists in $(0, 1]$.
+\end{solution}
