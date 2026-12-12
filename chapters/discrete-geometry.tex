@@ -1,22 +1,683 @@
 \chapter{Convex and Discrete Geometry}\label{discrete-geometry}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Convex sets and polytopes in $\RR^n$ and the combinatorics of finite configurations of points, lines and spheres: Euler's formula, regular polytopes, Helly-type theorems, packings and tilings, the
-Brunn--Minkowski inequality, and lattice-point counting in polytopes.
+\section{Introduction}\label{discrete-geometry:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{linear-algebra} (Linear Algebra), Chapter~\ref{combinatorics} (Combinatorics), Chapter~\ref{graph-theory} (Graph Theory) and Chapter~\ref{classical-geometry}
-(Classical Geometry).
+Discrete geometry studies finite configurations of points, lines, half-spaces and polyhedra: which combinatorial patterns must occur, and how many faces, incidences or distances there can be. Its language is
+convexity, which needs nothing but linear algebra and the order of $\RR$. Section~\ref{discrete-geometry:section-convexity} proves the three basic theorems on convex sets, due to Carath\'eodory, Radon and Helly.
+Section~\ref{discrete-geometry:section-polytopes} treats polytopes: the equivalence of the two ways of describing them (as convex hulls and by inequalities), their faces, the Euler--Poincar\'e formula, the
+Dehn--Sommerville equations and the most important examples. Section~\ref{discrete-geometry:section-dehn} solves Hilbert's third problem: a regular tetrahedron cannot be cut into finitely many polyhedral pieces that
+reassemble to a cube. Section~\ref{discrete-geometry:section-configurations} is about points and lines in the plane: the Sylvester--Gallai theorem, the Erd\H{o}s--Szekeres theorem on convex polygons, distances,
+arrangements, and the art gallery theorem.
 
-\noindent\textbf{Planned contents.}
+Like Chapter~\ref{classical-geometry}, this chapter comes before analysis, and uses neither limits nor compactness nor trigonometric functions: every maximum is taken over a finite set or over an interval described
+by finitely many inequalities, and angles are unit complex numbers. The topological side of convexity (closed convex sets, separation, extreme points of compact sets, duality) is in Chapter~\ref{convex-analysis};
+lattice points in convex bodies and Pick's theorem are in Chapter~\ref{geometry-of-numbers}; the Szemer\'edi--Trotter theorem on incidences is proved in Chapter~\ref{probabilistic-method}; the Brunn--Minkowski and
+isoperimetric inequalities are in Chapter~\ref{geometric-measure-theory}. References: \cite{ziegler-1995}, \cite{matousek-2002}, \cite{aigner-ziegler}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{linear-algebra} (Linear Algebra), Chapter~\ref{homological-algebra} (Homological Algebra, for one extension argument), Chapter~\ref{combinatorics} (Combinatorics),
+Chapter~\ref{graph-theory} (Graph Theory) and Chapter~\ref{classical-geometry} (Classical Geometry).
+
+\begin{notation}\label{discrete-geometry:notation-basic}
+$\langle x, y\rangle = \sum x_iy_i$ is the standard inner product of $\RR^n$ and $|x| = \langle x, x\rangle^{1/2}$. For $x, y \in \RR^n$, $[x, y] = \{(1 - t)x + ty : 0 \leq t \leq 1\}$ is the segment between them. The \emph{affine hull}
+$\operatorname{aff}S$ of a set $S$ is the smallest affine subspace containing it, and points $x_0, \ldots, x_k$ are \emph{affinely independent} if $x_1 - x_0, \ldots, x_k - x_0$ are linearly independent, that is, if
+$\sum\lambda_ix_i = 0$ and $\sum\lambda_i = 0$ imply that all $\lambda_i = 0$. The \emph{dimension} of a set is the dimension of its affine hull, and $\dim\emptyset = -1$. An inequality is \emph{strict} at a point if equality does not
+hold there.
+\end{notation}
+
+\section{Convex sets}\label{discrete-geometry:section-convexity}
+
+\subsection{Convex hulls}\label{discrete-geometry:subsection-convex-hulls}
+
+\begin{definition}\label{discrete-geometry:definition-convex-set}
+A subset $C \subseteq \RR^n$ is \emph{convex} if $(1 - t)x + ty \in C$ for all $x, y \in C$ and $t \in [0, 1]$. A \emph{convex combination} of $x_1, \ldots, x_m$ is $\sum t_ix_i$ with $t_i \geq 0$, $\sum t_i = 1$. The \emph{convex hull}
+$\operatorname{conv}S$ of a set $S$ is the smallest convex set containing $S$. The convex hull of $k + 1$ affinely independent points is a \emph{$k$-simplex}; the \emph{standard simplex} is
+$\Delta_{m-1} = \{t \in \RR^m : t_i \geq 0, \ \sum t_i = 1\}$. A \emph{cone} is a nonempty set $K$ with $tx \in K$ for $x \in K$, $t \geq 0$; a \emph{convex cone} is a cone that is convex.
+\end{definition}
+
+The smallest convex set containing $S$ exists: it is the intersection of all convex sets containing $S$, since intersections of convex sets are convex.
+
+\begin{example}\label{discrete-geometry:example-convex-sets}
+Half-spaces $\{x : \langle a, x\rangle \leq b\}$ and affine subspaces are convex, hence so is every set described by linear equations and inequalities. A disc is convex: if $|x|, |y| \leq 1$, then $|(1 - t)x + ty| \leq (1 - t)|x| + t|y| \leq 1$. A
+circle is not, nor is the union of two disjoint discs. The convex hull of three points not on a line is a triangle with its interior.
+\end{example}
+
+\begin{proposition}\label{discrete-geometry:proposition-convex-hull}
+$\operatorname{conv}S$ is the set of all convex combinations of finitely many points of $S$.
+\end{proposition}
+
+\begin{proof}
+A convex set contains all convex combinations of its points, by induction on the number of points: $\sum_{i \leq m}t_ix_i = (1 - t_m)\sum_{i < m}\frac{t_i}{1 - t_m}x_i + t_mx_m$ if $t_m < 1$. Conversely, the set of convex combinations of points
+of $S$ is convex (a convex combination of two convex combinations is one) and contains $S$.
+\end{proof}
+
+How many points are needed? In the plane, a point of the convex hull of $S$ lies in a triangle with vertices in $S$ (perhaps degenerate).
+
+\begin{theorem}[Carath\'eodory]\label{discrete-geometry:theorem-caratheodory}
+If $S \subseteq \RR^n$, every point of $\operatorname{conv}S$ is a convex combination of at most $n + 1$ points of $S$.
+\end{theorem}
+
+\begin{proof}
+Let $x = \sum_{i=1}^mt_ix_i$ with $t_i > 0$, $\sum t_i = 1$, and $m$ minimal. If $m > n + 1$, the $m - 1 > n$ vectors $x_i - x_1$ ($i \geq 2$) are linearly dependent, so there are $\lambda_i$, not all zero, with $\sum_i\lambda_ix_i = 0$ and
+$\sum_i\lambda_i = 0$ (put $\lambda_1 = -\sum_{i \geq 2}\lambda_i$). Some $\lambda_i > 0$; let $s = \min\{t_i/\lambda_i : \lambda_i > 0\}$. Then $x = \sum(t_i - s\lambda_i)x_i$ with coefficients $\geq 0$, summing to $1$, and at least one of them zero,
+contradicting the minimality of $m$.
+\end{proof}
+
+The number $n + 1$ cannot be lowered: the barycentre of an $n$-simplex is not in the convex hull of any $n$ of its vertices.
+
+\subsection{The theorems of Radon and Helly}\label{discrete-geometry:subsection-helly}
+
+\begin{theorem}[Radon]\label{discrete-geometry:theorem-radon}
+Any $n + 2$ points of $\RR^n$ can be partitioned into two sets whose convex hulls intersect.
+\end{theorem}
+
+\begin{proof}
+As in the previous proof, there are $\lambda_1, \ldots, \lambda_{n+2}$, not all zero, with $\sum\lambda_ix_i = 0$ and $\sum\lambda_i = 0$. Let $I = \{i : \lambda_i > 0\}$, $J$ its complement, and $\Lambda = \sum_{i \in I}\lambda_i = -\sum_{j \in J}\lambda_j > 0$. Then
+$\sum_{i \in I}\frac{\lambda_i}{\Lambda}x_i = \sum_{j \in J}\frac{-\lambda_j}{\Lambda}x_j$ lies in both hulls.
+\end{proof}
+
+\begin{example}\label{discrete-geometry:example-radon-plane}
+For four points in the plane, no three on a line, there are two cases: either one point is inside the triangle of the other three (partition $1 + 3$), or the points are the vertices of a convex quadrilateral, whose
+diagonals cross (partition $2 + 2$).
+\end{example}
+
+\begin{theorem}[Helly]\label{discrete-geometry:theorem-helly}
+Let $C_1, \ldots, C_m$ be convex subsets of $\RR^n$, $m \geq n + 1$. If every $n + 1$ of them have a common point, then all of them have a common point.
+\end{theorem}
+
+\begin{proof}
+By induction on $m$, the case $m = n + 1$ being the hypothesis. Let $m \geq n + 2$ and suppose the statement holds for $m - 1$ sets. Then for each $i$ there is $x_i \in \bigcap_{j \neq i}C_j$. If $x_i = x_j$ for some $i \neq j$, this point lies in
+all the sets. Otherwise apply Radon's theorem to $n + 2$ of the points and add the remaining ones to either side: there is a partition $I \sqcup J$ of $\{1, \ldots, m\}$ and a point
+$x \in \operatorname{conv}\{x_i : i \in I\} \cap \operatorname{conv}\{x_j : j \in J\}$. Let $1 \leq k \leq m$. If $k \notin I$, then $x_i \in C_k$ for all $i \in I$, so $x \in C_k$ by convexity; if $k \in I$, then $k \notin J$, and $x \in C_k$ in the same way.
+\end{proof}
+
+The number $n + 1$ is optimal: the $n + 1$ facets of an $n$-simplex meet $n$ at a time (in a vertex) but have no common point. The theorem is false for infinite families, for instance for the half-lines
+$[k, \infty) \subseteq \RR$, $k \in \NN$; it holds for infinite families of compact convex sets (Chapter~\ref{convex-analysis}).
+
+\begin{example}[A centrepoint]\label{discrete-geometry:example-centrepoint}
+For every finite set $P$ of $N \geq 1$ points in the plane there is a point $c$ such that every closed half-plane containing $c$ contains at least $N/3$ points of $P$. This is a two-dimensional substitute for the median. Indeed,
+consider the convex hulls of the subsets of $P$ with more than $\frac23N$ elements. Any three of these subsets have a common point, since each of them misses fewer than $\frac13N$ points of $P$. By Helly's theorem there is
+a point $c$ in all the hulls. If an open half-plane contains more than $\frac23N$ points of $P$, it contains their hull, hence $c$. So every open half-plane not containing $c$ has at most $\frac23N$ points of $P$, and its complement, an
+arbitrary closed half-plane containing $c$, has at least $\frac13N$.
+\end{example}
+
+\begin{remark}[Tverberg's theorem]\label{discrete-geometry:remark-tverberg}
+Radon's theorem is the case $r = 2$ of \emph{Tverberg's theorem} \cite{tverberg-1966}: any $(r - 1)(n + 1) + 1$ points of $\RR^n$ can be partitioned into $r$ sets whose convex hulls have a common point. For $n = 1$ and $2r - 1$ points on a line,
+the common point can be taken to be the median, which forms one block by itself, the others being pairs consisting of one point on each side.
+\end{remark}
+
+\section{Polytopes}\label{discrete-geometry:section-polytopes}
+
+\subsection{Two descriptions}\label{discrete-geometry:subsection-two-descriptions}
+
+A cube can be given by its eight vertices or by six inequalities. That every polytope has both descriptions is geometrically evident in dimension $3$, but needs a proof, and passing from one to the other is a
+non-trivial computation.
+
+\begin{definition}\label{discrete-geometry:definition-polyhedron}
+A \emph{polyhedron} is a set $P = \{x \in \RR^n : Ax \leq b\}$ with $A \in M_{m \times n}(\RR)$ and $b \in \RR^m$, an intersection of finitely many closed half-spaces $\langle a_i, x\rangle \leq b_i$, where $a_1, \ldots, a_m$ are the rows of $A$; a \emph{polytope}
+is a bounded polyhedron. For $x \in P$, the constraints with $\langle a_i, x\rangle = b_i$ are \emph{active} at $x$.
+\end{definition}
+
+An equation counts as two inequalities, so affine subspaces and simplices are polyhedra. The word polyhedron has another meaning in elementary geometry, where it denotes a solid body in space; we always specify which
+one is meant.
+
+\begin{definition}\label{discrete-geometry:definition-extreme-point}
+A point $x$ of a convex set $C$ is \emph{extreme} if it is not an interior point of a segment in $C$: $x = (1 - t)y + tz$ with $y, z \in C$, $0 < t < 1$ implies $y = z = x$. We write $\operatorname{ext}C$ for the set of extreme points. The extreme
+points of a polyhedron are called its \emph{vertices}.
+\end{definition}
+
+The extreme points of a closed disc are the points of its boundary circle; of a triangle, its three corners; a half-plane has none.
+
+\begin{lemma}\label{discrete-geometry:lemma-vertex}
+Let $P = \{x \in \RR^n : Ax \leq b\}$. A point $x \in P$ is a vertex if and only if the rows $a_i$ of the active constraints at $x$ span $\RR^n$. Consequently $P$ has finitely many vertices.
+\end{lemma}
+
+\begin{proof}
+If the active rows do not span, there is $d \neq 0$ with $\langle a_i, d\rangle = 0$ for all active $i$; for small $\varepsilon > 0$, $x \pm \varepsilon d \in P$ (the finitely many inactive constraints are strict at $x$), so $x$ is not extreme. If they span and
+$x = (1 - t)y + tz$ with $y, z \in P$ and $0 < t < 1$, then for active $i$ the numbers $\langle a_i, y\rangle, \langle a_i, z\rangle \leq b_i$ have the weighted mean $b_i$, so both equal $b_i$; as the active rows span, $y = z = x$. A vertex is the unique
+solution of $n$ independent active equations, and there are finitely many choices of these.
+\end{proof}
+
+\begin{lemma}[Fourier--Motzkin elimination]\label{discrete-geometry:lemma-fourier-motzkin}
+The image of a polyhedron $P \subseteq \RR^{n+1}$ under the projection $(x, t) \mapsto x$ onto $\RR^n$ is a polyhedron.
+\end{lemma}
+
+\begin{proof}
+Write the constraints as $\langle a_i, x\rangle + \alpha_it \leq b_i$, and sort them by the sign of $\alpha_i$. Those with $\alpha_i = 0$ do not involve $t$. Those with $\alpha_i > 0$ are upper bounds $t \leq (b_i - \langle a_i, x\rangle)/\alpha_i$, and those with
+$\alpha_j < 0$ are lower bounds $t \geq (b_j - \langle a_j, x\rangle)/\alpha_j$. For a given $x$, a suitable $t$ exists if and only if the constraints of the first kind hold and every lower bound is at most every upper bound (take for $t$ the largest
+lower bound, or the smallest upper bound, or $0$). These are finitely many linear inequalities in $x$.
+\end{proof}
+
+\begin{theorem}[Minkowski--Weyl for polytopes]\label{discrete-geometry:theorem-minkowski-weyl}
+A polytope is the convex hull of its finitely many vertices; conversely, the convex hull of finitely many points is a polytope.
+\end{theorem}
+
+\begin{proof}
+\emph{A polytope $P$ is the hull of its vertices.} For $x \in P$ let $r(x)$ be the rank of the rows active at $x$. We show $x \in \operatorname{conv}(\operatorname{ext}P)$ by induction on $n - r(x)$. If $r(x) = n$, $x$ is a vertex (Lemma~\ref{discrete-geometry:lemma-vertex}).
+Otherwise there is $d \neq 0$ orthogonal to all active rows. The set of $t \in \RR$ with $x + td \in P$ is described by finitely many inequalities in $t$, and it is bounded, as $P$ is; so it is an interval $[-\beta, \alpha]$, and $\alpha, \beta > 0$ since
+the constraints not active at $x$ are strict there. At $y = x + \alpha d$ all constraints active at $x$ are still active, and at least one more, say the $i$-th, with $\langle a_i, d\rangle > 0$; its row is not in the span of the rows active at
+$x$, which are orthogonal to $d$. So $r(y) > r(x)$, and likewise $r(z) > r(x)$ for $z = x - \beta d$. By induction $y$ and $z$ are in the hull of the vertices, and so is $x \in [y, z]$.
+
+\emph{The hull of finitely many points $v_1, \ldots, v_m$ is a polytope.} It is the image of the polyhedron
+\[
+\Bigl\{(x, t) \in \RR^n \times \RR^m : t_i \geq 0, \ \sum_it_i = 1, \ x = \sum_it_iv_i\Bigr\}
+\]
+under the projection to $\RR^n$, hence a polyhedron by Lemma~\ref{discrete-geometry:lemma-fourier-motzkin}, applied $m$ times. It is bounded, since $|\sum t_iv_i| \leq \max_i|v_i|$.
+\end{proof}
+
+\begin{corollary}\label{discrete-geometry:corollary-polytope-operations}
+Intersections of two polytopes, images of polytopes under affine maps, and sums $P + Q = \{x + y : x \in P, y \in Q\}$ of two polytopes are polytopes. A linear function on a nonempty polytope attains its maximum at a vertex.
+\end{corollary}
+
+\begin{proof}
+For intersections use inequalities, for images and sums use hulls: $\operatorname{conv}V + \operatorname{conv}W = \operatorname{conv}(V + W)$, since $\sum_is_iv_i + \sum_jt_jw_j = \sum_{i,j}s_it_j(v_i + w_j)$. For the last statement, the value of a linear function at
+$\sum t_iv_i$ is a weighted mean of its values at the vertices $v_i$.
+\end{proof}
+
+\subsection{Faces}\label{discrete-geometry:subsection-faces}
+
+\begin{definition}\label{discrete-geometry:definition-face}
+Let $P \subseteq \RR^n$ be a nonempty polytope. A \emph{face} of $P$ is $\emptyset$, or a set of the form $\{x \in P : \langle c, x\rangle = \max_P\langle c, \cdot\rangle\}$ for some $c \in \RR^n$. For $c = 0$ this is $P$ itself; the other faces are \emph{proper}. Faces of
+dimension $0$ are points, faces of dimension $1$ are called \emph{edges}, and faces of dimension $\dim P - 1$ \emph{facets}. The \emph{relative interior} $\operatorname{relint}F$ of a nonempty face $F$ is the set of points of $F$ that lie in no
+face of $P$ properly contained in $F$.
+\end{definition}
+
+\begin{proposition}\label{discrete-geometry:proposition-faces}
+Let $P = \{x : \langle a_i, x\rangle \leq b_i, \ 1 \leq i \leq m\}$ be a nonempty polytope. For $I \subseteq \{1, \ldots, m\}$ let $F_I = \{x \in P : \langle a_i, x\rangle = b_i \text{ for } i \in I\}$. For a nonempty face $F$ let $I(F)$ be the set of constraints active at all
+points of $F$.
 \begin{enumerate}
-\item Convex sets: Carathéodory, Radon and Helly theorems, separation, extreme points (Minkowski's theorem in finite dimension), the centre-point theorem, Tverberg (statement).
-\item Polytopes: $V$- and $H$-descriptions (Minkowski--Weyl), faces, the face lattice, polarity; Euler's formula and the Euler--Poincaré relation, the Dehn--Sommerville equations, cyclic polytopes and the
-upper bound theorem (statement), Steinitz's theorem (statement).
-\item Regular polytopes: the Platonic solids, Schläfli symbols, the six regular $4$-polytopes, the three families in higher dimensions; Cauchy's rigidity theorem; Hilbert's third problem and the Dehn
-invariant.
-\item Mixed volumes and inequalities: Steiner's formula, the Brunn--Minkowski inequality, the isoperimetric inequality, Minkowski's mixed volumes (survey).
-\item Lattice polytopes: Pick's theorem revisited, Ehrhart polynomials and reciprocity.
-\item Incidence geometry: Sylvester--Gallai, the Szemerédi--Trotter theorem (crossing-number proof), Erdős distance problems.
-\item Packings, coverings and tilings: Kepler's conjecture (Hales, statement), kissing numbers, periodic and aperiodic tilings (Penrose), Voronoi and Delaunay decompositions.
-\item Exercises with solutions.
+\item The nonempty faces of $P$ are the nonempty sets $F_I$, and $F = F_{I(F)}$. So $P$ has finitely many faces, each face is a polytope, intersections of faces are faces, and a face of a face of $P$ is a face of $P$.
+\item $\operatorname{relint}F$ is the set of points of $P$ whose active constraints are exactly those in $I(F)$; it is nonempty. Every point of $P$ is in the relative interior of exactly one face.
+\item $\dim F = n - \operatorname{rank}\{a_i : i \in I(F)\}$, and a proper face of $F$ has smaller dimension. The faces of dimension $0$ are the sets $\{v\}$, $v$ a vertex.
 \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{A special point.} For a nonempty convex subset $F$ of $P$, choose for every $i$ not active on all of $F$ a point of $F$ at which the $i$-th constraint is strict; the mean $q$ of these points (or any point of $F$, if there are none) lies in
+$F$, and its active constraints are exactly $I(F)$.
+
+(1) Let $F$ be the set of maximisers of $\langle c, \cdot\rangle$ on $P$, and $q \in F$ as above. Clearly $F \subseteq F_{I(F)}$. If $x \in F_{I(F)}$, then for small $\varepsilon > 0$ the point $q + \varepsilon(q - x)$ is in $P$: the constraints of $I(F)$ are equalities at $q$ and
+$x$, and the others are strict at $q$. So $\langle c, q\rangle \geq \langle c, q\rangle + \varepsilon\langle c, q - x\rangle$, that is, $\langle c, x\rangle \geq \langle c, q\rangle$, and $x \in F$. Conversely, a nonempty $F_I$ is the set of maximisers of $\sum_{i \in I}\langle a_i, \cdot\rangle$, whose
+maximum is $\sum_{i \in I}b_i$. The other statements are now clear, as $F_I \cap F_J = F_{I \cup J}$, and the polytope $F_I$ is described by the constraints of $P$ and the opposite inequalities for $i \in I$, so its faces are sets $F_J$ with
+$J \supseteq I$.
+
+(2) Let $x \in F$, with set $J \supseteq I(F)$ of active constraints. Then $F_J \subseteq F$ is a face containing $x$, and it is the smallest one, since $x \in F_K$ means $K \subseteq J$. So $x \in \operatorname{relint}F$ iff $F_J = F$. If $J = I(F)$ this holds by (1); if
+$F_J = F$, then all constraints in $J$ are active on $F$, so $J = I(F)$. The point $q$ shows that $\operatorname{relint}F \neq \emptyset$. A point with active set $J$ is in the relative interior of $F$ iff $F = F_J$, so $F$ is determined by the point.
+
+(3) The affine hull of $F$ is contained in $L = \{x : \langle a_i, x\rangle = b_i, i \in I(F)\}$, of dimension $n - \operatorname{rank}$. For every direction $d$ of $L$, $q \pm \varepsilon d \in F$ for small $\varepsilon$, so $\operatorname{aff}F = L$. If $G \subsetneq F$ are nonempty faces, some $x \in F$ is
+not in $G = F_{I(G)}$, so $\operatorname{aff}G \subseteq \{\langle a_i, \cdot\rangle = b_i\}$ for some $i$ with $\langle a_i, x\rangle < b_i$, and $\operatorname{aff}G \subsetneq \operatorname{aff}F$. If $\dim F = 0$, then $F = \{v\}$ and the rank is $n$, so $v$ is a vertex by
+Lemma~\ref{discrete-geometry:lemma-vertex}; if $v$ is a vertex with active set $J$, the lemma gives $F_J = \{v\}$.
+\end{proof}
+
+\begin{lemma}[Facets and inequalities]\label{discrete-geometry:lemma-facets}
+Let $P \subseteq \RR^d$ be a polytope of dimension $d \geq 1$, described by inequalities $\langle a_i, x\rangle \leq b_i$, $1 \leq i \leq m$, with $m$ as small as possible. Then $F_{\{1\}}, \ldots, F_{\{m\}}$ are distinct, and they are exactly the facets of $P$.
+\end{lemma}
+
+\begin{proof}
+By minimality all $a_i \neq 0$, and no two constraints define the same half-space. As $\dim P = d$, no constraint is active on all of $P$; let $p$ be a point at which all are strict (Proposition~\ref{discrete-geometry:proposition-faces}(2)). By minimality,
+for each $i$ there is $y$ violating the $i$-th constraint and satisfying all the others. The point $z$ of the segment $[p, y]$ with $\langle a_i, z\rangle = b_i$ satisfies all other constraints strictly. So $z \in F_{\{i\}}$ has active set $\{i\}$, and
+$\dim F_{\{i\}} = d - 1$. Conversely let $F$ be a facet; the rows $a_i$, $i \in I(F)$, have rank $1$, so they are proportional to one of them. Two of these constraints would have the same boundary hyperplane; their half-spaces are not equal,
+and not opposite, since $\dim P = d$. So $I(F) = \{i\}$ and $F = F_{\{i\}}$. These faces are distinct, having different sets $I(F_{\{i\}}) = \{i\}$.
+\end{proof}
+
+\begin{example}\label{discrete-geometry:example-cube-faces}
+\begin{enumerate}
+\item The \emph{cube} $[-1, 1]^d$ is given by the $2d$ inequalities $\pm x_i \leq 1$. A nonempty face is obtained by fixing some coordinates to be $1$ or $-1$; so there are $f_k = 2^{d-k}\binom dk$ faces of dimension $k$.
+\item The \emph{cross-polytope} $\operatorname{conv}\{\pm e_1, \ldots, \pm e_d\} = \{x : \sum|x_i| \leq 1\}$ is given by the $2^d$ inequalities $\sum\varepsilon_ix_i \leq 1$, $\varepsilon \in \{1, -1\}^d$. Maximising $\langle c, \cdot\rangle$ with $\max|c_i| = 1$ gives the hull of the vertices
+$\operatorname{sign}(c_i)e_i$ with $|c_i| = 1$; so the proper nonempty faces are the simplices spanned by sets of vertices containing no pair $\pm e_i$, and $f_k = 2^{k+1}\binom d{k+1}$ for $k < d$. For $d = 3$ this is the octahedron.
+\item Every nonempty set of vertices of a $d$-simplex spans a face, so $f_k = \binom{d+1}{k+1}$.
+\end{enumerate}
+\end{example}
+
+\subsection{The Euler--Poincar\'e formula}\label{discrete-geometry:subsection-euler-poincare}
+
+For polygons, the number of vertices equals the number of edges; for a polytope of dimension $3$, $f_0 - f_1 + f_2 = 2$ (compare Theorem~\ref{graph-theory:theorem-euler-formula}). The general formula can be proved by induction, once one
+finds a way of measuring sets which is additive and gives every polytope the value $1$. This is the idea of the \emph{Euler characteristic}; the following proof is due to Hadwiger.
+
+\begin{definition}\label{discrete-geometry:definition-polytopal-function}
+For $S \subseteq \RR^n$, $\mathbf{1}_S$ is the function equal to $1$ on $S$ and $0$ outside. Let $V_n$ be the set of functions $\RR^n \to \ZZ$ of the form $\sum_{j=1}^rc_j\mathbf{1}_{P_j}$ with $c_j \in \ZZ$ and $P_j \subseteq \RR^n$ polytopes; it is an abelian group under addition.
+\end{definition}
+
+\begin{theorem}[Euler characteristic]\label{discrete-geometry:theorem-euler-characteristic}
+There is a unique group homomorphism $\chi_n \colon V_n \to \ZZ$ with $\chi_n(\mathbf{1}_P) = 1$ for every nonempty polytope $P \subseteq \RR^n$.
+\end{theorem}
+
+\begin{proof}
+Uniqueness is clear, since the functions $\mathbf{1}_P$ generate $V_n$. The point of the theorem is that the values do not depend on the representation of a function as a combination, and we show this by defining $\chi_n(f)$ from the function $f$
+itself, by induction on $n$. For $n = 0$, $\RR^0$ is a point $o$, and $\chi_0(f) = f(o)$. Let $n \geq 1$. For $f \in V_n$ and $x \in \RR$ let $f_x \colon \RR^{n-1} \to \ZZ$, $f_x(y) = f(x, y)$. If $f = \sum c_j\mathbf{1}_{P_j}$, with all $P_j$ nonempty, then
+$f_x = \sum c_j\mathbf{1}_{(P_j)_x}$, where $(P_j)_x = \{y : (x, y) \in P_j\}$ is a polytope, nonempty iff $x$ is in the interval $[\alpha_j, \beta_j]$ of first coordinates of points of $P_j$. So $f_x \in V_{n-1}$, and
+\[
+h(x) = \chi_{n-1}(f_x) = \sum_{j : \, \alpha_j \leq x \leq \beta_j}c_j .
+\]
+Let $h(x^+)$ be the constant value of $h$ on a sufficiently short interval $(x, x + \varepsilon)$. Then $h(x) - h(x^+)$ is the sum of the $c_j$ with $\beta_j = x$, which is zero for all but finitely many $x$, and we define
+\[
+\chi_n(f) = \sum_{x \in \RR}\bigl(h(x) - h(x^+)\bigr) = \sum_jc_j .
+\]
+The middle expression depends only on $f$, the last one shows that it is additive in $f$ and equal to $1$ for $f = \mathbf{1}_P$.
+\end{proof}
+
+\begin{proposition}\label{discrete-geometry:proposition-euler-relint}
+If $Q \subseteq \RR^n$ is a polytope of dimension $k \geq 0$, then $\mathbf{1}_{\operatorname{relint}Q} \in V_n$ and $\chi_n(\mathbf{1}_{\operatorname{relint}Q}) = (-1)^k$.
+\end{proposition}
+
+\begin{proof}
+$\operatorname{relint}Q$ is the complement in $Q$ of the union of the proper nonempty faces $G_1, \ldots, G_r$, so $\mathbf{1}_{\operatorname{relint}Q} = \mathbf{1}_Q\prod_j(1 - \mathbf{1}_{G_j})$; expanding the product gives a combination of functions $\mathbf{1}_G$ with $G$ an
+intersection of faces, which is a polytope. We compute $\chi_n$ by induction on $n$, the case $n = 0$ being clear. Let $[\alpha, \beta]$ be the interval of first coordinates of points of $Q$, and $h(x) = \chi_{n-1}((\mathbf{1}_{\operatorname{relint}Q})_x)$.
+
+If $\alpha = \beta$, then $Q = \{\alpha\} \times Q^{\prime}$, $h(\alpha) = (-1)^k$ by induction and $h(x) = 0$ for $x \neq \alpha$; so $\chi_n = h(\alpha) - h(\alpha^+) = (-1)^k$.
+
+If $\alpha < \beta$, the points of $Q$ with first coordinate $\alpha$ form a proper face, and likewise for $\beta$; so $h(\alpha) = h(\beta) = 0$. Let $\alpha < x < \beta$, and $q \in \operatorname{relint}Q$. The segment from $q$ to a suitable point $r$ of $Q$, with first coordinate
+$\alpha$ or $\beta$, contains a point $q^{\prime} \neq r$ with first coordinate $x$, and the constraints of $Q$ that are strict at $q$ are strict at $q^{\prime}$. So the constraints of $Q$ active on the whole slice $Q_x$ are those active on all of $Q$. Hence
+$(\operatorname{relint}Q)_x = \operatorname{relint}(Q_x)$, and $\dim Q_x = k - 1$, because $\operatorname{aff}Q$ is not contained in the hyperplane of first coordinate $x$. By induction $h(x) = (-1)^{k-1}$ for $\alpha < x < \beta$. The only nonzero term in the sum defining $\chi_n$
+is the one at $\alpha$, $h(\alpha) - h(\alpha^+) = -(-1)^{k-1} = (-1)^k$ (at $\beta$ the term is $0 - 0$).
+\end{proof}
+
+\begin{theorem}[Euler--Poincar\'e]\label{discrete-geometry:theorem-euler-poincare}
+Let $P$ be a polytope of dimension $d \geq 0$ and $f_k$ the number of its faces of dimension $k$. Then
+\[
+\sum_{k=0}^d(-1)^kf_k = 1, \qquad \text{that is,} \qquad f_0 - f_1 + \cdots + (-1)^{d-1}f_{d-1} = 1 - (-1)^d .
+\]
+\end{theorem}
+
+\begin{proof}
+$P$ is the disjoint union of the relative interiors of its nonempty faces (Proposition~\ref{discrete-geometry:proposition-faces}(2)), so $\mathbf{1}_P = \sum_F\mathbf{1}_{\operatorname{relint}F}$. Apply $\chi_n$, using Proposition~\ref{discrete-geometry:proposition-euler-relint}.
+\end{proof}
+
+For the cube this is the identity $\sum_k(-1)^k2^{d-k}\binom dk = (2 - 1)^d = 1$. For $d = 3$ we find again $f_0 - f_1 + f_2 = 2$. In homological terms, the boundary of $P$ is a sphere of dimension $d - 1$, whose Euler characteristic is $1 - (-1)^d$
+(Chapter~\ref{singular-homology}).
+
+\subsection{Simple polytopes and the Dehn--Sommerville equations}\label{discrete-geometry:subsection-dehn-sommerville}
+
+\begin{definition}\label{discrete-geometry:definition-simple-polytope}
+A polytope of dimension $d \geq 1$ is \emph{simple} if every vertex lies on exactly $d$ facets, and \emph{simplicial} if every facet is a simplex.
+\end{definition}
+
+Cubes are simple, cross-polytopes are simplicial, simplices are both, and the pyramid over a square is neither. A polytope given by inequalities in general position is simple, and the convex hull of points in general position is
+simplicial. The two classes are exchanged by polarity (Chapter~\ref{convex-analysis}).
+
+\begin{lemma}\label{discrete-geometry:lemma-simple-vertex}
+Let $v$ be a vertex of a simple polytope $P \subseteq \RR^d$ of dimension $d$. There are exactly $d$ edges containing $v$; any $k$ of them lie in a unique face of dimension $k$, which contains no other edge at $v$, and every face of dimension $k$
+containing $v$ arises in this way.
+\end{lemma}
+
+\begin{proof}
+Use a minimal description, so that by Lemma~\ref{discrete-geometry:lemma-facets} the constraints active at $v$ are exactly $d$ in number, say $1, \ldots, d$; their rows span $\RR^d$ (Lemma~\ref{discrete-geometry:lemma-vertex}), hence form a basis. The faces containing $v$ are the
+$F_J$ with $J \subseteq \{1, \ldots, d\}$. Let $u_1, \ldots, u_d$ be the basis with $\langle a_i, u_j\rangle = -1$ if $i = j$ and $0$ otherwise. For small $\varepsilon > 0$, $v + \varepsilon\sum_{j \notin J}u_j \in P$ has active set exactly $J$; so $I(F_J) = J$, the faces $F_J$ are distinct, and
+$\dim F_J = d - |J|$. The edges at $v$ are the $E_j = F_{\{1, \ldots, d\} \setminus \{j\}}$, and $E_j \subseteq F_J$ iff $j \notin J$. So the face of dimension $k$ containing $k$ given edges $E_j$, $j \in K$, is $F_J$ with $J$ the complement of $K$.
+\end{proof}
+
+\begin{theorem}[Dehn--Sommerville equations]\label{discrete-geometry:theorem-dehn-sommerville}
+For a simple polytope $P$ of dimension $d$ define the numbers $h_0, \ldots, h_d$ by $\sum_{k=0}^df_kt^k = \sum_{i=0}^dh_i(1 + t)^i$. Then $h_i \geq 0$, $h_0 = 1$, and
+\[
+h_i = h_{d-i} \qquad (0 \leq i \leq d) .
+\]
+\end{theorem}
+
+\begin{proof}
+We may assume $P \subseteq \RR^d$. \emph{A generic linear function.} For $c = (1, s, s^2, \ldots, s^{d-1})$ and $v \neq w$, $\langle c, v - w\rangle$ is a nonzero polynomial in $s$; so for all but finitely many $s$, $\langle c, \cdot\rangle$ takes distinct values at the vertices of $P$. Fix
+such a $c$. Then on every nonempty face $F$ the maximum of $\langle c, \cdot\rangle$ is attained at a single vertex $\operatorname{top}(F)$, since the set of maximisers is a face whose vertices all have the same value.
+
+\emph{Counting faces by their top.} Every edge $[v, w]$ goes \emph{down} from one of its ends and up from the other. Let $v$ be a vertex with exactly $i$ descending edges. If $F$ is a face of dimension $k$ with $\operatorname{top}(F) = v$, the $k$ edges of $F$
+at $v$ are descending. Conversely, if the $k$ edges of $F$ at $v$ are descending, then $\operatorname{top}(F) = v$: in the notation of the lemma, $F \subseteq v + \{\sum_{j \notin J}s_ju_j : s_j \geq 0\}$ (as $s_j = b_j - \langle a_j, x\rangle$), and $\langle c, u_j\rangle < 0$ for
+$j \notin J$. So by Lemma~\ref{discrete-geometry:lemma-simple-vertex} $v$ is the top of exactly $\binom ik$ faces of dimension $k$. If $g_i$ is the number of vertices with exactly $i$ descending edges, then
+\[
+f_k = \sum_i\binom ikg_i, \qquad \text{that is,} \qquad \sum_kf_kt^k = \sum_ig_i(1 + t)^i .
+\]
+Since the polynomials $(1 + t)^i$ are linearly independent, $g_i = h_i$; so the numbers $g_i$ do not depend on $c$. Replacing $c$ by $-c$ exchanges descending and ascending edges, and a vertex with $i$ descending edges has $d - i$
+ascending ones; so $h_i = h_{d-i}$. Finally $h_0$ is the number of vertices without descending edges; such a vertex is the maximum of $\langle -c, \cdot\rangle$, by the same argument as above, so $h_0 = 1$.
+\end{proof}
+
+The equation $h_0 = 1$ is the Euler--Poincar\'e formula (put $t = -1$). For a simple polytope of dimension $3$, $h = (1, f_2 - 3, f_2 - 3, 1)$, so the number of facets determines $f_0 = 2f_2 - 4$ and $f_1 = 3f_2 - 6$. By polarity there are
+equivalent equations for simplicial polytopes. The numbers $h_i$ have a life of their own: they are the even Betti numbers of a toric variety attached to $P$, when $P$ has rational vertices, and the symmetry $h_i = h_{d-i}$ is then
+Poincar\'e duality \cite{fulton-toric-1993}.
+
+\begin{example}\label{discrete-geometry:example-h-vector}
+For the cube, $\sum_kf_kt^k = (2 + t)^d = (1 + (1 + t))^d$, so $h_i = \binom di$. For the simplex, $\sum_kf_kt^k = \frac{(1 + t)^{d+1} - 1}{t} = \sum_{i=0}^d(1 + t)^i$, so all $h_i = 1$.
+\end{example}
+
+\subsection{Cyclic polytopes}\label{discrete-geometry:subsection-cyclic}
+
+How many faces can a polytope with $n$ vertices have? In dimension $3$ any two vertices are joined by an edge only if the polytope is a tetrahedron, since $f_1 \leq 3f_0 - 6 < \binom{f_0}2$ for $f_0 > 4$. In dimension $4$ intuition fails.
+
+\begin{definition}\label{discrete-geometry:definition-cyclic-polytope}
+The \emph{moment curve} in $\RR^d$ is $\gamma(t) = (t, t^2, \ldots, t^d)$. For $d \geq 2$ and $t_1 < \cdots < t_n$, $n > d$, the polytope $C_d(n) = \operatorname{conv}\{\gamma(t_1), \ldots, \gamma(t_n)\}$ is called a \emph{cyclic polytope}.
+\end{definition}
+
+\begin{theorem}\label{discrete-geometry:theorem-cyclic}
+$C_d(n)$ is a simplicial polytope of dimension $d$ with $n$ vertices, and any $k \leq d/2$ of its vertices span a face of dimension $k - 1$. In particular, for $d \geq 4$ any two vertices are joined by an edge, so $f_1 = \binom n2$.
+\end{theorem}
+
+\begin{proof}
+Let $S \subseteq \{1, \ldots, n\}$ with $|S| = k \leq d/2$. The polynomial $p(t) = \prod_{i \in S}(t - t_i)^2 = c_0 + c_1t + \cdots + c_dt^d$ has degree $2k \leq d$, is $\geq 0$, and vanishes only at the $t_i$ with $i \in S$. So the linear function $x \mapsto -(c_1x_1 + \cdots + c_dx_d)$, whose
+value at $\gamma(t)$ is $c_0 - p(t)$, has on $C_d(n)$ the maximum $c_0$, attained exactly on $\operatorname{conv}\{\gamma(t_i) : i \in S\}$, which is therefore a face. Any $d + 1$ points of the moment curve are affinely independent: a relation
+$\sum\lambda_i = 0$, $\sum\lambda_i\gamma(t_i) = 0$ says $\sum_i\lambda_iq(t_i) = 0$ for all polynomials $q$ of degree $\leq d$, and taking for $q$ the product of the $t - t_j$, $j \neq i$, gives $\lambda_i = 0$. So $\dim C_d(n) = d$, the faces above are simplices of
+dimension $k - 1$, and every facet, contained in a hyperplane, has at most $d$ vertices among the $\gamma(t_i)$ and is a simplex. The case $k = 1 \leq d/2$ shows that all $\gamma(t_i)$ are vertices.
+\end{proof}
+
+\begin{theorem}[Upper bound theorem; McMullen]\label{discrete-geometry:theorem-upper-bound}
+Among all polytopes of dimension $d$ with $n$ vertices, the cyclic polytope $C_d(n)$ has the largest number of faces of every dimension.
+\end{theorem}
+
+The proof shows the inequalities $h_i \leq \binom{n - d - 1 + i}{i}$ for $i \leq d/2$, for simplicial polytopes, and uses the Dehn--Sommerville equations for the other half \cite{mcmullen-1970}, \cite[Chapter 8]{ziegler-1995}.
+
+\subsection{Regular polytopes}\label{discrete-geometry:subsection-regular}
+
+\begin{definition}\label{discrete-geometry:definition-regular-polytope}
+A \emph{flag} of a polytope $P$ of dimension $d$ is a chain $F_0 \subsetneq F_1 \subsetneq \cdots \subsetneq F_{d-1}$ of faces with $\dim F_k = k$. $P$ is \emph{regular} if for any two flags there is an isometry of $\operatorname{aff}P$ that maps $P$ to itself and the first flag
+to the second.
+\end{definition}
+
+In dimension $2$ these are the regular polygons, in dimension $3$ the five Platonic solids (Examples~\ref{graph-theory:example-platonic} and~\ref{classical-geometry:example-platonic-coordinates}). The regular simplex
+$\Delta_d \subseteq \RR^{d+1}$, the cube $[-1, 1]^d$ and the cross-polytope are regular in every dimension: permuting coordinates, and changing their signs in the last two cases, one can carry any flag to any other.
+
+\begin{theorem}[Schl\"afli]\label{discrete-geometry:theorem-regular-polytopes}
+Up to similarity, there are exactly six regular polytopes of dimension $4$, with $5$, $8$, $16$, $24$, $120$ and $600$ facets, and in every dimension $d \geq 5$ only three: the simplex, the cube and the cross-polytope.
+\end{theorem}
+
+For the proof see \cite{coxeter-regular-polytopes}. The method is that of the classification in dimension $3$: a regular polytope is encoded by its \emph{Schl\"afli symbol} $\{p_1, \ldots, p_{d-1}\}$, where $p_k$ counts the faces of dimension $k$ that lie between a face
+of dimension $k - 2$ and one of dimension $k + 1$; the cube is $\{4, 3\}$ and the icosahedron $\{3, 5\}$. The requirement that the angles around a face of dimension $d - 3$ add up to less than a full turn leaves finitely many possibilities. The
+polytope with $24$ facets, $\{3, 4, 3\}$, is the convex hull of the $24$ points $\pm e_i \pm e_j$ with $i < j$ in $\RR^4$, and has no analogue in other dimensions.
+
+\section{Hilbert's third problem}\label{discrete-geometry:section-dehn}
+
+Two polygons of the same area can always be cut into finitely many triangles that are congruent in pairs (the theorem of Wallace, Bolyai and Gerwien). In $1900$ Hilbert asked for two tetrahedra of equal base and height, hence equal
+volume, for which this is impossible, to show that the theory of volume needs limits already for polyhedra. Dehn found them in the same year. His idea is to construct an invariant, different from the volume, from edge lengths and angles.
+
+\begin{definition}\label{discrete-geometry:definition-scissors-congruent}
+In this section a \emph{solid} is a polytope of dimension $3$ in $\RR^3$. A solid $P$ is \emph{dissected} into the solids $P_1, \ldots, P_r$ if $P$ is their union and no two of them have a common interior point. Two solids $P$, $Q$ are \emph{scissors congruent} if
+there are dissections of $P$ into $P_1, \ldots, P_r$ and of $Q$ into $Q_1, \ldots, Q_r$ such that $P_i$ is congruent to $Q_i$ (there is an isometry of $\RR^3$ mapping one to the other) for every $i$.
+\end{definition}
+
+Let $e$ be an edge of a solid $P$; exactly two facets contain $e$. Intersect $P$ with the plane orthogonal to $e$ at a point of $\operatorname{relint}e$: near that point we see an angular sector. The \emph{dihedral angle} at $e$ is its angle,
+which we represent by a unit complex number $u_e$ with positive imaginary part (Definition~\ref{classical-geometry:definition-angle}); it does not depend on the point chosen. Adding angles means multiplying unit complex numbers, a half turn is $-1$,
+and a full turn is $1$.
+
+\begin{definition}\label{discrete-geometry:definition-dehn-functional}
+Let $\mathbb{U}$ be the multiplicative group of complex numbers of absolute value $1$, and $\varphi \colon \mathbb{U} \to \QQ$ a homomorphism to the additive group $\QQ$. The \emph{Dehn functional} of a solid $P$ is
+\[
+D_\varphi(P) = \sum_e\operatorname{length}(e)\,\varphi(u_e) \in \RR,
+\]
+the sum being over the edges of $P$.
+\end{definition}
+
+Since $\QQ$ has no elements of finite order other than $0$, $\varphi(\zeta) = 0$ for every root of unity $\zeta$; in particular $\varphi(-1) = 0$: angles are only seen modulo half turns.
+
+\begin{theorem}[Dehn]\label{discrete-geometry:theorem-dehn}
+If $P$ is dissected into $P_1, \ldots, P_r$, then $D_\varphi(P) = \sum_iD_\varphi(P_i)$. Consequently scissors congruent solids have the same Dehn functionals.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: a common subdivision of the edges.} Write $P_0 = P$, and describe each $P_i$, $0 \leq i \leq r$, by one inequality for each facet (Lemma~\ref{discrete-geometry:lemma-facets}). Cut every edge of every $P_i$ at all the points where it crosses the plane of
+a facet of some $P_j$ without being contained in it, and at all vertices of all $P_j$ lying on it. Only finitely many segments $\sigma$ arise, and each edge is a union of some of them. On the relative interior of such a $\sigma$, every
+constraint of every $P_j$ is either always strict, always an equality, or always violated. So the relative interior of $\sigma$ is either disjoint from $P_j$ or contained in the relative interior of a face of $P_j$, which is an edge, a facet
+or $P_j$ itself.
+
+Moreover two such segments $\sigma$ have disjoint relative interiors or are equal: if edges $e$, $e^{\prime}$ lie on different lines, $e^{\prime}$ is contained in the planes of two facets of its solid, one of which does not contain $e$; so a common
+point of $e$ and $e^{\prime}$ is a cutting point of $e$, and likewise of $e^{\prime}$. If they lie on the same line, they are cut at the same points, as the ends of each are vertices.
+
+\emph{Step 2: angles around $\sigma$.} Let $x \in \operatorname{relint}\sigma$ and consider the plane $E$ orthogonal to $\sigma$ at $x$. If $\sigma \subseteq P_j$, then in a small disc of $E$ around $x$ the solid $P_j$ is a sector, with angle $u_j(\sigma)$: the dihedral angle
+if $\sigma$ is contained in an edge of $P_j$, a half disc with $u_j(\sigma) = -1$ if $\operatorname{relint}\sigma$ is in the relative interior of a facet, and the whole disc with $u_j(\sigma) = 1$ if it is in the interior of $P_j$. The sectors of the $P_j$ with
+$1 \leq j \leq r$ have no common interior points, and their union is the sector of $P$. So
+\[
+\prod_{1 \leq j \leq r, \ \sigma \subseteq P_j}u_j(\sigma) = u_0(\sigma), \qquad \text{hence} \qquad \sum_{1 \leq j \leq r, \ \sigma \subseteq P_j}\varphi(u_j(\sigma)) = \varphi(u_0(\sigma)) .
+\]
+
+\emph{Step 3: summation.} Multiply by the length of $\sigma$ and sum over all $\sigma$. Since $\varphi(\pm1) = 0$, only the pairs with $\sigma$ contained in an edge of $P_j$ contribute, and lengths are additive; so the left side gives
+$\sum_jD_\varphi(P_j)$ and the right side $D_\varphi(P)$.
+
+The last statement follows, because congruent solids have the same edge lengths and dihedral angles.
+\end{proof}
+
+\begin{lemma}\label{discrete-geometry:lemma-tetrahedron-angle}
+The dihedral angle of a regular tetrahedron is $u = \frac{1 + 2\sqrt2\,i}{3}$, and $u$ is not a root of unity.
+\end{lemma}
+
+\begin{proof}
+Take the vertices $v_1 = (1, 1, 1)$, $v_2 = (1, -1, -1)$, $v_3 = (-1, 1, -1)$, $v_4 = (-1, -1, 1)$, with $\sum v_i = 0$, $|v_i|^2 = 3$ and $\langle v_i, v_j\rangle = -1$ for $i \neq j$. The face opposite to $v_i$ is in the plane $\langle v_i, x\rangle = -1$, with outer normal
+vector $-v_i$. The angle between two outer normals has cosine $-\frac13$, and the dihedral angle is its supplement (the sector in the orthogonal plane is bounded by lines orthogonal to the two normals), with cosine $\frac13$.
+
+Let $t_n = u^n + u^{-n}$, so that $t_0 = 2$, $t_1 = \frac23$ and $t_{n+1} = t_1t_n - t_{n-1}$. Then $t_n = a_n/3^n$ with integers $a_n$ satisfying $a_0 = a_1 = 2$ and $a_{n+1} = 2a_n - 9a_{n-1}$. Modulo $3$, $a_{n+1} \equiv 2a_n$, so no $a_n$ is divisible by $3$, and for
+$n \geq 1$ the number $t_n$ is not an integer. If $u^n = 1$, then $t_n = 2$; so this does not happen for $n \geq 1$.
+\end{proof}
+
+\begin{corollary}[Hilbert's third problem]\label{discrete-geometry:corollary-hilbert-third}
+A regular tetrahedron is not scissors congruent to any cube, nor to any rectangular box.
+\end{corollary}
+
+\begin{proof}
+Let $u$ be as in the lemma. As $u$ has infinite order, there is a homomorphism from the subgroup generated by $u$ to $\QQ$ with $u \mapsto 1$. Since $\QQ$ is divisible, it is an injective abelian group (Theorem~\ref{homological-algebra:theorem-enough-injectives}), so
+this homomorphism extends to $\varphi \colon \mathbb{U} \to \QQ$. For a tetrahedron $T$ with edges of length $\ell$, $D_\varphi(T) = 6\ell\varphi(u) = 6\ell \neq 0$. For a box all angles are right, $u_e = i$ is a root of unity, and $D_\varphi = 0$. By
+Theorem~\ref{discrete-geometry:theorem-dehn} they are not scissors congruent.
+\end{proof}
+
+\begin{remark}\label{discrete-geometry:remark-sydler}
+All functionals $D_\varphi$ together are equivalent to one invariant, the \emph{Dehn invariant} $\sum_e\operatorname{length}(e) \otimes u_e$ in $\RR \otimes_\ZZ (\mathbb{U}/\text{torsion})$. Sydler proved in $1965$ that volume and Dehn invariant suffice: two solids with the same
+volume and the same Dehn invariant are scissors congruent \cite{sydler-1965}. For spherical and hyperbolic solids the corresponding question is open and related to algebraic $K$-theory.
+\end{remark}
+
+\section{Points and lines}\label{discrete-geometry:section-configurations}
+
+\subsection{Ordinary lines}\label{discrete-geometry:subsection-ordinary-lines}
+
+In $1893$ Sylvester asked: can finitely many points, not all on a line, be arranged so that every line through two of them contains a third? Gallai found the answer in the 1930s; the following proof is Kelly's.
+
+\begin{theorem}[Sylvester--Gallai]\label{discrete-geometry:theorem-sylvester-gallai}
+Let $S$ be a finite set of points of the plane $\RR^2$, not all on one line. Then there is a line containing exactly two points of $S$ (an \emph{ordinary line}).
+\end{theorem}
+
+\begin{proof}
+Consider the pairs $(p, \ell)$ where $\ell$ is a line through at least two points of $S$ and $p \in S$ is not on $\ell$. There are such pairs, finitely many; choose one for which the distance from $p$ to $\ell$ is the smallest. We claim that $\ell$ is
+ordinary. Suppose it contains three points of $S$. Let $q$ be the foot of the perpendicular from $p$ to $\ell$. Two of the three points lie on the same closed half-line of $\ell$ starting at $q$; call them $r$, $s$, with $r$ between $q$ and $s$, possibly $r = q$.
+The area of the triangle $prs$ can be computed with either of the bases $[r, s]$ and $[p, s]$:
+\[
+|r - s|\operatorname{dist}(p, \ell) = |p - s|\operatorname{dist}(r, ps) .
+\]
+Since $|p - s| > |q - s| \geq |r - s|$, we get $\operatorname{dist}(r, ps) < \operatorname{dist}(p, \ell)$. But the line $ps$ contains two points of $S$, and $r \in S$ is not on it: this contradicts the choice of $(p, \ell)$.
+\end{proof}
+
+The order of $\RR$ is essential. In the projective plane over a finite field $\mathbb{F}_q$ every line has $q + 1 \geq 3$ points, so the set of all points has no ordinary line; and in the affine plane over $\CC$ the nine inflection points of a smooth cubic
+curve have the property that the line through two of them contains a third. Over $\RR$, Green and Tao proved that for large $n$ there are at least $n/2$ ordinary lines \cite{green-tao-2013}.
+
+\begin{theorem}[de Bruijn--Erd\H{o}s, for the real plane]\label{discrete-geometry:theorem-de-bruijn-erdos}
+A set $S$ of $n \geq 3$ points in $\RR^2$, not all on a line, determines at least $n$ lines (lines through at least two points of $S$).
+\end{theorem}
+
+\begin{proof}
+By induction on $n$; three points not on a line determine three lines. Let $n \geq 4$, and let $\ell$ be an ordinary line, with $\ell \cap S = \{p, q\}$. If $S \setminus \{p\}$ is not contained in a line, it determines at least $n - 1$ lines, and $\ell$ is not one of
+them, as it contains only one point of $S \setminus \{p\}$; together at least $n$. If $S \setminus \{p\}$ is contained in a line $m$, then $p \notin m$, and the $n - 1$ lines joining $p$ to the other points, together with $m$, are $n$ distinct lines.
+\end{proof}
+
+\subsection{Points in convex position}\label{discrete-geometry:subsection-convex-position}
+
+Esther Klein observed that among any five points in the plane, no three on a line, there are four which are the vertices of a convex quadrilateral (Exercise~\ref{discrete-geometry:exercise-klein}), and asked for the analogue for $n$-gons. Erd\H{o}s and
+Szekeres answered this in $1935$ \cite{erdos-szekeres-1935}; Klein and Szekeres married, whence the name \emph{happy ending theorem}.
+
+\begin{definition}\label{discrete-geometry:definition-cups-caps}
+Points $p_1, \ldots, p_k$ of the plane, $p_i = (x_i, y_i)$ with $x_1 < \cdots < x_k$, form a \emph{$k$-cup} if the slopes $\frac{y_{i+1} - y_i}{x_{i+1} - x_i}$, $1 \leq i < k$, are strictly increasing in $i$, and a \emph{$k$-cap} if they are strictly decreasing.
+\end{definition}
+
+The points of a cup or of a cap are the vertices of their convex hull: a line through $p_i$ with a slope between those of the two adjacent segments has all the other points strictly on one side. Any two points with different $x$-coordinates form
+a $2$-cup and a $2$-cap.
+
+\begin{theorem}[Erd\H{o}s--Szekeres]\label{discrete-geometry:theorem-cups-caps}
+Let $X$ be a finite set of points in the plane, no three on a line and no two with the same $x$-coordinate, and let $k, l \geq 2$. If $|X| > \binom{k + l - 4}{k - 2}$, then $X$ contains a $k$-cup or an $l$-cap. Consequently, among any $\binom{2n - 4}{n - 2} + 1$
+points in the plane, no three on a line, $n \geq 3$, there are $n$ which are the vertices of a convex $n$-gon.
+\end{theorem}
+
+\begin{proof}
+We show by induction on $k + l$ that a set $X$ without $k$-cups and $l$-caps has at most $\binom{k + l - 4}{k - 2}$ points. If $k = 2$ or $l = 2$, $X$ has at most one point, and the binomial coefficient is $1$. Let $k, l \geq 3$, and let $L \subseteq X$ be the set of
+points that are the last (rightmost) point of a $(k - 1)$-cup in $X$.
+
+The set $X \setminus L$ contains no $(k - 1)$-cup and no $l$-cap, so $|X \setminus L| \leq \binom{k + l - 5}{k - 3}$ by induction. The set $L$ contains no $k$-cup. It also contains no $(l - 1)$-cap: suppose $p_1, \ldots, p_{l-1}$ were one. The point $p_1$ is the last point
+of a $(k - 1)$-cup in $X$; let $q$ be its last but one point. The slopes of $qp_1$ and $p_1p_2$ are different, since no three points are collinear. If the slope of $qp_1$ is smaller, the cup together with $p_2$ is a $k$-cup; if it is larger,
+$q, p_1, \ldots, p_{l-1}$ is an $l$-cap. Both are excluded. So $|L| \leq \binom{k + l - 5}{k - 2}$ by induction, and
+\[
+|X| \leq \binom{k + l - 5}{k - 3} + \binom{k + l - 5}{k - 2} = \binom{k + l - 4}{k - 2} .
+\]
+
+For the last statement, rotate the coordinates so that no two points have the same $x$-coordinate (finitely many directions are to be avoided) and take $k = l = n$.
+\end{proof}
+
+Erd\H{o}s and Szekeres conjectured that $2^{n-2} + 1$ points suffice, and showed that $2^{n-2}$ do not. This is known for $n \leq 6$, and Suk proved that $2^{n + o(n)}$ points suffice \cite{suk-2017}. The monotone subsequences of
+Theorem~\ref{combinatorics:theorem-erdos-szekeres}, from the same paper, can be seen as a one-dimensional analogue: replace slopes by differences.
+
+\subsection{Distances}\label{discrete-geometry:subsection-distances}
+
+\begin{theorem}[Hopf--Pannwitz]\label{discrete-geometry:theorem-diameters}
+Let $S$ be a set of $n \geq 3$ points in the plane, and $D$ the largest distance between two of them. Then at most $n$ pairs of points of $S$ are at distance $D$.
+\end{theorem}
+
+\begin{proof}
+Call a segment $[a, b]$ with $a, b \in S$, $|a - b| = D$ a \emph{diameter}.
+
+\emph{Step 1: any two diameters have a common point.} Suppose the diameters $[a, b]$ and $[c, d]$ are disjoint. If the convex hull of the four points is a quadrilateral with these points as vertices, then $[a, b]$ and $[c, d]$ are opposite sides of it;
+naming the points so that its diagonals are $[a, c]$ and $[b, d]$, with crossing point $x$, the strict triangle inequality gives
+\[
+|a - c| + |b - d| = |a - x| + |x - b| + |c - x| + |x - d| > |a - b| + |c - d| = 2D,
+\]
+so one of the diagonals is longer than $D$, a contradiction. Otherwise the hull is a triangle or a segment, and one of the points, say $d$, is in the convex hull of $a, b, c$ and different from $a, b, c$. So
+$d = t_1a + t_2b + t_3c$ is a convex combination with $t_3 < 1$, and $D = |d - c| = |t_1(a - c) + t_2(b - c)| \leq (t_1 + t_2)D$. Hence $t_3 = 0$ and $d \in [a, b]$, so the diameters are not disjoint.
+
+\emph{Step 2: induction on $n$.} For $n = 3$ the statement is clear. Let $n \geq 4$. If every point is an end of at most two diameters, there are at most $\frac{2n}{2} = n$ of them. Otherwise some $v \in S$ is an end of three diameters, $[v, a]$, $[v, b]$, $[v, c]$. The
+points $a, b, c$ are on the circle of radius $D$ around $v$, at mutual distances at most $D$, so the angle between any two of the diameters is at most that of an equilateral triangle; we may therefore name them so that $[v, b]$ is in the
+angular sector between $[v, a]$ and $[v, c]$, and $a$ and $c$ are strictly on different sides of the line $vb$. We claim that $[v, b]$ is the only diameter with end $b$. Let $[b, w]$ be another one. If $w$ is on the line $vb$, then $w = v + 2(b - v)$ has
+distance $2D$ from $v$, which is impossible. Otherwise all points of $[b, w]$ except $b$ are strictly on one side of the line $vb$, say on the side of $a$, while $[v, c]$ is on the other side except for $v$; so $[b, w]$ and $[v, c]$ are disjoint, contradicting
+Step 1. So removing $b$ from $S$ removes a single diameter, and the remaining $n - 1$ points have at most $n - 1$ pairs at distance $D$ by induction (if there are none, there is nothing to prove).
+\end{proof}
+
+Regular polygons with an odd number $n$ of vertices attain the bound. In $\RR^3$ the analogous maximum is $2n - 2$. For other distances much less is known: Erd\H{o}s asked in $1946$ how often the distance $1$ can occur among $n$ points of the plane, and how many
+distinct distances they must determine \cite{erdos-1946}. A bound $O(n^{4/3})$ for the first question follows from the methods of Chapter~\ref{probabilistic-method}, and is far from the known examples; the second was almost settled by Guth
+and Katz, who showed that there are at least $cn/\log n$ distinct distances \cite{guth-katz-2015}. An elementary lower bound is Exercise~\ref{discrete-geometry:exercise-distinct-distances}.
+
+\subsection{Arrangements of hyperplanes}\label{discrete-geometry:subsection-arrangements}
+
+\begin{definition}\label{discrete-geometry:definition-arrangement}
+An \emph{arrangement} is a finite set of hyperplanes $H_i = \{\langle a_i, x\rangle = b_i\}$ in $\RR^d$. Its \emph{regions} are the nonempty sets of the points $x$ lying on a prescribed side of every $H_i$: $\langle a_i, x\rangle < b_i$ for $i \in I$ and
+$\langle a_i, x\rangle > b_i$ for $i \notin I$. The arrangement is in \emph{general position} if any $k \leq d$ of the hyperplanes intersect in an affine subspace of dimension $d - k$, and any $d + 1$ have no common point.
+\end{definition}
+
+\begin{theorem}[Schl\"afli]\label{discrete-geometry:theorem-regions}
+An arrangement of $n$ hyperplanes in general position in $\RR^d$ has $r(n, d) = \sum_{i=0}^d\binom ni$ regions.
+\end{theorem}
+
+\begin{proof}
+For $d = 1$, $n$ points divide the line into $n + 1$ parts. Let $d \geq 2$; we use induction on $d$ and, for fixed $d$, on $n$, starting from $r(0, d) = 1$. Remove the hyperplane $H = H_n$. The remaining ones have $r(n - 1, d)$ regions $R$. Putting $H$ back, $R$ is
+divided into two regions if $H$ meets $R$, and is unchanged otherwise (if $x \in R \cap H$, all points near $x$ are in $R$, and there are points on both sides of $H$ among them; the parts are regions by definition). The sets $R \cap H \neq \emptyset$ are the regions of the
+arrangement $\{H_i \cap H : i < n\}$ in $H$, which is in general position in dimension $d - 1$. So $r(n, d) = r(n - 1, d) + r(n - 1, d - 1)$, and by induction
+\[
+r(n, d) = \sum_{i=0}^d\binom{n - 1}i + \sum_{i=1}^d\binom{n - 1}{i - 1} = \sum_{i=0}^d\binom ni . \qedhere
+\]
+\end{proof}
+
+So $n$ lines divide the plane into at most $1 + n + \binom n2$ parts (the ``lazy caterer's'' numbers $1, 2, 4, 7, 11, \ldots$), and $n$ planes divide space into at most $1 + n + \binom n2 + \binom n3$ parts. For $n \leq d$ the number is $2^n$: all combinations of sides occur.
+
+\subsection{The art gallery theorem}\label{discrete-geometry:subsection-art-gallery}
+
+An art gallery has the shape of a simple polygon with $n$ vertices. How many guards, standing still and looking in all directions, are needed to watch all of it?
+
+\begin{definition}\label{discrete-geometry:definition-simple-polygon}
+A \emph{simple polygon} $\Pi$ with $n \geq 3$ vertices is the union of a closed polygon in the sense of Lemma~\ref{graph-theory:lemma-jordan-polygon}, with $n$ vertices and edges, and the bounded component of its complement, the \emph{interior}. A \emph{diagonal} is a
+segment between two vertices whose relative interior is contained in the interior of $\Pi$. A point $x \in \Pi$ \emph{sees} $y \in \Pi$ if $[x, y] \subseteq \Pi$.
+\end{definition}
+
+\begin{lemma}[Triangulation]\label{discrete-geometry:lemma-triangulation}
+A simple polygon with $n$ vertices can be divided by $n - 3$ diagonals into $n - 2$ triangles, whose vertices are vertices of the polygon. The vertices can be coloured with three colours so that every triangle has vertices of all three colours.
+\end{lemma}
+
+\begin{proof}
+\emph{If $n \geq 4$, there is a diagonal.} Let $v$ be the vertex with the smallest $x$-coordinate (the lowest one, if there are several), and $u$, $w$ its neighbours. Then $u$, $v$, $w$ are not collinear: $v$ cannot be between $u$ and $w$ by its choice,
+and otherwise the two edges at $v$ would overlap. Near $v$, the interior of $\Pi$ is the interior of the angle $uvw$, as there are points outside $\Pi$ arbitrarily close to $v$ with smaller $x$-coordinate. Let $T$ be the triangle $uvw$.
+
+Let $y \in T$ be a point not on the edges $[v, u]$, $[v, w]$, and lying on some edge $e$ of $\Pi$. In at least one direction, $e$ does not approach the line $uw$; following it in this direction we cannot cross $[v, u]$ or $[v, w]$, so we stay in $T$ and arrive at
+an end of $e$: a vertex in $T$, other than $v$, whose distance from $uw$ is at least that of $y$. We use this remark twice. If no vertex of $\Pi$ other than $u$, $v$, $w$ lies in $T$, then the remark shows that no edge meets the interior of $T$ or the
+relative interior of $[u, w]$ (an edge along $[u, w]$ would be $[u, w]$ itself, and $n = 3$); so $[u, w]$ is a diagonal. Otherwise let $z$ be a vertex in $T$, other than $u$, $v$, $w$, with the largest distance from the line $uw$. A point of an edge on
+$[v, z]$, other than $v$ and $z$, would give a vertex farther from $uw$ than $z$. So $[v, z]$ does not meet the boundary of $\Pi$ between its ends, it starts at $v$ in the interior, and it is a diagonal.
+
+\emph{Induction.} A diagonal divides $\Pi$ into two simple polygons with $n_1$ and $n_2$ vertices, $n_1 + n_2 = n + 2$, $n_1, n_2 < n$. By induction they are divided into $(n_1 - 2) + (n_2 - 2) = n - 2$ triangles by $(n_1 - 3) + (n_2 - 3) + 1 = n - 3$ diagonals, and their
+vertices can be coloured as required. The two ends of the common diagonal have different colours in both colourings, being in a common triangle; permuting the colours of the second polygon we can make them agree.
+\end{proof}
+
+\begin{theorem}[Art gallery theorem; Chv\'atal]\label{discrete-geometry:theorem-art-gallery}
+For every simple polygon with $n$ vertices there are $\lfloor n/3\rfloor$ points that together see all of it. For every $n \geq 3$ there is a polygon for which fewer points do not suffice.
+\end{theorem}
+
+\begin{proof}
+(Fisk \cite{fisk-1978}.) Take a triangulation and a colouring as in the lemma. One of the colours is used at most $\lfloor n/3\rfloor$ times. Every triangle has a vertex of this colour, which sees the whole triangle; so the vertices of this colour see $\Pi$. For the second
+statement, take a comb with $m = \lfloor n/3\rfloor$ long narrow teeth, made of $3m$ vertices: the points that see the tip of a tooth are in a narrow triangle around this tooth, and these triangles are disjoint, so $m$ guards are necessary. One or two further
+vertices can be added without changing this.
+\end{proof}
+
+Chv\'atal's original proof \cite{chvatal-1975} was by a longer induction.
+
+\noindent\textbf{Still planned in this chapter.} Polarity of polytopes and the face lattice; Steinitz's theorem on graphs of $3$-polytopes; Cauchy's rigidity theorem; shellability and the proof of the upper bound theorem; Ehrhart polynomials
+and reciprocity; the Wallace--Bolyai--Gerwien theorem with proof; packings and coverings, Kepler's conjecture and kissing numbers; periodic and aperiodic tilings; Voronoi and Delaunay decompositions; the colourful Carath\'eodory theorem and
+a proof of Tverberg's theorem; $\varepsilon$-nets.
+
+\section{Exercises}\label{discrete-geometry:section-exercises}
+
+\begin{exercise}\label{discrete-geometry:exercise-helly-intervals}
+Let $I_1, \ldots, I_m$ be closed bounded intervals in $\RR$ which pairwise intersect. Show directly that all of them have a common point, as Helly's theorem predicts for $n = 1$.
+\end{exercise}
+
+\begin{solution}
+Let $I_k = [a_k, b_k]$ and $a = \max_ka_k = a_p$. For every $k$, $I_p \cap I_k \neq \emptyset$ gives $a_p \leq b_k$. So $a_k \leq a \leq b_k$ for all $k$, and $a$ lies in every $I_k$.
+\end{solution}
+
+\begin{exercise}\label{discrete-geometry:exercise-helly-disc}
+Let $S$ be a finite set of points of the plane such that any three of them are contained in a closed disc of radius $1$. Show that $S$ is contained in a closed disc of radius $1$.
+\end{exercise}
+
+\begin{solution}
+A disc of radius $1$ with centre $c$ contains $p$ iff $c$ is in the disc $D_p$ of radius $1$ around $p$. So the hypothesis says that any three of the convex sets $D_p$, $p \in S$, have a common point. By Helly's theorem
+(Theorem~\ref{discrete-geometry:theorem-helly}) they all have a common point $c$ (if $S$ has fewer than three points there is nothing to prove), which is the centre of the required disc.
+\end{solution}
+
+\begin{exercise}\label{discrete-geometry:exercise-transversal}
+Let $\sigma_1, \ldots, \sigma_m$ be parallel segments in the plane, on distinct lines, such that any three of them are met by a common line. Show that all of them are met by a common line.
+\end{exercise}
+
+\begin{solution}
+Let $\sigma_i = \{x_i\} \times [\alpha_i, \beta_i]$ be vertical, with the $x_i$ distinct. The line $y = sx + t$ meets $\sigma_i$ iff $\alpha_i \leq sx_i + t \leq \beta_i$, which defines a convex set $C_i$ of pairs $(s, t) \in \RR^2$. A line meeting two of the segments is not vertical,
+so the hypothesis says that any three of the $C_i$ have a common point, and Helly's theorem applies in the plane of the parameters $(s, t)$. (For $m \leq 2$ the statement is clear.)
+\end{solution}
+
+\begin{exercise}\label{discrete-geometry:exercise-klein}
+Show that among any five points of the plane, no three on a line, there are four that are the vertices of a convex quadrilateral.
+\end{exercise}
+
+\begin{solution}
+If the convex hull has at least four vertices, take four of them. Otherwise it is a triangle $abc$ with the other two points $d$, $e$ inside. The line $de$ contains none of $a$, $b$, $c$, so two of them, say $a$ and $b$, are on the same side of it. We claim that
+$a$, $b$, $d$, $e$ are the vertices of a convex quadrilateral. Otherwise, by Example~\ref{discrete-geometry:example-radon-plane}, one of the four is in the triangle of the other three. It is not $a$ or $b$, vertices of the hull of all points. If it were $d$, then
+$d = t_1a + t_2b + t_3e$ with $t_1 + t_2 > 0$, and $d$ would be strictly on the side of $a$ and $b$ of the line $de$, which contains it; the same argument excludes $e$.
+\end{solution}
+
+\begin{exercise}\label{discrete-geometry:exercise-distinct-distances}
+Show that $n \geq 2$ points of the plane determine at least $t$ distinct distances, where $t$ is any natural number with $t(t - 1) < n - 1$. (So the number of distances is at least about $\sqrt n$.)
+\end{exercise}
+
+\begin{solution}
+Let $p$ be a vertex of the convex hull of the points, $K$ the number of distinct distances from $p$ to the other points, and $N$ the largest number of points at the same distance from $p$; so $KN \geq n - 1$. If $K \geq t$ we are done. Otherwise $K \leq t - 1$, and
+if $N \leq t$, then $n - 1 \leq KN \leq t(t - 1)$, a contradiction; so $N \geq t + 1$. These $N$ points are on a circle around $p$ and, as $p$ is a vertex of the hull, on an open half of it (there is a line through $p$ with all other points strictly on
+one side). Let $q_1, \ldots, q_N$ be their order on this half circle. The distances $|q_1 - q_j|$ increase strictly with $j$, so there are at least $N - 1 \geq t$ distinct distances.
+\end{solution}
+
+\begin{exercise}\label{discrete-geometry:exercise-octahedron}
+A regular tetrahedron with edges of length $2$ is dissected into four regular tetrahedra with edges of length $1$ at its corners and a regular octahedron with edges of length $1$. Check this example against
+Theorem~\ref{discrete-geometry:theorem-dehn}, and show that a regular octahedron is not scissors congruent to a cube.
+\end{exercise}
+
+\begin{solution}
+At the middle of an edge of the octahedron lying in the interior of a face of the large tetrahedron, one small tetrahedron and the octahedron meet, and their angles add to a half turn; so the dihedral angle of the octahedron is $u^{\prime} = -u^{-1}$, with $u$ as in
+Lemma~\ref{discrete-geometry:lemma-tetrahedron-angle}, and $\varphi(u^{\prime}) = -\varphi(u)$. The large tetrahedron has $D_\varphi = 6 \cdot 2\varphi(u) = 12\varphi(u)$; the pieces have $4 \cdot 6\varphi(u) + 12\varphi(u^{\prime}) = 24\varphi(u) - 12\varphi(u) = 12\varphi(u)$. With the homomorphism
+$\varphi$ of Corollary~\ref{discrete-geometry:corollary-hilbert-third}, the octahedron has $D_\varphi = -12 \neq 0$, while a cube has $D_\varphi = 0$.
+\end{solution}
+
+\begin{exercise}\label{discrete-geometry:exercise-pyramid}
+The pyramid over a polytope $Q$ of dimension $d - 1$ is the convex hull of $Q$ and a point outside $\operatorname{aff}Q$. Express its numbers of faces by those of $Q$, and verify the Euler--Poincar\'e formula for the pyramid directly.
+\end{exercise}
+
+\begin{solution}
+Let $o$ be the apex. The nonempty faces of the pyramid are the nonempty faces $F$ of $Q$ and the sets $\operatorname{conv}(F \cup \{o\})$ for the faces $F$ of $Q$, including $F = \emptyset$: a linear function attains its maximum on the pyramid at $o$, on a face of $Q$, or on both, and
+each case occurs, since the value at $o$ can be prescribed independently of the values on $\operatorname{aff}Q$. As $\dim\operatorname{conv}(F \cup \{o\}) = \dim F + 1$, the numbers $g_k$ for the pyramid are $g_k = f_k + f_{k-1}$, with $f_{-1} = 1$ and $f_d = 0$. So
+$\sum_{k=0}^d(-1)^kg_k = \sum_{k=0}^{d-1}(-1)^kf_k - \sum_{k=-1}^{d-1}(-1)^kf_k = -(-1)^{-1}f_{-1} = 1$.
+\end{solution}

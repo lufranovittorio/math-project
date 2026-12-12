@@ -104,9 +104,9 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   fundamental theorem of projective geometry with proof, Hilbert's axioms in detail, hyperbolic
   area and trigonometry once analysis is available, Girard's theorem with proof, wallpaper
   groups classification.
-- `discrete-geometry` (planned, new): Carathéodory/Radon/Helly, polytopes and Euler's formula,
-  regular polytopes, Cauchy rigidity, Hilbert's third problem, Brunn–Minkowski and the
-  isoperimetric inequality, Ehrhart, Szemerédi–Trotter, packings and tilings.
+- `discrete-geometry` (draft 2026-12-12): still to add: polarity and the face lattice, Steinitz,
+  Cauchy rigidity, upper bound theorem with proof, Ehrhart, Wallace–Bolyai–Gerwien, packings,
+  tilings, Voronoi/Delaunay, Tverberg with proof.
 
 ### IV. Topology
 - `homotopy-theory` (planned 2026-12-06, coverage review): Whitehead, Freudenthal, fibrations, Serre spectral sequence, homotopy groups of spheres, obstruction theory, Postnikov towers, classifying spaces, spectra and rational homotopy (survey).
@@ -213,7 +213,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   quantum information in full (Holevo, Schumacher, stabiliser codes, teleportation).
 
 ### VIII. Number Theory
-- `transcendental-numbers` (planned 2026-12-06, coverage review): irrationality of e, pi, zeta(3); Hermite, Lindemann-Weierstrass, Siegel's lemma, Gelfond-Schneider, Baker, Roth, Mahler, normal numbers, Schanuel and periods.
+- `transcendental-numbers` (draft 2026-12-12): still to add: proofs of Roth and Baker, Schneider-Lang, six exponentials, Mahler, normal numbers, irrationality measures.
 - `prime-numbers`, `continued-fractions`, `geometry-of-numbers`, `analytic-number-theory`,
   `p-adic-numbers` (complete): open items listed in their Done entries; *transcendence* goes into
   `continued-fractions` (new sections: Lindemann–Weierstrass, Gelfond–Schneider, Baker's theorem
@@ -717,6 +717,13 @@ spectral-sequences 300 (then everything below about 800 lines).
   via LP duality, Nash's theorem via Brouwer, Sperner's lemma, backward induction, Zermelo, Chomp,
   Bondareva-Shapley, Shapley value, Arrow, Vickrey, Nim, Sprague-Grundy, evolutionary stability).
   Each has a "Still planned" paragraph.
+- [x] 2026-12-12: discrete-geometry (now draft): Caratheodory, Radon, Helly, Minkowski-Weyl via Fourier-Motzkin and
+  vertices (moved here from convex-analysis, tags kept), faces, Euler-Poincare via the Euler characteristic,
+  Dehn-Sommerville, cyclic polytopes, regular polytopes, Dehn's solution of Hilbert's third problem,
+  Sylvester-Gallai, de Bruijn-Erdos, Erdos-Szekeres (cups and caps), Hopf-Pannwitz, arrangements, art gallery.
+- [x] 2026-12-12: transcendental-numbers (now draft): pi^2 (Niven), Chebyshev bound for lcm(1..n), zeta(3) (Beukers),
+  Lindemann-Weierstrass and Gelfond-Schneider with full proofs, Thue equations from Roth, Baker quoted,
+  Schanuel and periods.
 - [x] 2026-12-12: martingales: exercise-ant-cube (random walk on the cube: recurrence, return and hitting times,
   n-step return probabilities, lazy walk; requested by the user).
 

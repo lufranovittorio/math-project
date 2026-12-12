@@ -5,16 +5,17 @@
 
 Optimisation asks for the smallest value of a function on a set. In general this is hopeless: a function can have many local minima, and finding the global one may require searching everywhere. Convexity
 is the property that makes optimisation tractable: a local minimum of a convex function on a convex set is global, the first-order conditions are sufficient, and duality provides certificates of
-optimality. Section~\ref{convex-analysis:section-convex-analysis} develops convex sets and functions in $\RR^n$: the theorems of Carath\'eodory, Radon and Helly, separation, extreme points, subgradients,
+optimality. Section~\ref{convex-analysis:section-convex-analysis} develops convex sets and functions in $\RR^n$: separation, extreme points, subgradients,
 the Fenchel conjugate and Lagrangian duality. Section~\ref{convex-analysis:section-linear-programming} treats linear programming, the most important special case: duality, vertices, the simplex method and
 integrality. Section~\ref{convex-analysis:section-nonlinear-optimisation} analyses the basic algorithms for smooth convex problems.
 
-The book already contains several pieces of this subject, which we use without repeating them: convex functions of one variable (Definition~\ref{real-analysis:definition-convex}), the Lagrange multiplier
+The book already contains several pieces of this subject, which we use without repeating them: the combinatorial theory of convex sets and polytopes, with the theorems of Carath\'eodory, Radon,
+Helly and Minkowski--Weyl (Chapter~\ref{discrete-geometry}), convex functions of one variable (Definition~\ref{real-analysis:definition-convex}), the Lagrange multiplier
 and Karush--Kuhn--Tucker theorems with Farkas' lemma and the sufficiency of the KKT conditions for convex problems (Section~\ref{real-analysis:section-extrema}), Jensen's inequality
 (Proposition~\ref{measure-theory:proposition-jensen}), separation of convex sets in normed spaces (Section~\ref{functional-analysis:section-separation}), and the max-flow min-cut theorem
 (Theorem~\ref{graph-theory:theorem-max-flow}). References: \cite{rockafellar-1970}, \cite{boyd-vandenberghe}, \cite{schrijver-1986}, \cite{nesterov-2004}.
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{general-topology} (General Topology), Chapter~\ref{functional-analysis} (Functional Analysis),
+\noindent\textbf{Prerequisites.} Chapter~\ref{discrete-geometry} (Convex and Discrete Geometry), Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{general-topology} (General Topology), Chapter~\ref{functional-analysis} (Functional Analysis),
 Chapter~\ref{graph-theory} (Graph Theory) and Chapter~\ref{numerical-analysis} (Numerical Analysis).
 
 \begin{notation}\label{convex-analysis:notation-convex}
@@ -26,10 +27,7 @@ $\RR^n_+$. We use the extended real line $\bar{\RR} = \RR \cup \{+\infty\}$ for 
 
 \subsection{Convex sets and convex hulls}\label{convex-analysis:subsection-convex-sets}
 
-\begin{definition}\label{convex-analysis:definition-convex-set}
-A subset $C \subseteq \RR^n$ is \emph{convex} if $(1 - t)x + ty \in C$ for all $x, y \in C$ and $t \in [0, 1]$. A \emph{convex combination} of $x_1, \ldots, x_m$ is $\sum t_ix_i$ with $t_i \geq 0$, $\sum t_i = 1$. The \emph{convex hull}
-$\operatorname{conv}S$ of a set $S$ is the smallest convex set containing $S$. A \emph{cone} is a set $K$ with $tx \in K$ for $x \in K$, $t \geq 0$; a \emph{convex cone} is a cone that is convex.
-\end{definition}
+Convex sets, convex combinations, convex hulls and cones were defined in Definition~\ref{discrete-geometry:definition-convex-set}. Here we add the topology of $\RR^n$.
 
 \begin{example}\label{convex-analysis:example-convex-sets}
 Balls of any norm, half-spaces $\{\langle a, x\rangle \leq b\}$, affine subspaces, and intersections of any family of convex sets are convex. The \emph{standard simplex} $\Delta_{m-1} = \{t \in \RR^m : t \geq 0, \sum t_i = 1\}$ is the set of
@@ -37,65 +35,29 @@ probability vectors. The positive semidefinite symmetric matrices form a convex 
 balls is not convex.
 \end{example}
 
-\begin{proposition}\label{convex-analysis:proposition-convex-hull}
-$\operatorname{conv}S$ is the set of all convex combinations of finitely many points of $S$.
-\end{proposition}
-
-\begin{proof}
-A convex set contains all convex combinations of its points, by induction on the number of points: $\sum_{i \leq m}t_ix_i = (1 - t_m)\sum_{i < m}\frac{t_i}{1 - t_m}x_i + t_mx_m$ if $t_m < 1$. Conversely, the set of convex combinations of points
-of $S$ is convex (a convex combination of two convex combinations is one) and contains $S$.
-\end{proof}
-
-\begin{theorem}[Carath\'eodory]\label{convex-analysis:theorem-caratheodory}
-If $S \subseteq \RR^n$, every point of $\operatorname{conv}S$ is a convex combination of at most $n + 1$ points of $S$.
-\end{theorem}
-
-\begin{proof}
-Let $x = \sum_{i=1}^mt_ix_i$ with $t_i > 0$, $\sum t_i = 1$, and $m$ minimal. If $m > n + 1$, the $m - 1 > n$ vectors $x_i - x_1$ ($i \geq 2$) are linearly dependent, so there are $\lambda_i$, not all zero, with $\sum_i\lambda_ix_i = 0$ and
-$\sum_i\lambda_i = 0$ (put $\lambda_1 = -\sum_{i \geq 2}\lambda_i$). Some $\lambda_i > 0$; let $s = \min\{t_i/\lambda_i : \lambda_i > 0\}$. Then $x = \sum(t_i - s\lambda_i)x_i$ with coefficients $\geq 0$, summing to $1$, and at least one of them zero,
-contradicting the minimality of $m$.
-\end{proof}
-
 \begin{corollary}\label{convex-analysis:corollary-hull-compact}
 The convex hull of a compact subset of $\RR^n$ is compact.
 \end{corollary}
 
 \begin{proof}
-By Carath\'eodory's theorem $\operatorname{conv}K$ is the image of the compact set $K^{n+1} \times \Delta_n$ under the continuous map $(x_0, \ldots, x_n, t) \mapsto \sum t_ix_i$.
+By Carath\'eodory's theorem (Theorem~\ref{discrete-geometry:theorem-caratheodory}) $\operatorname{conv}K$ is the image of the compact set $K^{n+1} \times \Delta_n$ under the continuous map $(x_0, \ldots, x_n, t) \mapsto \sum t_ix_i$.
 \end{proof}
 
 The convex hull of a closed set need not be closed: for $S = \{(0, 1)\} \cup \{(x, 0) : x \in \RR\}$ the hull is $\{(x, y) : 0 \leq y < 1\} \cup \{(0, 1)\}$, which is not closed.
 
-\begin{theorem}[Radon]\label{convex-analysis:theorem-radon}
-Any $n + 2$ points of $\RR^n$ can be partitioned into two sets whose convex hulls intersect.
-\end{theorem}
+\begin{corollary}[Helly's theorem for compact sets]\label{convex-analysis:corollary-helly-compact}
+Let $(C_i)_{i \in I}$ be a family of compact convex subsets of $\RR^n$ with at least $n + 1$ members. If every $n + 1$ of them have a common point, then all of them have a common point.
+\end{corollary}
 
 \begin{proof}
-As in the previous proof, there are $\lambda_1, \ldots, \lambda_{n+2}$, not all zero, with $\sum\lambda_ix_i = 0$ and $\sum\lambda_i = 0$. Let $I = \{i : \lambda_i > 0\}$, $J$ its complement, and $\Lambda = \sum_{i \in I}\lambda_i = -\sum_{j \in J}\lambda_j > 0$. Then
-$\sum_{i \in I}\frac{\lambda_i}{\Lambda}x_i = \sum_{j \in J}\frac{-\lambda_j}{\Lambda}x_j$ lies in both hulls.
-\end{proof}
-
-\begin{theorem}[Helly]\label{convex-analysis:theorem-helly}
-Let $C_1, \ldots, C_m$ be convex subsets of $\RR^n$, $m \geq n + 1$. If every $n + 1$ of them have a common point, then all of them have a common point. The same holds for an infinite family of compact convex sets.
-\end{theorem}
-
-\begin{proof}
-By induction on $m$, the case $m = n + 1$ being the hypothesis. Let $m > n + 1$ and suppose the statement holds for $m - 1$ sets. Then for each $i$ there is $x_i \in \bigcap_{j \neq i}C_j$. Apply Radon's theorem to
-$x_1, \ldots, x_m$ (at least $n + 2$ points; if two coincide, that point lies in all $C_j$): there is a partition $I \sqcup J$ and $x \in \operatorname{conv}\{x_i : i \in I\} \cap \operatorname{conv}\{x_j : j \in J\}$. For each $k$, either $k \notin I$, and then
-$x_i \in C_k$ for all $i \in I$, so $x \in C_k$ by convexity; or $k \in I$, so $k \notin J$, and similarly $x \in C_k$. For an infinite family of compact sets, every finite subfamily has nonempty intersection, and compactness
-(the finite intersection property, Proposition~\ref{general-topology:proposition-fip}) gives a common point.
+By Helly's theorem (Theorem~\ref{discrete-geometry:theorem-helly}) every finite subfamily has a nonempty intersection, and the finite intersection property of compact sets (Proposition~\ref{general-topology:proposition-fip}) gives a common
+point.
 \end{proof}
 
 \begin{counterexample}\label{convex-analysis:counterexample-helly}
-Compactness cannot be dropped for infinite families: the half-lines $[k, \infty) \subseteq \RR$, $k \in \NN$, are closed and convex, any finitely many intersect, but all of them do not. The number $n + 1$ is optimal: the $n + 1$
-facets of a simplex in $\RR^n$ (closed convex sets) meet $n$ at a time but have no common point.
+Compactness cannot be dropped for infinite families: the half-lines $[k, \infty) \subseteq \RR$, $k \in \NN$, are closed and convex, any finitely many intersect, but all of them do not. Convexity cannot be dropped either: the compact
+subsets $\{1, 2\}$, $\{2, 3\}$, $\{1, 3\}$ of $\RR$ meet two by two, but have no common point.
 \end{counterexample}
-
-\begin{example}[A centrepoint]\label{convex-analysis:example-centrepoint}
-For every finite set $P$ of $N$ points in the plane there is a point $c$ such that every closed half-plane containing $c$ contains at least $N/3$ points of $P$. Indeed, consider the convex hulls of the subsets of $P$ of size $>
-\frac23N$ (compact convex sets). Any three of them meet, since three subsets each missing fewer than $\frac13N$ points have a common point of $P$. By Helly's theorem there is $c$ in all of them. If an open half-plane $H$ contained
-more than $\frac23N$ points, it would contain the hull of those points, hence $c$; so every open half-plane avoiding $c$, the complement of a closed half-plane containing $c$, contains at most $\frac23N$ points.
-\end{example}
 
 \subsection{Projection and separation}\label{convex-analysis:subsection-separation}
 
@@ -157,11 +119,7 @@ Farkas' lemma (Lemma~\ref{real-analysis:lemma-farkas}) is the bipolar theorem fo
 
 \subsection{Extreme points}\label{convex-analysis:subsection-extreme-points}
 
-\begin{definition}\label{convex-analysis:definition-extreme-point}
-A point $x$ of a convex set $C$ is \emph{extreme} if it is not an interior point of a segment in $C$: $x = (1 - t)y + tz$ with $y, z \in C$, $0 < t < 1$ implies $y = z = x$. We write $\operatorname{ext}C$ for the set of extreme points.
-\end{definition}
-
-The extreme points of a closed ball are its boundary sphere; of a polygon, its vertices; a half-space or an open ball has none.
+Extreme points were defined in Definition~\ref{discrete-geometry:definition-extreme-point}. The extreme points of a closed ball are its boundary sphere; of a polytope, its vertices; a half-space or an open ball has none.
 
 \begin{theorem}[Minkowski]\label{convex-analysis:theorem-minkowski}
 A compact convex set $C \subseteq \RR^n$ is the convex hull of its extreme points.
@@ -323,37 +281,16 @@ gap, minimise $e^{-x}$ on $X = \{(x, y) : y > 0\}$ subject to $x^2/y \leq 0$: fe
 
 \subsection{Polyhedra and vertices}\label{convex-analysis:subsection-polyhedra}
 
-\begin{definition}\label{convex-analysis:definition-polyhedron}
-A \emph{polyhedron} is a set $P = \{x \in \RR^n : Ax \leq b\}$, an intersection of finitely many closed half-spaces; a \emph{polytope} is a bounded polyhedron. A \emph{vertex} of $P$ is an extreme point. For $x \in P$, the
-constraints with $(Ax)_i = b_i$ are \emph{active}.
-\end{definition}
-
-\begin{lemma}\label{convex-analysis:lemma-vertex}
-A point $x \in P$ is a vertex if and only if the rows $a_i$ of the active constraints span $\RR^n$. Consequently $P$ has finitely many vertices.
-\end{lemma}
-
-\begin{proof}
-If the active rows do not span, there is $d \neq 0$ with $\langle a_i, d\rangle = 0$ for all active $i$; for small $\varepsilon$, $x \pm \varepsilon d \in P$ (the inactive constraints have slack), so $x$ is not a vertex. If they span and
-$x = \frac12(y + z)$ with $y, z \in P$, then for active $i$, $\langle a_i, y\rangle, \langle a_i, z\rangle \leq b_i$ average to $b_i$, so both equal $b_i$; as the active rows span, $y = z = x$. A vertex is the unique solution of $n$ independent
-active equations, and there are finitely many choices of these.
-\end{proof}
-
-\begin{theorem}[Minkowski--Weyl for polytopes]\label{convex-analysis:theorem-minkowski-weyl}
-A polytope is the convex hull of its finitely many vertices; conversely, the convex hull of finitely many points is a polytope.
-\end{theorem}
-
-\begin{proof}
-The first statement is Theorem~\ref{convex-analysis:theorem-minkowski} with Lemma~\ref{convex-analysis:lemma-vertex}. Conversely let $Q = \operatorname{conv}V$, $V$ finite. Working in the affine hull and translating, we may assume $0$ is an interior
-point of $Q$. Then $Q^\circ = \{y : \langle v, y\rangle \leq 1 \ (v \in V)\}$ is a polyhedron, bounded since $Q$ contains a ball around $0$. By the first part $Q^\circ = \operatorname{conv}W$ for a finite set $W$, and by the bipolar theorem
-(Theorem~\ref{convex-analysis:theorem-bipolar}) $Q = Q^{\circ\circ} = (\operatorname{conv}W)^\circ = \{x : \langle w, x\rangle \leq 1 \ (w \in W)\}$, a polyhedron.
-\end{proof}
+The feasible set of a linear program is a polyhedron $P = \{x \in \RR^n : Ax \leq b\}$ (Definition~\ref{discrete-geometry:definition-polyhedron}). Recall that its vertices are the points at which the active constraints have rank $n$, that there are
+finitely many of them (Lemma~\ref{discrete-geometry:lemma-vertex}), and that bounded polyhedra are the same as convex hulls of finite sets (Theorem~\ref{discrete-geometry:theorem-minkowski-weyl}). For optimisation we need a statement that covers unbounded
+polyhedra as well.
 
 \begin{theorem}[Optimal vertices]\label{convex-analysis:theorem-lp-vertices}
-Let $P = \{x : Ax \leq b\}$ be nonempty and contain no line (for instance $P \subseteq \RR^n_+$). If $\langle c, x\rangle$ is bounded above on $P$, it attains its maximum at a vertex.
+Let the polyhedron $P = \{x \in \RR^n : Ax \leq b\}$ be nonempty and contain no line (for instance $P \subseteq \RR^n_+$). If $\langle c, x\rangle$ is bounded above on $P$, it attains its maximum at a vertex.
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: moving to a vertex without decreasing the objective.} Let $x \in P$ be a point which is not a vertex, and $d \neq 0$ orthogonal to the active rows, as in Lemma~\ref{convex-analysis:lemma-vertex}; replacing $d$ by $-d$ we may
+\emph{Step 1: moving to a vertex without decreasing the objective.} Let $x \in P$ be a point which is not a vertex, and $d \neq 0$ orthogonal to the active rows, as in Lemma~\ref{discrete-geometry:lemma-vertex}; replacing $d$ by $-d$ we may
 assume $\langle c, d\rangle \geq 0$. Since $P$ contains no line, $x + td$ leaves $P$ for $t$ large positive or large negative; if $\langle c, d\rangle > 0$ it leaves for $t > 0$ (as the objective is bounded), and if $\langle c, d\rangle = 0$ we choose the sign of
 $d$ for which it leaves for $t > 0$. At the largest $t$ with $x + td \in P$, a new constraint becomes active, and its row is not in the span of the previous active rows (it is not orthogonal to $d$). The objective has not
 decreased, and the rank of the active rows has increased; after at most $n$ steps we reach a vertex.
@@ -415,7 +352,7 @@ seller of pure nutrients choosing prices $y_i$ that make every food no cheaper t
 
 The theorem suggests an algorithm: walk from vertex to vertex along edges, improving the objective, until no improving edge exists. Write the problem in \emph{standard equality form} $\max\{\langle c, x\rangle : Ax = b, x \geq 0\}$ with
 $A$ of rank $m$ (slack variables convert inequalities). A \emph{basis} is a set $B$ of $m$ columns with $A_B$ invertible; its \emph{basic solution} is $x_B = A_B^{-1}b$, $x_N = 0$ for the other columns $N$, and it is \emph{feasible} if $x_B \geq 0$.
-By Lemma~\ref{convex-analysis:lemma-vertex}, the vertices are exactly the basic feasible solutions. For a feasible basis, the \emph{reduced costs} are $\bar c_N = c_N - A_N^TA_B^{-T}c_B$; then for every feasible $x$,
+By Lemma~\ref{discrete-geometry:lemma-vertex}, the vertices are exactly the basic feasible solutions. For a feasible basis, the \emph{reduced costs} are $\bar c_N = c_N - A_N^TA_B^{-T}c_B$; then for every feasible $x$,
 \[
 \langle c, x\rangle = \langle c_B, A_B^{-1}b\rangle + \langle\bar c_N, x_N\rangle .
 \]
@@ -453,7 +390,7 @@ If $A$ is totally unimodular and $b$ is integral, every vertex of $\{x : Ax \leq
 \end{theorem}
 
 \begin{proof}
-The constraint matrix $\binom{A}{-I}$ is again totally unimodular (expand along rows of $-I$). By Lemma~\ref{convex-analysis:lemma-vertex}, a vertex solves $Mx = b^{\prime}$ for an invertible $n \times n$ submatrix $M$ of it and an integral $b^{\prime}$; as
+The constraint matrix $\binom{A}{-I}$ is again totally unimodular (expand along rows of $-I$). By Lemma~\ref{discrete-geometry:lemma-vertex}, a vertex solves $Mx = b^{\prime}$ for an invertible $n \times n$ submatrix $M$ of it and an integral $b^{\prime}$; as
 $\det M = \pm1$, Cramer's rule (Proposition~\ref{linear-algebra:proposition-cramer}) gives $x$ integral.
 \end{proof}
 
@@ -583,14 +520,6 @@ Compute the conjugate of $f(x) = e^x$, and deduce the inequality $xy \leq e^x + 
 
 \begin{solution}
 For $y > 0$, $x \mapsto xy - e^x$ is concave with maximum where $e^x = y$, so $f^*(y) = y\log y - y$. For $y = 0$, $\sup(-e^x) = 0$; for $y < 0$, $xy - e^x \to \infty$ as $x \to -\infty$. The inequality is Fenchel--Young.
-\end{solution}
-
-\begin{exercise}\label{convex-analysis:exercise-helly-intervals}
-Let $I_1, \ldots, I_m$ be closed bounded intervals in $\RR$ which pairwise intersect. Show directly that all of them have a common point, as Helly's theorem predicts for $n = 1$.
-\end{exercise}
-
-\begin{solution}
-Let $I_k = [a_k, b_k]$ and $a = \max_ka_k = a_p$. For every $k$, $I_p \cap I_k \neq \emptyset$ gives $a_p \leq b_k$. So $a_k \leq a \leq b_k$ for all $k$, and $a$ lies in every $I_k$.
 \end{solution}
 
 \begin{exercise}\label{convex-analysis:exercise-lp-dual-example}
