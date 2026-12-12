@@ -191,6 +191,67 @@ $\bar v(\varphi) \leq \bar w(\varphi)$. So no such formula computes the
 function $F(x) = 1 - x$.
 \end{counterexample}
 
+Two formulas $\varphi$, $\psi$ are \emph{tautologically equivalent} if $\bar v(\varphi) = \bar v(\psi)$ for every truth assignment $v$, that is, if $\varphi \leftrightarrow \psi$ is a
+tautology (Lemma~\ref{logic:lemma-abbreviations}). The proof of Proposition~\ref{logic:proposition-functional-completeness} produces formulas of a special shape, which are
+useful in practice (circuit design, automated reasoning) and deserve names.
+
+\begin{definition}\label{logic:definition-normal-forms}
+A \emph{literal} is a propositional variable $p$ or its negation $\neg p$. A \emph{conjunctive clause} is a conjunction $\ell_1 \wedge \cdots \wedge \ell_k$ of literals, and a
+\emph{disjunctive clause} a disjunction $\ell_1 \vee \cdots \vee \ell_k$ of literals ($k \geq 1$, parentheses grouped to the left). A formula is in \emph{disjunctive normal form}
+(DNF) if it is a disjunction of conjunctive clauses, and in \emph{conjunctive normal form} (CNF) if it is a conjunction of disjunctive clauses.
+\end{definition}
+
+\begin{corollary}\label{logic:corollary-normal-forms}
+Every propositional formula is tautologically equivalent to a formula in disjunctive normal form and to a formula in conjunctive normal form, with the same variables.
+\end{corollary}
+
+\begin{proof}
+Let $p_1, \ldots, p_n$ be the variables of $\varphi$ and $F(\varepsilon) = \bar v(\varphi)$ for any $v$ with $v(p_i) = \varepsilon_i$; this is well defined, since $\bar v(\varphi)$ depends only
+on the values of $v$ on the variables of $\varphi$ (induction on $\varphi$). The formula constructed in the proof of Proposition~\ref{logic:proposition-functional-completeness} for $F$
+is in DNF, including the case $F = 0$, where $p_1 \wedge \neg p_1$ is a single conjunctive clause. For the CNF, take a DNF $\bigvee_j\bigwedge_i\ell_{ij}$ equivalent to $\neg\varphi$. By the De
+Morgan laws (Example~\ref{logic:example-tautologies}) and $\neg\neg p \leftrightarrow p$, the formula $\varphi$ is equivalent to $\neg\bigvee_j\bigwedge_i\ell_{ij}$, hence to
+$\bigwedge_j\bigvee_i\ell_{ij}^{\prime}$, where $\ell^{\prime}$ is the opposite literal of $\ell$ ($\neg p$ for $p$ and $p$ for $\neg p$).
+\end{proof}
+
+\begin{example}\label{logic:example-normal-forms}
+For $\varphi = p \leftrightarrow q$, the assignments satisfying $\varphi$ are $(1, 1)$ and $(0, 0)$, so the DNF of the proof is $(p \wedge q) \vee (\neg p \wedge \neg q)$. The
+assignments satisfying $\neg\varphi$ are $(1, 0)$ and $(0, 1)$, which gives the CNF $(\neg p \vee q) \wedge (p \vee \neg q)$. For the \emph{parity} function
+$p_1 \oplus \cdots \oplus p_n$, equal to $1$ when an odd number of the $p_i$ are $1$, every DNF has at least $2^{n-1}$ clauses: a conjunctive clause that does not contain all
+$n$ variables is satisfied by two assignments differing in a missing variable, which have different parities; so each clause of a DNF of the parity function contains all $n$
+variables and is satisfied by exactly one assignment, and $2^{n-1}$ assignments have to be covered. Normal forms can therefore be exponentially longer than other formulas
+computing the same function.
+\end{example}
+
+\begin{remark}\label{logic:remark-sat}
+Whether a formula with $n$ variables is satisfiable can be decided by computing $\bar v$ for the $2^n$ assignments (a \emph{truth table}). Whether it can be decided in a
+number of steps bounded by a polynomial in the length of the formula is unknown: the satisfiability problem for formulas in conjunctive normal form, SAT, is the first problem
+shown to be NP-complete (Cook--Levin), and its efficient solvability is equivalent to $\mathrm{P} = \mathrm{NP}$ (Chapter~\ref{computability-and-complexity}). By contrast,
+satisfiability of a formula in DNF is easy: it is satisfiable if and only if some clause does not contain both a variable and its negation.
+\end{remark}
+
+\begin{proposition}[Sheffer stroke]\label{logic:proposition-sheffer}
+Let $\varphi \uparrow \psi$ (``not both'', or NAND) be the connective with $\bar v(\varphi \uparrow \psi) = 0$ if and only if $\bar v(\varphi) = \bar v(\psi) = 1$. Every function
+$\{0, 1\}^n \to \{0, 1\}$, $n \geq 1$, is computed by a formula built from variables using $\uparrow$ alone. The same holds for NOR, $\varphi \downarrow \psi$, true if and only if
+both are false.
+\end{proposition}
+
+\begin{proof}
+$p \uparrow p$ has the truth table of $\neg p$, and $p \uparrow (q \uparrow q)$ that of $\neg(p \wedge \neg q)$, which is $p \to q$. Replacing, from the inside out, $\neg\chi$ by
+$\chi \uparrow \chi$ and $\chi \to \chi^{\prime}$ by $\chi \uparrow (\chi^{\prime} \uparrow \chi^{\prime})$ in the formula of Proposition~\ref{logic:proposition-functional-completeness}
+gives a formula in $\uparrow$ alone with the same truth table (induction on formulas). For NOR, $p \downarrow p$ is $\neg p$ and $(p \downarrow q) \downarrow (p \downarrow q)$ is
+$p \vee q$, from which $p \to q$ is $(\neg p) \vee q$.
+\end{proof}
+
+Every electronic logic circuit can thus be built from NAND gates alone. Among the $16$ binary connectives, NAND and NOR are the only ones that are complete on their own
+(Exercise~\ref{logic:exercise-sole-sufficient}).
+
+\begin{counterexample}\label{logic:counterexample-affine}
+The connectives $\neg$ and $\leftrightarrow$ together are not complete. Identify $\{0, 1\}$ with the field $\FF_2$. By induction on formulas built from variables with $\neg$
+and $\leftrightarrow$, the function computed is \emph{affine}: $a_0 + a_1x_1 + \cdots + a_nx_n$ modulo $2$, because $\neg$ adds $1$ and
+$\bar v(\varphi \leftrightarrow \psi) = 1 + \bar v(\varphi) + \bar v(\psi)$. The function $x_1x_2$ computed by $p_1 \wedge p_2$ is not affine: an affine function vanishing at
+$(0, 0)$, $(1, 0)$, $(0, 1)$ has $a_0 = a_1 = a_2 = 0$, so it also vanishes at $(1, 1)$.
+\end{counterexample}
+
 \begin{theorem}[Compactness, propositional case]\label{logic:theorem-propositional-compactness}
 Let $P$ be countable and let $\Sigma$ be a set of formulas over $P$. If every
 finite subset of $\Sigma$ is satisfiable, then $\Sigma$ is satisfiable.
@@ -228,6 +289,25 @@ which is satisfiable. So $(\psi \to \chi) \in \Delta$ if and only if
 $\psi \notin \Delta$ or $\chi \in \Delta$, which by induction is equivalent to
 $\bar v(\psi \to \chi) = 1$. Hence $v$ satisfies $\Delta \supseteq \Sigma$.
 \end{proof}
+
+The compactness theorem turns statements about finite configurations into statements about infinite ones, without any explicit construction. Here is the typical
+application. A \emph{graph} $G = (V, E)$ is a set $V$ of vertices with a set $E$ of two-element subsets of $V$, the edges; a \emph{$k$-colouring} is a map
+$c \colon V \to \{1, \ldots, k\}$ with $c(u) \neq c(w)$ for every edge $\{u, w\}$.
+
+\begin{proposition}[de Bruijn--Erd\H{o}s, countable case]\label{logic:proposition-de-bruijn-erdos}
+A graph with countably many vertices is $k$-colourable if and only if every finite subgraph (a finite set of vertices with the edges between them) is $k$-colourable.
+\end{proposition}
+
+\begin{proof}
+A $k$-colouring restricts to every subgraph. Conversely, take a propositional variable $p_{x,i}$ for each vertex $x$ and colour $1 \leq i \leq k$, meaning ``$v$ has colour $i$''; the set
+$P$ of variables is countable. Let $\Sigma$ consist of the formulas $p_{x,1} \vee \cdots \vee p_{x,k}$ and $\neg(p_{x,i} \wedge p_{x,j})$ for every vertex $x$ and $i \neq j$ (each vertex
+has exactly one colour), and $\neg(p_{u,i} \wedge p_{w,i})$ for every edge $\{u, w\}$ and every $i$ (adjacent vertices have different colours). A finite $\Sigma_0 \subseteq \Sigma$ mentions
+finitely many vertices; a $k$-colouring $c$ of the finite subgraph on them gives the truth assignment $v(p_{w,i}) = 1$ if and only if $c(w) = i$, which satisfies $\Sigma_0$. By
+Theorem~\ref{logic:theorem-propositional-compactness} some $v$ satisfies $\Sigma$, and $c(w) = $ the unique $i$ with $v(p_{w,i}) = 1$ is a $k$-colouring.
+\end{proof}
+
+For instance, since every finite planar graph is $4$-colourable (the four colour theorem, Chapter~\ref{graph-theory}), so is every countable planar graph. The same argument shows
+that every partial order on a countable set extends to a total order, given that this holds for finite sets (Exercise~\ref{logic:exercise-order-extension}).
 
 \begin{remark}\label{logic:remark-compactness-uncountable}
 The theorem holds for arbitrary sets $P$, but the proof then needs a form of
@@ -1217,6 +1297,34 @@ using $\neg$ and $\wedge$. For the second part, argue by induction: if $v$ is
 constantly $1$, then $\bar v$ is $1$ on variables, and $1 \wedge 1$,
 $1 \vee 1$ and $1 \to 1$ all have value $1$. Negation of a variable has value
 $0$ under $v$, so it is not expressible.
+\end{solution}
+
+\begin{exercise}\label{logic:exercise-sole-sufficient}
+\begin{enumerate}
+\item Show that there are $2^{2^n}$ functions $\{0, 1\}^n \to \{0, 1\}$.
+\item Let $\ast$ be a binary connective such that every function $\{0, 1\}^n \to \{0, 1\}$ is computed by a formula built from variables using $\ast$ alone. Show that
+$0 \ast 0 = 1$ and $1 \ast 1 = 0$, and deduce that $\ast$ is NAND or NOR.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+(1) A function is a choice of a value in $\{0, 1\}$ for each of the $2^n$ points of $\{0, 1\}^n$. (2) If $0 \ast 0 = 0$, then every formula in $\ast$ alone is false under the assignment
+constantly $0$ (induction on formulas), so negation is not expressible; similarly $1 \ast 1 = 1$ would make every formula true under the assignment constantly $1$. So $0 \ast 0 = 1$
+and $1 \ast 1 = 0$, which leaves four possibilities for $(0 \ast 1, 1 \ast 0)$. If $(1, 1)$, $\ast$ is NAND; if $(0, 0)$, it is NOR. If $(1, 0)$, then $x \ast y = 1 - x$, and if
+$(0, 1)$, then $x \ast y = 1 - y$: in both cases every formula in $\ast$ computes a variable or its negation (induction on formulas), and $p \wedge q$ is not of this form.
+\end{solution}
+
+\begin{exercise}\label{logic:exercise-order-extension}
+Assume that every partial order on a finite set extends to a total order. Using Theorem~\ref{logic:theorem-propositional-compactness}, show that every partial order $\leq$ on a
+countable set $X$ extends to a total order.
+\end{exercise}
+
+\begin{solution}
+Take variables $p_{x,y}$ for $x, y \in X$, meaning ``$x$ precedes $y$'', and let $\Sigma$ consist of $p_{x,x}$; $p_{x,y}$ whenever $x \leq y$; $p_{x,y} \vee p_{y,x}$;
+$\neg(p_{x,y} \wedge p_{y,x})$ for $x \neq y$; and $(p_{x,y} \wedge p_{y,z}) \to p_{x,z}$, for all $x, y, z \in X$. A finite subset of $\Sigma$ mentions a finite set $F \subseteq X$; a total order
+on $F$ extending the restriction of $\leq$ gives an assignment satisfying it (with $p_{x,y}$ false for pairs not both in $F$). By compactness some $v$ satisfies $\Sigma$, and
+$x \preceq y \iff v(p_{x,y}) = 1$ is a total order extending $\leq$. (The finite case holds: a finite partial order has a minimal element, which can be put first, and one proceeds
+by induction on the number of elements.)
 \end{solution}
 
 \begin{exercise}\label{logic:exercise-quantifier-order}
