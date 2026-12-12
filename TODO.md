@@ -347,8 +347,8 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   p-adic monodromy theorem; integral theory (Breuil–Kisin modules); the Tate curve worked out.
 
 ### XV. Mathematical Physics (new part)
-- `continuum-mechanics` (planned 2026-12-06, coverage review): kinematics, Cauchy stress, elasticity, Euler and Navier-Stokes equations, vorticity, shocks, Maxwell's equations with forms.
-- `statistical-mechanics` (planned 2026-12-06, coverage review): ensembles, Gibbs measures, Ising (Peierls, Lee-Yang, Onsager), percolation (Kesten, Burton-Keane), random walks and electrical networks.
+- `continuum-mechanics` (draft 2026-12-12): still to add: isotropy theorem for Hooke's law, Korn in general, Ball's theorem, Arnold's geometry of Euler, airfoils, Stokes flow, Leray's theorem with proof, boundary layers, Riemann problem, water waves and KdV.
+- `statistical-mechanics` (draft 2026-12-12): still to add: DLR Gibbs measures, Lee-Yang and Onsager with proofs, Kesten's p_c = 1/2, Burton-Keane, FKG and BK inequalities, Pólya via networks in Z^3.
 - Supersymmetry and supermathematics (user, 2026-11-07): super linear algebra is in
   `multilinear-algebra` (section-super: super vector spaces, Koszul rule, superalgebras, supertrace,
   Berezin integral, fermionic Gaussians). Still to do: Lie superalgebras (gl(m|n), osp, Kac's
@@ -357,10 +357,11 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   proof of the index theorem in `spin-geometry`.
 - `classical-mechanics` (draft 2026-12-12): still to add: Bertrand and KAM with proofs, SO(4) symmetry of the Kepler
   problem, Lagrange and Kovalevskaya tops, nonholonomic constraints, scattering, adiabatic invariants.
-- `quantum-mechanics`, `general-relativity` (planned, new).
-- `mirror-symmetry` (planned, new, 2026-11-08): Batyrev, Gromov–Witten invariants and quantum
-  cohomology, the quintic prediction, SYZ (special Lagrangian fibrations, T-duality, Gross–Siebert),
-  homological mirror symmetry, TQFT (survey).
+- `quantum-mechanics` (draft 2026-12-12): still to add: scattering theory, WKB, path integrals (survey), spin and the Pauli equation, Dirac equation, second quantisation in detail.
+- `general-relativity` (draft 2026-12-12): still to add: SL(2,C) and the Lorentz group, Raychaudhuri and Penrose's proof, Birkhoff with proof, Kruskal, Reissner-Nordstrom and Kerr, area theorem, harmonic gauge Cauchy problem, ADM mass, quadrupole formula.
+- `mirror-symmetry` (draft 2026-12-12): still to add: toric varieties and Batyrev in detail, proof of the number 12,
+  stable maps and WDVV, proof of Kontsevich's formula, Frobenius solutions and Yukawa coupling, semi-flat mirrors,
+  Fourier-Mukai, Floer theory (survey), HMS for the elliptic curve, higher genus.
 - Later candidates (only if they become real regions): statistical mechanics (Ising model, phase
   transitions), quantum field theory (survey), gauge theory (Yang–Mills, instantons).
 
@@ -696,6 +697,14 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-12: Part XV (mathematical physics) brought to draft: quantum-mechanics (Robertson, Stone-von Neumann, Kato-Rellich,
+  oscillator, hydrogen with SO(4), Bell/CHSH, Kochen-Specker, no-cloning, Groenewold, Witten index), statistical-mechanics
+  (Gibbs variational principle, 1D Ising, Curie-Weiss, Peierls, percolation bounds, Thomson/Rayleigh, Nash-Williams),
+  continuum-mechanics (transport theorem, rigidity, Cauchy stress, elastic waves, Bernoulli, Kelvin, Kutta-Joukowski,
+  Poiseuille, sound, Maxwell in forms), general-relativity (reversed Cauchy-Schwarz, twin paradox, Einstein equations,
+  Newtonian limit, Schwarzschild and orbits, perihelion, horizon, Friedmann, Big Bang, linearised waves), mirror-symmetry
+  (CY3 diamond, reflexive polytopes, enumerative counts, quintic period, mirror prediction checked numerically, special
+  Lagrangian calibration, SYZ, torus intersections, Frobenius algebras).
 - [x] 2026-12-12: classical-mechanics (now draft): Newton, shell theorem, Kepler's laws, Lagrangian systems, Noether,
   Jacobi metric, small oscillations, rigid bodies (Euler, Poinsot), Hamilton-Jacobi, Toda/Lax, Sundman, Lagrange's triangle.
 - [x] 2026-12-12: Part XVI (history) brought to draft, all six chapters, each with proofs of short historical results:
