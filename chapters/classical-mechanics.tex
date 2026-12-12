@@ -1,28 +1,668 @@
 \chapter{Classical Mechanics}\label{classical-mechanics}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Classical mechanics is where much of analysis and geometry was born: the calculus of variations,
-symplectic geometry and dynamical systems all began as ways of solving Newton's equations. This chapter
-presents mechanics as an application of those theories, from Newton's laws to integrable systems.
+\section{Introduction}\label{classical-mechanics:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{ordinary-differential-equations} (Ordinary Differential Equations and Dynamical Systems), Chapter~\ref{calculus-of-variations} (Calculus of Variations), Chapter~\ref{smooth-manifolds} (Smooth Manifolds), Chapter~\ref{lie-groups} (Lie Groups), Chapter~\ref{riemannian-geometry} (Riemannian Geometry) and Chapter~\ref{symplectic-geometry} (Symplectic Geometry).
+Classical mechanics is where much of analysis and geometry was born. Newton invented the calculus to describe the motion of the planets; the calculus of variations, symplectic geometry, the theory of Lie groups and dynamical systems all began as ways of
+solving, or of understanding without solving, the equations of mechanics. In this chapter we go the other way, and present mechanics as an application of those theories.
 
-\noindent\textbf{Planned contents.}
+There are three formulations. In \emph{Newton's} (Section~\ref{classical-mechanics:section-newton}) the positions of the particles satisfy a second-order differential equation in Euclidean space; it is the closest to experience, and suffices for the planets
+(Section~\ref{classical-mechanics:section-kepler}). In \emph{Lagrange's} (Section~\ref{classical-mechanics:section-lagrange}) the motions are the critical points of an action functional; the equations have the same form in all coordinates, so the theory applies to
+systems whose positions form a manifold: pendulums, small oscillations (Section~\ref{classical-mechanics:section-oscillations}), rigid bodies (Section~\ref{classical-mechanics:section-rigid-body}). In \emph{Hamilton's} (Section~\ref{classical-mechanics:section-hamilton}) the motion is a
+flow on a symplectic manifold, and one may use coordinates that mix positions and momenta. This is the natural setting for integrable systems and their perturbations (Section~\ref{classical-mechanics:section-integrable}), and the starting point of quantum mechanics. The last section is about the
+$n$-body problem. The standard mathematical reference is \cite{arnold-mechanics}; for the physics see \cite{landau-lifshitz-mechanics} and \cite{goldstein-mechanics}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{ordinary-differential-equations} (Ordinary Differential Equations and Dynamical Systems), Chapter~\ref{calculus-of-variations} (Calculus of Variations), Chapter~\ref{smooth-manifolds} (Smooth Manifolds), Chapter~\ref{lie-groups} (Lie Groups),
+Chapter~\ref{riemannian-geometry} (Riemannian Geometry) and Chapter~\ref{symplectic-geometry} (Symplectic Geometry).
+
+\begin{notation}\label{classical-mechanics:notation-basic}
+A dot is the derivative with respect to the time $t$: $\dot q = \frac{dq}{dt}$, $\ddot q = \frac{d^2q}{dt^2}$. $x \cdot y$ is the inner product of $\RR^n$ and $|x|$ its norm, $x \times y$ the cross product of $\RR^3$. All functions are smooth where they are
+defined, unless the contrary is said.
+\end{notation}
+
+\section{Newton's equations}\label{classical-mechanics:section-newton}
+
+\subsection{Conservative systems}\label{classical-mechanics:subsection-conservative}
+
+\begin{definition}\label{classical-mechanics:definition-newtonian-system}
+A \emph{conservative system of $N$ particles} consists of numbers $m_1, \ldots, m_N > 0$ (the \emph{masses}), an open set $U \subseteq (\RR^3)^N$ and a function $V \colon U \to \RR$, the \emph{potential energy}. A \emph{motion} is a curve $q = (q_1, \ldots, q_N) \colon I \to U$ on an interval that
+satisfies \emph{Newton's equations}
+\begin{equation}\label{classical-mechanics:equation-newton}
+m_i\ddot q_i = -\nabla_{q_i}V(q), \qquad i = 1, \ldots, N .
+\end{equation}
+The \emph{kinetic energy} is $K = \frac12\sum_im_i|\dot q_i|^2$, the \emph{energy} $E = K + V$, the \emph{momentum} $P = \sum_im_i\dot q_i$, the \emph{angular momentum} $C = \sum_im_iq_i \times \dot q_i$.
+\end{definition}
+
+The right side of \eqref{classical-mechanics:equation-newton} is the \emph{force} on the $i$-th particle. By the theorems on ordinary differential equations (Theorem~\ref{real-analysis:theorem-picard-lindelof}) the positions and the velocities at one time determine the motion: mechanics is
+deterministic, and the state of a system is a point $(q, \dot q)$ of the \emph{phase space}, not just its position.
+
+\begin{example}\label{classical-mechanics:example-potentials}
 \begin{enumerate}
-\item Newtonian mechanics: Galilean spacetime, conservative forces, energy and angular momentum; the
-harmonic oscillator; the Kepler problem, Kepler's laws and the Runge--Lenz vector; Bertrand's theorem.
-\item Lagrangian mechanics on configuration manifolds: constraints, the principle of least action,
-mechanical systems as geodesic flows (Jacobi's metric); Noether's theorem and conservation laws.
-\item Small oscillations and normal modes; stability of equilibria (Lagrange--Dirichlet).
-\item Rigid bodies: the configuration space $\mathrm{SO}(3)$, the inertia tensor, Euler's equations, the
-free top and Poinsot's description; the Lagrange top.
-\item Hamiltonian mechanics: the Legendre transform, Hamilton's equations on $T^*Q$, Poisson brackets,
-canonical transformations and generating functions, the Hamilton--Jacobi equation.
-\item Symmetry and reduction: momentum maps, Marsden--Weinstein reduction, the motion of a particle in a
-central field revisited.
-\item Integrable systems: the Liouville--Arnold theorem, action--angle variables; examples (the
-two-body problem, the spherical pendulum, the Toda lattice); the KAM theorem (statement).
-\item The $n$-body problem: central configurations, Sundman's theorem, the restricted three-body problem
-and Lagrange points (survey).
-\item Exercises with solutions.
+\item \emph{Free fall}: $V = mgq^3$ (the third coordinate), with $g \approx 9.81\,\mathrm{m/s^2}$. Motions are parabolas, $q(t) = q(0) + t\dot q(0) - \frac12gt^2e_3$, and the mass does not matter.
+\item \emph{A harmonic oscillator}: one particle with $V = \frac k2|q|^2$, $k > 0$ (a spring). Then $\ddot q = -\omega^2q$ with $\omega = \sqrt{k/m}$, so $q(t) = q(0)\cos\omega t + \frac{\dot q(0)}\omega\sin\omega t$: all motions are ellipses with centre at $0$, with the same period $\frac{2\pi}\omega$.
+\item \emph{Gravitation}: $V = -G\sum_{i < j}\frac{m_im_j}{|q_i - q_j|}$, defined where the positions are distinct, with Newton's constant $G$. The force of the $j$-th body on the $i$-th is directed towards it and has size $\frac{Gm_im_j}{|q_i - q_j|^2}$.
 \end{enumerate}
+\end{example}
+
+\begin{proposition}[Conservation laws]\label{classical-mechanics:proposition-conservation}
+In a conservative system:
+\begin{enumerate}
+\item $E$ is constant along every motion.
+\item If $V$ is invariant under translations, $V(q_1 + a, \ldots, q_N + a) = V(q)$, then $P$ is constant, and the centre of mass $\frac1M\sum m_iq_i$, $M = \sum m_i$, moves uniformly on a straight line.
+\item If $V$ is invariant under rotations, $V(Rq_1, \ldots, Rq_N) = V(q)$ for $R \in \mathrm{SO}(3)$, then $C$ is constant.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $\dot E = \sum m_i\dot q_i \cdot \ddot q_i + \sum\nabla_{q_i}V \cdot \dot q_i = 0$. (2) Differentiating the invariance in the direction $a$ gives $a \cdot \sum_i\nabla_{q_i}V = 0$ for every $a \in \RR^3$, so $\dot P = -\sum_i\nabla_{q_i}V = 0$; and $P$ is $M$ times the velocity of the centre of mass.
+(3) Apply the invariance to the rotations $e^{sL_a}$, where $L_av = a \times v$ (Example~\ref{lie-groups:example-so3}), and differentiate at $s = 0$: $0 = \sum_i\nabla_{q_i}V \cdot (a \times q_i) = a \cdot \sum_iq_i \times \nabla_{q_i}V$. So
+$\dot C = \sum_im_i(\dot q_i \times \dot q_i + q_i \times \ddot q_i) = -\sum_iq_i \times \nabla_{q_i}V = 0$.
+\end{proof}
+
+These are instances of Noether's theorem (Theorem~\ref{calculus-of-variations:theorem-noether}); gravitation satisfies all the hypotheses.
+
+\begin{counterexample}\label{classical-mechanics:counterexample-friction}
+With friction, $m\ddot q = -k\dot q$ with $k > 0$, the energy $\frac m2|\dot q|^2$ decreases. A force field $f(q)$ that is not a gradient, such as $f(q) = (-q^2, q^1)$ on the plane, does not conserve any function of the form $\frac m2|\dot q|^2 + V(q)$: this would give $(f + \nabla V) \cdot \dot q = 0$ for all
+states, $f = -\nabla V$, while $\partial_1f_2 - \partial_2f_1 = 2 \neq 0$.
+\end{counterexample}
+
+\begin{proposition}[Motion on a line]\label{classical-mechanics:proposition-one-dimension}
+Let $\ddot q = -V^{\prime}(q)$ on an interval, and let $a < b$ be points with $V(a) = V(b) = E$, $V < E$ on $(a, b)$, $V^{\prime}(a) \neq 0$ and $V^{\prime}(b) \neq 0$. Then the motion with energy $E$ that starts in $[a, b]$ is periodic, oscillates between $a$ and $b$, and has period
+\[
+T(E) = 2\int_a^b\frac{dq}{\sqrt{2(E - V(q))}} .
+\]
+\end{proposition}
+
+\begin{proof}
+From $\frac12\dot q^2 = E - V(q) \geq 0$ the motion stays in $[a, b]$, hence exists for all times. While it is in $(a, b)$ the velocity does not vanish, so $\dot q = \pm\sqrt{2(E - V(q))}$ with a constant sign, and the time to go from $q_1$ to $q_2 > q_1$ is $\int_{q_1}^{q_2}\frac{dq}{\sqrt{2(E - V(q))}}$. The integral converges up to $a$
+and $b$, since $E - V(q)$ vanishes there to the first order only. So $b$ is reached in finite time, with velocity $0$ and acceleration $-V^{\prime}(b) < 0$; the motion turns back, and after the time $\frac T2$ is at $a$, where it turns again. After the time $T$ position and velocity are the initial ones.
+\end{proof}
+
+If $V^{\prime}(b) = 0$ the integral diverges and $b$ is approached only as $t \to \infty$: this is the separatrix of the pendulum (Example~\ref{symplectic-geometry:example-hamiltonian}(2)).
+
+\subsection{Rotating frames}\label{classical-mechanics:subsection-rotating-frames}
+
+Newton's equations hold in \emph{inertial} frames. Two such frames differ by a translation with constant velocity and a fixed rotation (Galileo's principle of relativity). In a rotating frame additional terms appear.
+
+\begin{lemma}[Angular velocity]\label{classical-mechanics:lemma-angular-velocity}
+Let $R \colon I \to \mathrm{SO}(3)$ be a smooth curve. There are unique curves $\Omega, \omega \colon I \to \RR^3$ with $\dot R = RL_\Omega = L_\omega R$, that is $\dot Rx = R(\Omega \times x) = \omega \times Rx$ for $x \in \RR^3$, and $\omega = R\Omega$.
+\end{lemma}
+
+\begin{proof}
+Differentiating $R^TR = 1$, the matrix $R^T\dot R$ is skew-symmetric, so it is $L_\Omega$ for a unique $\Omega$ (Example~\ref{lie-groups:example-so3}). As $R(\Omega \times x) = R\Omega \times Rx$ for $R \in \mathrm{SO}(3)$, $\dot Rx = (R\Omega) \times Rx$, so $\dot R = L_{R\Omega}R$.
+\end{proof}
+
+\begin{proposition}\label{classical-mechanics:proposition-rotating-frame}
+Let $m\ddot q = f$, and $q(t) = R(t)x(t)$ with $R$ as above, so that $x$ is the position in the rotating frame. Then
+\[
+m\ddot x = R^{-1}f - 2m\,\Omega \times \dot x - m\,\Omega \times (\Omega \times x) - m\,\dot\Omega \times x .
+\]
+\end{proposition}
+
+\begin{proof}
+$\dot q = R(\dot x + \Omega \times x)$. The same rule applied to $y = \dot x + \Omega \times x$ gives $\ddot q = R(\dot y + \Omega \times y) = R\bigl(\ddot x + \dot\Omega \times x + 2\,\Omega \times \dot x + \Omega \times (\Omega \times x)\bigr)$.
+\end{proof}
+
+The term $-2m\,\Omega \times \dot x$ is the \emph{Coriolis force} and $-m\,\Omega \times (\Omega \times x)$ the \emph{centrifugal force}. On the Earth $|\Omega| = 7.29 \cdot 10^{-5}\,\mathrm{s^{-1}}$ is small, but the Coriolis force makes the winds turn around the regions of low
+pressure, and rotates the plane of oscillation of Foucault's pendulum (Exercise~\ref{classical-mechanics:exercise-foucault}).
+
+\section{Central forces and the Kepler problem}\label{classical-mechanics:section-kepler}
+
+\subsection{From the Sun and the planets to one equation}\label{classical-mechanics:subsection-two-bodies}
+
+\begin{proposition}[Two bodies]\label{classical-mechanics:proposition-two-bodies}
+If $q_1$, $q_2$ satisfy Newton's equations for the gravitational potential, then $q = q_1 - q_2$ satisfies
+\begin{equation}\label{classical-mechanics:equation-kepler}
+\ddot q = -\frac{k\,q}{|q|^3}, \qquad k = G(m_1 + m_2),
+\end{equation}
+and $q_1 = c + \frac{m_2}Mq$, $q_2 = c - \frac{m_1}Mq$ with $M = m_1 + m_2$ and the centre of mass $c$, which moves uniformly.
+\end{proposition}
+
+\begin{proof}
+$\ddot q_1 = -Gm_2\frac{q_1 - q_2}{|q_1 - q_2|^3}$ and $\ddot q_2 = -Gm_1\frac{q_2 - q_1}{|q_1 - q_2|^3}$; subtract. The rest is the definition of $c$ and Proposition~\ref{classical-mechanics:proposition-conservation}(2).
+\end{proof}
+
+But planets are not points. Newton's answer took him years to find, and is now a line of potential theory.
+
+\begin{proposition}[Newton's shell theorem]\label{classical-mechanics:proposition-shell}
+Outside a ball, a mass distributed in the ball with a spherically symmetric density attracts as if it were all concentrated at the centre.
+\end{proposition}
+
+\begin{proof}
+It suffices to consider the uniform distribution of a mass $\mu$ on the sphere $S_r$ of centre $0$, since the general case follows by integration over $r$. The potential at $x$ with $|x| > r$ is $-G\mu$ times the mean value over $y \in S_r$ of $\frac1{|x - y|}$. As a function of $y$, $\frac1{|x - y|}$ is harmonic on
+$\RR^3 \setminus \{x\}$, which contains the closed ball, so the mean is its value $\frac1{|x|}$ at the centre (Theorem~\ref{partial-differential-equations:theorem-mean-value}).
+\end{proof}
+
+\subsection{Kepler's laws}\label{classical-mechanics:subsection-kepler-laws}
+
+\begin{theorem}[Kepler, Newton]\label{classical-mechanics:theorem-kepler}
+Let $q$ be a maximal solution of \eqref{classical-mechanics:equation-kepler}, $k > 0$, with angular momentum $C = q \times \dot q \neq 0$ and energy $E = \frac12|\dot q|^2 - \frac k{|q|}$ (per unit mass).
+\begin{enumerate}
+\item The \emph{Laplace--Runge--Lenz vector} $A = \dot q \times C - k\frac q{|q|}$ is constant, $A \perp C$, and $|A|^2 = k^2 + 2E|C|^2$.
+\item \emph{First law.} The orbit lies in the plane orthogonal to $C$, on the conic with a focus at $0$ given in polar coordinates $(r, \theta)$, $\theta$ measured from $A$ (from any axis if $A = 0$), by
+\[
+r = \frac p{1 + e\cos\theta}, \qquad p = \frac{|C|^2}k, \qquad e = \frac{|A|}k = \sqrt{1 + \frac{2E|C|^2}{k^2}} .
+\]
+It is an ellipse if $E < 0$, a parabola if $E = 0$, and a branch of a hyperbola if $E > 0$.
+\item \emph{Second law.} The segment from $0$ to $q$ sweeps out area at the constant rate $\frac{|C|}2$.
+\item \emph{Third law.} If $E < 0$, the motion is periodic, and the semi-axis major $a$ and the period $T$ satisfy
+\[
+a = \frac k{2|E|}, \qquad T = 2\pi\sqrt{\frac{a^3}k} .
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $C$ is constant, as $\ddot q$ is parallel to $q$. With $r = |q|$ and $r\dot r = q \cdot \dot q$,
+\[
+\frac d{dt}(\dot q \times C) = -\frac k{r^3}q \times (q \times \dot q) = -\frac k{r^3}\bigl((q \cdot \dot q)q - r^2\dot q\bigr) = k\Bigl(\frac{\dot q}r - \frac{\dot rq}{r^2}\Bigr) = k\frac d{dt}\frac qr .
+\]
+So $A$ is constant; it is orthogonal to $C$ because $\dot q \times C$ and $q$ are. Since $\dot q \perp C$, $|\dot q \times C|^2 = |\dot q|^2|C|^2$, and $q \cdot (\dot q \times C) = C \cdot (q \times \dot q) = |C|^2$. Hence $|A|^2 = |\dot q|^2|C|^2 - \frac{2k}r|C|^2 + k^2 = 2E|C|^2 + k^2$.
+
+(2) $q \perp C$ for all times. Taking the inner product of $A$ with $q$, $|A|r\cos\theta = q \cdot A = |C|^2 - kr$, which is the equation of the statement. If $0 \leq e < 1$ the denominator never vanishes. Let $x = r\cos\theta$. The equation says $r = p - ex$; squaring, $x^2 + y^2 = (p - ex)^2$, the equation of a conic: an ellipse for $e < 1$,
+a parabola for $e = 1$, a hyperbola for $e > 1$ (one branch, because $r = p - ex > 0$). For $e > 0$ the equation $r = e(\frac pe - x)$ says that the ratio of the distances from $0$ and from the line $x = \frac pe$ is $e$, which is the description of a conic by a focus and a directrix. The sign of $E$ is that of $e - 1$.
+
+(3) In polar coordinates $|C| = r^2\dot\theta$, when the plane is oriented so that $\dot\theta > 0$, and the area swept out between two times is $\int\frac12r^2\,d\theta = \frac12|C|(t_2 - t_1)$.
+
+(4) If $E < 0$, $r$ is bounded above and below, so the solution exists for all times, and $\dot\theta = |C|/r^2$ is bounded below by a positive constant; so the whole ellipse is traversed, again and again. The time of a revolution is $T = \frac{2 \cdot \text{area}}{|C|} = \frac{2\pi ab}{|C|}$, and at the time when the polar angle is again the same, so are
+$r$, $\dot\theta = |C|/r^2$ and $\dot r = \frac{dr}{d\theta}\dot\theta$. The extreme values of $r$ are $\frac p{1 \pm e}$, so $a = \frac12\bigl(\frac p{1 + e} + \frac p{1 - e}\bigr) = \frac p{1 - e^2} = \frac{|C|^2}k \cdot \frac{k^2}{2|E||C|^2} = \frac k{2|E|}$. The ellipse has semi-axis minor $b = a\sqrt{1 - e^2} = \sqrt{ap}$, so
+$T = \frac{2\pi a\sqrt{ap}}{\sqrt{kp}} = 2\pi\sqrt{a^3/k}$.
+\end{proof}
+
+\begin{example}\label{classical-mechanics:example-planets}
+For the planets $k = G(m_{\mathrm{Sun}} + m)$ is almost the same, as $m_{\mathrm{Sun}} \approx 1048\,m_{\mathrm{Jupiter}}$, so $T^2/a^3$ is almost constant: with $a$ in astronomical units and $T$ in years it is $1$. Jupiter has $a = 5.20$, and $5.20^{3/2} = 11.86$ years. Halley's comet has $T \approx 76$ years, so
+$a \approx 76^{2/3} \approx 17.9$; with $e = 0.967$ it goes from $a(1 - e) \approx 0.59$ to $a(1 + e) \approx 35$ astronomical units, beyond the orbit of Neptune.
+\end{example}
+
+The theorem describes the orbit; to find the position at a given time one needs a transcendental equation.
+
+\begin{proposition}[Kepler's equation]\label{classical-mechanics:proposition-kepler-equation}
+In the case $E < 0$, take coordinates in the plane of the orbit with $q = (a(\cos u - e), b\sin u)$, where $u$ is the \emph{eccentric anomaly}, and let $t_0$ be a time of closest approach. Then $r = a(1 - e\cos u)$ and
+\[
+u - e\sin u = \frac{2\pi}T(t - t_0) .
+\]
+\end{proposition}
+
+\begin{proof}
+The ellipse has centre at distance $ae$ from the focus, so it has the given parametrisation, with $u = 0$ at the closest point, and $r^2 = a^2(\cos u - e)^2 + a^2(1 - e^2)\sin^2u = a^2(1 - e\cos u)^2$. Moreover
+\[
+|C| = q_1\dot q_2 - q_2\dot q_1 = ab\,\dot u\bigl((\cos u - e)\cos u + \sin^2u\bigr) = ab(1 - e\cos u)\dot u .
+\]
+Integrate from $t_0$, and use $\frac{|C|}{ab} = \frac{2\pi}T$.
+\end{proof}
+
+Since $0 \leq e < 1$, $u \mapsto u - e\sin u$ is strictly increasing, so there is a unique solution $u$ for every $t$; it can be computed by the iteration $u_{n+1} = \frac{2\pi}T(t - t_0) + e\sin u_n$, a contraction, or by Newton's method.
+
+\subsection{Other central forces}\label{classical-mechanics:subsection-central}
+
+Consider $\ddot q = -f(|q|)\frac q{|q|}$ with an attractive force $f > 0$. The motion is in the plane orthogonal to $C$, and with $c = |C| = r^2\dot\theta$ the radius satisfies $\ddot r = r\dot\theta^2 - f(r) = \frac{c^2}{r^3} - f(r)$: a motion on a line. In general $r$ oscillates between two values while $\theta$ increases, and the orbit is
+a rosette which does not close. The Kepler problem and the harmonic oscillator, for which \emph{all} bounded orbits are closed, are exceptional.
+
+\begin{proposition}\label{classical-mechanics:proposition-apsidal}
+Every circle $r = r_0$ is the orbit of a motion. If $3f(r_0) + r_0f^{\prime}(r_0) > 0$, the radii of the motions with the same angular momentum near it oscillate around $r_0$, and as their amplitude tends to $0$ the angle between two successive minima of $r$ tends to
+\[
+\Delta\theta = \frac{2\pi}{\sqrt{3 + r_0f^{\prime}(r_0)/f(r_0)}} .
+\]
+For $f(r) = kr^\alpha$, $\alpha > -3$, this is $\frac{2\pi}{\sqrt{3 + \alpha}}$.
+\end{proposition}
+
+\begin{proof}
+The circle is an orbit if $c^2 = r_0^3f(r_0)$. Let $W(r) = \frac{c^2}{2r^2} + \int^rf$, so $\ddot r = -W^{\prime}(r)$, with $W^{\prime}(r_0) = 0$ and $W^{\prime\prime}(r_0) = \frac{3c^2}{r_0^4} + f^{\prime}(r_0) = \frac{3f(r_0)}{r_0} + f^{\prime}(r_0) = \nu^2 > 0$. So $r_0$ is a nondegenerate minimum of $W$. Near it
+write $W(r) - W(r_0) = \frac12s^2$ with a smooth coordinate $s = \nu(r - r_0) + O((r - r_0)^2)$; the motion of energy $W(r_0) + \frac12\sigma^2$ has by Proposition~\ref{classical-mechanics:proposition-one-dimension} the period $2\int_{-\sigma}^\sigma\frac{(dr/ds)\,ds}{\sqrt{\sigma^2 - s^2}}$,
+which tends to $\frac{2\pi}\nu$ as $\sigma \to 0$. During it $\theta$ increases at a rate tending to $\frac c{r_0^2} = \sqrt{f(r_0)/r_0}$. The product is the claim.
+\end{proof}
+
+An orbit close to the circle can close after one oscillation only if $\sqrt{3 + \alpha}$ is an integer: for $\alpha = -2$ (gravitation) the angle is $2\pi$, and for $\alpha = 1$ (the oscillator) it is $\pi$. \emph{Bertrand's theorem} says that these are the only central force laws for which all bounded orbits are closed
+\cite[Section 8]{arnold-mechanics}. A small deviation from the law $r^{-2}$, such as the one predicted by general relativity, makes the perihelion advance slowly; for Mercury, the part that Newton's theory cannot explain is $43$ seconds of arc per century.
+
+\section{Lagrangian mechanics}\label{classical-mechanics:section-lagrange}
+
+\subsection{Configuration manifolds}\label{classical-mechanics:subsection-configuration}
+
+The positions of a pendulum form a circle; those of a double pendulum, a torus; those of a rigid body with a fixed point, the group $\mathrm{SO}(3)$. To describe the motion on such a manifold we need equations that do not depend on coordinates.
+
+\begin{definition}\label{classical-mechanics:definition-lagrangian-system}
+A \emph{Lagrangian system} is a manifold $Q$, the \emph{configuration space}, with a smooth function $L \colon TQ \to \RR$, the \emph{Lagrangian}. The \emph{action} of a smooth curve $\gamma \colon [t_0, t_1] \to Q$ is $S(\gamma) = \int_{t_0}^{t_1}L(\dot\gamma(t))\,dt$. A \emph{motion} is a curve $\gamma$ which is a critical point of the action:
+$\frac d{ds}S(\gamma_s)|_{s=0} = 0$ for every smooth family of curves $\gamma_s$ with $\gamma_0 = \gamma$ and $\gamma_s(t) = \gamma(t)$ for $t$ near $t_0$ and $t_1$; a curve on an arbitrary interval is a motion if its restrictions to compact intervals are.
+\end{definition}
+
+\begin{notation}\label{classical-mechanics:notation-coordinates}
+Local coordinates $q = (q^1, \ldots, q^n)$ of $Q$ induce coordinates $(q, v) = (q^i, v^i)$ of $TQ$, for the tangent vector $\sum v^i\partial_{q^i}$. The curve $\gamma$ with coordinates $q(t)$ has $\dot\gamma = (q, \dot q)$.
+\end{notation}
+
+\begin{proposition}\label{classical-mechanics:proposition-euler-lagrange}
+A curve is a motion if and only if in every coordinate chart, or in one chart around each of its points, it satisfies the Euler--Lagrange equations $\frac d{dt}\frac{\partial L}{\partial v^i} = \frac{\partial L}{\partial q^i}$. The energy $E = \sum_iv^i\frac{\partial L}{\partial v^i} - L$ is a well-defined function on $TQ$, constant along the motions.
+\end{proposition}
+
+\begin{proof}
+If $\gamma$ is a motion, use variations supported in a small interval of time on which $\gamma$ stays in a chart: the equations follow from Theorem~\ref{calculus-of-variations:theorem-euler-lagrange}. Conversely, let $\xi(t) = \partial_s\gamma_s(t)|_{s=0}$, a vector field along $\gamma$. The derivative of the action is an
+integral over $t$ which depends only on $\xi$ and is linear in it; with a partition of unity in the variable $t$, $\xi$ is a sum of fields supported in intervals on which $\gamma$ is in a chart where the equations hold, and each of them contributes $0$. The function $\sum v^i\partial_{v^i}L$ is the derivative of $L$ at $v \in T_qQ$ in the direction $v$ in
+the vector space $T_qQ$, so it does not depend on coordinates; $E$ is constant by the Beltrami identity (Proposition~\ref{calculus-of-variations:proposition-beltrami}).
+\end{proof}
+
+\begin{proposition}[Natural systems]\label{classical-mechanics:proposition-natural}
+Let $(Q, g)$ be a Riemannian manifold, $V \colon Q \to \RR$ a function and $L(v) = \frac12g(v, v) - V(q)$ for $v \in T_qQ$. The motions are the solutions of
+\[
+\nabla_{\dot\gamma}\dot\gamma = -\operatorname{grad}V .
+\]
+In particular for $V = 0$ they are the geodesics. The energy is $\frac12g(v, v) + V$.
+\end{proposition}
+
+\begin{proof}
+In coordinates $L = \frac12\sum g_{ij}v^iv^j - V$, and the Euler--Lagrange equations are $\frac d{dt}\sum_jg_{kj}\dot q^j = \frac12\sum_{i,j}\partial_kg_{ij}\dot q^i\dot q^j - \partial_kV$. As in Example~\ref{symplectic-geometry:example-hamiltonian}(3), multiplying by the inverse matrix $(g^{lk})$ gives
+$\ddot q^l + \sum\Gamma^l_{ij}\dot q^i\dot q^j = -\sum_kg^{lk}\partial_kV$.
+\end{proof}
+
+\subsection{Constraints}\label{classical-mechanics:subsection-constraints}
+
+Why should a pendulum obey these equations? The thread forces the particle to stay on a sphere; it exerts a force which is unknown, but orthogonal to the sphere.
+
+\begin{proposition}[D'Alembert's principle]\label{classical-mechanics:proposition-dalembert}
+Consider a conservative system of $N$ particles in $U$ with potential $V$, and let $Q \subseteq U$ be a submanifold, with the metric induced by $\langle x, y\rangle = \sum_im_ix_i \cdot y_i$. For a curve $q$ in $Q$ the following are equivalent:
+\begin{enumerate}
+\item there are forces $f_i(t) \in \RR^3$ with $m_i\ddot q_i = -\nabla_{q_i}V + f_i$ and $\sum_if_i \cdot \xi_i = 0$ for all $\xi \in T_{q(t)}Q$;
+\item $q$ is a motion of the natural system on $Q$ with potential $V|_Q$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $q_s$ be a variation of $q$ in $Q$ as in the definition of a motion, with $\xi = \partial_sq_s|_{s=0}$, which is tangent to $Q$. Differentiating under the integral and integrating by parts,
+\[
+\frac d{ds}S(q_s)\Bigr|_{s=0} = \int\sum_i\bigl(m_i\dot q_i \cdot \dot\xi_i - \nabla_{q_i}V \cdot \xi_i\bigr)dt = -\int\sum_i(m_i\ddot q_i + \nabla_{q_i}V) \cdot \xi_i\,dt .
+\]
+Under (1) this is $0$. Conversely every tangential field $\xi$ along $q$, vanishing near the end points, comes from a variation (move along the geodesics of $Q$); so if the integral always vanishes, $f_i = m_i\ddot q_i + \nabla_{q_i}V$ is orthogonal to $T_{q(t)}Q$ for all $t$, by the fundamental
+lemma applied with $\xi(t) = \varphi(t)\eta(t)$ for cut-off functions $\varphi$ (Lemma~\ref{calculus-of-variations:lemma-fundamental}).
+\end{proof}
+
+\begin{example}\label{classical-mechanics:example-pendulums}
+\begin{enumerate}
+\item \emph{The pendulum}: $Q$ is a circle of radius $l$, $L = \frac m2l^2\dot\theta^2 + mgl\cos\theta$, so $\ddot\theta = -\frac gl\sin\theta$. For small oscillations the period is about $2\pi\sqrt{l/g}$, independently of the amplitude (Galileo).
+\item \emph{The spherical pendulum}: $Q$ is a sphere, with the polar angle $\theta$ measured from below and the azimuth $\varphi$: $L = \frac m2l^2(\dot\theta^2 + \sin^2\theta\,\dot\varphi^2) + mgl\cos\theta$. As $\varphi$ does not occur, $J = ml^2\sin^2\theta\,\dot\varphi$ is conserved, and $\theta$ moves as on a line in the effective
+potential $\frac{J^2}{2ml^2\sin^2\theta} - mgl\cos\theta$, by the conservation of energy.
+\item \emph{The double pendulum}: $Q = S^1 \times S^1$. With equal masses $m$ and lengths $l$, $L = ml^2\bigl(\dot\theta_1^2 + \frac12\dot\theta_2^2 + \dot\theta_1\dot\theta_2\cos(\theta_1 - \theta_2)\bigr) + mgl(2\cos\theta_1 + \cos\theta_2)$. Its motions at moderate energies are chaotic.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}[Noether's theorem]\label{classical-mechanics:proposition-noether}
+Let $\phi_s$ be the flow of a vector field $\xi$ on $Q$, and suppose that $L \circ d\phi_s = L$ on $TQ$ for all $s$. Then the function $I(v) = \frac d{d\varepsilon}L(v + \varepsilon\xi(q))|_{\varepsilon=0} = \sum_i\frac{\partial L}{\partial v^i}\xi^i$ is constant along the motions.
+\end{proposition}
+
+\begin{proof}
+The statement is local, and in a chart the proof is that of Theorem~\ref{calculus-of-variations:theorem-noether}.
+\end{proof}
+
+\subsection{Mechanics as geometry}\label{classical-mechanics:subsection-jacobi-metric}
+
+With a suitable metric every natural system becomes a geodesic flow, as long as the energy is fixed.
+
+\begin{theorem}[Maupertuis, Jacobi]\label{classical-mechanics:theorem-jacobi-metric}
+Let $(Q, g)$ be a Riemannian manifold with potential $V$, and $E$ a number. On the open set $Q_E = \{V < E\}$ consider the \emph{Jacobi metric} $g_E = 2(E - V)g$. The motions with energy $E$ in $Q_E$ are, up to the parametrisation, the geodesics of $g_E$.
+\end{theorem}
+
+\begin{proof}
+By the Legendre transform, which for natural systems is $v \mapsto \xi = g(v, \cdot)$, the motions correspond to the integral curves on $T^*Q$ of the Hamiltonian $H(\xi) = \frac12|\xi|^2_g + V$ (Theorem~\ref{calculus-of-variations:theorem-hamilton} in coordinates), and the geodesics of $g_E$ to those of $\tilde H(\xi) = \frac12|\xi|^2_{g_E} = \frac{|\xi|^2_g}{4(E - V)}$
+(Example~\ref{symplectic-geometry:example-hamiltonian}(3); covectors are scaled by the inverse factor). Over $Q_E$,
+\[
+\{H = E\} = \{|\xi|^2_g = 2(E - V)\} = \{\tilde H = \tfrac12\} .
+\]
+Call this set $\Sigma$. As $\xi \neq 0$ on $\Sigma$, both $dH$ and $d\tilde H$ are nonzero there, because the derivatives in the direction of the fibre do not vanish; both vanish on the tangent spaces of the hypersurface $\Sigma$, so $d\tilde H = \lambda\,dH$ at the points of $\Sigma$ with a function $\lambda > 0$. Hence $X_{\tilde H} = \lambda X_H$ on $\Sigma$, and
+the two fields have the same integral curves up to the parametrisation. Every geodesic of $g_E$ can be parametrised with speed $1$, that is $\tilde H = \frac12$.
+\end{proof}
+
+\begin{example}\label{classical-mechanics:example-jacobi-metric}
+For $V = 0$ we find that free particles move along geodesics. For free fall in a vertical plane, the parabolas with energy $E$ are the geodesics of the metric $2(E - gy)(dx^2 + dy^2)$ on the half-plane $y < E/g$ (mass $1$). The theorem applies existence results of Riemannian geometry to mechanics: if $Q$ is compact and connected and $E > \max V$, the Hopf--Rinow theorem
+(Theorem~\ref{riemannian-geometry:theorem-hopf-rinow}) gives a motion of energy $E$ between any two positions.
+\end{example}
+
+\section{Small oscillations and stability}\label{classical-mechanics:section-oscillations}
+
+\begin{theorem}[Lagrange--Dirichlet]\label{classical-mechanics:theorem-lagrange-dirichlet}
+For a natural system $(Q, g, V)$, a point $q_0 \in Q$ is an equilibrium (that is, the constant curve $q_0$ is a motion) if and only if $dV(q_0) = 0$. If $V$ has a strict local minimum at $q_0$, the equilibrium is stable: motions that start near $q_0$ with small velocity stay near $q_0$, with small velocity, for all $t \geq 0$.
+\end{theorem}
+
+\begin{proof}
+The first statement is clear from Proposition~\ref{classical-mechanics:proposition-natural}. For the second, the function $E(q, v) - V(q_0) = \frac12g(v, v) + V(q) - V(q_0)$ on $TQ$ vanishes at $(q_0, 0)$ and is positive at the other points of a neighbourhood. It is constant along motions, so it is a Lyapunov function, and Theorem~\ref{ordinary-differential-equations:theorem-lyapunov}(1) applies.
+\end{proof}
+
+\begin{theorem}[Normal modes]\label{classical-mechanics:theorem-normal-modes}
+Let $q_0$ be an equilibrium, $A = (g_{ij}(q_0))$ and $B = \bigl(\partial_i\partial_jV(q_0)\bigr)$ in coordinates $x$ centred at $q_0$. The linearised equation of motion is
+\[
+A\ddot x + Bx = 0 .
+\]
+There is a basis $u_1, \ldots, u_n$ of $\RR^n$ with $u_i^TAu_j = \delta_{ij}$ and $Bu_j = \lambda_jAu_j$; the $\lambda_j \in \RR$ are the roots of $\det(B - \lambda A) = 0$. With $x = \sum_jy_ju_j$ the linearised equation becomes $\ddot y_j = -\lambda_jy_j$. If all $\lambda_j > 0$, its solutions are superpositions
+of the \emph{normal modes} $\cos(\omega_jt + c_j)u_j$ with the \emph{normal frequencies} $\omega_j = \sqrt{\lambda_j}$.
+\end{theorem}
+
+\begin{proof}
+In the equation $\sum_jg_{kj}\ddot x^j + \cdots = -\partial_kV$ the omitted terms are quadratic in $\dot x$, so the linear part at $x = \dot x = 0$ is the stated one. $A$ is positive definite; for the inner product $\langle x, y\rangle = x^TAy$ the endomorphism $A^{-1}B$ is self-adjoint, since $\langle x, A^{-1}By\rangle = x^TBy$ is symmetric. By the spectral theorem
+(Theorem~\ref{linear-algebra:theorem-spectral}) it has an orthonormal basis of eigenvectors $u_j$ with real eigenvalues. Substituting $x = \sum y_ju_j$ gives $\sum_j(\ddot y_j + \lambda_jy_j)Au_j = 0$.
+\end{proof}
+
+If some $\lambda_j < 0$ the linearised equation has the solutions $e^{\pm\sqrt{-\lambda_j}t}u_j$, and the equilibrium is in fact unstable (see \cite{hahn-stability}).
+
+\begin{example}[The double pendulum]\label{classical-mechanics:example-double-pendulum}
+For the double pendulum of Example~\ref{classical-mechanics:example-pendulums}(3) at the lowest position, after division by $ml^2$ and with $\kappa = \frac gl$, $A = \bigl(\begin{smallmatrix}2 & 1\\ 1 & 1\end{smallmatrix}\bigr)$ and $B = \bigl(\begin{smallmatrix}2\kappa & 0\\ 0 & \kappa\end{smallmatrix}\bigr)$. So
+$\det(B - \lambda A) = 2(\kappa - \lambda)^2 - \lambda^2 = 0$ gives $\lambda = (2 \mp \sqrt2)\kappa$. In the slow mode $(1, \sqrt2)$ the two pendulums swing in the same direction, in the fast mode $(1, -\sqrt2)$ in opposite directions. The ratio of the frequencies is $\sqrt{\frac{2 + \sqrt2}{2 - \sqrt2}} = 1 + \sqrt2$, irrational, so the general small oscillation is not periodic.
+\end{example}
+
+\begin{example}[A chain of springs]\label{classical-mechanics:example-chain}
+Let $N$ particles of mass $m$ on a line be joined by springs, to each other and to two walls: $m\ddot x_j = k(x_{j+1} - 2x_j + x_{j-1})$ with $x_0 = x_{N+1} = 0$. The vectors $u_r = \bigl(\sin\frac{rj\pi}{N + 1}\bigr)_j$, $r = 1, \ldots, N$, are eigenvectors, because
+$\sin(j + 1)\alpha - 2\sin j\alpha + \sin(j - 1)\alpha = -4\sin^2\frac\alpha2\sin j\alpha$, and the frequencies are $\omega_r = 2\sqrt{\frac km}\sin\frac{r\pi}{2(N + 1)}$. For $N \to \infty$ the low modes become those of a vibrating string, with frequencies proportional to $r$: this is the discrete model from which Lagrange derived the wave equation, and a
+crystal, whose highest frequency is finite, behaves as the chain and not as the string.
+\end{example}
+
+\section{Rigid bodies}\label{classical-mechanics:section-rigid-body}
+
+\subsection{The inertia tensor}\label{classical-mechanics:subsection-inertia}
+
+A \emph{rigid body} with a fixed point is a system of particles with masses $m_i$ whose mutual distances, and distances from $0 \in \RR^3$, are fixed. If $X_i$ are the positions in a reference configuration, the other positions are $q_i = RX_i$ with $R \in \mathrm{SO}(3)$, so the configuration space is $\mathrm{SO}(3)$ if the $X_i$ span at least a plane, which we
+assume. (For a continuous distribution of mass, replace sums by integrals.) We use the vectors $\Omega$ and $\omega = R\Omega$ of Lemma~\ref{classical-mechanics:lemma-angular-velocity}, the angular velocity seen from the body and from space.
+
+\begin{definition}\label{classical-mechanics:definition-inertia}
+The \emph{inertia tensor} of the body is the symmetric endomorphism $\mathbb{I}$ of $\RR^3$ with
+\[
+\mathbb{I}x = \sum_im_iX_i \times (x \times X_i) = \sum_im_i\bigl(|X_i|^2x - (X_i \cdot x)X_i\bigr) .
+\]
+Its eigenvalues $I_1, I_2, I_3$ are the \emph{principal moments of inertia}, and its eigenvectors the \emph{principal axes}.
+\end{definition}
+
+\begin{proposition}\label{classical-mechanics:proposition-rigid-energy}
+The kinetic energy is $K = \frac12\Omega \cdot \mathbb{I}\Omega$, and $\mathbb{I}$ is positive definite. The angular momentum is $C = RM$ with $M = \mathbb{I}\Omega$. The principal moments satisfy $I_1 \leq I_2 + I_3$ and its permutations.
+\end{proposition}
+
+\begin{proof}
+$\dot q_i = R(\Omega \times X_i)$. So $2K = \sum m_i|\Omega \times X_i|^2$, and $x \cdot \bigl(X_i \times (x \times X_i)\bigr) = |x \times X_i|^2$. This is positive for $x \neq 0$, because the $X_i$ are not all multiples of $x$. Next $C = \sum m_iRX_i \times R(\Omega \times X_i) = R\sum m_iX_i \times (\Omega \times X_i) = R\mathbb{I}\Omega$.
+In coordinates along the principal axes, $I_1 = \sum m_i(X_{i,2}^2 + X_{i,3}^2)$ and so on, so $I_2 + I_3 - I_1 = 2\sum m_iX_{i,1}^2 \geq 0$.
+\end{proof}
+
+\begin{example}\label{classical-mechanics:example-inertia}
+A homogeneous ball of mass $m$ and radius $a$ has $\mathbb{I} = \frac25ma^2$: by symmetry it is a multiple of the identity, with trace $2\int|X|^2\,dm = 2 \cdot \frac35ma^2$. A homogeneous box with edges $a, b, c$ has the moments $\frac m{12}(b^2 + c^2)$, $\frac m{12}(a^2 + c^2)$, $\frac m{12}(a^2 + b^2)$. For a flat body $I_3 = I_1 + I_2$, with the third axis orthogonal to it.
+\end{example}
+
+\subsection{Euler's equations}\label{classical-mechanics:subsection-euler-equations}
+
+\begin{theorem}[Euler]\label{classical-mechanics:theorem-euler-equations}
+For a rigid body with a fixed point and no other forces, the angular momentum $C$ is constant, and in the body
+\[
+\dot M = M \times \Omega, \qquad M = \mathbb{I}\Omega .
+\]
+In coordinates along the principal axes, $I_1\dot\Omega_1 = (I_2 - I_3)\Omega_2\Omega_3$, and cyclically. The functions $|M|^2$ and $2K = \sum_iM_i^2/I_i$ are constant. Conversely, if $\Omega$ solves this equation and $\dot R = RL_\Omega$, then $R$ is a motion.
+\end{theorem}
+
+\begin{proof}
+By d'Alembert's principle the body is the natural system on $\mathrm{SO}(3)$ with $L = K$. The flows $\phi_s(R) = e^{sL_a}R$, $a \in \RR^3$, leave $\Omega$, hence $L$, unchanged. The vector field $\xi(R) = L_aR$ is the velocity of a curve with spatial angular velocity $a$, that is with body angular velocity $R^{-1}a$; so Noether's
+theorem says that $\mathbb{I}\Omega \cdot R^{-1}a = C \cdot a$ is constant along the motions, for all $a$. Then $0 = \dot C = \frac d{dt}(RM) = R(\Omega \times M + \dot M)$. In coordinates $(M \times \Omega)_1 = M_2\Omega_3 - M_3\Omega_2 = (I_2 - I_3)\Omega_2\Omega_3$. As $\dot M$ is orthogonal to $M$ and to $\Omega$, $|M|^2$ is constant, and so is
+$M \cdot \mathbb{I}^{-1}M$, whose derivative is $2\dot M \cdot \Omega$. Conversely, given initial data $(R, \dot R)$ there is a unique motion, and it satisfies the two first-order equations, which have a unique solution as well.
+\end{proof}
+
+With a force, the same computation gives $\dot M = M \times \Omega + R^{-1}N$ for the torque $N = \sum q_i \times f_i$. The solutions of Euler's equations are the curves of intersection of the sphere $|M| = \mathrm{const}$ with the ellipsoids $\sum M_i^2/I_i = \mathrm{const}$: no integration is needed to see the qualitative behaviour.
+
+\begin{theorem}[The tennis racket theorem]\label{classical-mechanics:theorem-intermediate-axis}
+Let $I_1 > I_2 > I_3$. The stationary solutions of Euler's equations are the rotations about the principal axes. Those about the first and the third axis are stable; those about the second are unstable.
+\end{theorem}
+
+\begin{proof}
+$M \times \mathbb{I}^{-1}M = 0$ means that $M$ is an eigenvector. Let $M^0 = (\mu, 0, 0)$ with $\mu \neq 0$. The function
+\[
+\begin{aligned}
+F(M) &= \Bigl(2K - \frac{|M|^2}{I_1}\Bigr) + \bigl(|M|^2 - \mu^2\bigr)^2\\
+&= \Bigl(\frac1{I_2} - \frac1{I_1}\Bigr)M_2^2 + \Bigl(\frac1{I_3} - \frac1{I_1}\Bigr)M_3^2 + \bigl(|M|^2 - \mu^2\bigr)^2
+\end{aligned}
+\]
+is constant along solutions, nonnegative, and vanishes only at $(\pm\mu, 0, 0)$. So it is a Lyapunov function near $M^0$, and $M^0$ is stable (Theorem~\ref{ordinary-differential-equations:theorem-lyapunov}). For the third axis use $\frac{|M|^2}{I_3} - 2K$ instead.
+
+For $M^0 = (0, \mu, 0)$, say $\mu > 0$, consider $w = M_1M_3$. Euler's equations for $M$ are $\dot M_1 = \alpha M_2M_3$, $\dot M_3 = \beta M_1M_2$ with $\alpha = \frac1{I_3} - \frac1{I_2} > 0$ and $\beta = \frac1{I_2} - \frac1{I_1} > 0$, so
+\[
+\dot w = M_2(\alpha M_3^2 + \beta M_1^2) \geq 2\sqrt{\alpha\beta}\,M_2\,|w| .
+\]
+A solution starting at $(\varepsilon, \mu, \varepsilon)$ has $w(0) = \varepsilon^2 > 0$, and as long as $M_2 \geq \frac\mu2$, $\dot w \geq \mu\sqrt{\alpha\beta}\,w$, so $w$ grows exponentially. As $w$ is bounded on the sphere $|M| = |M(0)|$, the solution leaves the region $M_2 \geq \frac\mu2$, however small $\varepsilon$ is.
+\end{proof}
+
+Throw a book, held closed by a rubber band, so that it spins about each of its three axes: about the middle one it turns over while it flies. In weightlessness the effect is spectacular; it was noticed by the cosmonaut Dzhanibekov on a wing nut in $1985$.
+
+\begin{proposition}[Poinsot]\label{classical-mechanics:proposition-poinsot}
+Let $\mathcal{E} = \{x : x \cdot \mathbb{I}x = 2K\}$ be the \emph{inertia ellipsoid} of a free body with kinetic energy $K > 0$. During the motion the ellipsoid $R(t)\mathcal{E}$ rolls without slipping on the fixed plane $\{y : y \cdot C = 2K\}$, touching it at $\omega(t)$.
+\end{proposition}
+
+\begin{proof}
+$\Omega \in \mathcal{E}$, so $\omega = R\Omega \in R\mathcal{E}$. The normal of $\mathcal{E}$ at $\Omega$ is $\mathbb{I}\Omega = M$, so that of $R\mathcal{E}$ at $\omega$ is $RM = C$, and the tangent plane is $\{y : y \cdot C = \omega \cdot C\}$ with $\omega \cdot C = \Omega \cdot M = 2K$. This plane does not move. The point of the body which is at $\omega$ has the velocity
+$\omega \times \omega = 0$, which is the meaning of rolling without slipping.
+\end{proof}
+
+\begin{example}[Symmetric bodies]\label{classical-mechanics:example-symmetric-top}
+If $I_1 = I_2$, Euler's equations give $\dot\Omega_3 = 0$ and $\dot\Omega_1 = \nu\Omega_2$, $\dot\Omega_2 = -\nu\Omega_1$ with $\nu = \frac{I_1 - I_3}{I_1}\Omega_3$: seen from the body, the axis of rotation turns around the axis of symmetry with frequency $|\nu|$. For the Earth $\frac{I_3 - I_1}{I_1} \approx \frac1{305}$, and Euler predicted that the pole
+moves around the axis of symmetry with a period of about $305$ days. The observed period (Chandler) is about $433$ days, since the Earth is not rigid.
+\end{example}
+
+\begin{example}[The heavy top]\label{classical-mechanics:example-lagrange-top}
+A symmetric body ($I_1 = I_2$) with a fixed point on its axis, at distance $l$ from the centre of mass, moves in the field of gravity with $V = mgl\,Re_3 \cdot e_3$. Three quantities are conserved: the energy, $C \cdot e_3$ (rotations of space about the vertical leave $L$ invariant) and $M_3$ (rotations of the body about its axis do). With them the angle $\theta$ between the axis and the vertical
+moves as a point on a line, as for the spherical pendulum: the axis \emph{precesses} around the vertical, and oscillates (\emph{nutation}). A top spinning vertically is stable if it is fast enough, $M_3^2 > 4mglI_1$ \cite[Section 30]{arnold-mechanics}. This is the second integrable case of the heavy rigid body (Lagrange); the first is Euler's, $l = 0$, and the third was found by Kovalevskaya in $1888$:
+$I_1 = I_2 = 2I_3$, with the centre of mass in the plane of the equal moments.
+\end{example}
+
+\section{Hamiltonian mechanics}\label{classical-mechanics:section-hamilton}
+
+\subsection{Phase space}\label{classical-mechanics:subsection-phase-space}
+
+If $L \colon TQ \to \RR$ is such that $v \mapsto d(L|_{T_qQ})(v) \in T_q^*Q$ is a diffeomorphism $TQ \to T^*Q$, the Legendre transform (Definition~\ref{calculus-of-variations:definition-legendre-transform}) carries the Euler--Lagrange equations to Hamilton's equations on $T^*Q$ with its canonical symplectic form, for the function $H = E$ written in terms of $q$ and $p$. For a natural
+system $H = \frac12|p|^2 + V$. So all the results of Chapter~\ref{symplectic-geometry} apply: the flow preserves the symplectic form and the Liouville measure, symmetries give moment maps, and fixing their values reduces the number of degrees of freedom (Theorem~\ref{symplectic-geometry:theorem-reduction}). We add two classical consequences.
+
+\begin{proposition}[Recurrence]\label{classical-mechanics:proposition-recurrence}
+Suppose that the set $\{H \leq E\} \subseteq T^*Q$ is compact. Then for almost every initial state in it (for the Liouville measure) the motion comes back arbitrarily close to its initial state, at arbitrarily large times.
+\end{proposition}
+
+\begin{proof}
+The set is invariant, and the flow on it is complete by compactness. The time-one map preserves the Liouville measure, which is finite on compact sets; Poincar\'e's recurrence theorem (Theorem~\ref{ergodic-theory:theorem-poincare-recurrence}), applied to the sets of a countable basis of the topology, gives the claim.
+\end{proof}
+
+So if all the molecules of a gas are in the left half of a box, they will return to it almost certainly; the paradox with the second law of thermodynamics (Zermelo) is resolved by the time one has to wait, which for a gas is absurdly large.
+
+\begin{proposition}[Period and area]\label{classical-mechanics:proposition-period-area}
+Let $H$ be a function on $\RR^2$ with coordinates $(q, p)$, and suppose that for $h$ in an interval $J$ the set $\{H \leq h\}$ is compact with boundary a closed curve $\{H = h\}$ on which $dH \neq 0$. If $\mathcal{A}(h)$ is its area, the motion on $\{H = h\}$ has period $T(h) = \mathcal{A}^{\prime}(h)$.
+\end{proposition}
+
+\begin{proof}
+By the coarea formula (Theorem~\ref{geometric-measure-theory:theorem-coarea}) $\mathcal{A}(h_2) - \mathcal{A}(h_1) = \int_{h_1}^{h_2}\int_{\{H = h\}}\frac{ds}{|\nabla H|}\,dh$. The velocity of the motion is $X_H = (\partial_pH, -\partial_qH)$, of length $|\nabla H|$, so the inner integral is the time $T(h)$ needed to go around; it is continuous in $h$.
+\end{proof}
+
+\begin{example}\label{classical-mechanics:example-action}
+For the oscillator $H = \frac{p^2}{2m} + \frac m2\omega^2q^2$ the set $\{H \leq h\}$ is an ellipse with semi-axes $\sqrt{2mh}$ and $\sqrt{2h/m}/\omega$, so $\mathcal{A}(h) = \frac{2\pi h}\omega$ and $T = \frac{2\pi}\omega$, independent of $h$. The quantity $I = \frac{\mathcal{A}}{2\pi}$ is the \emph{action variable}. In $1913$ Bohr and Sommerfeld postulated that atoms can
+only be in states for which $\mathcal{A}$ is an integral multiple of Planck's constant.
+\end{example}
+
+\subsection{Canonical transformations and the Hamilton--Jacobi equation}\label{classical-mechanics:subsection-hamilton-jacobi}
+
+Lagrange's equations allow arbitrary coordinates for the positions; Hamilton's allow many more: all symplectic coordinates on phase space. They are produced by functions.
+
+\begin{proposition}[Generating functions]\label{classical-mechanics:proposition-generating-function}
+Let $S(q, Q)$ be a function on an open subset of $\RR^n \times \RR^n$ with $\det\bigl(\frac{\partial^2S}{\partial q^i\partial Q^j}\bigr) \neq 0$. Then the equations
+\[
+p_i = \frac{\partial S}{\partial q^i}(q, Q), \qquad P_i = -\frac{\partial S}{\partial Q^i}(q, Q)
+\]
+define locally a diffeomorphism $(q, p) \mapsto (Q, P)$ with $\sum dq^i \wedge dp_i = \sum dQ^i \wedge dP_i$.
+\end{proposition}
+
+\begin{proof}
+By the inverse function theorem $(q, Q) \mapsto (q, \partial_qS)$ and $(q, Q) \mapsto (Q, -\partial_QS)$ are local diffeomorphisms, so $(q, Q)$ are local coordinates of phase space in two ways, and the map is defined. In these coordinates $\sum p_idq^i - \sum P_idQ^i = dS$. Apply $d$.
+\end{proof}
+
+\begin{theorem}[Jacobi]\label{classical-mechanics:theorem-hamilton-jacobi}
+Let $S(q, Q)$ be as in Proposition~\ref{classical-mechanics:proposition-generating-function}, and suppose that it solves the \emph{Hamilton--Jacobi equation}
+\[
+H\Bigl(q, \frac{\partial S}{\partial q}(q, Q)\Bigr) = h(Q)
+\]
+for some function $h$. Then in the coordinates $(Q, P)$ Hamilton's equations are $\dot Q^i = 0$, $\dot P_i = -\frac{\partial h}{\partial Q^i}(Q)$. So the motions are given by the equations
+\[
+\frac{\partial S}{\partial Q^i}(q(t), Q) = \frac{\partial h}{\partial Q^i}(Q)\,t + b_i
+\]
+with constants $Q^i$ and $b_i$.
+\end{theorem}
+
+\begin{proof}
+Hamilton's equations have the same form in all coordinates in which the symplectic form is the standard one, and $H$ expressed in $(Q, P)$ is $h(Q)$. So $\dot Q = \partial_Ph = 0$ and $\dot P = -\partial_Qh$; now $P_i = -\partial_{Q^i}S$.
+\end{proof}
+
+So a solution with $n$ parameters of one partial differential equation gives all solutions of a system of $2n$ ordinary ones. This is useful when the variables can be separated.
+
+\begin{example}\label{classical-mechanics:example-hamilton-jacobi}
+\begin{enumerate}
+\item For $H = \frac12p^2 + V(q)$ on $\RR^2$ take $Q = h$: $S(q, h) = \int^q\sqrt{2(h - V(x))}\,dx$, and Jacobi's theorem gives $\int^q\frac{dx}{\sqrt{2(h - V(x))}} = t + b$, as in Proposition~\ref{classical-mechanics:proposition-one-dimension}.
+\item For the Kepler problem in polar coordinates $H = \frac12\bigl(p_r^2 + \frac{p_\theta^2}{r^2}\bigr) - \frac kr$. Look for $S = c\theta + S_1(r)$ with $Q = (E, c)$: $S_1^{\prime}(r)^2 = 2\bigl(E + \frac kr\bigr) - \frac{c^2}{r^2}$. The equation for $\partial_cS$ is
+$\theta - \int^r\frac{c\,dr}{r^2\sqrt{2E + 2k/r - c^2/r^2}} = \mathrm{const}$, and the substitution $u = \frac1r$ turns the integral into an $\arccos$: one finds again $r = \frac p{1 + e\cos(\theta - \theta_0)}$.
+\end{enumerate}
+\end{example}
+
+\begin{remark}[Mechanics and optics]\label{classical-mechanics:remark-optics}
+The level sets of a solution $S$ of $|\nabla S|^2 = 2(E - V)$ are like wave fronts, and the trajectories with momentum $\nabla S$, which cut them orthogonally, like rays: the equation is the eikonal equation of optics in a medium with refraction index $\sqrt{2(E - V)}$, and Theorem~\ref{classical-mechanics:theorem-jacobi-metric} is Fermat's principle. Hamilton
+found mechanics in this form. A century later Schr\"odinger asked which wave equation has classical mechanics as its geometric optics, and found quantum mechanics.
+\end{remark}
+
+\section{Integrable and nearly integrable systems}\label{classical-mechanics:section-integrable}
+
+A system is integrable if it has as many independent conserved quantities in involution as degrees of freedom (Definition~\ref{symplectic-geometry:definition-integrable}); the motion is then linear on tori (Theorem~\ref{symplectic-geometry:theorem-liouville-arnold}). The Kepler problem, the spherical pendulum, the free rigid body and the Lagrange top are integrable because
+of their symmetries. In other cases the conserved quantities are hidden. A modern way to find them is the following.
+
+\begin{lemma}[Lax pairs]\label{classical-mechanics:lemma-lax}
+Let $\mathcal{L}(t)$ and $\mathcal{B}(t)$ be smooth curves of $n \times n$ matrices with $\dot{\mathcal{L}} = [\mathcal{B}, \mathcal{L}]$. Then the eigenvalues of $\mathcal{L}(t)$, with multiplicities, do not depend on $t$.
+\end{lemma}
+
+\begin{proof}
+Let $U$ solve the linear equation $\dot U = \mathcal{B}U$, $U(0) = 1$; it is invertible. Then $\frac d{dt}(U^{-1}\mathcal{L}U) = U^{-1}\bigl(\dot{\mathcal{L}} + \mathcal{L}\mathcal{B} - \mathcal{B}\mathcal{L}\bigr)U = 0$, so $\mathcal{L}(t) = U\mathcal{L}(0)U^{-1}$.
+\end{proof}
+
+\begin{theorem}[The Toda lattice; Flaschka, H\'enon]\label{classical-mechanics:theorem-toda}
+Let $n$ particles on a line have the Hamiltonian $H = \frac12\sum_{i=1}^np_i^2 + \sum_{i=1}^{n-1}e^{q_i - q_{i+1}}$. With $a_i = \frac12e^{(q_i - q_{i+1})/2}$ and $b_i = -\frac12p_i$, let $\mathcal{L}$ be the symmetric matrix with diagonal entries $b_i$, entries $a_i$ at the places $(i, i + 1)$ and $(i + 1, i)$, and $0$ elsewhere, and $\mathcal{B}$ the skew-symmetric one with
+$\mathcal{B}_{i,i+1} = a_i = -\mathcal{B}_{i+1,i}$. Hamilton's equations imply $\dot{\mathcal{L}} = [\mathcal{B}, \mathcal{L}]$. So the functions $\operatorname{tr}\mathcal{L}^k$, $k = 1, \ldots, n$, are conserved, and $H = 2\operatorname{tr}\mathcal{L}^2$.
+\end{theorem}
+
+\begin{proof}
+From $\dot q_i = p_i$ and $\dot p_i = e^{q_{i-1} - q_i} - e^{q_i - q_{i+1}}$ (terms with $q_0$ or $q_{n+1}$ are absent) we get
+\[
+\dot a_i = \tfrac12a_i(p_i - p_{i+1}) = a_i(b_{i+1} - b_i), \qquad \dot b_i = 2(a_i^2 - a_{i-1}^2) ,
+\]
+with $a_0 = a_n = 0$. On the other side $[\mathcal{B}, \mathcal{L}]_{ii} = 2\mathcal{B}_{i,i+1}a_i + 2\mathcal{B}_{i,i-1}a_{i-1} = 2a_i^2 - 2a_{i-1}^2$, and $[\mathcal{B}, \mathcal{L}]_{i,i+1} = \mathcal{B}_{i,i+1}b_{i+1} - b_i\mathcal{B}_{i,i+1} = a_i(b_{i+1} - b_i)$. The entries at distance $2$ from the diagonal vanish:
+$[\mathcal{B}, \mathcal{L}]_{i,i+2} = a_ia_{i+1} - a_ia_{i+1} = 0$. Finally $\operatorname{tr}\mathcal{L}^2 = \sum b_i^2 + 2\sum a_i^2 = \frac14\sum p_i^2 + \frac12\sum e^{q_i - q_{i+1}}$.
+\end{proof}
+
+One can show that these functions are independent and in involution \cite{flaschka-1974}. The Korteweg--de Vries equation, a partial differential equation for waves in shallow water, is integrable in a similar sense, with a Schr\"odinger operator as $\mathcal{L}$.
+
+\begin{remark}[KAM theory]\label{classical-mechanics:remark-kam}
+What happens to the invariant tori when an integrable Hamiltonian is perturbed, $H = H_0(I) + \varepsilon H_1(I, \theta)$, as when one takes the attraction between the planets into account? Poincar\'e discovered that in general no conserved quantities survive, and that the motion can be extremely complicated. But the theorem of Kolmogorov, Arnold and Moser says that, if $\det\frac{\partial^2H_0}{\partial I^2} \neq 0$ and
+$\varepsilon$ is small, most of the invariant tori are only slightly deformed: those on which the frequencies $\omega = \partial_IH_0$ satisfy $|k \cdot \omega| \geq c|k|^{-\tau}$ for $k \in \ZZ^n \setminus 0$, that is, are badly approximable by resonances in the sense of Chapter~\ref{continued-fractions}. They fill the phase space up to a set whose measure tends to $0$ with
+$\varepsilon$ \cite[Appendix 8]{arnold-mechanics}. For $n = 2$ the tori separate the energy levels, of dimension $3$, so all motions are confined for ever; for $n \geq 3$ the complement of the tori is connected, and a slow \emph{Arnold diffusion} is possible.
+\end{remark}
+
+\section{\texorpdfstring{The $n$-body problem}{The n-body problem}}\label{classical-mechanics:section-n-body}
+
+For three or more bodies that attract each other by gravitation there is no formula like Kepler's. We use units with $G = 1$, so $V = -U$ with $U = \sum_{i<j}\frac{m_im_j}{|q_i - q_j|} > 0$, and place the centre of mass at $0$. The function $I = \frac12\sum_im_i|q_i|^2$ measures the size of the system.
+
+\begin{proposition}[Lagrange--Jacobi identity]\label{classical-mechanics:proposition-lagrange-jacobi}
+$\ddot I = 2K - U = 2E + U$. In particular, if $E \geq 0$ and the motion exists for all $t \geq 0$, it is unbounded.
+\end{proposition}
+
+\begin{proof}
+$\ddot I = \sum m_i|\dot q_i|^2 + \sum m_iq_i \cdot \ddot q_i = 2K + \sum q_i \cdot \nabla_{q_i}U$, and $U$ is homogeneous of degree $-1$, so the last sum is $-U$ by Euler's identity. Now use $K = E + U$. If $E \geq 0$ and $|q|$ were bounded, $U$ would be bounded below by a constant $u > 0$, so $\ddot I \geq u$ and $I$ would grow quadratically.
+\end{proof}
+
+\begin{theorem}[Sundman]\label{classical-mechanics:theorem-sundman}
+If all the bodies collide at the same point at the time $t^* < \infty$, then the angular momentum $C$ is $0$.
+\end{theorem}
+
+\begin{proof}
+By the Cauchy--Schwarz inequality $|C| \leq \sum m_i|q_i||\dot q_i| \leq \sqrt{2I}\sqrt{2K}$, so $|C|^2 \leq 4IK$. The point of collision is the centre of mass $0$. As $t \to t^*$, $I \to 0$ and $U \to \infty$, so $\ddot I = 2E + U > 0$ on an interval $[t_1, t^*)$; a positive convex function with limit $0$ is decreasing, so $\dot I < 0$ there. Since
+$K = E + U = \ddot I - E$, we have $|C|^2 \leq 4I(\ddot I - E)$. Multiply by $-\dot I/I > 0$ and integrate from $t_1$ to $t$:
+\[
+|C|^2\log\frac{I(t_1)}{I(t)} \leq \int_{t_1}^t\bigl(-4\dot I\ddot I + 4E\dot I\bigr)ds \leq 2\dot I(t_1)^2 + 4|E|I(t_1) .
+\]
+The right side does not depend on $t$, while $\log\frac{I(t_1)}{I(t)} \to \infty$. So $C = 0$.
+\end{proof}
+
+\begin{definition}\label{classical-mechanics:definition-central-configuration}
+A \emph{central configuration} is a choice of distinct points $a_1, \ldots, a_N \in \RR^3$ with $\sum m_ia_i = 0$ such that for some $\lambda > 0$
+\[
+\sum_{j \neq i}m_j\frac{a_j - a_i}{|a_j - a_i|^3} = -\lambda a_i, \qquad i = 1, \ldots, N .
+\]
+\end{definition}
+
+\begin{theorem}[Lagrange]\label{classical-mechanics:theorem-lagrange-triangle}
+\begin{enumerate}
+\item If $(a_i)$ is a central configuration in the plane $\RR^2 = \CC$ and $z(t) \in \CC$ is a solution of the Kepler problem $\ddot z = -\lambda\frac z{|z|^3}$, then $q_i(t) = z(t)a_i$ is a solution of the $N$-body problem: the bodies move on similar conics and their configuration keeps its shape.
+\item Three bodies with arbitrary masses at the vertices of an equilateral triangle form a central configuration.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $\sum_{j \neq i}m_j\frac{q_j - q_i}{|q_j - q_i|^3} = \frac z{|z|^3}\sum_{j \neq i}m_j\frac{a_j - a_i}{|a_j - a_i|^3} = -\lambda\frac z{|z|^3}a_i = \ddot za_i$. (2) If $s$ is the side and $M$ the total mass, the sum is $\frac1{s^3}\sum_jm_j(a_j - a_i) = \frac1{s^3}(0 - Ma_i)$, so $\lambda = \frac M{s^3}$.
+\end{proof}
+
+\begin{remark}\label{classical-mechanics:remark-n-body}
+\begin{enumerate}
+\item The other central configurations of three bodies are collinear, one for each choice of the body in the middle (Euler). If the third mass is negligible, the five configurations are the \emph{Lagrange points} $L_1, \ldots, L_5$ of the other two. The triangular ones, $L_4$ and $L_5$, are linearly stable if one of the two masses is more than about $24.96$ times the
+other; thousands of asteroids, the Trojans, are found near those of the Sun and Jupiter. $L_1$ and $L_2$ of the Sun and the Earth are unstable, but a small correction from time to time is enough to keep a telescope there.
+\item Whether for given masses the number of central configurations is finite is known for $N \leq 4$ and, for generic masses, for $N = 5$; it is an open problem for $N \geq 6$, and number six in Smale's list of problems.
+\item Sundman proved in $1912$ that for three bodies with $C \neq 0$ the positions are given for all times by convergent series, after regularising the collisions of two bodies. The series converge so slowly that they are useless, and say nothing on the behaviour of the motion. It was shown by Xia that five bodies can escape to infinity in a finite time without collisions \cite{xia-1992}.
+\item Chenciner and Montgomery found, by minimising the action among curves with a symmetry, a periodic motion in which three equal masses follow each other on one curve with the shape of an eight \cite{chenciner-montgomery-2000}.
+\end{enumerate}
+\end{remark}
+
+\noindent\textbf{Still planned in this chapter.} Bertrand's theorem and the KAM theorem with proofs; the hidden $\mathrm{SO}(4)$ symmetry of the Kepler problem and its regularisation; solution of the Lagrange and Kovalevskaya tops; nonholonomic constraints; scattering and Rutherford's formula; adiabatic invariants; involution of the Toda integrals; the restricted three-body problem.
+
+\section{Exercises}\label{classical-mechanics:section-exercises}
+
+\begin{exercise}\label{classical-mechanics:exercise-escape-velocity}
+With which velocity must a body leave the surface of the Earth, of radius $6371\,\mathrm{km}$, never to come back? (Neglect the air, the rotation of the Earth and the other bodies; $g = 9.81\,\mathrm{m/s^2}$.) Compare with the velocity of a satellite on a low circular orbit.
+\end{exercise}
+
+\begin{solution}
+Let $\rho$ be the radius and $k = g\rho^2$, so that the acceleration $\frac k{\rho^2}$ at the surface is $g$. The orbit is unbounded if and only if $E = \frac12v^2 - \frac k\rho \geq 0$ (Theorem~\ref{classical-mechanics:theorem-kepler}; for vertical motions, by the conservation of energy on a line), so the escape velocity is
+$\sqrt{2k/\rho} = \sqrt{2g\rho} \approx 11.2\,\mathrm{km/s}$, in whatever direction. On a circular orbit $\frac{v^2}\rho = g$, so $v = \sqrt{g\rho} \approx 7.9\,\mathrm{km/s}$, smaller by the factor $\sqrt2$.
+\end{solution}
+
+\begin{exercise}\label{classical-mechanics:exercise-foucault}
+A long pendulum at latitude $\phi$ makes small oscillations, so that its horizontal displacement $x \in \RR^2 = \CC$ satisfies $\ddot x = -\omega^2x - 2i\beta\dot x$, where $\beta = |\Omega|\sin\phi$ comes from the Coriolis force. Show that $x(t) = e^{-i\beta t}y(t)$, where $y$ is a harmonic oscillation, and find how much the plane of oscillation rotates in a
+day in Paris ($\phi = 48.85^\circ$).
+\end{exercise}
+
+\begin{solution}
+With $x = e^{-i\beta t}y$, $\dot x = e^{-i\beta t}(\dot y - i\beta y)$ and $\ddot x = e^{-i\beta t}(\ddot y - 2i\beta\dot y - \beta^2y)$. The equation becomes $\ddot y - 2i\beta\dot y - \beta^2y = -\omega^2y - 2i\beta\dot y - 2\beta^2y$, that is $\ddot y = -(\omega^2 + \beta^2)y$. So $y$ is a harmonic oscillation, along a segment if it
+starts so, and the factor $e^{-i\beta t}$ rotates it clockwise with angular velocity $|\Omega|\sin\phi$. In a (sidereal) day the angle is $360^\circ \cdot \sin\phi \approx 271^\circ$, about $11.3^\circ$ per hour. At the pole it is $360^\circ$, and at the equator $0$.
+\end{solution}
+
+\begin{exercise}[Virial theorem]\label{classical-mechanics:exercise-virial}
+Let $V$ be homogeneous of degree $d$ and let $q$ be a motion defined for all $t \geq 0$ with $q$ and $\dot q$ bounded. Show that the time averages satisfy $2\langle K\rangle = d\langle V\rangle$, if they exist. What does this say for springs and for gravitation?
+\end{exercise}
+
+\begin{solution}
+Let $G = \sum m_iq_i \cdot \dot q_i$. Then $\dot G = 2K - \sum q_i \cdot \nabla_{q_i}V = 2K - dV$ by Euler's identity, and $\frac1\tau\int_0^\tau\dot G\,dt = \frac{G(\tau) - G(0)}\tau \to 0$, as $G$ is bounded. For springs, $d = 2$: $\langle K\rangle = \langle V\rangle$. For gravitation, $d = -1$: $\langle V\rangle = -2\langle K\rangle$, so
+$E = -\langle K\rangle$. Astronomers use this to find the mass of a cluster of galaxies from their velocities; Zwicky found in this way, in $1933$, much more mass than is visible.
+\end{solution}
+
+\begin{exercise}\label{classical-mechanics:exercise-hooke-kepler}
+Show that if $w(s) \in \CC \setminus \{0\}$ is a motion of the harmonic oscillator $\frac{d^2w}{ds^2} = -w$ with energy $h = \frac12|w^{\prime}|^2 + \frac12|w|^2$, then $z = w^2$, with the new time $t$ defined by $\frac{dt}{ds} = |w|^2$, solves the Kepler equation $\ddot z = -4h\frac z{|z|^3}$.
+\end{exercise}
+
+\begin{solution}
+Let $^{\prime} = \frac d{ds}$. $\dot z = \frac{2ww^{\prime}}{w\bar w} = \frac{2w^{\prime}}{\bar w}$, and
+\[
+\ddot z = \frac1{|w|^2} \cdot 2\,\frac{w^{\prime\prime}\bar w - w^{\prime}\bar w^{\prime}}{\bar w^2} = \frac{2(-|w|^2 - |w^{\prime}|^2)}{|w|^2\bar w^2} = \frac{-4h}{|w|^2\bar w^2} = -4h\frac{w^2}{|w|^6} = -4h\frac z{|z|^3} .
+\]
+So the squaring map carries ellipses with centre at $0$ to ellipses with focus at $0$. (Levi-Civita used it to continue the Kepler motion through a collision: the oscillator passes through $0$ without difficulty.)
+\end{solution}
+
+\begin{exercise}\label{classical-mechanics:exercise-lrl-brackets}
+On $T^*(\RR^3 \setminus 0)$ with $H = \frac12|p|^2 - \frac k{|q|}$, let $C = q \times p$. Compute the Poisson brackets $\{C_1, C_2\}$ and $\{C_1, |C|^2\}$, with the conventions of Chapter~\ref{symplectic-geometry}.
+\end{exercise}
+
+\begin{solution}
+$C_1 = q^2p_3 - q^3p_2$ and $C_2 = q^3p_1 - q^1p_3$. With $\{F, G\} = \sum(\partial_{q^i}F\,\partial_{p_i}G - \partial_{p_i}F\,\partial_{q^i}G)$ only the terms with $i = 3$ contribute: $\partial_{q^3}C_1\,\partial_{p_3}C_2 - \partial_{p_3}C_1\,\partial_{q^3}C_2 = (-p_2)(-q^1) - q^2p_1 = q^1p_2 - q^2p_1 = C_3$. Cyclically $\{C_2, C_3\} = C_1$ and $\{C_3, C_1\} = C_2$,
+so $\{C_1, |C|^2\} = 2C_2\{C_1, C_2\} + 2C_3\{C_1, C_3\} = 2C_2C_3 - 2C_3C_2 = 0$.
+\end{solution}
+
+\begin{exercise}\label{classical-mechanics:exercise-rolling}
+A homogeneous ball, a homogeneous cylinder and a hoop roll without slipping down the same inclined plane. Which one arrives first?
+\end{exercise}
+
+\begin{solution}
+If the body has mass $m$, radius $a$ and moment of inertia $\kappa ma^2$ about its axis, the velocity $v$ of the centre and the angular velocity $v/a$ give the kinetic energy $\frac12mv^2 + \frac12\kappa mv^2$ (the energy of the centre of mass plus that of the rotation). The path has one degree of freedom, with
+$L = \frac12m(1 + \kappa)\dot s^2 + mgs\sin\alpha$, so the acceleration is $\frac{g\sin\alpha}{1 + \kappa}$, whatever the mass and the radius. For the ball $\kappa = \frac25$, for the cylinder $\frac12$, for the hoop $1$: the ball is the first and the hoop the last.
+\end{solution}
