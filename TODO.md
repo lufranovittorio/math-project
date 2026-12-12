@@ -355,7 +355,9 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   classification, survey) in `representation-theory`; supersymmetric QM, Witten index, Morse
   inequalities via Witten deformation in `quantum-mechanics`; supermanifolds, Berezinian, Getzler's
   proof of the index theorem in `spin-geometry`.
-- `classical-mechanics`, `quantum-mechanics`, `general-relativity` (planned, new).
+- `classical-mechanics` (draft 2026-12-12): still to add: Bertrand and KAM with proofs, SO(4) symmetry of the Kepler
+  problem, Lagrange and Kovalevskaya tops, nonholonomic constraints, scattering, adiabatic invariants.
+- `quantum-mechanics`, `general-relativity` (planned, new).
 - `mirror-symmetry` (planned, new, 2026-11-08): Batyrev, Gromov–Witten invariants and quantum
   cohomology, the quintic prediction, SYZ (special Lagrangian fibrations, T-duality, Gross–Siebert),
   homological mirror symmetry, TQFT (survey).
@@ -363,13 +365,14 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   transitions), quantum field theory (survey), gauge theory (Yang–Mills, instantons).
 
 ### XVI. History of Mathematics (new part after the bibliography, user request 2026-12-06)
-- `history-antiquity` (planned): Babylon, Egypt, Greece (Euclid, Archimedes, Apollonius, Diophantus), China, India.
-- `history-middle-ages` (planned): India and the Kerala school, the Islamic world, medieval China, Fibonacci, the cubic and quartic, Bombelli, Viete.
-- `history-early-modern` (planned): Descartes, Fermat, Pascal, Newton and Leibniz, the Bernoullis, Euler, Lagrange, Laplace.
-- `history-nineteenth-century` (planned): Gauss, rigour in analysis, Abel and Galois, non-Euclidean geometry, Riemann, Dedekind and Cantor, Poincare.
-- `history-twentieth-century` (planned): Hilbert, foundations, Noether, topology, Bourbaki, Grothendieck, Langlands, Wiles, Perelman, computers.
-- `history-problems` (planned): classical problems, Hilbert's 23 problems and their status, the Millennium problems, solved and open conjectures.
+- `history-antiquity` (draft 2026-12-12): Babylon, Egypt, Greece (Euclid, Archimedes, Apollonius, Diophantus), China, India.
+- `history-middle-ages` (draft 2026-12-12): India and the Kerala school, the Islamic world, medieval China, Fibonacci, the cubic and quartic, Bombelli, Viete.
+- `history-early-modern` (draft 2026-12-12): Descartes, Fermat, Pascal, Newton and Leibniz, the Bernoullis, Euler, Lagrange, Laplace.
+- `history-nineteenth-century` (draft 2026-12-12): Gauss, rigour in analysis, Abel and Galois, non-Euclidean geometry, Riemann, Dedekind and Cantor, Poincare.
+- `history-twentieth-century` (draft 2026-12-12): Hilbert, foundations, Noether, topology, Bourbaki, Grothendieck, Langlands, Wiles, Perelman, computers.
+- `history-problems` (draft 2026-12-12): classical problems, Hilbert's 23 problems and their status, the Millennium problems, solved and open conjectures.
 - Sources: only cite histories whose details are certain (Boyer-Merzbach, Katz, Stillwell, Kline, Heath, Neugebauer, ...); every historical claim cites a source.
+  The drafts cite general histories in their introductions only: when rechecking, add page-level sources for quotations and dates.
 
 ## Coverage audit (user, 2026-11-08: "a lot of math I forget, don't make me tell you")
 
@@ -693,6 +696,15 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-12: classical-mechanics (now draft): Newton, shell theorem, Kepler's laws, Lagrangian systems, Noether,
+  Jacobi metric, small oscillations, rigid bodies (Euler, Poinsot), Hamilton-Jacobi, Toda/Lax, Sundman, Lagrange's triangle.
+- [x] 2026-12-12: Part XVI (history) brought to draft, all six chapters, each with proofs of short historical results:
+  Babylonian and Greek mathematics; chakravala, Madhava, Khayyam, Cardano, Viete, Napier; Fermat, Newton, Leibniz,
+  Euler's Basel proof; the 17-gon, Abel's series, angle of parallelism, no odd-dimensional division algebras, Cantor 1874;
+  foundations to proof assistants; Hilbert's and the Millennium problems, Motzkin's polynomial, Huang's sensitivity
+  theorem, open problems. The status of the 2026 claims (RH, Navier-Stokes, exotic 4-spheres) was re-checked by web
+  search on 2026-12-12; re-check again at the next revision.
+- [x] 2026-12-12: fields: subsection on cubic and quartic equations (discriminant, Cardano, casus irreducibilis, Ferrari).
 - [x] 2026-12-11: computational-algebra (now draft): monomial orders, Dickson, division algorithm, Groebner bases,
   Buchberger criterion and algorithm (full proofs), reduced bases, Macaulay basis, elimination theorem, implicitisation,
   finiteness criterion for zero-dimensional systems, Rabinowitsch trick, resultants; 3 exercises. Still planned there:
