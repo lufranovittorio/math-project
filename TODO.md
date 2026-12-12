@@ -697,6 +697,14 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-12: chapter list reread for gaps (no Frenet frame, Schauder, persistent homology, GUE anywhere); four new chapters
+  written directly as drafts: curves-and-surfaces (before smooth-manifolds), nonlinear-analysis (after sobolev-spaces),
+  applied-topology (after geometric-group-theory; also the first simplicial complexes and simplicial homology of the book),
+  random-matrices (after probabilistic-method). Gaps judged to belong inside existing chapters, to be filled during the
+  recheck: elliptic functions and Weierstrass p (special-functions), learning theory (statistics), lambda calculus and type
+  theory (proof-theory), coding theory (information-theory), stochastic calculus (martingales), tropical geometry (survey).
+  Notes for the recheck: game-theory's Brouwer-for-convex-sets lemma duplicates nonlinear-analysis; riemannian-geometry
+  should cite curves-and-surfaces for the R^3 theory; k-theory cobordism overlaps differential-topology.
 - [x] 2026-12-12: every planned chapter brought to draft: homotopy-theory, low-dimensional-topology (surface
   classification, Jones polynomial with proof, lens spaces), geometric-group-theory (Svarc-Milnor, Nielsen-Schreier,
   ping-pong, PSL_2(Z), growth, amenability of Z^n and not F_2), differential-topology (transversality, intersection

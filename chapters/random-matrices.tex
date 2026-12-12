@@ -1,0 +1,261 @@
+\chapter{Random Matrices}\label{random-matrices}
+\chapterstatus{draft}
+
+\section{Introduction}\label{random-matrices:section-introduction}
+
+A random matrix is a matrix whose entries are random variables; its eigenvalues are then random points on the line (or in the plane), strongly correlated with one another. Wigner introduced random matrices in the 1950s as models for the energy levels of heavy nuclei, and found that the empirical distribution of the eigenvalues of a large symmetric matrix with independent entries is the semicircle law, whatever the distribution of the entries; Section~\ref{probability:section-random-matrices} of Chapter~\ref{probability} proves this by the method of moments. This chapter goes further. It introduces the Gaussian ensembles, whose eigenvalue distribution can be computed exactly, and shows that their eigenvalues \emph{repel} each other. It develops the Stieltjes transform, a second route to the semicircle law that also gives the Marchenko--Pastur law of sample covariance matrices. It presents the determinantal structure of the Gaussian unitary ensemble and the universal local laws, the sine kernel and the Tracy--Widom distribution, which reappear in number theory (zeros of the zeta function) and combinatorics (longest increasing subsequences). The standard references are \cite{anderson-guionnet-zeitouni}, \cite{tao-rmt} and \cite{mehta-random-matrices}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{probability} (Probability, in particular its section on random matrices), Chapter~\ref{linear-algebra} (Linear Algebra: the spectral theorem), Chapter~\ref{complex-analysis} (Complex Analysis), Chapter~\ref{generating-functions} (Generating Functions: the Catalan numbers) and Chapter~\ref{special-functions} (Special Functions: Hermite polynomials).
+
+\begin{notation}\label{random-matrices:notation-spectra}
+For a Hermitian $n \times n$ matrix $A$ we write $\lambda_1(A) \geq \cdots \geq \lambda_n(A)$ for its eigenvalues, counted with multiplicity, $\|A\|$ for the operator norm, and $\|A\|_{\mathrm{HS}} = (\operatorname{tr}A^*A)^{1/2}$ for the Hilbert--Schmidt norm. The \emph{empirical spectral distribution} is the probability measure $\mu_A = \frac1n\sum_i\delta_{\lambda_i(A)}$, and $F_A(x) = \mu_A((-\infty, x])$ its distribution function. $\mathbb{C}^+ = \{z \in \CC : \operatorname{Im}z > 0\}$. The \emph{semicircle law} is $\sigma(dx) = \frac{1}{2\pi}\sqrt{4 - x^2}\,\mathbf{1}_{[-2,2]}(x)\,dx$.
+\end{notation}
+
+\section{Eigenvalue inequalities}\label{random-matrices:section-inequalities}
+
+\begin{theorem}[Courant--Fischer]\label{random-matrices:theorem-courant-fischer}
+For a Hermitian matrix $A$ and $1 \leq k \leq n$,
+\[
+\lambda_k(A) = \max_{\dim V = k}\ \min_{x \in V,\ |x| = 1}\langle Ax, x\rangle,
+\]
+the maximum being over complex subspaces $V \subseteq \CC^n$ of dimension $k$.
+\end{theorem}
+
+\begin{proof}
+Let $u_1, \ldots, u_n$ be an orthonormal eigenbasis with $Au_i = \lambda_iu_i$ (Theorem~\ref{linear-algebra:theorem-spectral}). For $V = \operatorname{span}(u_1, \ldots, u_k)$ and unit $x = \sum_{i \leq k}c_iu_i$, $\langle Ax, x\rangle = \sum_{i \leq k}\lambda_i|c_i|^2 \geq \lambda_k$, so the maximum is at least $\lambda_k$. Conversely, any $V$ of dimension $k$ meets $W = \operatorname{span}(u_k, \ldots, u_n)$, of dimension $n - k + 1$, in a nonzero vector, since $k + (n - k + 1) > n$; for a unit $x \in V \cap W$, $\langle Ax, x\rangle = \sum_{i \geq k}\lambda_i|c_i|^2 \leq \lambda_k$.
+\end{proof}
+
+\begin{corollary}[Weyl's inequality]\label{random-matrices:corollary-weyl}
+For Hermitian $A$, $B$, $|\lambda_k(A) - \lambda_k(B)| \leq \|A - B\|$ for every $k$.
+\end{corollary}
+
+\begin{proof}
+$\langle Ax, x\rangle \leq \langle Bx, x\rangle + \|A - B\|$ for unit $x$; take the max-min of both sides, and exchange $A$ and $B$.
+\end{proof}
+
+\begin{corollary}[Cauchy interlacing]\label{random-matrices:corollary-interlacing}
+If $B$ is the $(n-1) \times (n-1)$ matrix obtained from a Hermitian $A$ by deleting the last row and column, then $\lambda_k(A) \geq \lambda_k(B) \geq \lambda_{k+1}(A)$ for $1 \leq k \leq n - 1$.
+\end{corollary}
+
+\begin{proof}
+Identify $\CC^{n-1}$ with the vectors of $\CC^n$ whose last coordinate is $0$; on them $\langle Bx, x\rangle = \langle Ax, x\rangle$. The max-min for $\lambda_k(B)$ runs over fewer subspaces than that for $\lambda_k(A)$, so $\lambda_k(B) \leq \lambda_k(A)$. Conversely, a subspace $V \subseteq \CC^n$ of dimension $k + 1$ meets $\CC^{n-1}$ in a subspace of dimension at least $k$, containing a $k$-dimensional $V^{\prime}$, and $\min_V\langle Ax, x\rangle \leq \min_{V^{\prime}}\langle Bx, x\rangle \leq \lambda_k(B)$; maximising over $V$ gives $\lambda_{k+1}(A) \leq \lambda_k(B)$.
+\end{proof}
+
+\begin{proposition}[Rank inequality]\label{random-matrices:proposition-rank-inequality}
+If $A$, $B$ are Hermitian $n \times n$ matrices with $\operatorname{rank}(A - B) \leq r$, then $\sup_x|F_A(x) - F_B(x)| \leq r/n$.
+\end{proposition}
+
+\begin{proof}
+Let $W = \ker(A - B)$, of dimension at least $n - r$. In Theorem~\ref{random-matrices:theorem-courant-fischer} for $\lambda_{k+r}(A)$, a space $V$ of dimension $k + r$ meets $W$ in a space of dimension at least $k$, on which $A$ and $B$ agree; so $\lambda_{k+r}(A) \leq \lambda_k(B)$, and symmetrically $\lambda_{k+r}(B) \leq \lambda_k(A)$. Hence the number of eigenvalues of $A$ in $(x, \infty)$ and that of $B$ differ by at most $r$, for every $x$.
+\end{proof}
+
+The two inequalities say that the empirical spectral distribution is insensitive to perturbations that are small in norm or of small rank compared with $n$. For instance the diagonal of a Wigner matrix, or a deterministic rank-one shift of all entries by a constant, does not affect the limiting spectral distribution, even though a rank-one shift of size $\sqrt n$ can create a single eigenvalue far outside the bulk.
+
+\section{Gaussian ensembles}\label{random-matrices:section-gaussian}
+
+\subsection{GOE and GUE}\label{random-matrices:subsection-goe-gue}
+
+\begin{definition}\label{random-matrices:definition-gue}
+The \emph{Gaussian unitary ensemble} $\mathrm{GUE}(n)$ is the law on Hermitian $n \times n$ matrices with density proportional to $e^{-\frac12\operatorname{tr}H^2}$ with respect to Lebesgue measure on the $n^2$ real coordinates $h_{ii}$, $\operatorname{Re}h_{ij}$, $\operatorname{Im}h_{ij}$ ($i < j$). The \emph{Gaussian orthogonal ensemble} $\mathrm{GOE}(n)$ is the law on real symmetric matrices with density proportional to $e^{-\frac14\operatorname{tr}H^2}$ with respect to Lebesgue measure on the $\frac{n(n+1)}{2}$ coordinates $h_{ij}$, $i \leq j$.
+\end{definition}
+
+Since $\operatorname{tr}H^2 = \sum_ih_{ii}^2 + 2\sum_{i<j}|h_{ij}|^2$, the coordinates are independent Gaussians: for the GUE, $h_{ii} \sim N(0, 1)$ and $\operatorname{Re}h_{ij}, \operatorname{Im}h_{ij} \sim N(0, \frac12)$, so $E|h_{ij}|^2 = 1$; for the GOE, $h_{ii} \sim N(0, 2)$ and $h_{ij} \sim N(0, 1)$. Both are Wigner matrices in the sense of Definition~\ref{probability:definition-wigner} (up to the variance of the diagonal, which plays no role in the semicircle law).
+
+\begin{proposition}[Invariance]\label{random-matrices:proposition-invariance}
+If $H$ has the law $\mathrm{GUE}(n)$ and $U$ is a fixed unitary matrix, then $UHU^*$ also has the law $\mathrm{GUE}(n)$; likewise the GOE is invariant under conjugation by orthogonal matrices.
+\end{proposition}
+
+\begin{proof}
+The space of Hermitian matrices is a real vector space with the inner product $\langle A, B\rangle = \operatorname{tr}AB$, and in the coordinates above $\operatorname{tr}H^2$ is a positive definite quadratic form; the map $H \mapsto UHU^*$ is linear and preserves $\operatorname{tr}H^2$, hence it is an orthogonal transformation for this form and preserves the Lebesgue measure. The density $e^{-\frac12\operatorname{tr}H^2}$ is invariant as well. The orthogonal case is identical.
+\end{proof}
+
+Conversely, the Gaussian ensembles are the only invariant ensembles with independent entries (Porter--Rosenzweig); this is why they are the natural models in the absence of a preferred basis.
+
+\subsection{Level repulsion for $2 \times 2$ matrices}\label{random-matrices:subsection-two-by-two}
+
+For a $2 \times 2$ real symmetric matrix $\begin{pmatrix} a & b\\ b & c\end{pmatrix}$ the eigenvalues are $\frac{a + c}{2} \pm \frac12\sqrt{(a - c)^2 + 4b^2}$, so their spacing is $s = \sqrt{(a - c)^2 + (2b)^2}$: two eigenvalues coincide only on a subset of codimension $2$ (for Hermitian matrices, codimension $3$). This is the mechanism of \emph{level repulsion}.
+
+\begin{proposition}[Wigner surmise]\label{random-matrices:proposition-wigner-surmise}
+For $H \sim \mathrm{GOE}(2)$, the spacing $s$ between the two eigenvalues, rescaled to have mean $1$, has density
+\[
+p(S) = \frac{\pi S}{2}e^{-\pi S^2/4}, \qquad S \geq 0.
+\]
+\end{proposition}
+
+\begin{proof}
+Here $a, c \sim N(0, 2)$ and $b \sim N(0, 1)$ are independent, so $X = a - c$ and $Y = 2b$ are independent $N(0, 4)$. In polar coordinates, $s = \sqrt{X^2 + Y^2}$ has the Rayleigh density $\frac{s}{4}e^{-s^2/8}$, with mean $\int_0^\infty\frac{s^2}{4}e^{-s^2/8}ds = \sqrt{2\pi}$. Then $S = s/\sqrt{2\pi}$ has density $\sqrt{2\pi}\cdot\frac{\sqrt{2\pi}S}{4}e^{-2\pi S^2/8} = \frac{\pi S}{2}e^{-\pi S^2/4}$.
+\end{proof}
+
+The density vanishes at $S = 0$: nearby eigenvalues are rare. For independent points (a Poisson process) the spacing density is $e^{-S}$, which is largest at $0$. The surmise is remarkably close to the observed spacings of nuclear energy levels, of the eigenvalues of large GOE matrices, and of the energy levels of chaotic quantum billiards (Bohigas--Giannoni--Schmit conjecture), while integrable systems show Poisson statistics.
+
+\subsection{The joint density of eigenvalues}\label{random-matrices:subsection-joint-density}
+
+\begin{theorem}[Weyl's integration formula for the Gaussian ensembles]\label{random-matrices:theorem-joint-density}
+The eigenvalues of $\mathrm{GUE}(n)$, in uniformly random order, have the joint density on $\RR^n$
+\[
+p_n(\lambda_1, \ldots, \lambda_n) = \frac{1}{Z_n}\prod_{i<j}(\lambda_i - \lambda_j)^2\,e^{-\frac12\sum_i\lambda_i^2},
+\]
+and those of $\mathrm{GOE}(n)$ the density $\frac{1}{Z_n^{\prime}}\prod_{i<j}|\lambda_i - \lambda_j|\,e^{-\frac14\sum_i\lambda_i^2}$, with normalising constants $Z_n$, $Z_n^{\prime}$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+\emph{Change of variables.} Write $H = U\Lambda U^*$ with $\Lambda$ diagonal and $U$ unitary, unique up to the torus of diagonal unitaries and the order of the eigenvalues; on the open dense set of matrices with distinct eigenvalues this is a smooth parametrisation by $\Lambda$ and $U$ modulo the torus. \emph{The Jacobian.} Differentiating, $U^*dH\,U = d\Lambda + [U^*dU, \Lambda]$, whose diagonal is $d\lambda_i$ and whose off-diagonal entries are $(\lambda_j - \lambda_i)(U^*dU)_{ij}$. Each complex off-diagonal entry contributes a factor $|\lambda_i - \lambda_j|^2$ to the volume element (two real dimensions), and the remaining factor is a Haar measure on $U$, which integrates out. \emph{The density.} $\operatorname{tr}H^2 = \sum\lambda_i^2$. In the real case the off-diagonal entries are real and contribute $|\lambda_i - \lambda_j|$. The omitted verification is the measure-theoretic justification of the change of variables \cite{anderson-guionnet-zeitouni}.
+\end{proof}
+
+The exponent $\beta = 1, 2$ of $|\lambda_i - \lambda_j|$ is the number of real parameters per off-diagonal entry; $\beta = 4$ arises for quaternionic matrices (the Gaussian symplectic ensemble), completing Dyson's \emph{threefold way}. The formula has a physical reading: the density is $e^{-\beta E}$ with the energy $E = \sum_i\frac{\lambda_i^2}{4} - \sum_{i<j}\log|\lambda_i - \lambda_j|$ of charged particles in the plane, confined to a line, repelling each other logarithmically and attracted to the origin by a quadratic potential: a \emph{Coulomb gas} at inverse temperature $\beta$.
+
+\subsection{The determinantal structure of the GUE}\label{random-matrices:subsection-determinantal}
+
+Let $p_k$ be the monic orthogonal polynomials for the weight $e^{-x^2/2}$ on $\RR$, the \emph{Hermite polynomials} in the probabilists' normalisation: $p_k(x) = 2^{-k/2}H_k(x/\sqrt2)$ in terms of the polynomials $H_k$ of Chapter~\ref{special-functions}, with $\int p_jp_ke^{-x^2/2}dx = \sqrt{2\pi}\,k!\,\delta_{jk}$. The functions $\phi_k(x) = p_k(x)e^{-x^2/4}/(2\pi)^{1/4}\sqrt{k!}$ are orthonormal in $L^2(\RR)$. Put
+\[
+K_n(x, y) = \sum_{k=0}^{n-1}\phi_k(x)\phi_k(y).
+\]
+
+\begin{proposition}\label{random-matrices:proposition-determinantal}
+The joint density of the GUE eigenvalues is $p_n(\lambda) = \frac{1}{n!}\det\bigl(K_n(\lambda_i, \lambda_j)\bigr)_{i,j=1}^n$.
+\end{proposition}
+
+\begin{proof}
+\emph{Vandermonde.} $\prod_{i<j}(\lambda_j - \lambda_i) = \det(\lambda_i^{j-1})$, and by column operations, which do not change the determinant, the monomial $\lambda^{j-1}$ in column $j$ can be replaced by any monic polynomial of degree $j - 1$, in particular by $p_{j-1}(\lambda)$. \emph{Squaring.} Hence $\prod_{i<j}(\lambda_i - \lambda_j)^2e^{-\frac12\sum\lambda_i^2} = c_n\det(\phi_{j-1}(\lambda_i))^2$ with $c_n = \prod_{k<n}(2\pi)^{1/2}k!$, and for the matrix $A = (\phi_{j-1}(\lambda_i))$, $\det(A)^2 = \det(AA^{\mathsf{T}}) = \det(K_n(\lambda_i, \lambda_j))$. \emph{Normalisation.} By orthonormality, $\int\det(K_n(\lambda_i, \lambda_j))\,d\lambda = \int\det(A)^2\,d\lambda = n!$: expanding both determinants as sums over permutations, only matching permutations survive the integration, each contributing $1$. So $Z_n = c_nn!$.
+\end{proof}
+
+Integrating out variables (Gaudin's lemma, using the reproducing property $\int K_n(x, y)K_n(y, z)\,dy = K_n(x, z)$) shows that the $k$-point correlation functions are $\det(K_n(x_i, x_j))_{i,j \leq k}$; in particular the expected number of eigenvalues in a set $B$ is $\int_BK_n(x, x)\,dx$. A point process with this property is called \emph{determinantal}. Rescaled near a point $x\sqrt n$ of the bulk, $|x| < 2$, by the mean spacing, the kernel converges to the \emph{sine kernel} $\frac{\sin\pi(u - v)}{\pi(u - v)}$, and the gap probabilities become Fredholm determinants of this kernel \cite{anderson-guionnet-zeitouni}.
+
+\section{The Stieltjes transform}\label{random-matrices:section-stieltjes}
+
+\begin{definition}\label{random-matrices:definition-stieltjes}
+The \emph{Stieltjes transform} of a probability measure $\mu$ on $\RR$ is $s_\mu(z) = \int\frac{d\mu(x)}{x - z}$, $z \in \mathbb{C}^+$.
+\end{definition}
+
+$s_\mu$ is holomorphic on $\mathbb{C}^+$ (differentiate under the integral), $\operatorname{Im}s_\mu > 0$, and $|s_\mu(z)| \leq 1/\operatorname{Im}z$. For a Hermitian matrix, $s_{\mu_A}(z) = \frac1n\operatorname{tr}(A - z)^{-1}$, the normalised trace of the \emph{resolvent}: this is why the transform is adapted to matrices.
+
+\begin{proposition}[Inversion]\label{random-matrices:proposition-inversion}
+For every probability measure $\mu$, the measures $\frac1\pi\operatorname{Im}s_\mu(x + i\epsilon)\,dx$ converge narrowly to $\mu$ as $\epsilon \to 0^+$. In particular $\mu$ is determined by $s_\mu$.
+\end{proposition}
+
+\begin{proof}
+$\operatorname{Im}\frac{1}{t - x - i\epsilon} = \frac{\epsilon}{(t - x)^2 + \epsilon^2}$, so $\frac1\pi\operatorname{Im}s_\mu(x + i\epsilon) = \int P_\epsilon(x - t)\,d\mu(t)$ with the Poisson kernel $P_\epsilon(u) = \frac{\epsilon}{\pi(u^2 + \epsilon^2)}$, a probability density. For $f$ bounded and continuous, Fubini gives $\int f(x)(P_\epsilon * \mu)(x)\,dx = \int(P_\epsilon * f)(t)\,d\mu(t)$, and $P_\epsilon * f \to f$ pointwise and boundedly since $P_\epsilon$ is an approximate identity; dominated convergence concludes.
+\end{proof}
+
+\begin{proposition}\label{random-matrices:proposition-semicircle-stieltjes}
+The Stieltjes transform of the semicircle law is the solution of $s^2 + zs + 1 = 0$ with $\operatorname{Im}s > 0$, namely
+\[
+s_\sigma(z) = \frac{-z + \sqrt{z^2 - 4}}{2},
+\]
+with the branch of the square root that is asymptotic to $z$ at infinity.
+\end{proposition}
+
+\begin{proof}
+For $|z| > 2$, expanding $\frac{1}{x - z} = -\sum_{k \geq 0}x^kz^{-k-1}$ uniformly on $[-2, 2]$ and using the moments $\int x^{2k}d\sigma = C_k$, $\int x^{2k+1}d\sigma = 0$ (Proposition~\ref{probability:proposition-semicircle-moments}), $s_\sigma(z) = -\sum_kC_kz^{-2k-1} = -\frac1zC(z^{-2})$, where $C(x) = \sum C_kx^k$ satisfies $C = 1 + xC^2$ (Theorem~\ref{generating-functions:theorem-catalan}). With $x = z^{-2}$ this gives $s_\sigma^2 + zs_\sigma + 1 = \frac{C^2}{z^2} - C + 1 = 0$. Both sides of the identity are holomorphic on $\mathbb{C}^+$, so it holds there by the identity theorem; of the two roots, $s_\sigma$ is the one with positive imaginary part.
+\end{proof}
+
+\begin{theorem}[Stieltjes continuity theorem]\label{random-matrices:theorem-stieltjes-continuity}
+Probability measures $\mu_n$ converge narrowly to a probability measure $\mu$ if and only if $s_{\mu_n}(z) \to s_\mu(z)$ for every $z \in \mathbb{C}^+$. For random measures, convergence in probability of $s_{\mu_n}(z)$ to $s_\mu(z)$ for every $z$ gives narrow convergence in probability.
+\end{theorem}
+
+The direct implication holds because $x \mapsto 1/(x - z)$ is bounded and continuous; the converse uses Proposition~\ref{random-matrices:proposition-inversion} and the tightness that follows from $\operatorname{Im}(iy\,s_{\mu_n}(iy)) \to 1$ as $y \to \infty$ uniformly in $n$ \cite{anderson-guionnet-zeitouni}.
+
+\subsection{The semicircle law from the resolvent}\label{random-matrices:subsection-resolvent}
+
+\begin{lemma}[Schur complement]\label{random-matrices:lemma-schur}
+For an invertible block matrix $M = \begin{pmatrix} a & b^*\\ b & D\end{pmatrix}$ with $a$ a scalar and $D$ invertible, $(M^{-1})_{11} = (a - b^*D^{-1}b)^{-1}$.
+\end{lemma}
+
+\begin{proof}
+Solve $M\binom{x}{y} = \binom{1}{0}$: the second row gives $y = -D^{-1}bx$, and the first $ax - b^*D^{-1}bx = 1$.
+\end{proof}
+
+\begin{theorem}\label{random-matrices:theorem-semicircle-resolvent}
+Let $W_n$ be $\mathrm{GUE}(n)$ (or a Wigner matrix) and $s_n(z) = \frac1n\operatorname{tr}(W_n/\sqrt n - z)^{-1}$. For every $z \in \mathbb{C}^+$, $s_n(z) \to s_\sigma(z)$ in probability. Hence the empirical spectral distribution of $W_n/\sqrt n$ converges narrowly in probability to the semicircle law.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+\emph{Schur.} Let $G = (W_n/\sqrt n - z)^{-1}$. By Lemma~\ref{random-matrices:lemma-schur} applied to each diagonal entry,
+\[
+G_{kk} = \frac{1}{\frac{w_{kk}}{\sqrt n} - z - \frac1na_k^*G^{(k)}a_k},
+\]
+where $a_k$ is the $k$-th column without its diagonal entry and $G^{(k)}$ the resolvent of the matrix with row and column $k$ removed. \emph{Concentration.} $a_k$ is independent of $G^{(k)}$, with independent entries of variance $1$, so $\frac1na_k^*G^{(k)}a_k$ has conditional mean $\frac1n\operatorname{tr}G^{(k)}$ and conditional variance $O(\frac1n\|G^{(k)}\|_{\mathrm{HS}}^2/n) = O(1/(n(\operatorname{Im}z)^2))$; by Cauchy interlacing (Corollary~\ref{random-matrices:corollary-interlacing}), $\frac1n\operatorname{tr}G^{(k)}$ differs from $s_n(z)$ by $O(1/(n\operatorname{Im}z))$. \emph{Self-consistent equation.} Averaging over $k$, $s_n(z) = \frac{1}{-z - s_n(z)} + o(1)$ in probability, that is $s_n^2 + zs_n + 1 \to 0$. \emph{Stability.} Since $\operatorname{Im}s_n > 0$ and the root of $s^2 + zs + 1 = 0$ with positive imaginary part is isolated from the other root, $s_n \to s_\sigma$; Theorem~\ref{random-matrices:theorem-stieltjes-continuity} concludes. The omitted verifications are the variance bounds \cite{anderson-guionnet-zeitouni}, \cite{tao-rmt}.
+\end{proof}
+
+\section{Sample covariance matrices}\label{random-matrices:section-marchenko-pastur}
+
+In statistics, $n$ observations of a $p$-dimensional vector with independent standard coordinates give a $p \times n$ data matrix $X$, and the sample covariance matrix $S = \frac1nXX^{\mathsf{T}}$. For fixed $p$ and $n \to \infty$, $S \to I$ by the law of large numbers. In high dimension, with $p$ comparable to $n$, this fails dramatically.
+
+\begin{theorem}[Marchenko--Pastur]\label{random-matrices:theorem-marchenko-pastur}
+Let $X$ be $p \times n$ with independent entries of mean $0$, variance $1$ and finite fourth moment, and $p/n \to c \in (0, 1]$. The empirical spectral distribution of $\frac1nXX^{\mathsf{T}}$ converges narrowly, almost surely, to the law with density
+\[
+\frac{\sqrt{(b - x)(x - a)}}{2\pi cx}\,\mathbf{1}_{[a,b]}(x), \qquad a = (1 - \sqrt c)^2, \quad b = (1 + \sqrt c)^2.
+\]
+\end{theorem}
+
+This is \cite{marchenko-pastur-1967}; the proof by moments (counting walks on bipartite graphs) or by the Stieltjes transform, which satisfies $czs^2 + (z - 1 + c)s + 1 = 0$, parallels the Wigner case. The eigenvalues of $S$ spread over $[(1 - \sqrt c)^2, (1 + \sqrt c)^2]$ although every population eigenvalue is $1$; for $p/n = 1/4$, sample eigenvalues range from $\frac14$ to $\frac94$. This is why classical multivariate statistics fails in high dimension, and why the largest sample eigenvalue is compared with $(1 + \sqrt c)^2$ rather than $1$ when testing for structure (principal component analysis, the \emph{spiked model} and the Baik--Ben Arous--P\'ech\'e transition).
+
+\begin{example}\label{random-matrices:example-mp-moments}
+The first two moments of the limit law are $1$ and $1 + c$. Indeed $E\frac1p\operatorname{tr}S = \frac{1}{pn}\sum_{i,j}Ex_{ij}^2 = 1$, and
+\[
+E\tfrac1p\operatorname{tr}S^2 = \tfrac{1}{pn^2}\sum_{i,i^{\prime},j,j^{\prime}}E[x_{ij}x_{i^{\prime}j}x_{i^{\prime}j^{\prime}}x_{ij^{\prime}}].
+\]
+A term is nonzero only if $i = i^{\prime}$ or $j = j^{\prime}$: the first gives $pn^2$ terms and the second $p^2n$, overlapping in $pn$ terms (with $Ex^4$ in place of $1$). So the second moment is $1 + \frac pn + O(\frac1n) \to 1 + c$.
+\end{example}
+
+\section{Edges, universality and further directions}\label{random-matrices:section-survey}
+
+\emph{The largest eigenvalue.} For Wigner matrices with entries of finite fourth moment, $\lambda_1(W_n)/\sqrt n \to 2$ almost surely (F\"uredi--Koml\'os, Bai--Yin): no eigenvalue escapes the support of the semicircle. Its fluctuations live on the scale $n^{-2/3}$: for the GUE,
+\[
+P\bigl(n^{2/3}(\lambda_1/\sqrt n - 2) \leq s\bigr) \to F_2(s) = \exp\Bigl(-\int_s^\infty(x - s)q(x)^2\,dx\Bigr),
+\]
+where $q$ solves the Painlev\'e II equation $q^{\prime\prime} = xq + 2q^3$ with $q(x) \sim \mathrm{Ai}(x)$ as $x \to \infty$ \cite{tracy-widom-1994}. The \emph{Tracy--Widom distribution} $F_2$ is not Gaussian: it has a left tail like $e^{-|s|^3/12}$ and a right tail like $e^{-\frac43s^{3/2}}$. By the theorem of Baik, Deift and Johansson, the length $\ell_N$ of the longest increasing subsequence of a uniformly random permutation of $N$ elements satisfies $P((\ell_N - 2\sqrt N)/N^{1/6} \leq s) \to F_2(s)$ \cite{baik-deift-johansson-1999}.
+
+\emph{Universality.} The local statistics (the sine kernel in the bulk, Tracy--Widom at the edge) do not depend on the distribution of the entries, as long as they are independent with matching first moments: this is the Wigner--Dyson--Mehta conjecture, proved for Wigner matrices by Erd\H{o}s, Schlein, Yau and Tao, Vu \cite{erdos-yau-2017}.
+
+\emph{The circular law.} For an $n \times n$ matrix with independent entries of mean $0$ and variance $1$ (not symmetric), the eigenvalues of $W_n/\sqrt n$ are complex, and their empirical distribution converges to the uniform law on the unit disc \cite{tao-vu-2010}. Non-Hermitian matrices are harder: eigenvalues are unstable under perturbation, and the proof goes through the singular values of $W_n/\sqrt n - z$.
+
+\emph{Haar unitary matrices.} The eigenvalues of a random matrix from the Haar measure on $\mathrm{U}(n)$ have joint density proportional to $\prod_{j<k}|e^{i\theta_j} - e^{i\theta_k}|^2$ (Weyl's integration formula), and the traces of its powers are asymptotically independent complex Gaussians: $E|\operatorname{tr}U^k|^2 = \min(k, n)$ \cite{diaconis-shahshahani-1994}.
+
+\emph{Number theory.} Montgomery showed, assuming the Riemann hypothesis and for test functions with restricted Fourier support, that the pair correlation of the normalised imaginary parts of the zeros of $\zeta(s)$ is $1 - \bigl(\frac{\sin\pi u}{\pi u}\bigr)^2$, the pair correlation of the sine kernel, as Dyson pointed out \cite{montgomery-1973}; Odlyzko's computations confirm GUE statistics for the zeros to great accuracy, and Keating and Snaith's model of $\zeta$ by characteristic polynomials of random unitary matrices predicts the moments of $\zeta$ on the critical line.
+
+\emph{Free probability.} Voiculescu's theory of free independence explains the semicircle law as a central limit theorem: the semicircle is the limit of normalised sums of free random variables, and the spectrum of the sum of two large independent randomly rotated matrices is the free convolution of their spectra \cite{voiculescu-dykema-nica}.
+
+\noindent\textbf{Still planned in this chapter.} A full proof of Theorem~\ref{random-matrices:theorem-semicircle-resolvent} with the variance bounds; the Hoffman--Wielandt inequality; Weyl's integration formula with proof and the Selberg integral; the asymptotics of the Hermite kernel (Plancherel--Rotach) and the sine kernel; Fredholm determinants and gap probabilities; the Marchenko--Pastur law with proof; large deviations for the largest eigenvalue and the Coulomb gas; Dyson Brownian motion; free probability (R-transform, free convolution); the circular law in the Gaussian (Ginibre) case.
+
+\section{Exercises}\label{random-matrices:section-exercises}
+
+\begin{exercise}\label{random-matrices:exercise-gue-surmise}
+Show that for $H \sim \mathrm{GUE}(2)$ the spacing of the eigenvalues, rescaled to mean $1$, has density $\frac{32}{\pi^2}S^2e^{-4S^2/\pi}$.
+\end{exercise}
+
+\begin{solution}
+The spacing is $s = \sqrt{(a - c)^2 + 4|b|^2}$ with $a, c \sim N(0, 1)$ and $\operatorname{Re}b, \operatorname{Im}b \sim N(0, \frac12)$, so $s = \sqrt{X^2 + Y^2 + Z^2}$ with $X = a - c$, $Y = 2\operatorname{Re}b$, $Z = 2\operatorname{Im}b$ independent $N(0, 2)$. In spherical coordinates $s$ has the density $\frac{s^2}{2\sqrt\pi}e^{-s^2/4}$, whose mean is $4/\sqrt\pi$. Then $S = \sqrt\pi s/4$ has density $\frac{4}{\sqrt\pi}\cdot\frac{16S^2}{2\pi\sqrt\pi}e^{-4S^2/\pi} = \frac{32}{\pi^2}S^2e^{-4S^2/\pi}$. The density vanishes quadratically at $0$: stronger repulsion than for the GOE.
+\end{solution}
+
+\begin{exercise}\label{random-matrices:exercise-gue-moments}
+For $H \sim \mathrm{GUE}(n)$, show that $E\operatorname{tr}H^2 = n^2$ and $E\operatorname{tr}H^4 = 2n^3 + n$. (Use \emph{Isserlis' formula}: for centred jointly Gaussian variables, $E[X_1X_2X_3X_4] = E[X_1X_2]E[X_3X_4] + E[X_1X_3]E[X_2X_4] + E[X_1X_4]E[X_2X_3]$, which extends to complex linear combinations of them by multilinearity.)
+\end{exercise}
+
+\begin{solution}
+The entries satisfy $E[h_{ij}h_{kl}] = \delta_{il}\delta_{jk}$: for $i \neq j$, $E h_{ij}^2 = E(\operatorname{Re}h_{ij})^2 - E(\operatorname{Im}h_{ij})^2 = 0$ and $E[h_{ij}h_{ji}] = E|h_{ij}|^2 = 1$; for $i = j$, $Eh_{ii}^2 = 1$; and distinct pairs are independent. So $E\operatorname{tr}H^2 = \sum_{i,j}E[h_{ij}h_{ji}] = n^2$. For the fourth moment, $E\operatorname{tr}H^4 = \sum E[h_{i_1i_2}h_{i_2i_3}h_{i_3i_4}h_{i_4i_1}]$, and Isserlis' formula gives three pairings. Pairing the first factor with the second and the third with the fourth forces $i_1 = i_3$ and leaves $i_2$, $i_4$ free: $n^3$ terms. Pairing the first with the fourth and the second with the third forces $i_2 = i_4$: $n^3$ terms. Pairing the first with the third and the second with the fourth forces $i_1 = i_2 = i_3 = i_4$: $n$ terms. The total is $2n^3 + n$. The two leading pairings are the noncrossing ones, $C_2 = 2$, in accordance with the semicircle law: $E\frac1n\operatorname{tr}(H/\sqrt n)^4 = 2 + n^{-2}$.
+\end{solution}
+
+\begin{exercise}\label{random-matrices:exercise-stieltjes-examples}
+Compute the Stieltjes transform of $\delta_0$ and of the uniform distribution on $[-1, 1]$, and recover the measures with Proposition~\ref{random-matrices:proposition-inversion}.
+\end{exercise}
+
+\begin{solution}
+$s_{\delta_0}(z) = -1/z$, and $\frac1\pi\operatorname{Im}\frac{-1}{x + i\epsilon} = \frac{\epsilon}{\pi(x^2 + \epsilon^2)} \to \delta_0$. For the uniform law, $s(z) = \frac12\int_{-1}^1\frac{dx}{x - z} = \frac12\log\frac{1 - z}{-1 - z}$, with the branch continuous on $\mathbb{C}^+$; as $z = x + i\epsilon \to x \in (-1, 1)$, the imaginary part of the logarithm tends to $\pi$ (the argument of $\frac{1 - z}{-1 - z}$ tends to $\pi$), so $\frac1\pi\operatorname{Im}s \to \frac12$ on $(-1, 1)$, and to $0$ outside $[-1, 1]$.
+\end{solution}
+
+\begin{exercise}\label{random-matrices:exercise-outlier}
+Let $W$ be a real symmetric $n \times n$ matrix, $J$ the matrix all of whose entries are $1$, and $t > 0$. Show that $\sup_x|F_{W + tJ}(x) - F_W(x)| \leq \frac1n$, but that $\lambda_1(W + tJ) \geq tn - \|W\|$. For a Wigner matrix, what does this say about the spectrum of $(W_n + tJ)/\sqrt n$?
+\end{exercise}
+
+\begin{solution}
+$J$ has rank $1$, so the first claim is Proposition~\ref{random-matrices:proposition-rank-inequality}. For $u = (1, \ldots, 1)/\sqrt n$, $Ju = nu$, so by Theorem~\ref{random-matrices:theorem-courant-fischer} with $k = 1$, $\lambda_1(W + tJ) \geq \langle(W + tJ)u, u\rangle = \langle Wu, u\rangle + tn \geq tn - \|W\|$. For a Wigner matrix $\|W_n\| \approx 2\sqrt n$, so $(W_n + tJ)/\sqrt n$ has the semicircle as limiting spectral distribution but one eigenvalue near $t\sqrt n$, escaping to infinity: an \emph{outlier}, invisible in the empirical distribution.
+\end{solution}
+
+\begin{exercise}\label{random-matrices:exercise-mp-c-one}
+Show that for $c = 1$ the Marchenko--Pastur density is $\frac{1}{2\pi}\sqrt{\frac{4 - x}{x}}$ on $(0, 4]$, and that it is the law of $Y^2$ for $Y$ with the semicircle law $\sigma$.
+\end{exercise}
+
+\begin{solution}
+With $c = 1$, $a = 0$ and $b = 4$, the density is $\frac{\sqrt{(4 - x)x}}{2\pi x} = \frac{1}{2\pi}\sqrt{\frac{4 - x}{x}}$. If $Y$ has law $\sigma$, then for $0 < x \leq 4$, $P(Y^2 \leq x) = \int_{-\sqrt x}^{\sqrt x}\frac{1}{2\pi}\sqrt{4 - y^2}\,dy$, whose derivative is $2\cdot\frac{1}{2\pi}\sqrt{4 - x}\cdot\frac{1}{2\sqrt x} = \frac{1}{2\pi}\sqrt{\frac{4 - x}{x}}$. (The squares of the singular values of a square matrix with independent entries are the eigenvalues of $XX^{\mathsf{T}}$, and the singular values of $X/\sqrt n$ follow the quarter-circle law.)
+\end{solution}
