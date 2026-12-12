@@ -1,0 +1,287 @@
+\chapter{Simplicial Complexes and Applied Topology}\label{applied-topology}
+\chapterstatus{draft}
+
+\section{Introduction}\label{applied-topology:section-introduction}
+
+Singular homology (Chapter~\ref{singular-homology}) is defined for every space, but its chain groups are enormous and it cannot be computed directly. A space built from finitely many simplices glued along faces has a homology computable by finite linear algebra, and this makes topology applicable to data: a finite set of points sampled from a shape determines a nested family of simplicial complexes, and the homology classes that persist across many scales describe the shape. This chapter develops simplicial complexes and simplicial homology, the combinatorial lemma of Sperner, nerves and the complexes of \v{C}ech and Vietoris--Rips built from point clouds, persistent homology with its barcodes and its stability, and Forman's discrete Morse theory. References are \cite{munkres-elements} for simplicial complexes and \cite{edelsbrunner-harer} and \cite{ghrist-elementary} for applied topology.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{singular-homology} (Singular Homology: CW complexes, cellular homology, the Euler characteristic), Chapter~\ref{linear-algebra} (Linear Algebra: rank and nullity), Chapter~\ref{rings} (Rings, for the structure theorem over a principal ideal domain) and Chapter~\ref{graph-theory} (Graph Theory: minimum spanning trees).
+
+\begin{notation}\label{applied-topology:notation-simplices}
+$\FF$ denotes a field (often $\FF_2$), and all homology in this chapter has coefficients in $\FF$ unless $\ZZ$ is written. A $k$-simplex is written by listing its vertices, $\sigma = \{v_0, \ldots, v_k\}$; $\tau \leq \sigma$ means that $\tau$ is a face of $\sigma$ ($\tau \subseteq \sigma$). $f_k(K)$ is the number of $k$-simplices of a finite complex $K$ and $\beta_k(K) = \dim H_k(K; \FF)$ its $k$-th Betti number.
+\end{notation}
+
+\section{Simplicial complexes}\label{applied-topology:section-complexes}
+
+\subsection{Abstract and geometric complexes}\label{applied-topology:subsection-abstract}
+
+\begin{definition}\label{applied-topology:definition-simplicial-complex}
+An \emph{abstract simplicial complex} $K$ on a vertex set $V$ is a family of nonempty finite subsets of $V$, the \emph{simplices}, that contains every singleton $\{v\}$ and every nonempty subset of each of its members. A simplex with $k + 1$ elements has \emph{dimension} $k$; the dimension of $K$ is the supremum of the dimensions of its simplices, and its \emph{$k$-skeleton} $K^{(k)}$ consists of the simplices of dimension at most $k$. A \emph{simplicial map} $f \colon K \to L$ is a map of vertex sets sending simplices to simplices.
+\end{definition}
+
+\begin{definition}\label{applied-topology:definition-realisation}
+The \emph{geometric realisation} of a finite complex $K$ on $V = \{1, \ldots, n\}$ is the subspace $|K| = \bigcup_{\sigma \in K}|\sigma|$ of $\RR^n$, where $|\sigma|$ is the convex hull of the standard basis vectors $e_v$, $v \in \sigma$. A \emph{triangulation} of a space $X$ is a homeomorphism $|K| \to X$.
+\end{definition}
+
+Two simplices of $|K|$ meet in the realisation of their common face, or not at all, and $|K|$ is a CW complex whose open $k$-cells are the interiors of the realisations of the $k$-simplices. So by Proposition~\ref{singular-homology:proposition-euler-characteristic} the Euler characteristic of $|K|$ is
+\[
+\chi(|K|) = \sum_k(-1)^kf_k(K).
+\]
+
+\begin{example}\label{applied-topology:example-complexes}
+\begin{enumerate}
+\item The \emph{full simplex} $\Delta^n$ consists of all nonempty subsets of $\{0, \ldots, n\}$, and its \emph{boundary} $\partial\Delta^n$ of the proper ones; $|\partial\Delta^n| \cong S^{n-1}$, and $\chi = \sum_{k=0}^{n-1}(-1)^k\binom{n+1}{k+1} = 1 - (-1)^n$.
+\item The \emph{clique complex} of a graph $G$ has as simplices the sets of pairwise adjacent vertices; the \emph{order complex} of a poset has as simplices its finite chains.
+\item The torus has a triangulation with $7$ vertices, $21$ edges and $14$ triangles (M\"obius, Cs\'asz\'ar), and $\RR\PP^2$ one with $6$ vertices, $15$ edges and $10$ triangles, obtained from the icosahedron by identifying antipodal points: $\chi = 0$ and $\chi = 1$.
+\item A \emph{cone} $CK$ over $K$ adds a new vertex $c$ and the simplices $\sigma \cup \{c\}$ and $\{c\}$; $|CK|$ is contractible.
+\end{enumerate}
+\end{example}
+
+\subsection{Simplicial homology}\label{applied-topology:subsection-simplicial-homology}
+
+Fix a total order on the vertices. The group of \emph{$k$-chains} $C_k(K)$ is the $\FF$-vector space with basis the $k$-simplices, each written $[v_0, \ldots, v_k]$ with $v_0 < \cdots < v_k$.
+
+\begin{definition}\label{applied-topology:definition-simplicial-homology}
+The \emph{boundary} $\partial_k \colon C_k(K) \to C_{k-1}(K)$ is
+\[
+\partial_k[v_0, \ldots, v_k] = \sum_{i=0}^k(-1)^i[v_0, \ldots, \hat v_i, \ldots, v_k],
+\]
+where the hat means omission. The \emph{simplicial homology} is $H_k(K) = \ker\partial_k/\operatorname{im}\partial_{k+1}$.
+\end{definition}
+
+\begin{lemma}\label{applied-topology:lemma-boundary-squared}
+$\partial_{k-1}\partial_k = 0$.
+\end{lemma}
+
+\begin{proof}
+In $\partial_{k-1}\partial_k[v_0, \ldots, v_k]$ the face omitting $v_i$ and $v_j$, $i < j$, appears twice: omitting $v_i$ first and then $v_j$, which now sits in position $j - 1$, with sign $(-1)^i(-1)^{j-1}$; and omitting $v_j$ first and then $v_i$, with sign $(-1)^j(-1)^i$. The two terms cancel.
+\end{proof}
+
+\begin{theorem}\label{applied-topology:theorem-simplicial-singular}
+For a finite simplicial complex $K$, $H_k(K; \FF) \cong H_k(|K|; \FF)$, the singular homology of the realisation; the same holds with coefficients in $\ZZ$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+$|K|$ is a CW complex with one $k$-cell for each $k$-simplex, so its cellular chain groups (Definition~\ref{singular-homology:definition-cellular}) are the simplicial chain groups. By the cellular boundary formula (Theorem~\ref{singular-homology:theorem-cellular-boundary}) the coefficient of a facet of $\sigma$ in the cellular boundary of $\sigma$ is the degree of the attaching map onto that facet, which is $\pm1$ with the sign $(-1)^i$ of the simplicial boundary. So the cellular and simplicial chain complexes coincide, and Theorem~\ref{singular-homology:theorem-cellular} identifies cellular with singular homology. The omitted verification is the computation of these degrees \cite[Theorem 2.27]{hatcher-at}.
+\end{proof}
+
+\begin{proposition}[Euler--Poincar\'e]\label{applied-topology:proposition-euler-poincare}
+Let $n_k = \dim C_k(K)$ and $r_k = \operatorname{rank}\partial_k$. Then $\beta_k(K) = n_k - r_k - r_{k+1}$, and
+\[
+\sum_k(-1)^kf_k(K) = \sum_k(-1)^k\beta_k(K).
+\]
+\end{proposition}
+
+\begin{proof}
+$\dim\ker\partial_k = n_k - r_k$ by rank--nullity, and $\dim\operatorname{im}\partial_{k+1} = r_{k+1}$. In the alternating sum $\sum(-1)^k(n_k - r_k - r_{k+1})$ each $r_k$ appears twice with opposite signs, and $n_k = f_k$.
+\end{proof}
+
+So Betti numbers are computed by Gaussian elimination: only the ranks of the boundary matrices are needed. In particular they do not depend on the field as long as no torsion is present: over $\ZZ$, the Smith normal form of the boundary matrices (Theorem~\ref{rings:theorem-structure-pid}) gives the torsion, and for $\RR\PP^2$ one finds $H_1(\RR\PP^2; \ZZ) = \ZZ/2$, so that $\beta_1 = 1$ over $\FF_2$ and $0$ over $\QQ$.
+
+\begin{example}\label{applied-topology:example-betti}
+For the boundary of a triangle, $[0, 1]$, $[0, 2]$, $[1, 2]$, the matrix of $\partial_1$ has columns $(-1, 1, 0)$, $(-1, 0, 1)$, $(0, -1, 1)$ and rank $2$; so $\beta_0 = 3 - 0 - 2 = 1$ and $\beta_1 = 3 - 2 - 0 = 1$, the Betti numbers of a circle. Adding the $2$-simplex $[0, 1, 2]$, whose boundary $[1, 2] - [0, 2] + [0, 1]$ is the cycle, gives $r_2 = 1$ and $\beta_1 = 0$.
+\end{example}
+
+\subsection{Sperner's lemma}\label{applied-topology:subsection-sperner}
+
+Let $T$ be a triangulation of the geometric $n$-simplex $\Delta = |\Delta^n|$ with vertices $e_0, \ldots, e_n$, by a complex whose simplices are realised as geometric simplices in $\Delta$. Two facts about such triangulations are used: every $(n-1)$-simplex of $T$ lies in exactly two $n$-simplices if it is not contained in $\partial\Delta$, and in exactly one if it is; and the simplices of $T$ contained in a face of $\Delta$ triangulate that face \cite{munkres-elements}. A \emph{Sperner labelling} assigns to each vertex $x$ of $T$ a label $\lambda(x) \in \{0, \ldots, n\}$ such that $x_{\lambda(x)} > 0$ in barycentric coordinates: a vertex on the face spanned by $e_{i_0}, \ldots, e_{i_k}$ gets one of the labels $i_0, \ldots, i_k$.
+
+\begin{theorem}[Sperner's lemma]\label{applied-topology:theorem-sperner}
+In every Sperner labelling of a triangulated $n$-simplex, the number of \emph{fully labelled} $n$-simplices, those whose vertices carry all the labels $0, \ldots, n$, is odd.
+\end{theorem}
+
+\begin{proof}
+By induction on $n$; for $n = 0$ there is one simplex, labelled $0$. For $n \geq 1$ count the pairs $(\sigma, \tau)$ where $\sigma$ is an $n$-simplex of $T$ and $\tau$ is a facet of $\sigma$ whose labels are exactly $\{0, \ldots, n - 1\}$.
+
+\emph{Counting by $\sigma$.} A fully labelled $\sigma$ has exactly one such facet (the one omitting the vertex labelled $n$). A $\sigma$ whose labels are exactly $\{0, \ldots, n - 1\}$, one label repeated, has exactly two (omit either vertex carrying the repeated label). Every other $\sigma$ has none. So the number of pairs is congruent modulo $2$ to the number of fully labelled $\sigma$.
+
+\emph{Counting by $\tau$.} A $\tau$ with labels $\{0, \ldots, n - 1\}$ in the interior of $\Delta$ lies in two $n$-simplices and contributes $2$. One in $\partial\Delta$ lies in a facet of $\Delta$; by the Sperner condition the only facet whose vertices can carry the labels $0, \ldots, n - 1$ is the one spanned by $e_0, \ldots, e_{n-1}$; and $\tau$ contributes $1$. So the number of pairs is congruent to the number of fully labelled $(n-1)$-simplices of the induced Sperner labelling of that facet, which is odd by induction.
+\end{proof}
+
+Sperner's lemma gives a combinatorial proof of Brouwer's fixed point theorem: for $f \colon \Delta \to \Delta$ label each vertex $x$ by an index $i$ with $x_i > 0$ and $f(x)_i \leq x_i$ (one exists since both coordinate vectors sum to $1$); fully labelled simplices of finer and finer triangulations converge to a fixed point \cite{sperner-1928}. The same counting underlies algorithms that compute approximate fixed points and equilibria.
+
+\section{Nerves and complexes of point clouds}\label{applied-topology:section-nerves}
+
+\begin{definition}\label{applied-topology:definition-nerve}
+The \emph{nerve} of a family $\mathcal{U} = (U_i)_{i \in I}$ of sets is the simplicial complex $N(\mathcal{U})$ on $I$ whose simplices are the finite sets $\sigma \subseteq I$ with $\bigcap_{i \in \sigma}U_i \neq \emptyset$.
+\end{definition}
+
+\begin{theorem}[Nerve lemma]\label{applied-topology:theorem-nerve-lemma}
+Let $\mathcal{U}$ be a finite family of closed convex sets in $\RR^n$, or more generally an open cover of a paracompact space in which every nonempty finite intersection is contractible. Then $|N(\mathcal{U})|$ is homotopy equivalent to $\bigcup_iU_i$.
+\end{theorem}
+
+This is due to Borsuk and Leray; see \cite[Section 4.G]{hatcher-at}. The hypothesis on intersections is essential: two arcs covering a circle and meeting in two disjoint arcs have as nerve a single edge, which is contractible.
+
+\begin{definition}\label{applied-topology:definition-cech-rips}
+Let $P$ be a finite subset of a metric space $(M, d)$ and $r \geq 0$.
+\begin{enumerate}
+\item The \emph{\v{C}ech complex} $\check{C}_r(P)$ is the nerve of the closed balls $\bar B(p, r)$, $p \in P$, in $M$.
+\item The \emph{Vietoris--Rips complex} $\mathrm{VR}_r(P)$ has as simplices the subsets of $P$ of diameter at most $r$.
+\end{enumerate}
+\end{definition}
+
+The Vietoris--Rips complex is the clique complex of the graph joining points at distance at most $r$; it is determined by pairwise distances, which makes it easy to compute in any dimension. The \v{C}ech complex sees the geometry: for $P \subseteq \RR^n$ the balls are convex, so by the nerve lemma $|\check{C}_r(P)|$ is homotopy equivalent to the union of the balls $\bigcup_{p \in P}\bar B(p, r)$.
+
+\begin{proposition}\label{applied-topology:proposition-rips-cech}
+For every $r \geq 0$, $\check{C}_r(P) \subseteq \mathrm{VR}_{2r}(P) \subseteq \check{C}_{2r}(P)$.
+\end{proposition}
+
+\begin{proof}
+If the balls $\bar B(p_i, r)$ have a common point $x$, then $d(p_i, p_j) \leq d(p_i, x) + d(x, p_j) \leq 2r$. If $\{p_0, \ldots, p_k\}$ has diameter at most $2r$, then $p_0$ lies in every ball $\bar B(p_i, 2r)$.
+\end{proof}
+
+\begin{example}\label{applied-topology:example-circle-sample}
+Let $P$ consist of $m \geq 4$ equally spaced points on the unit circle in $\RR^2$, consecutive points at distance $s = 2\sin(\pi/m)$. For $s/2 \leq r < 1$ the union of the balls $\bar B(p, r)$ is an annulus around the circle: it does not contain the origin, whose distance to $P$ is $1$, every ray from the origin meets it, and it meets it in a single segment (the chords that the discs cut on a ray are nested). So $\check{C}_r(P)$ has the homotopy type of a circle. For $r \geq 1$ every ball contains the origin, the union is star-shaped, and $\check{C}_r(P)$ is contractible. The circle is detected exactly on the range of scales $[s/2, 1)$, which grows as the sample gets denser.
+\end{example}
+
+\section{Persistent homology}\label{applied-topology:section-persistence}
+
+\subsection{Filtrations and barcodes}\label{applied-topology:subsection-barcodes}
+
+A \emph{filtration} of a finite simplicial complex $K$ is a nested sequence of subcomplexes $\emptyset = K_{-1} \subseteq K_0 \subseteq K_1 \subseteq \cdots \subseteq K_m = K$, for instance $K_i = \mathrm{VR}_{r_i}(P)$ for increasing radii $r_0 < \cdots < r_m$. The inclusions induce linear maps $H_k(K_i) \to H_k(K_j)$ for $i \leq j$.
+
+\begin{definition}\label{applied-topology:definition-persistence-module}
+A \emph{persistence module} (of finite type) is a sequence of finite-dimensional vector spaces and linear maps $V_0 \to V_1 \to \cdots \to V_m$. The \emph{persistent Betti numbers} are $\beta^{i,j} = \operatorname{rank}(V_i \to V_j)$. The \emph{interval module} $I[b, d)$, for $0 \leq b < d \leq m + 1$, has $V_i = \FF$ for $b \leq i < d$, $V_i = 0$ otherwise, and identity maps between consecutive copies of $\FF$.
+\end{definition}
+
+\begin{theorem}[Interval decomposition]\label{applied-topology:theorem-interval-decomposition}
+Every persistence module of finite type is isomorphic to a direct sum of interval modules $\bigoplus_{\ell}I[b_\ell, d_\ell)$, and the multiset of intervals, the \emph{barcode}, is uniquely determined.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+\emph{Modules over $\FF[t]$.} The direct sum $M = \bigoplus_iV_i$ is a finitely generated graded module over the polynomial ring $\FF[t]$, with $t$ acting by the maps $V_i \to V_{i+1}$ (and by $0$ on $V_m$, after appending $V_{m+1} = 0$). \emph{Structure.} $\FF[t]$ is a principal ideal domain (it is Euclidean), and the structure theorem (Theorem~\ref{rings:theorem-structure-pid}) has a graded version in which the generators can be chosen homogeneous: $M \cong \bigoplus_\ell t^{b_\ell}\FF[t]/(t^{d_\ell})$, a shifted cyclic module, and $t^{b}\FF[t]/(t^{d})$ corresponds to the interval module $I[b, d)$. \emph{Uniqueness.} The number of bars $[b, d)$ is $\beta^{b,d-1} - \beta^{b-1,d-1} - \beta^{b,d} + \beta^{b-1,d}$ (with $\beta^{i,j} = 0$ if $i < 0$ or $j > m$), since $\beta^{i,j}$ counts the bars with $b \leq i$ and $d > j$. The omitted verification is the graded structure theorem \cite{zomorodian-carlsson-2005}.
+\end{proof}
+
+A bar $[b, d)$ in degree $k$ is a $k$-dimensional homology class \emph{born} at step $b$ and \emph{dying} (becoming a boundary, or merging with an older class) at step $d$; long bars are features of the data, short bars are considered noise. The barcode is often drawn as the \emph{persistence diagram}, the multiset of points $(r_b, r_d)$ in the plane above the diagonal.
+
+\begin{example}\label{applied-topology:example-triangle-filtration}
+Filter the full triangle on $\{a, b, c\}$ by adding the three vertices at step $0$, the edges $ab$, $bc$, $ca$ at steps $1$, $2$, $3$, and the triangle at step $4$. In degree $0$, three components are born at step $0$; two of them die when $ab$ and $bc$ merge them, giving the bars $[0, \infty)$, $[0, 1)$ and $[0, 2)$. In degree $1$, the cycle $ab + bc + ca$ is born at step $3$ and filled at step $4$: the bar $[3, 4)$.
+\end{example}
+
+\subsection{Computing barcodes}\label{applied-topology:subsection-algorithm}
+
+Order the simplices $\sigma_1, \ldots, \sigma_N$ of $K$ compatibly with the filtration (faces before cofaces, and simplices of $K_i$ before those of $K_{i+1} \setminus K_i$), and let $D$ be the $N \times N$ boundary matrix over $\FF_2$: $D_{pq} = 1$ if $\sigma_p$ is a facet of $\sigma_q$. For a nonzero column $q$ let $\mathrm{low}(q)$ be the largest row index with a $1$. The \emph{standard algorithm} scans the columns from left to right and, while some earlier column $q^{\prime} < q$ has $\mathrm{low}(q^{\prime}) = \mathrm{low}(q)$, adds column $q^{\prime}$ to column $q$. In the resulting reduced matrix $R$ the nonzero columns have distinct lows.
+
+\begin{theorem}[Pairing]\label{applied-topology:theorem-pairing}
+For the reduced matrix $R$: if column $q$ is nonzero, $\sigma_{\mathrm{low}(q)}$ creates a homology class that $\sigma_q$ destroys, giving the bar from the step of $\sigma_{\mathrm{low}(q)}$ to the step of $\sigma_q$ in degree $\dim\sigma_{\mathrm{low}(q)}$; a simplex $\sigma_p$ with zero column that is not the low of any column gives an infinite bar from its step. Pairs born and killed at the same step are discarded.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+Column operations from left to right preserve, for each $q$, the span of the first $q$ columns, so for every prefix $\sigma_1, \ldots, \sigma_q$ the ranks of the boundary matrices, hence the Betti numbers of the corresponding subcomplexes and the ranks $\beta^{i,j}$, can be read from $R$. A zero column means that $\sigma_q$ completes a new cycle (it creates a class); a nonzero column with low $p$ means that adding $\sigma_q$ makes a cycle created by $\sigma_p$ a boundary, and the distinct lows show that this is the youngest class it kills. Matching these ranks with the formula of Theorem~\ref{applied-topology:theorem-interval-decomposition} gives the pairing \cite{edelsbrunner-harer}.
+\end{proof}
+
+In Example~\ref{applied-topology:example-triangle-filtration}, with order $a, b, c, ab, bc, ca, abc$: the column of $ab$ has low $b$ and that of $bc$ has low $c$; the column of $ca$, $\{a, c\}$, has low $c$, add $bc$ to get $\{a, b\}$, low $b$, add $ab$ to get $0$; the column of $abc$, $\{ab, bc, ca\}$, has low $ca$. The pairs $(b, ab)$, $(c, bc)$, $(ca, abc)$ and the unpaired $a$ reproduce the barcode found above. The algorithm runs in time $O(N^3)$; in practice it is much faster.
+
+\begin{proposition}[Degree zero and minimum spanning trees]\label{applied-topology:proposition-h0-mst}
+Let $P$ be a finite metric space with $n$ points. In the Vietoris--Rips filtration $(\mathrm{VR}_r(P))_{r \geq 0}$, the degree-zero barcode consists of one infinite bar and $n - 1$ bars $[0, \ell)$, where $\ell$ runs over the multiset of edge lengths of a minimum spanning tree of the complete graph on $P$ weighted by distances.
+\end{proposition}
+
+\begin{proof}
+All $n$ vertices are present at $r = 0$, so all degree-zero bars start at $0$, and $\beta_0(\mathrm{VR}_r) = c(r)$, the number of connected components of the graph $G_r$ of edges of length at most $r$ (higher simplices do not change $H_0$). Hence the number of bars ending at most at $r$ is $n - c(r)$. Run Kruskal's algorithm (Proposition~\ref{graph-theory:proposition-kruskal}): after it has scanned all edges of length at most $r$, the edges kept form a spanning forest of $G_r$, with $n - c(r)$ edges. So for every $r$ the number of tree edges of length at most $r$ equals the number of finite bars ending at most at $r$, and the two multisets coincide.
+\end{proof}
+
+In statistics this is \emph{single-linkage hierarchical clustering}: the degree-zero barcode records the scales at which clusters merge.
+
+\subsection{Stability}\label{applied-topology:subsection-stability}
+
+\begin{definition}\label{applied-topology:definition-bottleneck}
+The \emph{bottleneck distance} between two persistence diagrams $D_1$, $D_2$ (multisets of points $(b, d)$ with $b < d$, to which all points of the diagonal are added with infinite multiplicity) is $d_B(D_1, D_2) = \inf_\phi\sup_{x \in D_1}\|x - \phi(x)\|_\infty$, over all bijections $\phi \colon D_1 \to D_2$.
+\end{definition}
+
+A point may be matched to the diagonal, at the cost of half its length $\frac12(d - b)$: short bars cost little. For a function $f \colon K \to \RR$ that is monotone on faces ($f(\tau) \leq f(\sigma)$ for $\tau \leq \sigma$), the sublevel complexes $K_r = \{\sigma : f(\sigma) \leq r\}$ form a filtration with a persistence diagram $D(f)$ in each degree.
+
+\begin{theorem}[Stability; Cohen-Steiner--Edelsbrunner--Harer]\label{applied-topology:theorem-stability}
+For monotone functions $f, g \colon K \to \RR$ on a finite complex, $d_B(D(f), D(g)) \leq \max_\sigma|f(\sigma) - g(\sigma)|$ in every degree.
+\end{theorem}
+
+This is \cite{cohen-steiner-2007}. It is what makes persistence usable on real data: perturbing the input by $\epsilon$ moves the diagram by at most $\epsilon$, so long bars survive noise. For point clouds, the Vietoris--Rips diagrams of two finite metric spaces are at bottleneck distance at most twice their Gromov--Hausdorff distance (Chazal, de Silva, Oudot).
+
+\section{Discrete Morse theory}\label{applied-topology:section-discrete-morse}
+
+\subsection{Collapses}\label{applied-topology:subsection-collapses}
+
+\begin{definition}\label{applied-topology:definition-collapse}
+A face $\tau$ of a simplex $\sigma$ in $K$ with $\dim\tau = \dim\sigma - 1$ is \emph{free} if $\sigma$ is the only simplex of $K$ properly containing $\tau$. Removing $\tau$ and $\sigma$ is an \emph{elementary collapse}; $K$ is \emph{collapsible} if a sequence of elementary collapses reduces it to a single vertex.
+\end{definition}
+
+\begin{proposition}\label{applied-topology:proposition-collapse}
+If $L$ is obtained from $K$ by an elementary collapse, then $|L|$ is a deformation retract of $|K|$.
+\end{proposition}
+
+\begin{proof}
+$L = K \setminus \{\tau, \sigma\}$ is a subcomplex since $\tau$ and $\sigma$ are faces of no other simplices, and $|K| = |L| \cup |\sigma|$ with $|L| \cap |\sigma| = \Lambda$, the union of the facets of $|\sigma|$ other than $|\tau|$. Let $v$ be the vertex of $\sigma$ not in $\tau$, $b$ the barycentre of $|\tau|$, and $c = b + \epsilon(b - e_v)$ a point beyond $|\tau|$. Projecting radially from $c$, each point $x$ of $|\sigma|$ is sent to the point where the ray from $c$ through $x$ leaves $|\sigma|$, which lies in $\Lambda$; this is a retraction $\rho \colon |\sigma| \to \Lambda$, and $(1 - t)x + t\rho(x)$ is a homotopy in the convex set $|\sigma|$ fixing $\Lambda$. Extending by the identity on $|L|$ gives the deformation retraction.
+\end{proof}
+
+So collapsible complexes are contractible. The converse fails: the \emph{dunce hat}, a triangle whose three edges are identified according to the word $aaa^{-1}$, is contractible, but in every triangulation each edge lies in at least two triangles, so there is no free face to start collapsing.
+
+\subsection{Discrete gradients}\label{applied-topology:subsection-discrete-gradient}
+
+\begin{definition}\label{applied-topology:definition-discrete-vector-field}
+A \emph{discrete vector field} on $K$ is a set $V$ of pairs $(\tau, \sigma)$, with $\tau$ a facet of $\sigma$, such that each simplex lies in at most one pair. A \emph{$V$-path} is a sequence $\tau_0, \sigma_0, \tau_1, \sigma_1, \ldots$ with $(\tau_i, \sigma_i) \in V$ and $\tau_{i+1} \neq \tau_i$ a facet of $\sigma_i$. $V$ is a \emph{discrete gradient} if it has no closed $V$-paths. Simplices in no pair are \emph{critical}.
+\end{definition}
+
+A sequence of elementary collapses gives a discrete gradient with the pairs $(\tau, \sigma)$ removed, whose critical simplices are the simplices that remain. Conversely:
+
+\begin{theorem}[Forman]\label{applied-topology:theorem-forman}
+If $K$ has a discrete gradient with $m_k$ critical $k$-simplices, then $|K|$ is homotopy equivalent to a CW complex with exactly $m_k$ cells of dimension $k$ for each $k$.
+\end{theorem}
+
+This is \cite{forman-1998}: adding the simplices in an order compatible with $V$, each pair is an elementary expansion (the inverse of a collapse) and each critical simplex attaches a cell.
+
+\begin{corollary}[Discrete Morse inequalities]\label{applied-topology:corollary-discrete-morse-inequalities}
+$m_k \geq \beta_k(K)$ for every $k$, and $\sum_k(-1)^km_k = \chi(|K|)$.
+\end{corollary}
+
+\begin{proof}
+For the CW complex $X$ of Theorem~\ref{applied-topology:theorem-forman}, $H_k(X)$ is a subquotient of the cellular chain group of dimension $m_k$ (Theorem~\ref{singular-homology:theorem-cellular}), and $\chi(X) = \sum(-1)^km_k$ by Proposition~\ref{singular-homology:proposition-euler-characteristic}. Homotopy equivalent spaces have the same homology.
+\end{proof}
+
+Discrete gradients with few critical cells are a practical way to shrink a complex before computing its homology, and the matrix reduction of Section~\ref{applied-topology:section-persistence} can be read as constructing one.
+
+\section{Further directions}\label{applied-topology:section-survey}
+
+The \emph{Mapper} algorithm summarises a data set by the nerve of a cover pulled back along a real-valued function and refined by clustering, a discrete version of the Reeb graph. \emph{Euler calculus} integrates constructible functions against the Euler characteristic: if targets in a region each cover a contractible compact set and sensors report only the number $h(x)$ of targets they see, the number of targets is $\int h\,d\chi = \sum_n n\,\chi(\{h = n\})$, which can be computed without identifying them. \emph{Topological complexity} (Farber) measures the minimal number of continuous rules needed to plan motion between any two points of a configuration space; for spheres it is $2$ or $3$ according as $n$ is odd or even. \emph{Multiparameter persistence}, filtered by several parameters at once, has no barcode, because modules over $\FF[t_1, t_2]$ have no interval decomposition. Cellular sheaves and cosheaves generalise all of these \cite{ghrist-elementary}, \cite{carlsson-2009}.
+
+\noindent\textbf{Still planned in this chapter.} Simplicial approximation and barycentric subdivision; full proofs of Theorem~\ref{applied-topology:theorem-simplicial-singular}, the nerve lemma, the interval decomposition and the pairing theorem; the algebraic stability theorem with proof via interleavings; Vietoris--Rips complexes of the circle (Adamaszek--Adams); Forman's theorem with proof and the discrete Morse complex; zigzag persistence; Euler calculus in detail; the topology of configuration spaces and Farber's theorem.
+
+\section{Exercises}\label{applied-topology:section-exercises}
+
+\begin{exercise}\label{applied-topology:exercise-tetrahedron}
+Compute the Betti numbers of $\partial\Delta^3$, the boundary of a tetrahedron, from the ranks of its boundary matrices.
+\end{exercise}
+
+\begin{solution}
+$f_0 = 4$, $f_1 = 6$, $f_2 = 4$. The graph $(\partial\Delta^3)^{(1)}$ is connected, so $r_1 = 4 - 1 = 3$. The four triangles have boundaries spanning the cycle space of the complete graph $K_4$, of dimension $6 - 3 = 3$, and the sum of the four boundaries is $0$ (over $\FF_2$; with signs if the triangles are oriented as the boundary of $[0, 1, 2, 3]$), so $r_2 = 3$. Then $\beta_0 = 4 - 0 - 3 = 1$, $\beta_1 = 6 - 3 - 3 = 0$, $\beta_2 = 4 - 3 - 0 = 1$: the Betti numbers of $S^2$.
+\end{solution}
+
+\begin{exercise}\label{applied-topology:exercise-square-rips}
+Compute the Vietoris--Rips barcode in degrees $0$ and $1$ of the four vertices of the unit square in $\RR^2$.
+\end{exercise}
+
+\begin{solution}
+For $r < 1$ the complex is four points. At $r = 1$ the four sides appear: three components die and a $1$-cycle, the square, is born; there are no triangles yet, because each triple contains a diagonal of length $\sqrt2$. At $r = \sqrt2$ all subsets have diameter at most $r$, so the complex is the full $3$-simplex, which is contractible, and the cycle dies. Barcode: degree $0$: $[0, \infty)$ and three copies of $[0, 1)$; degree $1$: $[1, \sqrt2)$.
+\end{solution}
+
+\begin{exercise}\label{applied-topology:exercise-sperner-interval}
+Prove Sperner's lemma for $n = 1$ directly: a segment subdivided into pieces, with left end labelled $0$, right end labelled $1$, and arbitrary labels in between, has an odd number of pieces labelled $\{0, 1\}$.
+\end{exercise}
+
+\begin{solution}
+Walking from left to right, the label changes value exactly at the pieces labelled $\{0, 1\}$. It starts at $0$ and ends at $1$, so it changes an odd number of times.
+\end{solution}
+
+\begin{exercise}\label{applied-topology:exercise-nerve-circle}
+Cover the unit circle by three closed arcs of length $\frac{5\pi}{6}$ centred at the angles $0$, $\frac{2\pi}{3}$, $\frac{4\pi}{3}$. Compute the nerve, and check the nerve lemma in this case. What happens with arcs of length $\frac{3\pi}{2}$?
+\end{exercise}
+
+\begin{solution}
+Measuring angles in $[0, 2\pi)$, the arcs of half-length $\frac{5\pi}{12}$ are $A_0 = [-\frac{5\pi}{12}, \frac{5\pi}{12}]$, $A_1 = [\frac{\pi}{4}, \frac{13\pi}{12}]$ and $A_2 = [\frac{11\pi}{12}, \frac{7\pi}{4}]$. The pairwise intersections are the arcs $[\frac\pi4, \frac{5\pi}{12}]$, $[\frac{11\pi}{12}, \frac{13\pi}{12}]$ and $[\frac{19\pi}{12}, \frac{7\pi}{4}]$, and the triple intersection is empty, since $A_0 \cap A_1$ does not meet $A_2$. So the nerve is $\partial\Delta^2$, whose realisation is a circle, as the nerve lemma predicts: all nonempty intersections are arcs, hence contractible. With half-length $\frac{3\pi}{4}$, the point $0$ lies in all three arcs (it is at distance $0$, $\frac{2\pi}{3}$, $\frac{2\pi}{3}$ from the centres), so the nerve is the full triangle, which is contractible, while the union is the circle. The nerve lemma does not apply, because $A_0 \cap A_1 = [-\frac{\pi}{12}, \frac{3\pi}{4}] \cup [\frac{5\pi}{4}, \frac{17\pi}{12}]$ is disconnected.
+\end{solution}
+
+\begin{exercise}\label{applied-topology:exercise-collapse-disc}
+Show that the full triangle $\Delta^2$ is collapsible, and that $\partial\Delta^2$ is not.
+\end{exercise}
+
+\begin{solution}
+In $\Delta^2$ the edge $[0, 1]$ is a free face of $[0, 1, 2]$; collapsing leaves the edges $[0, 2]$, $[1, 2]$ and the vertices. Then $\{1\}$ is a free face of $[1, 2]$, and $\{2\}$ of $[0, 2]$: collapsing both leaves $\{0\}$. The complex $\partial\Delta^2$ has no free face, since each vertex lies in two edges, and it is not contractible; so it cannot be collapsible.
+\end{solution}
