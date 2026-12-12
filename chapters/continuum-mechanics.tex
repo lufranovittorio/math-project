@@ -1,24 +1,341 @@
 \chapter{Continuum Mechanics and Fluids}\label{continuum-mechanics}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Deformable bodies and fluids as continua: kinematics, balance laws and Cauchy's stress tensor, elasticity, the Euler and Navier--Stokes equations, vorticity and circulation,
-waves and shocks, and the problem of global regularity for the Navier--Stokes equations. As of 7 December 2026 it is the subject of two unconfirmed claims of finite-time blow-up: with a
-smooth external force on $\RR^3$ (OpenAI, September 2026, with a Lean formalisation whose faithfulness has been questioned), and without external force (Alp\"oge and Buckmaster, November 2026).
+\section{Introduction}\label{continuum-mechanics:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{differential-forms} (Differential Forms), Chapter~\ref{riemannian-geometry}
-(Riemannian Geometry), Chapter~\ref{partial-differential-equations} (Partial Differential Equations), Chapter~\ref{sobolev-spaces} (Sobolev Spaces) and
-Chapter~\ref{classical-mechanics} (Classical Mechanics).
+Water, air, steel and rubber consist of molecules; but on the scale of a millimetre they behave like continuous media, described by fields: a density, a velocity, a stress at each point. Continuum mechanics derives the equations of these fields from Newton's laws, applied to small portions of matter, together with a \emph{constitutive law} that says what kind of material it is. The equations obtained, for elastic solids, ideal and viscous fluids, gases and the electromagnetic field, are among the most important partial differential
+equations, and some of the hardest. Whether the Navier--Stokes equations of a viscous fluid in space have smooth solutions for all times is one of the Millennium problems.
 
-\noindent\textbf{Planned contents.}
+General references are \cite{chorin-marsden}, \cite{batchelor-fluids} and \cite{ciarlet-elasticity}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{complex-analysis} (Complex Analysis), Chapter~\ref{ordinary-differential-equations} (Ordinary Differential Equations), Chapter~\ref{partial-differential-equations} (Partial Differential Equations), Chapter~\ref{differential-forms} (Differential Forms) and Chapter~\ref{classical-mechanics} (Classical Mechanics).
+
+\begin{notation}\label{continuum-mechanics:notation-vectors}
+Vectors in $\RR^3$ are columns, $u \cdot v$ is the inner product, $u \times v$ the vector product, and $|u|$ the length. For a vector field $v$, $\nabla v$ is the matrix $(\partial_jv_i)_{ij}$, $\operatorname{div}v = \operatorname{tr}\nabla v$, $\operatorname{curl}v = \nabla \times v$, and for a matrix field $\sigma$, $\operatorname{div}\sigma$ is the vector with components $\sum_j\partial_j\sigma_{ij}$. We sum over repeated indices only when it is said. $A^{\mathsf{T}}$ is the transpose.
+\end{notation}
+
+\section{Kinematics}\label{continuum-mechanics:section-kinematics}
+
+\subsection{Motions}\label{continuum-mechanics:subsection-motions}
+
+\begin{definition}\label{continuum-mechanics:definition-motion}
+A \emph{body} is the closure $\mathcal{B}$ of a bounded open set of $\RR^3$, its \emph{reference configuration}. A \emph{motion} is a $C^2$ map $\varphi \colon [0, T) \times \mathcal{B} \to \RR^3$ such that each $\varphi_t = \varphi(t, \cdot)$ is injective with $\det\nabla\varphi_t > 0$. The point $X \in \mathcal{B}$ is the \emph{material point}, $x = \varphi_t(X)$ its \emph{position} at time $t$, $F = \nabla\varphi_t$ the \emph{deformation gradient}, and $J = \det F$. The \emph{velocity field} is
+$v(t, x) = \partial_t\varphi(t, X)$ for $x = \varphi_t(X)$.
+\end{definition}
+
+A quantity may be described as a function of $(t, X)$, following the material (\emph{Lagrangian} description), or of $(t, x)$, at a fixed place (\emph{Eulerian} description). The time derivative following the material of a function $g(t, x)$ is the \emph{material derivative}
+\[
+\frac{Dg}{Dt} = \frac{\partial}{\partial t}g(t, \varphi_t(X)) = \partial_tg + (v \cdot \nabla)g .
+\]
+For instance the acceleration of the material point is $\frac{Dv}{Dt} = \partial_tv + (v \cdot \nabla)v$, not $\partial_tv$: a steady flow, in which $v$ does not depend on $t$, can still accelerate the particles, as in a narrowing pipe.
+
+\begin{proposition}[Euler's formula and the transport theorem]\label{continuum-mechanics:proposition-transport}
+Along a motion, $\frac{DJ}{Dt} = J\operatorname{div}v$. For a $C^1$ function $g(t, x)$ and an open set $U$ with $\bar U \subseteq \mathcal{B}$, let $U_t = \varphi_t(U)$. Then
+\[
+\frac{d}{dt}\int_{U_t}g\,dx = \int_{U_t}\Bigl(\frac{Dg}{Dt} + g\operatorname{div}v\Bigr)dx = \int_{U_t}\partial_tg\,dx + \int_{\partial U_t}g\,v \cdot n\,dS ,
+\]
+where $n$ is the outer normal. In particular the motion preserves the volume of every part if and only if $\operatorname{div}v = 0$; such a motion is called \emph{incompressible}.
+\end{proposition}
+
+\begin{proof}
+Differentiating $F = \nabla_X\varphi_t$ in $t$ gives $\partial_tF = \nabla_X(v \circ \varphi_t) = (\nabla v)F$. By the formula for the derivative of a determinant, $\partial_tJ = J\operatorname{tr}(F^{-1}\partial_tF) = J\operatorname{tr}\nabla v$. (This is Liouville's formula, Theorem~\ref{ordinary-differential-equations:theorem-liouville}, for the time-dependent field $v$.) Now change variables: $\int_{U_t}g\,dx = \int_Ug(t, \varphi_t(X))J(t, X)\,dX$; differentiate under the integral sign, and change back. The second form follows from the divergence theorem applied
+to $gv$, as $\frac{Dg}{Dt} + g\operatorname{div}v = \partial_tg + \operatorname{div}(gv)$. Taking $g = 1$, the volume of every $U_t$ is constant if and only if $\operatorname{div}v = 0$.
+\end{proof}
+
+\subsection{Strain}\label{continuum-mechanics:subsection-strain}
+
+The lengths in the deformed body are measured by $|F\,dX|^2 = dX \cdot C\,dX$ with the \emph{right Cauchy--Green tensor} $C = F^{\mathsf{T}}F$. The \emph{strain} $E = \frac12(C - I)$ measures the change of lengths. A motion that changes no lengths should be rigid.
+
+\begin{proposition}\label{continuum-mechanics:proposition-rigid}
+Let $U \subseteq \RR^3$ be open and connected, and $\varphi \colon U \to \RR^3$ of class $C^2$ with $\nabla\varphi(X)$ orthogonal for all $X$. Then $\varphi(X) = QX + b$ with an orthogonal matrix $Q$ and $b \in \RR^3$.
+\end{proposition}
+
+\begin{proof}
+Let $a_i = \partial_i\varphi$, so that $a_i \cdot a_j = \delta_{ij}$. Put $\Gamma_{kij} = \partial_ka_i \cdot a_j$. It is symmetric in $k$ and $i$, as $\partial_ka_i = \partial_k\partial_i\varphi$, and antisymmetric in $i$ and $j$, by differentiating $a_i \cdot a_j = \delta_{ij}$. So $\Gamma_{kij} = -\Gamma_{kji} = -\Gamma_{jki} = \Gamma_{jik} = \Gamma_{ijk} = -\Gamma_{ikj} = -\Gamma_{kij}$, and $\Gamma = 0$. As the $a_j$ are a basis, $\partial_ka_i = 0$: the matrix $\nabla\varphi$ is constant.
+\end{proof}
+
+For small deformations write $\varphi(X) = X + u(X)$ with a small \emph{displacement} $u$. Then $E = \frac12(\nabla u + \nabla u^{\mathsf{T}}) + \frac12\nabla u^{\mathsf{T}}\nabla u$, and the \emph{linearised strain} is $\varepsilon(u) = \frac12(\nabla u + \nabla u^{\mathsf{T}})$.
+
+\begin{proposition}\label{continuum-mechanics:proposition-infinitesimal-rigid}
+For $u$ of class $C^2$ on a connected open set, the components of $\varepsilon = \varepsilon(u)$ satisfy $\partial_j\partial_ku_i = \partial_j\varepsilon_{ik} + \partial_k\varepsilon_{ij} - \partial_i\varepsilon_{jk}$. So $\varepsilon(u) = 0$ if and only if $u(X) = WX + b$ with an antisymmetric matrix $W$, an \emph{infinitesimal rigid motion}.
+\end{proposition}
+
+\begin{proof}
+Expand the right side: $\frac12(\partial_j\partial_ku_i + \partial_j\partial_iu_k + \partial_k\partial_ju_i + \partial_k\partial_iu_j - \partial_i\partial_ju_k - \partial_i\partial_ku_j) = \partial_j\partial_ku_i$. If $\varepsilon = 0$, all second derivatives vanish, so $u$ is affine, $u = WX + b$, and $\varepsilon = \frac12(W + W^{\mathsf{T}}) = 0$.
+\end{proof}
+
+\section{Balance laws and stress}\label{continuum-mechanics:section-balance}
+
+\subsection{Mass}\label{continuum-mechanics:subsection-mass}
+
+Let $\rho(t, x) > 0$ be the density. Conservation of mass, $\frac{d}{dt}\int_{U_t}\rho\,dx = 0$ for every part $U$, is by Proposition~\ref{continuum-mechanics:proposition-transport} and the arbitrariness of $U$ equivalent to the \emph{continuity equation}
+\begin{equation}\label{continuum-mechanics:equation-continuity}
+\partial_t\rho + \operatorname{div}(\rho v) = 0 , \qquad\text{or}\qquad \frac{D\rho}{Dt} + \rho\operatorname{div}v = 0 .
+\end{equation}
+Then also $\frac{d}{dt}\int_{U_t}\rho g\,dx = \int_{U_t}\rho\frac{Dg}{Dt}dx$ for every $g$.
+
+\subsection{Cauchy's stress theorem}\label{continuum-mechanics:subsection-cauchy}
+
+The forces on a part $U_t$ of the body are of two kinds: \emph{body forces} $\int_{U_t}\rho b\,dx$, such as gravity, and \emph{contact forces} exerted by the rest of the body across the surface. Cauchy assumed in $1822$ that the contact force per unit area at a point $x$ of the surface depends only on $x$ and on the outer normal $n$ there: it is $t(x, n)$, the \emph{traction}. Newton's law for every part is the \emph{balance of momentum}
+\begin{equation}\label{continuum-mechanics:equation-balance}
+\frac{d}{dt}\int_{U_t}\rho v\,dx = \int_{U_t}\rho b\,dx + \int_{\partial U_t}t(x, n)\,dS .
+\end{equation}
+
+\begin{theorem}[Cauchy]\label{continuum-mechanics:theorem-cauchy-stress}
+Suppose that $t(x, n)$ is continuous on $\varphi_t(\mathcal{B}) \times S^2$, that $\rho$, $v$ and $b$ are continuous and $v$ of class $C^1$, and that \eqref{continuum-mechanics:equation-balance} holds for all parts. Then there is a matrix $\sigma(x)$, the \emph{Cauchy stress}, with $t(x, n) = \sigma(x)n$, and
+\[
+\rho\frac{Dv}{Dt} = \operatorname{div}\sigma + \rho b .
+\]
+If moreover the balance of angular momentum holds, $\frac{d}{dt}\int_{U_t}x \times \rho v = \int_{U_t}x \times \rho b + \int_{\partial U_t}x \times t\,dS$, then $\sigma$ is symmetric.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: $t(x, -n) = -t(x, n)$.} The left side of \eqref{continuum-mechanics:equation-balance} equals $\int_{U_t}\rho\frac{Dv}{Dt}$, so for a part of diameter $\delta$ the volume terms are $O(\delta^3)$. Apply this to a thin flat cylinder with axis $n$ around $x$, of radius $\delta$ and height $\delta^2$: the contributions of the two faces are $\pi\delta^2(t(x, n) + t(x, -n)) + o(\delta^2)$, by continuity, and that of the side is $O(\delta^3)$. Dividing by $\delta^2$, $t(x, n) + t(x, -n) = 0$.
+
+\emph{Step 2: linearity.} Let $n$ have positive components $n_1, n_2, n_3$, and consider the tetrahedron with the vertex $x$, the edges along the three coordinate directions, and the opposite face with normal $n$ at distance $\delta$ from $x$. If that face has the area $A$, the face orthogonal to $e_i$ has the area $An_i$ and the outer normal $-e_i$. The surface terms are $A\bigl(t(x, n) + \sum n_it(x, -e_i)\bigr) + o(A)$, the volume terms $O(A\delta)$. Dividing by $A$ and using Step 1, $t(x, n) = \sum_in_it(x, e_i)$. By Step 1 the same holds for every sign pattern,
+and by continuity for all $n$. So $t(x, n) = \sigma(x)n$, where the columns of $\sigma$ are $t(x, e_i)$.
+
+\emph{Step 3.} Now $\int_{\partial U_t}\sigma n\,dS = \int_{U_t}\operatorname{div}\sigma\,dx$, if $\sigma$ is $C^1$, by the divergence theorem; in general one argues with small cubes. As the parts are arbitrary, the equation of motion follows. For the angular momentum, the same computation gives that $\int_{\partial U}x \times \sigma n\,dS - \int_Ux \times \operatorname{div}\sigma\,dx$ vanishes for all $U$. Its integrand is, in components, $\varepsilon_{ijk}\sigma_{kj}$, by the product rule; so $\sigma_{kj} = \sigma_{jk}$.
+\end{proof}
+
+The diagonal entries of $\sigma$ are normal stresses, positive for tension; the others are shear stresses. A \emph{constitutive law} expresses $\sigma$ through the motion, and determines the material. It must not depend on the observer: under a change of frame $x \mapsto Q(t)x + c(t)$ the stress must transform as $Q\sigma Q^{\mathsf{T}}$ (\emph{frame indifference}). For a fluid at rest the stress is $\sigma = -pI$, with the \emph{pressure} $p$: a fluid at rest cannot resist shear.
+
+\section{Elasticity}\label{continuum-mechanics:section-elasticity}
+
+In linear elasticity the displacement $u$ is small, and the stress depends linearly on the linearised strain. For an \emph{isotropic} material, which has no preferred directions, it can be shown that the only possibility is \emph{Hooke's law}
+\[
+\sigma = \lambda(\operatorname{tr}\varepsilon)I + 2\mu\varepsilon ,
+\]
+with the \emph{Lam\'e constants} $\lambda$ and $\mu$; the second one is the \emph{shear modulus}. With $\rho$ constant and $\frac{Dv}{Dt} \approx \partial_t^2u$, Theorem~\ref{continuum-mechanics:theorem-cauchy-stress} gives \emph{Navier's equations}
+\begin{equation}\label{continuum-mechanics:equation-navier-elastic}
+\rho\,\partial_t^2u = (\lambda + \mu)\nabla(\operatorname{div}u) + \mu\Delta u + \rho b ,
+\end{equation}
+since $\operatorname{div}(\operatorname{tr}\varepsilon\,I) = \nabla\operatorname{div}u$ and $\operatorname{div}(2\varepsilon) = \Delta u + \nabla\operatorname{div}u$.
+
+\begin{proposition}[Elastic waves]\label{continuum-mechanics:proposition-elastic-waves}
+Let $\rho, \mu > 0$ and $\lambda + 2\mu > 0$, and $b = 0$. A plane wave $u = a\,f(k \cdot x - ct)$, with $|k| = 1$, $a \neq 0$, $c > 0$ and $f^{\prime\prime} \neq 0$, solves \eqref{continuum-mechanics:equation-navier-elastic} if and only if either $a \parallel k$ and $c = \sqrt{(\lambda + 2\mu)/\rho}$ (a \emph{longitudinal} or \emph{P-wave}), or $a \perp k$ and $c = \sqrt{\mu/\rho}$ (a \emph{transverse} or \emph{S-wave}).
+\end{proposition}
+
+\begin{proof}
+Substituting, with $f^{\prime\prime}$ evaluated at $k \cdot x - ct$: $\rho c^2a = (\lambda + \mu)(a \cdot k)k + \mu a$. Decompose $a = \alpha k + a_\perp$. The component along $k$ gives $\rho c^2\alpha = (\lambda + 2\mu)\alpha$, the orthogonal one $\rho c^2a_\perp = \mu a_\perp$. If $\alpha \neq 0$ and $a_\perp \neq 0$, then $\lambda + 2\mu = \rho c^2 = \mu$, so $\lambda + \mu = 0$ and the two speeds coincide; then $a$ is the sum of a longitudinal and a transverse wave with the same speed. Otherwise one of the two components vanishes, and the other gives the speed.
+\end{proof}
+
+After an earthquake the faster P-waves arrive first, then the S-waves; and as S-waves cannot cross a liquid ($\mu = 0$), their shadow revealed in $1906$ to Oldham that the core of the Earth is liquid. The static problem $-\operatorname{div}\sigma(u) = \rho b$ with $u = 0$ on the boundary is solved by the Lax--Milgram theorem (Theorem~\ref{sobolev-spaces:theorem-lax-milgram}), once one knows \emph{Korn's inequality} $\|\nabla u\|_{L^2} \leq C\|\varepsilon(u)\|_{L^2}$; for $u = 0$ on the boundary it holds with $C = \sqrt2$
+(Exercise~\ref{continuum-mechanics:exercise-korn}). For large deformations of rubber-like \emph{hyperelastic} materials, Ball proved in $1977$ the existence of equilibria by minimising a polyconvex energy \cite{ciarlet-elasticity}.
+
+\section{Ideal fluids}\label{continuum-mechanics:section-ideal}
+
+\subsection{The Euler equations}\label{continuum-mechanics:subsection-euler}
+
+An \emph{ideal} fluid exerts only pressure, $\sigma = -pI$, also in motion. With constant density, which we normalise to $\rho = 1$, Theorem~\ref{continuum-mechanics:theorem-cauchy-stress} and \eqref{continuum-mechanics:equation-continuity} give Euler's equations ($1757$)
+\begin{equation}\label{continuum-mechanics:equation-euler}
+\partial_tv + (v \cdot \nabla)v = -\nabla p + b, \qquad \operatorname{div}v = 0 .
+\end{equation}
+The pressure is not given by a law of state; it is the Lagrange multiplier of the constraint $\operatorname{div}v = 0$. Arnold observed in $1966$ that the solutions are the geodesics on the infinite-dimensional group of the volume-preserving diffeomorphisms, as the motion of a rigid body is a geodesic on $\mathrm{SO}(3)$ (Section~\ref{classical-mechanics:section-rigid-body}) \cite{arnold-1966}.
+
+\begin{theorem}[Bernoulli]\label{continuum-mechanics:theorem-bernoulli}
+Let $v$, $p$ be a $C^1$ solution of \eqref{continuum-mechanics:equation-euler} with $b = -\nabla\Phi$.
 \begin{enumerate}
-\item Kinematics: Lagrangian and Eulerian descriptions, deformation gradient, strain tensors, the transport theorem, incompressibility.
-\item Balance laws: mass, momentum and energy; Cauchy's theorem on the existence of the stress tensor, symmetry of the stress, constitutive laws and frame indifference.
-\item Elasticity: linear elasticity, Lam\'e constants, Navier's equations, elastic waves; hyperelasticity and Ball's existence theorem (survey).
-\item Ideal fluids: the Euler equations, Bernoulli's theorem, Kelvin's circulation theorem and Helmholtz's vortex laws, potential flow and complex potentials, d'Alembert's paradox,
-Arnold's geometric picture (Euler equations as geodesics on the group of volume-preserving diffeomorphisms).
-\item Viscous fluids: the Navier--Stokes equations, Poiseuille and Couette flows, the Reynolds number and similarity, boundary layers (survey), Leray's weak solutions (sketch),
-the Millennium problem on global regularity.
-\item Waves and shocks: sound waves, gas dynamics, the Riemann problem, entropy conditions; water waves and the KdV equation (survey).
-\item Electromagnetism as a field theory: Maxwell's equations in the language of forms, electromagnetic waves, the Lorentz force (with the link to special relativity).
-\item Exercises with solutions.
+\item If the flow is steady, then $\frac12|v|^2 + p + \Phi$ is constant along each streamline.
+\item If the flow is irrotational, $v = \nabla\phi$ on a simply connected domain, then $\partial_t\phi + \frac12|v|^2 + p + \Phi$ depends only on $t$.
 \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The identity $(v \cdot \nabla)v = \nabla\frac12|v|^2 - v \times \operatorname{curl}v$ turns \eqref{continuum-mechanics:equation-euler} into $\partial_tv - v \times \operatorname{curl}v = -\nabla(\frac12|v|^2 + p + \Phi)$. (1) Take the inner product with $v$: $v \cdot \nabla(\frac12|v|^2 + p + \Phi) = 0$. (2) Here $\operatorname{curl}v = 0$ and $\partial_tv = \nabla\partial_t\phi$, so the gradient of the expression vanishes.
+\end{proof}
+
+\begin{example}\label{continuum-mechanics:example-torricelli}
+Where the streamlines crowd together the fluid is faster and the pressure lower. For water flowing out of a small hole at depth $h$ below the free surface of a large vessel, with $\Phi = gz$, Bernoulli's law between the surface (velocity $\approx 0$, atmospheric pressure) and the jet (atmospheric pressure) gives the velocity $\sqrt{2gh}$, the speed of a body falling freely from the height $h$ (Torricelli, $1643$).
+\end{example}
+
+\subsection{Vorticity}\label{continuum-mechanics:subsection-vorticity}
+
+\begin{theorem}[Kelvin's circulation theorem]\label{continuum-mechanics:theorem-kelvin}
+Let $v$ be a $C^2$ solution of \eqref{continuum-mechanics:equation-euler} with $b = -\nabla\Phi$, and $\gamma_t = \varphi_t(\gamma)$ a closed curve moving with the fluid. Then the \emph{circulation} $\oint_{\gamma_t}v \cdot dx$ is constant in time.
+\end{theorem}
+
+\begin{proof}
+Parametrise $\gamma$ by $s \in [0, 1]$, and let $x(t, s) = \varphi_t(\gamma(s))$. Then
+\[
+\begin{aligned}
+\frac{d}{dt}\int_0^1v(t, x) \cdot \partial_sx\,ds &= \int_0^1\Bigl(\frac{Dv}{Dt} \cdot \partial_sx + v \cdot \partial_sv(t, x)\Bigr)ds\\
+&= \int_0^1\partial_s\Bigl(-p - \Phi + \tfrac12|v|^2\Bigr)ds = 0 ,
+\end{aligned}
+\]
+as $\partial_t\partial_sx = \partial_s(v(t, x))$, and the curve is closed.
+\end{proof}
+
+By Stokes' theorem the circulation is the flux of the \emph{vorticity} $\omega = \operatorname{curl}v$ through a surface bounded by the curve. So Helmholtz's laws of $1858$ follow: vortex lines move with the fluid, and the flux of vorticity through a vortex tube is constant along it and in time. An ideal fluid that starts without vorticity, for instance from rest, never acquires any. Taking the curl of \eqref{continuum-mechanics:equation-euler} gives the \emph{vorticity equation}
+\[
+\frac{D\omega}{Dt} = (\omega \cdot \nabla)v .
+\]
+The right side stretches the vortex lines; in a plane flow, with $v = (v_1, v_2, 0)$ and $\omega = (0, 0, \omega_3)$, it vanishes, and $\omega_3$ is simply carried along. This is why the Euler equations in two dimensions have global smooth solutions (Wolibner, H\"older, $1933$), while in three dimensions the question is open for smooth data on $\RR^3$: Beale, Kato and Majda proved in $1984$ that a singularity at time $T$ forces $\int_0^T\|\omega\|_\infty\,dt = \infty$.
+
+\subsection{Plane potential flow}\label{continuum-mechanics:subsection-potential}
+
+Let a plane flow be steady, incompressible and irrotational. Then $\partial_1v_1 + \partial_2v_2 = 0$ and $\partial_1v_2 - \partial_2v_1 = 0$, which are the Cauchy--Riemann equations for $w = v_1 - iv_2$: the \emph{complex velocity} $w$ is holomorphic. A primitive $f$ with $f^{\prime} = w$ is the \emph{complex potential}.
+
+\begin{example}\label{continuum-mechanics:example-cylinder}
+The complex potential $f(z) = U\bigl(z + \frac{a^2}z\bigr) + \frac\Gamma{2\pi i}\log z$ describes the flow past the cylinder $|z| = a$, which tends to the uniform velocity $(U, 0)$ at infinity, with the circulation $\Gamma$ around the cylinder. Indeed on $|z| = a$, $z = ae^{i\theta}$, the function $U(z + a^2/z) = 2Ua\cos\theta$ is real, and $\operatorname{Im}\bigl(\frac\Gamma{2\pi i}\log z\bigr) = -\frac\Gamma{2\pi}\log|z|$ is constant. So the stream function $\operatorname{Im}f$ is constant on the circle: the circle is a streamline, and the fluid
+slips along it. The circulation is $\oint f^{\prime}(z)\,dz = \frac\Gamma{2\pi i}2\pi i = \Gamma$. The constant $\Gamma$ is not determined by the equations.
+\end{example}
+
+\begin{theorem}[Blasius, Kutta, Joukowski]\label{continuum-mechanics:theorem-kutta-joukowski}
+Let $K$ be a compact body bounded by a piecewise smooth Jordan curve, and $w$ holomorphic outside $K$, continuous up to $\partial K$, with $\partial K$ a streamline, and $w(z) \to U > 0$ as $z \to \infty$. Let $\Gamma = \oint_{\partial K}v \cdot dx$ be the circulation, counterclockwise, and suppose there is no source, $\oint_{\partial K}v \cdot n\,ds = 0$. Then the force exerted by the fluid (of density $1$) on $K$, computed from Bernoulli's pressure, is
+\[
+(F_1, F_2) = (0, -U\Gamma) .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Blasius' formula.} Traverse $\partial K$ counterclockwise with the arclength $s$ and the unit tangent $\tau$, a complex number; the outer normal of $K$ is $-i\tau$. By Theorem~\ref{continuum-mechanics:theorem-bernoulli}, $p = p_0 - \frac12|w|^2$, and the force is $F_1 + iF_2 = -\oint p(-i\tau)\,ds = i\oint p\,dz = -\frac i2\oint|w|^2dz$. On a streamline $v_1 + iv_2 = \bar w$ is a real multiple $c\tau$ of $\tau$, so $w = c\bar\tau$ and $w^2\,dz = c^2\bar\tau^2\tau\,ds = c^2\bar\tau\,ds = \overline{|w|^2\,dz}$. Hence
+\[
+F_1 - iF_2 = \frac i2\oint_{\partial K}w^2\,dz .
+\]
+
+\emph{Residue at infinity.} By Cauchy's theorem the integral is the same over a large circle. There $w$ has a Laurent expansion $w = U + \frac{a_1}z + O(z^{-2})$, and $\oint w\,dz = \oint(v_1\,dx + v_2\,dy) + i\oint(v_1\,dy - v_2\,dx) = \Gamma + 0$, so $a_1 = \frac\Gamma{2\pi i}$. Then $w^2 = U^2 + \frac{2Ua_1}z + O(z^{-2})$, $\oint w^2\,dz = 2\pi i \cdot 2Ua_1 = 2U\Gamma$, and $F_1 - iF_2 = iU\Gamma$.
+\end{proof}
+
+So a body in a uniform stream of an ideal fluid feels no drag at all: this is \emph{d'Alembert's paradox} ($1752$), in flagrant contradiction with experience. The lift, perpendicular to the stream, is proportional to the circulation. A wing has a sharp trailing edge, and the \emph{Kutta condition}, that the velocity there be finite, fixes $\Gamma$; this gave in $1906$ the first theory of the lift of airplanes. The paradox is resolved by viscosity, however small, which acts in a thin \emph{boundary layer} near the body (Prandtl, $1904$).
+
+\section{Viscous fluids}\label{continuum-mechanics:section-viscous}
+
+\subsection{The Navier--Stokes equations}\label{continuum-mechanics:subsection-navier-stokes}
+
+In a \emph{Newtonian} fluid the stress is $\sigma = -pI + 2\mu D$, where $D = \frac12(\nabla v + \nabla v^{\mathsf{T}})$ is the rate of strain and $\mu > 0$ the \emph{viscosity}. With $\rho = 1$, $\operatorname{div}(2D) = \Delta v + \nabla\operatorname{div}v = \Delta v$, and we obtain the \emph{Navier--Stokes equations}
+\begin{equation}\label{continuum-mechanics:equation-navier-stokes}
+\partial_tv + (v \cdot \nabla)v = -\nabla p + \nu\Delta v + b, \qquad \operatorname{div}v = 0 ,
+\end{equation}
+with the \emph{kinematic viscosity} $\nu = \mu$ (in general $\nu = \mu/\rho$). On a wall the fluid sticks: $v = 0$ there (the \emph{no-slip condition}).
+
+\begin{proposition}[Energy]\label{continuum-mechanics:proposition-energy}
+Let $v$, $p$ be smooth solutions of \eqref{continuum-mechanics:equation-navier-stokes} with $b = 0$ on a bounded domain $\Omega$ with $v = 0$ on $\partial\Omega$. Then
+\[
+\frac{d}{dt}\frac12\int_\Omega|v|^2\,dx = -\nu\int_\Omega|\nabla v|^2\,dx .
+\]
+For the Euler equations ($\nu = 0$) with $v \cdot n = 0$ on $\partial\Omega$ the energy is conserved.
+\end{proposition}
+
+\begin{proof}
+Multiply by $v$ and integrate. $\int v \cdot (v \cdot \nabla)v = \int(v \cdot \nabla)\frac12|v|^2 = -\int\frac12|v|^2\operatorname{div}v + \int_{\partial\Omega}\frac12|v|^2v \cdot n = 0$, likewise $\int v \cdot \nabla p = -\int p\operatorname{div}v + \int_{\partial\Omega}pv \cdot n = 0$, and $\int v \cdot \Delta v = -\int|\nabla v|^2$ as $v = 0$ on the boundary.
+\end{proof}
+
+\begin{example}[Poiseuille flow]\label{continuum-mechanics:example-poiseuille}
+In a pipe $\{x_1^2 + x_2^2 < a^2\}$ look for a steady flow $v = (0, 0, w(r))$, $r^2 = x_1^2 + x_2^2$. Then $(v \cdot \nabla)v = 0$ and $\operatorname{div}v = 0$, and \eqref{continuum-mechanics:equation-navier-stokes} reduces to $\partial_1p = \partial_2p = 0$ and $\partial_3p = \nu\Delta w$. The left side depends only on $x_3$, the right only on $r$, so both are a constant $-G$. Solving $w^{\prime\prime} + \frac1rw^{\prime} = -\frac G\nu$ with $w$ bounded and $w(a) = 0$ gives
+\[
+w = \frac G{4\nu}(a^2 - r^2), \qquad \text{with the flux} \qquad \int_0^a2\pi rw\,dr = \frac{\pi Ga^4}{8\nu} .
+\]
+This law of Hagen and Poiseuille, the flux proportional to the fourth power of the radius, explains why a slight narrowing of a blood vessel has such a large effect.
+\end{example}
+
+\begin{remark}[Similarity]\label{continuum-mechanics:remark-reynolds}
+If $v$ solves \eqref{continuum-mechanics:equation-navier-stokes}, so does $v_\lambda(t, x) = \lambda v(\lambda^2t, \lambda x)$, with $p_\lambda = \lambda^2p(\lambda^2t, \lambda x)$. A flow with the typical velocity $V$ and length $L$ is characterised by the dimensionless \emph{Reynolds number} $\mathrm{Re} = \frac{VL}\nu$: two geometrically similar flows with the same Reynolds number are similar. This is why models of ships and airplanes can be tested in tanks and wind tunnels. For small $\mathrm{Re}$ the flow is laminar; for large $\mathrm{Re}$, above about $2000$ in a pipe, it becomes turbulent, a
+phenomenon which has no satisfactory mathematical theory. Kolmogorov's theory of $1941$ predicts that the energy of turbulent motions at the wave number $k$ is proportional to $k^{-5/3}$.
+\end{remark}
+
+\subsection{The regularity problem}\label{continuum-mechanics:subsection-regularity}
+
+In $1934$ Leray proved that for every initial velocity of finite energy on $\RR^3$ there is a global \emph{weak} solution satisfying the energy inequality \cite{leray-1934}, and that it is smooth for a short time, and for all times if the data are small. Whether it stays smooth in general, or whether a singularity can develop from smooth data, is the Millennium problem of the Clay Institute. The partial regularity theorem of Caffarelli, Kohn and Nirenberg ($1982$) shows that the possible singular set has one-dimensional parabolic Hausdorff measure zero.
+Buckmaster and Vicol proved in $2019$ that weak solutions of a weaker kind are not unique. In $2026$ two claims of finite-time singularities were announced, which as of $12$ December $2026$ had not been confirmed by referees: by OpenAI in September, for a fluid on $\RR^3$ driven by a smooth external force, with a Lean formalisation whose agreement with the intended statement has been questioned, and by Buckmaster and Alp\"oge in November, without external force (Chapter~\ref{history-problems}).
+
+\section{Gas dynamics and sound}\label{continuum-mechanics:section-gas}
+
+For a compressible fluid without viscosity, the pressure is a function of the density, $p = P(\rho)$ with $P^{\prime} > 0$, for instance $P(\rho) = k\rho^\gamma$ for adiabatic changes of a gas, with $\gamma = 1.4$ for air. The equations are
+\begin{equation}\label{continuum-mechanics:equation-gas}
+\partial_t\rho + \operatorname{div}(\rho v) = 0, \qquad \rho\bigl(\partial_tv + (v \cdot \nabla)v\bigr) = -\nabla P(\rho) .
+\end{equation}
+
+\begin{proposition}[Sound]\label{continuum-mechanics:proposition-sound}
+Linearise \eqref{continuum-mechanics:equation-gas} at the state of rest $\rho = \rho_0$, $v = 0$: write $\rho = \rho_0 + \epsilon r$, $v = \epsilon u$ and keep the terms of first order in $\epsilon$. Then $r$ satisfies the wave equation $\partial_t^2r = c^2\Delta r$ with $c = \sqrt{P^{\prime}(\rho_0)}$.
+\end{proposition}
+
+\begin{proof}
+The first-order terms give $\partial_tr + \rho_0\operatorname{div}u = 0$ and $\rho_0\partial_tu = -P^{\prime}(\rho_0)\nabla r$. Differentiate the first in $t$ and take the divergence of the second: $\partial_t^2r = -\rho_0\operatorname{div}\partial_tu = P^{\prime}(\rho_0)\Delta r$.
+\end{proof}
+
+Newton computed the speed of sound with the isothermal law $P = k\rho$ and found $\sqrt{p_0/\rho_0} \approx 290$ m/s, a sixth less than measured; Laplace corrected it in $1816$ with the adiabatic law, $\sqrt{\gamma p_0/\rho_0} \approx 343$ m/s (Exercise~\ref{continuum-mechanics:exercise-sound}).
+
+The equations \eqref{continuum-mechanics:equation-gas} form a nonlinear hyperbolic system. As for Burgers' equation (Section~\ref{partial-differential-equations:subsection-burgers}), smooth solutions break down in finite time and form \emph{shocks}, across which the Rankine--Hugoniot conditions (Proposition~\ref{partial-differential-equations:proposition-rankine-hugoniot}) and an entropy condition hold; the sonic boom of a supersonic airplane is one. In one space dimension, Glimm proved in $1965$ the global existence of weak solutions for data of small total variation; in several dimensions the theory
+is largely open.
+
+\section{The electromagnetic field}\label{continuum-mechanics:section-maxwell}
+
+Maxwell's equations of $1865$ for the electric field $E$ and the magnetic field $B$, generated by a charge density $\rho$ and a current density $j$, are, in units in which the speed of light is $1$,
+\begin{equation}\label{continuum-mechanics:equation-maxwell}
+\operatorname{div}B = 0, \quad \operatorname{curl}E + \partial_tB = 0, \qquad \operatorname{div}E = \rho, \quad \operatorname{curl}B - \partial_tE = j .
+\end{equation}
+A charge $q$ with velocity $u$ feels the \emph{Lorentz force} $q(E + u \times B)$.
+
+\begin{proposition}\label{continuum-mechanics:proposition-maxwell-forms}
+On $\RR^4$ with coordinates $(x_1, x_2, x_3, t)$, let
+\[
+F = \sum_iE_i\,dx_i \wedge dt + B_1\,dx_2 \wedge dx_3 + B_2\,dx_3 \wedge dx_1 + B_3\,dx_1 \wedge dx_2 .
+\]
+Then the first pair of equations \eqref{continuum-mechanics:equation-maxwell} is equivalent to $dF = 0$. Consequently, on $\RR^4$, $F = dA$ for a $1$-form $A$, the \emph{potential}, unique up to $A \mapsto A + d\chi$.
+\end{proposition}
+
+\begin{proof}
+$d(E_i\,dx_i \wedge dt) = \sum_j\partial_jE_i\,dx_j \wedge dx_i \wedge dt$, and these terms add up to $\sum(\operatorname{curl}E)_1\,dx_2 \wedge dx_3 \wedge dt$ and cyclically. Further $d(B_1\,dx_2 \wedge dx_3) = \partial_1B_1\,dx_1 \wedge dx_2 \wedge dx_3 + \partial_tB_1\,dx_2 \wedge dx_3 \wedge dt$, and cyclically. So
+\[
+dF = (\operatorname{div}B)\,dx_1 \wedge dx_2 \wedge dx_3 + \sum_{\text{cyclic}}(\operatorname{curl}E + \partial_tB)_1\,dx_2 \wedge dx_3 \wedge dt .
+\]
+The rest is the Poincar\'e lemma (Theorem~\ref{de-rham:theorem-homotopy-invariance}): a closed form on $\RR^4$ is exact, and two primitives differ by a closed, hence exact, $1$-form.
+\end{proof}
+
+With the Hodge star of the Lorentz metric $dx_1^2 + dx_2^2 + dx_3^2 - dt^2$, the second pair becomes $d{*F} = {*J}$, where $J$ is the $1$-form of the four-current; this is verified in the same way, with attention to the signs. In this form the equations make sense on every four-dimensional manifold with a Lorentz metric, they are invariant under the Lorentz group, and they do not single out a velocity of the observer: this is how Einstein arrived at special relativity in $1905$ (Chapter~\ref{general-relativity}). In
+the language of connections, $A$ is a connection on a line bundle with structure group $\mathrm{U}(1)$ and $F$ its curvature; replacing $\mathrm{U}(1)$ by $\mathrm{SU}(2)$ or $\mathrm{SU}(3)$ gives the Yang--Mills theories of the weak and strong forces (Chapter~\ref{connections}).
+
+\begin{proposition}[Light]\label{continuum-mechanics:proposition-light}
+In the vacuum, $\rho = 0$ and $j = 0$, every component of $C^2$ solutions $E$, $B$ satisfies the wave equation $\partial_t^2u = \Delta u$.
+\end{proposition}
+
+\begin{proof}
+$\partial_t^2E = \partial_t\operatorname{curl}B = \operatorname{curl}\partial_tB = -\operatorname{curl}\operatorname{curl}E = \Delta E - \nabla\operatorname{div}E = \Delta E$, and likewise for $B$.
+\end{proof}
+
+When Maxwell computed the speed of these waves from the constants of electricity and magnetism measured in the laboratory, he found the speed of light, and concluded that light is an electromagnetic wave. Hertz produced such waves in $1887$.
+
+\noindent\textbf{Still planned in this chapter.} The isotropy theorem for Hooke's law; Korn's inequality in general and existence in linear elasticity; Ball's theorem; Arnold's geometry of the Euler equations in detail; conformal maps and airfoils; Stokes flow and Stokes' drag law; Leray's existence theorem with proof; boundary layers; the Riemann problem for gas dynamics; water waves and the Korteweg--de Vries equation; electromagnetism in matter.
+
+\section{Exercises}\label{continuum-mechanics:section-exercises}
+
+\begin{exercise}[A rotating bucket]\label{continuum-mechanics:exercise-bucket}
+Water in a cylindrical bucket rotates rigidly with the angular velocity $\omega$ about the vertical axis, in the gravitational field $b = (0, 0, -g)$. Show that the free surface, on which the pressure is constant, is the paraboloid $z = z_0 + \frac{\omega^2r^2}{2g}$.
+\end{exercise}
+
+\begin{solution}
+$v = \omega(-x_2, x_1, 0)$ is divergence free and $(v \cdot \nabla)v = -\omega^2(x_1, x_2, 0)$, the centripetal acceleration. So the Euler equations give $\nabla p = (\omega^2x_1, \omega^2x_2, -g)$ and $p = \frac{\omega^2r^2}2 - gz + \mathrm{const}$, constant where $z = z_0 + \frac{\omega^2r^2}{2g}$. Newton used this experiment to argue that rotation is absolute. Note that Bernoulli's law does not hold across the streamlines here: the flow has vorticity $2\omega$.
+\end{solution}
+
+\begin{exercise}[Couette flow]\label{continuum-mechanics:exercise-couette}
+A viscous fluid fills the layer $0 < x_2 < h$ between a plate at rest and a plate moving with the velocity $(U, 0, 0)$. Find the steady solution of \eqref{continuum-mechanics:equation-navier-stokes} of the form $v = (w(x_2), 0, 0)$ with constant pressure, and the force per unit area needed to move the upper plate.
+\end{exercise}
+
+\begin{solution}
+The equations reduce to $\nu w^{\prime\prime} = 0$ with $w(0) = 0$, $w(h) = U$, so $w = \frac{Ux_2}h$. The shear stress is $\sigma_{12} = \mu w^{\prime} = \frac{\mu U}h$, which is the force per unit area. This is how viscosity is defined and measured.
+\end{solution}
+
+\begin{exercise}[Joukowski's map]\label{continuum-mechanics:exercise-joukowski}
+Show that $J(z) = z + \frac1z$ maps the exterior of the unit disc conformally onto the complement of the segment $[-2, 2]$, and use it to find the complex potential of a uniform flow with velocity $(U, 0)$ at infinity past a flat plate $[-2, 2]$ placed along the stream.
+\end{exercise}
+
+\begin{solution}
+$J(z) = J(z^{\prime})$ means $(z - z^{\prime})(1 - \frac1{zz^{\prime}}) = 0$, so $J$ is injective on $|z| > 1$; it maps the circle $e^{i\theta}$ to $2\cos\theta$, and $J(z) \sim z$ at infinity, so the image of the exterior is the complement of $[-2, 2]$. The flow past the unit circle without circulation is $g(z) = U(z + \frac1z) = UJ(z)$; so in the variable $\zeta = J(z)$ the potential is $f(\zeta) = U\zeta$, the undisturbed flow, as it should be for a plate along the stream. Tilting the plate gives a nontrivial flow, whose lift is fixed by the Kutta condition at the trailing edge.
+\end{solution}
+
+\begin{exercise}\label{continuum-mechanics:exercise-sound}
+Compute the speed of sound in air with $p_0 = 101325$ Pa and $\rho_0 = 1.2$ kg/m$^3$, isothermally and adiabatically with $\gamma = 1.4$.
+\end{exercise}
+
+\begin{solution}
+For $P = k\rho^\gamma$, $P^{\prime}(\rho_0) = \gamma\frac{p_0}{\rho_0}$. So $c = \sqrt{101325/1.2} \approx 290.6$ m/s isothermally ($\gamma = 1$), and $c = \sqrt{1.4 \cdot 101325/1.2} \approx 343.8$ m/s adiabatically. The compressions of a sound wave are too fast for heat to flow.
+\end{solution}
+
+\begin{exercise}[Korn's inequality, the easy case]\label{continuum-mechanics:exercise-korn}
+Show that $\int|\nabla u|^2 = 2\int|\varepsilon(u)|^2 - \int(\operatorname{div}u)^2 \leq 2\int|\varepsilon(u)|^2$ for $u \in C_c^\infty(\RR^3; \RR^3)$, where $|A|^2 = \sum A_{ij}^2$.
+\end{exercise}
+
+\begin{solution}
+$|\varepsilon|^2 = \frac14\sum(\partial_ju_i + \partial_iu_j)^2 = \frac12\sum(\partial_ju_i)^2 + \frac12\sum\partial_ju_i\,\partial_iu_j$. Integrating by parts twice, $\int\partial_ju_i\,\partial_iu_j = \int\partial_iu_i\,\partial_ju_j$, so $\sum\int\partial_ju_i\,\partial_iu_j = \int(\operatorname{div}u)^2$. Hence $2\int|\varepsilon|^2 = \int|\nabla u|^2 + \int(\operatorname{div}u)^2$.
+\end{solution}
