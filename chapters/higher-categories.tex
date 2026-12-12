@@ -1,31 +1,238 @@
 \chapter{Higher Categories}\label{higher-categories}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-In homotopy theory and in modern algebraic geometry, objects are identified up to homotopy or quasi-isomorphism rather than up to isomorphism, and the identifications themselves carry information:
-two homotopies between maps can be homotopic in different ways. Ordinary categories forget this information; $\infty$-categories keep it. This chapter develops $\infty$-categories in the model of
-quasicategories (Joyal, Lurie), and then two of the theories built on them: higher topos theory, which does for sheaves of spaces what Grothendieck topoi do for sheaves of sets, and higher algebra,
-where stable $\infty$-categories replace triangulated categories and $E_n$-algebras interpolate between associative and commutative algebras. Many foundational theorems are long and will be
-quoted from \cite{lurie-htt}, \cite{lurie-ha} and \cite{cisinski-2019}, with the definitions and the key constructions spelled out.
+\section{Introduction}\label{higher-categories:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{categories} (Categories), Chapter~\ref{homotopy-theory} (Homotopy Theory), Chapter~\ref{homological-algebra} (Homological Algebra),
-Chapter~\ref{sheaves} (Sheaves) and Chapter~\ref{etale-cohomology} (\'Etale Cohomology, for sites and topoi).
+In homotopy theory and in modern algebraic geometry, objects are identified up to homotopy or quasi-isomorphism rather than up to isomorphism, and the identifications themselves carry information: two homotopies between maps can be homotopic in different ways. Ordinary categories forget this information. The derived category of an abelian category, for example, has non-functorial cones, and the homotopy category of spaces does not see homotopy limits. \emph{$\infty$-categories} keep the information. This chapter develops them in the model of \emph{quasicategories} (Boardman--Vogt, Joyal, Lurie), starting from simplicial sets, which have not appeared before in this book. It then surveys two theories built on them: higher topos theory, and higher algebra, where stable $\infty$-categories replace triangulated categories and $E_n$-algebras interpolate between associative and commutative algebras. Many foundational theorems are long; they are quoted from \cite{lurie-htt}, \cite{lurie-ha}, \cite{cisinski-2019} and \cite{riehl-verity}, with the definitions and the key constructions spelled out.
 
-\noindent\textbf{Planned contents.}
+\noindent\textbf{Prerequisites.} Chapter~\ref{categories} (Categories), Chapter~\ref{homotopy} (Homotopy and Covering Spaces), Chapter~\ref{homotopy-theory} (Homotopy Theory), Chapter~\ref{homological-algebra} (Homological Algebra), Chapter~\ref{sheaves} (Sheaves) and Chapter~\ref{etale-cohomology} (\'Etale Cohomology, for sites and topoi).
+
+\section{Simplicial sets}\label{higher-categories:section-simplicial-sets}
+
+\subsection{The simplex category}\label{higher-categories:subsection-simplex-category}
+
+\begin{definition}\label{higher-categories:definition-simplicial-set}
+The \emph{simplex category} $\Delta$ has objects the finite ordered sets $[n] = \{0 < 1 < \cdots < n\}$, $n \geq 0$, and morphisms the order-preserving maps. A \emph{simplicial set} is a functor $X \colon \Delta^{\mathrm{op}} \to \mathsf{Set}$; we write $X_n = X([n])$, whose elements are the \emph{$n$-simplices}. Maps of simplicial sets are natural transformations; they form the category $\mathsf{sSet}$.
+\end{definition}
+
+\begin{notation}\label{higher-categories:notation-faces}
+The \emph{coface} $\delta^i \colon [n - 1] \to [n]$ is the injection missing $i$, and the \emph{codegeneracy} $\sigma^j \colon [n + 1] \to [n]$ is the surjection hitting $j$ twice. For a simplicial set we write $d_i = X(\delta^i) \colon X_n \to X_{n - 1}$ (\emph{face maps}) and $s_j = X(\sigma^j) \colon X_n \to X_{n + 1}$ (\emph{degeneracy maps}). Every morphism of $\Delta$ is a composite of cofaces and codegeneracies, so a simplicial set is the same as sets $X_n$ with maps $d_i$, $s_j$ satisfying the \emph{simplicial identities}
+\[
+d_id_j = d_{j - 1}d_i \ (i < j), \quad s_is_j = s_{j + 1}s_i \ (i \leq j), \quad d_is_j = \begin{cases} s_{j - 1}d_i & i < j,\\ \mathrm{id} & i = j, j + 1,\\ s_jd_{i - 1} & i > j + 1. \end{cases}
+\]
+A simplex is \emph{degenerate} if it is in the image of some $s_j$.
+\end{notation}
+
+\begin{example}\label{higher-categories:example-simplicial-sets}
 \begin{enumerate}
-\item Simplicial sets: the simplex category, horns and boundaries, nerves of categories and the nerve theorem (a simplicial set is the nerve of a category if and only if inner horns have unique
-fillers), geometric realisation and the singular complex, Kan complexes and the homotopy hypothesis (Kan complexes model spaces).
-\item Quasicategories (weak Kan complexes): definition by inner horn filling, the homotopy category, functors and the quasicategory of functors, mapping spaces, equivalences and Joyal's theorem
-(a quasicategory is a Kan complex if and only if its homotopy category is a groupoid); the Joyal and Kan--Quillen model structures (statements).
-\item Limits and colimits in $\infty$-categories, initial and terminal objects, adjunctions, the $\infty$-category of spaces $\mathcal{S}$ and the $\infty$-categorical Yoneda lemma;
-straightening and unstraightening (cartesian fibrations versus functors to $\mathrm{Cat}_\infty$, statement).
-\item Localisation: inverting a class of morphisms, Dwyer--Kan localisation, the underlying $\infty$-category of a model category and of a dg-category; derived categories as $\infty$-categories.
-\item Presentable $\infty$-categories and the adjoint functor theorem; accessible localisations.
-\item Higher topos theory: sheaves of spaces on a site, $\infty$-topoi and the Giraud--Lurie characterisation, hypercompleteness, truncation and $n$-topoi, the relation with Grothendieck topoi,
-shape and \'etale homotopy (survey).
-\item Stable $\infty$-categories: definition, the homotopy category is triangulated, spectra as the stabilisation of spaces, $t$-structures and hearts, the derived $\infty$-category of an abelian
-category.
-\item Higher algebra: monoidal $\infty$-categories, $\infty$-operads, $A_\infty$- and $E_\infty$-algebras, $E_n$-algebras and Dunn additivity (statement), ring spectra, modules and the
-tensor product of spectra.
-\item Survey: $(\infty, n)$-categories, the cobordism hypothesis, derived algebraic geometry, condensed mathematics; homotopy type theory and univalence as an internal language for $\infty$-topoi.
-\item Exercises with solutions.
+\item The \emph{standard $n$-simplex} $\Delta^n = \Hom_\Delta(-, [n])$ is the representable functor; its $m$-simplices are the order-preserving maps $[m] \to [n]$, that is, the sequences $0 \leq a_0 \leq \cdots \leq a_m \leq n$. Its nondegenerate simplices are the strictly increasing sequences, the nonempty subsets of $[n]$: there are $2^{n + 1} - 1$ of them. By the Yoneda lemma (Theorem~\ref{categories:theorem-yoneda}), maps $\Delta^n \to X$ correspond to $n$-simplices of $X$.
+\item The \emph{boundary} $\partial\Delta^n \subseteq \Delta^n$ consists of the simplices that are not surjective onto $[n]$, and for $0 \leq k \leq n$ the \emph{horn} $\Lambda^n_k \subseteq \partial\Delta^n$ consists of those whose image misses some $i \neq k$: it is the union of all facets except the $k$-th, the one opposite the vertex $k$. The horn is \emph{inner} if $0 < k < n$.
+\item For a topological space $Y$, the \emph{singular complex} $\mathrm{Sing}\,Y$ has $n$-simplices the continuous maps $|\Delta^n| \to Y$ from the topological simplex $|\Delta^n| = \{t \in \RR^{n + 1}_{\geq 0} : \sum t_i = 1\}$; this is the simplicial set underlying singular homology (Chapter~\ref{singular-homology}).
+\item For a small category $\mathcal{C}$, the \emph{nerve} $N(\mathcal{C})$ has $n$-simplices the functors $[n] \to \mathcal{C}$, where $[n]$ is viewed as a category with one morphism $i \to j$ for $i \leq j$: a $0$-simplex is an object, a $1$-simplex a morphism, and an $n$-simplex a chain $x_0 \xrightarrow{f_1} x_1 \to \cdots \xrightarrow{f_n} x_n$ of composable morphisms. The face $d_i$ deletes $x_i$, composing $f_{i + 1}f_i$ if $0 < i < n$, and $s_j$ inserts an identity. $N(\mathcal{C})$ determines $\mathcal{C}$, and $N([n]) = \Delta^n$.
 \end{enumerate}
+\end{example}
+
+The \emph{geometric realisation} of a simplicial set is the space $|X| = \bigl(\bigsqcup_nX_n \times |\Delta^n|\bigr)/\sim$, where $(\theta^*x, t) \sim (x, \theta_*t)$ for $\theta \colon [m] \to [n]$. It is a CW complex with one $n$-cell for each nondegenerate $n$-simplex, and $|-|$ is left adjoint to $\mathrm{Sing}$: a map $|X| \to Y$ is the same as a compatible family of maps $|\Delta^n| \to Y$ indexed by the simplices of $X$ \cite{goerss-jardine}. For instance $|\Delta^n|$ is the topological simplex, $|\partial\Delta^n| \cong S^{n - 1}$, and $|N(\mathcal{C})|$ is the \emph{classifying space} of $\mathcal{C}$; for a group $G$ viewed as a one-object category, $|N(G)| = BG$ is an Eilenberg--MacLane space $K(G, 1)$.
+
+\subsection{Kan complexes}\label{higher-categories:subsection-kan}
+
+\begin{definition}\label{higher-categories:definition-kan-complex}
+A simplicial set $X$ is a \emph{Kan complex} if every map $\Lambda^n_k \to X$, $0 \leq k \leq n$, extends to $\Delta^n$.
+\end{definition}
+
+\begin{proposition}\label{higher-categories:proposition-sing-kan}
+For every topological space $Y$, $\mathrm{Sing}\,Y$ is a Kan complex.
+\end{proposition}
+
+\begin{proof}
+By the adjunction, a map $\Lambda^n_k \to \mathrm{Sing}\,Y$ is a map $|\Lambda^n_k| \to Y$, and an extension to $\Delta^n$ is an extension to $|\Delta^n|$. The subspace $|\Lambda^n_k| \subseteq |\Delta^n|$, the union of all facets except the one opposite the vertex $e_k$, is a retract of $|\Delta^n|$. Let $b$ be the barycentre of the missing facet and $c = b + \epsilon(b - e_k)$ a point just beyond it, outside the simplex. Each ray from $c$ through a point of $|\Delta^n|$ leaves the simplex through $|\Lambda^n_k|$, and sending each point to that exit point is a continuous retraction. Compose the given map with the retraction.
+\end{proof}
+
+\begin{proposition}\label{higher-categories:proposition-nerve-kan}
+The nerve $N(\mathcal{C})$ is a Kan complex if and only if $\mathcal{C}$ is a groupoid.
+\end{proposition}
+
+\begin{proof}
+\emph{Necessity.} Let $f \colon x \to y$ be a morphism. The map $\Lambda^2_0 \to N(\mathcal{C})$ given by the edges $f$ on $\{0, 1\}$ and $\mathrm{id}_x$ on $\{0, 2\}$ extends to a $2$-simplex, a pair $(f, g)$ with $g \colon y \to x$ and $gf = \mathrm{id}_x$. Likewise $\Lambda^2_2$ with $\mathrm{id}_y$ on $\{0, 2\}$ and $f$ on $\{1, 2\}$ gives $h \colon y \to x$ on $\{0, 1\}$ with $fh = \mathrm{id}_y$. So $f$ has a left and a right inverse, which coincide, and is an isomorphism.
+
+\emph{Sufficiency.} An $n$-simplex of $N(\mathcal{C})$ is the same as a family of morphisms $x_i \to x_j$ for $i < j$ whose triangles commute; it is determined by its \emph{spine}, the edges $\{i - 1, i\}$. For $n \geq 4$, every horn $\Lambda^n_k$ contains all edges and all $2$-faces of $\Delta^n$ (a $2$-face $\{a, b, c\}$ lies in the facet opposite any $i \notin \{a, b, c, k\}$), so it determines a simplex, which fills it. For $n = 3$ the horn contains all six edges and three of the four triangles, and the fourth triangle commutes because the others do and the morphisms are invertible. For $n = 2$ the inner horn given by $f \colon x_0 \to x_1$ and $g \colon x_1 \to x_2$ is filled by $gf$, and an outer horn $\Lambda^2_0$, given by $f \colon x_0 \to x_1$ and $h \colon x_0 \to x_2$, by $hf^{-1}$; similarly for $\Lambda^2_2$. For $n = 1$ the horns are vertices, filled by identities.
+\end{proof}
+
+The singular complexes are the fundamental Kan complexes: the \emph{homotopy hypothesis}, made precise by Quillen's theorem that $|-|$ and $\mathrm{Sing}$ form a Quillen equivalence between simplicial sets and topological spaces \cite{quillen-1967}, says that Kan complexes up to homotopy equivalence are the same as CW complexes up to homotopy equivalence; the counit $|\mathrm{Sing}\,Y| \to Y$ is a weak homotopy equivalence for every space $Y$ (Milnor). Accordingly, an $\infty$-groupoid is a Kan complex, and a \emph{space} in $\infty$-categorical language is a Kan complex.
+
+\section{Quasicategories}\label{higher-categories:section-quasicategories}
+
+\subsection{Inner horns}\label{higher-categories:subsection-inner-horns}
+
+\begin{theorem}[Nerve theorem]\label{higher-categories:theorem-nerve}
+A simplicial set $X$ is isomorphic to the nerve of a category if and only if every inner horn $\Lambda^n_k \to X$, $0 < k < n$, has a \emph{unique} extension to $\Delta^n$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+For a nerve, an inner horn contains the whole spine (for $n = 2$, $k = 1$ both edges $\{0, 1\}$ and $\{1, 2\}$; for $n \geq 3$ each spine edge lies in a facet other than the $k$-th), and an $n$-simplex is determined by its spine, so the extension is unique if it exists; it exists because the chain given by the spine is a simplex whose faces agree with those of the horn, faces of nerves being computed by composition. Conversely, given $X$, define a category with objects $X_0$, morphisms $X_1$, identities $s_0(x)$, and composition $g \circ f = d_1(\sigma)$ where $\sigma$ is the unique filler of the horn $\Lambda^2_1$ given by $f$ and $g$. Unique fillers of $\Lambda^3_1$ and $\Lambda^3_2$ give associativity, and higher unique fillers identify $X_n$ with chains of $n$ composable morphisms. The omitted verifications are these identifications \cite{lurie-htt}.
+\end{proof}
+
+\begin{definition}\label{higher-categories:definition-quasicategory}
+A \emph{quasicategory} (or \emph{$\infty$-category}) is a simplicial set in which every inner horn $\Lambda^n_k \to X$, $0 < k < n$, has an extension to $\Delta^n$, not necessarily unique. Its $0$-simplices are its \emph{objects} and its $1$-simplices its \emph{morphisms}; a \emph{functor} between quasicategories is a map of simplicial sets.
+\end{definition}
+
+By Theorem~\ref{higher-categories:theorem-nerve} and Proposition~\ref{higher-categories:proposition-sing-kan}, nerves of categories and Kan complexes are quasicategories: quasicategories simultaneously generalise categories and spaces. A filler of $\Lambda^2_1$ with edges $f$, $g$ is a \emph{composite} of $f$ and $g$, together with a $2$-simplex witnessing it; composites are not unique, but they are unique up to homotopy (Theorem~\ref{higher-categories:theorem-homotopy-category}), and in fact the space of choices is contractible (Joyal).
+
+\begin{counterexample}\label{higher-categories:counterexample-boundary}
+$\partial\Delta^2$ is not a quasicategory: the inner horn $\Lambda^2_1 \subseteq \partial\Delta^2$ has no filler, as $\partial\Delta^2$ has no nondegenerate $2$-simplex. Its realisation is a circle; the third edge $0 \to 2$ is there, but nothing witnesses it as a composite of $0 \to 1 \to 2$.
+\end{counterexample}
+
+\subsection{The homotopy category}\label{higher-categories:subsection-homotopy-category}
+
+\begin{definition}\label{higher-categories:definition-homotopic-morphisms}
+Two morphisms $f, g \colon x \to y$ in a quasicategory $\mathcal{C}$ are \emph{homotopic}, $f \simeq g$, if there is a $2$-simplex $\sigma$ with $d_2\sigma = f$, $d_1\sigma = g$ and $d_0\sigma = \mathrm{id}_y = s_0(y)$.
+\end{definition}
+
+\begin{theorem}[Boardman--Vogt]\label{higher-categories:theorem-homotopy-category}
+Homotopy is an equivalence relation on the morphisms $x \to y$. The \emph{homotopy category} $h\mathcal{C}$, with the objects of $\mathcal{C}$, the homotopy classes of morphisms, and $[g] \circ [f] = [d_1\sigma]$ for any filler $\sigma$ of the horn given by $f$ and $g$, is a well-defined category, and $h$ is left adjoint to the nerve: functors $\mathcal{C} \to N(\mathcal{D})$ correspond to functors $h\mathcal{C} \to \mathcal{D}$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+\emph{Reflexivity.} By the simplicial identities, $d_0s_1f = s_0d_0f = \mathrm{id}_y$ and $d_1s_1f = d_2s_1f = f$, so $s_1f$ witnesses $f \simeq f$. \emph{Symmetry and transitivity.} Given $2$-simplices witnessing $f \simeq g$ and $f \simeq h$, together with the degenerate simplex $s_0s_0(y)$, they form a horn $\Lambda^3_1$, whose filler has as remaining face a $2$-simplex witnessing $g \simeq h$; taking $h = f$ gives symmetry, and then transitivity follows. \emph{Composition.} Two fillers of the same $\Lambda^2_1$ have homotopic third edges, again by filling a $\Lambda^3_1$, and replacing $f$ or $g$ by a homotopic morphism does not change the class of the composite by the same argument. Associativity uses $\Lambda^3_1$ and $\Lambda^3_2$ with given faces. The omitted verifications are the choices of faces in these horns \cite[Section 1.2.3]{lurie-htt}.
+\end{proof}
+
+\begin{example}\label{higher-categories:example-homotopy-category}
+$hN(\mathcal{D}) = \mathcal{D}$, since homotopic morphisms in a nerve are equal. For a Kan complex $X = \mathrm{Sing}\,Y$, $hX$ is the \emph{fundamental groupoid} of $Y$: objects are points, morphisms are paths up to homotopy rel endpoints (Lemma~\ref{homotopy:lemma-groupoid}). So $h$ remembers only $\pi_0$ and $\pi_1$ of a space; the higher homotopy groups live in the higher simplices.
+\end{example}
+
+\begin{theorem}[Joyal]\label{higher-categories:theorem-joyal}
+\begin{enumerate}
+\item A quasicategory $\mathcal{C}$ is a Kan complex if and only if $h\mathcal{C}$ is a groupoid.
+\item For a simplicial set $K$ and a quasicategory $\mathcal{C}$, the simplicial set $\mathrm{Fun}(K, \mathcal{C})$, whose $n$-simplices are the maps $K \times \Delta^n \to \mathcal{C}$, is a quasicategory, and a natural transformation is an equivalence if and only if it is objectwise an equivalence.
+\item There is a model structure on $\mathsf{sSet}$ (the \emph{Joyal model structure}) whose fibrant objects are the quasicategories and whose weak equivalences between quasicategories are the equivalences of quasicategories.
+\end{enumerate}
+\end{theorem}
+
+Part (1) is \cite{joyal-2002}; see \cite{lurie-htt} and \cite{cisinski-2019} for (2) and (3). By (1), the Kan complexes are exactly the $\infty$-groupoids, in accordance with Proposition~\ref{higher-categories:proposition-nerve-kan}. Within a quasicategory $\mathcal{C}$ there is a \emph{mapping space} $\mathrm{Map}_{\mathcal{C}}(x, y)$, a Kan complex whose $\pi_0$ is $\Hom_{h\mathcal{C}}(x, y)$; one model is the fibre of $\mathrm{Fun}(\Delta^1, \mathcal{C}) \to \mathcal{C} \times \mathcal{C}$ over $(x, y)$. A functor $F$ is an \emph{equivalence} if it is essentially surjective (on $h$) and \emph{fully faithful}, inducing homotopy equivalences of all mapping spaces.
+
+\section{Limits, colimits and the Yoneda lemma}\label{higher-categories:section-limits}
+
+\begin{definition}\label{higher-categories:definition-terminal}
+An object $t$ of a quasicategory $\mathcal{C}$ is \emph{terminal} if $\mathrm{Map}_{\mathcal{C}}(x, t)$ is contractible for every object $x$. A \emph{limit} of a diagram $p \colon K \to \mathcal{C}$ is a terminal object of the quasicategory $\mathcal{C}_{/p}$ of cones over $p$; colimits are defined dually.
+\end{definition}
+
+Terminal objects are unique up to a contractible space of choices, and in a nerve they are the terminal objects of the category. The definition asks for contractibility, not just a unique morphism up to homotopy. In the $\infty$-category of spaces $\mathcal{S}$ (built from the simplicially enriched category of Kan complexes by the \emph{homotopy coherent nerve}), limits and colimits are the \emph{homotopy} limits and colimits of classical homotopy theory. For example, the pushout of $\mathrm{pt} \leftarrow S^1 \to \mathrm{pt}$ in $\mathcal{S}$ is $S^2$, the suspension, while in the category of topological spaces the strict pushout of these maps is a point; the homotopy category of spaces cannot tell which answer is correct, since it identifies the maps $S^1 \to \mathrm{pt}$ but forgets the homotopies.
+
+\begin{theorem}[$\infty$-categorical Yoneda lemma]\label{higher-categories:theorem-yoneda}
+For a small quasicategory $\mathcal{C}$, the functor $\mathcal{C} \to \mathrm{Fun}(\mathcal{C}^{\mathrm{op}}, \mathcal{S})$, $x \mapsto \mathrm{Map}_{\mathcal{C}}(-, x)$, is fully faithful, and for every presheaf $F$ there is a natural equivalence $\mathrm{Map}(\mathrm{Map}_{\mathcal{C}}(-, x), F) \simeq F(x)$.
+\end{theorem}
+
+This is \cite[Proposition 5.1.3.1]{lurie-htt}. More generally the \emph{straightening and unstraightening} equivalence identifies functors $\mathcal{C} \to \mathrm{Cat}_\infty$ with \emph{cocartesian fibrations} over $\mathcal{C}$, and functors $\mathcal{C} \to \mathcal{S}$ with \emph{left fibrations} \cite{lurie-htt}; it is the $\infty$-categorical version of the Grothendieck construction, which turns a functor $\mathcal{C} \to \mathsf{Cat}$ into a category fibred over $\mathcal{C}$. An \emph{adjunction} between quasicategories is a pair of functors $F$, $G$ with natural equivalences $\mathrm{Map}(Fx, y) \simeq \mathrm{Map}(x, Gy)$; left adjoints preserve colimits.
+
+\section{Localisation}\label{higher-categories:section-localisation}
+
+\begin{definition}\label{higher-categories:definition-localisation}
+Let $\mathcal{C}$ be a quasicategory and $W$ a class of morphisms. A \emph{localisation} $\mathcal{C} \to \mathcal{C}[W^{-1}]$ is a functor sending $W$ to equivalences, such that for every quasicategory $\mathcal{D}$ restriction identifies $\mathrm{Fun}(\mathcal{C}[W^{-1}], \mathcal{D})$ with the full subcategory of $\mathrm{Fun}(\mathcal{C}, \mathcal{D})$ of functors sending $W$ to equivalences.
+\end{definition}
+
+Localisations always exist (Dwyer--Kan \cite{dwyer-kan-1980}, in the language of simplicial categories), and $h(\mathcal{C}[W^{-1}])$ is the ordinary localisation $h\mathcal{C}[W^{-1}]$. This is the main source of $\infty$-categories:
+\begin{enumerate}
+\item Topological spaces with weak homotopy equivalences give $\mathcal{S}$; more generally every model category $\mathcal{M}$ has an \emph{underlying $\infty$-category} $N(\mathcal{M}^c)[W^{-1}]$, whose homotopy category is $\mathrm{Ho}(\mathcal{M})$.
+\item Chain complexes of $R$-modules with quasi-isomorphisms give the \emph{derived $\infty$-category} $\mathcal{D}(R)$, whose homotopy category is the derived category of Definition~\ref{homological-algebra:definition-derived-category}.
+\item Small categories with the equivalences of categories give the $(2, 1)$-category of categories, and quasicategories with the equivalences give the $\infty$-category $\mathrm{Cat}_\infty$.
+\end{enumerate}
+
+A quasicategory is \emph{presentable} if it has all small colimits and is generated under colimits by a set of $\kappa$-compact objects for some regular cardinal $\kappa$; equivalently it is an accessible localisation of a presheaf $\infty$-category $\mathrm{Fun}(\mathcal{C}^{\mathrm{op}}, \mathcal{S})$. For presentable quasicategories the \emph{adjoint functor theorem} holds in its simplest form: a functor between presentable quasicategories is a left adjoint if and only if it preserves small colimits \cite{lurie-htt}. $\mathcal{S}$, $\mathcal{D}(R)$ and the $\infty$-category of spectra are presentable.
+
+\section{Higher topoi}\label{higher-categories:section-topoi}
+
+\begin{definition}\label{higher-categories:definition-infinity-topos}
+An \emph{$\infty$-topos} is a quasicategory equivalent to a left exact accessible localisation of a presheaf $\infty$-category $\mathrm{Fun}(\mathcal{C}^{\mathrm{op}}, \mathcal{S})$; that is, the inclusion has a left adjoint that preserves finite limits.
+\end{definition}
+
+The basic examples are the \emph{sheaves of spaces} on a site (for instance on a topological space $X$, or on the \'etale site of a scheme, Definition~\ref{etale-cohomology:definition-etale-site}): presheaves $F$ with values in $\mathcal{S}$ such that $F(U) \to \lim F(\check{C}(\mathcal{U})_\bullet)$ is an equivalence for every covering, where the limit is over the \v{C}ech nerve. Lurie's \emph{Giraud theorem} characterises $\infty$-topoi intrinsically: presentable, colimits universal (stable under pullback), coproducts disjoint, and every groupoid object effective \cite[Theorem 6.1.0.6]{lurie-htt}.
+
+An object $F$ is \emph{$n$-truncated} if all its mapping spaces $\mathrm{Map}(G, F)$ have vanishing homotopy groups above degree $n$. The $0$-truncated objects of the $\infty$-topos of sheaves of spaces on a site form the ordinary Grothendieck topos of sheaves of sets (Chapter~\ref{sheaves}), and every Grothendieck topos arises in this way. Cohomology becomes a mapping space: $H^n(X; A) = \pi_0\mathrm{Map}(1, K(A, n))$ for the Eilenberg--MacLane object $K(A, n)$ of the topos. Two subtleties have no analogue for sets. Sheaves of spaces need not be determined by their homotopy sheaves; the ones that are form the \emph{hypercomplete} topos, and for spaces of finite covering dimension nothing is lost. Each $\infty$-topos also has a \emph{shape}, a pro-space, which recovers Artin--Mazur's \'etale homotopy type of a scheme.
+
+\section{Stable $\infty$-categories}\label{higher-categories:section-stable}
+
+\begin{definition}\label{higher-categories:definition-stable}
+A quasicategory $\mathcal{C}$ is \emph{stable} if it has a zero object (both initial and terminal), every morphism has a fibre and a cofibre, and a commutative square is a pullback if and only if it is a pushout.
+\end{definition}
+
+In a stable $\infty$-category the \emph{suspension} $\Sigma x = 0 \sqcup_x 0$ and the \emph{loop} functor $\Omega x = 0 \times_x 0$ are inverse equivalences, and the cofibre of $f \colon x \to y$ is a functor of the arrow $f$: a cofibre sequence $x \to y \to \mathrm{cofib}(f)$ is a pushout square with a zero corner.
+
+\begin{theorem}[Lurie]\label{higher-categories:theorem-stable-triangulated}
+The homotopy category of a stable $\infty$-category is triangulated (Definition~\ref{homological-algebra:definition-triangulated}), with shift $\Sigma$ and distinguished triangles the images of the cofibre sequences $x \to y \to \mathrm{cofib}(f) \to \Sigma x$.
+\end{theorem}
+
+This is \cite[Theorem 1.1.2.14]{lurie-ha}. It explains the most awkward axiom of triangulated categories: in $h\mathcal{C}$ the morphism of cones in the axiom (TR3) exists but is not unique, so cones are not functorial, because the homotopy category has forgotten the homotopy that makes the square commute, which the stable $\infty$-category remembers. The derived $\infty$-category $\mathcal{D}(R)$ is stable, with cofibres given by mapping cones, and its homotopy category is the derived category with its triangulated structure. Similarly, the derived $\infty$-category of quasi-coherent sheaves on a scheme is stable.
+
+\begin{definition}\label{higher-categories:definition-spectra}
+The $\infty$-category of \emph{spectra} is $\mathrm{Sp} = \lim(\cdots \xrightarrow{\Omega} \mathcal{S}_* \xrightarrow{\Omega} \mathcal{S}_*)$, the limit of the tower of pointed spaces under the loop functor: a spectrum is a sequence of pointed spaces $E_n$ with equivalences $E_n \simeq \Omega E_{n + 1}$. Its homotopy groups are $\pi_kE = \pi_{k + n}E_n$, defined for all $k \in \ZZ$ (independent of $n \geq -k$).
+\end{definition}
+
+$\mathrm{Sp}$ is the universal stable $\infty$-category built from spaces: the \emph{stabilisation} of $\mathcal{S}_*$, with the functor $\Sigma^\infty \colon \mathcal{S}_* \to \mathrm{Sp}$ left adjoint to $\Omega^\infty E = E_0$. The sphere spectrum $\mathbb{S} = \Sigma^\infty S^0$ has $\pi_k\mathbb{S} = \operatorname{colim}_n\pi_{k + n}(S^n)$, the stable homotopy groups of spheres, which by Freudenthal's theorem stabilise (Chapter~\ref{homotopy-theory}). An abelian group $A$ gives the Eilenberg--MacLane spectrum $HA$ with $(HA)_n = K(A, n)$, and $\pi_0\mathrm{Map}(\Sigma^\infty X, \Sigma^nHA) = \tilde H^n(X; A)$: cohomology theories are represented by spectra (Brown representability).
+
+A \emph{$t$-structure} on a stable $\infty$-category is a pair of full subcategories $\mathcal{C}_{\geq 0}$, $\mathcal{C}_{\leq 0}$ such that $\mathrm{Map}(x, y)$ is contractible for $x \in \mathcal{C}_{\geq 1} = \Sigma\mathcal{C}_{\geq 0}$, $y \in \mathcal{C}_{\leq 0}$, and every object sits in a fibre sequence $\tau_{\geq 1}x \to x \to \tau_{\leq 0}x$. The \emph{heart} $\mathcal{C}_{\geq 0} \cap \mathcal{C}_{\leq 0}$ is an abelian category \cite{bbd-1982}. On $\mathcal{D}(R)$ the standard $t$-structure has heart the $R$-modules; on $\mathrm{Sp}$, connective and coconnective spectra give the heart of abelian groups; and perverse sheaves are the heart of a non-standard $t$-structure on the derived category of constructible sheaves.
+
+\section{Higher algebra}\label{higher-categories:section-higher-algebra}
+
+A \emph{monoidal $\infty$-category} is an $\infty$-category with a tensor product that is associative and unital up to coherent homotopy; the coherences, infinitely many in principle, are packaged by asking for a cocartesian fibration over $N(\Delta^{\mathrm{op}})$ with a Segal condition \cite{lurie-ha}. An \emph{$\infty$-operad} encodes operations with several inputs; the \emph{little $n$-cubes operad} $E_n$ has as $k$-ary operations the space of embeddings of $k$ disjoint open cubes into the unit cube in $\RR^n$ by translations and dilations.
+
+An $E_1$-algebra is an algebra associative up to coherent homotopy ($A_\infty$-algebra), and an $E_\infty$-algebra, for the colimit of the $E_n$, is commutative up to coherent homotopy. The space of $k$-ary operations of $E_1$ has $k!$ contractible components (the orders of the intervals), while for $E_n$ with $n \geq 2$ it is connected, so $E_2$-algebras are commutative up to homotopy, by the classical argument:
+
+\begin{proposition}[Eckmann--Hilton]\label{higher-categories:proposition-eckmann-hilton}
+Let $M$ be a set with two binary operations $\cdot$ and $*$, with the same unit $1$, satisfying the interchange law $(a \cdot b) * (c \cdot d) = (a * c) \cdot (b * d)$. Then $\cdot = *$, and the operation is commutative and associative.
+\end{proposition}
+
+\begin{proof}
+$a * b = (a \cdot 1) * (1 \cdot b) = (a * 1) \cdot (1 * b) = a \cdot b$, and $a \cdot b = (1 * a) \cdot (b * 1) = (1 \cdot b) * (a \cdot 1) = b * a = b \cdot a$. For associativity, $(a \cdot b) \cdot c = (a \cdot b) * (1 \cdot c) = (a * 1) \cdot (b * c) = a \cdot (b \cdot c)$.
+\end{proof}
+
+Applied to $\pi_n(X)$, $n \geq 2$, with the two operations given by concatenating maps in two different coordinates, it shows that higher homotopy groups are abelian; applied to $\pi_1$ of a topological group, that it is abelian (Exercise~\ref{higher-categories:exercise-eckmann-hilton-group}). The $\infty$-categorical refinement is \emph{Dunn additivity}: $E_m$-algebras in $E_n$-algebras are $E_{m + n}$-algebras \cite{lurie-ha}. Thus $\Omega^nX$ is an $E_n$-algebra in spaces, and conversely grouplike $E_n$-algebras in spaces are $n$-fold loop spaces (May, Boardman--Vogt \cite{boardman-vogt}).
+
+The $\infty$-category $\mathrm{Sp}$ has a symmetric monoidal \emph{smash product}, with unit $\mathbb{S}$, and $E_\infty$-algebras in $\mathrm{Sp}$ are the \emph{$E_\infty$-ring spectra}: $HR$ for a commutative ring $R$, the complex $K$-theory spectrum $KU$, the cobordism spectrum $MU$. Modules over them form stable presentable $\infty$-categories, and $\mathbb{S}$ is the initial $E_\infty$-ring: algebra over the sphere spectrum, ``brave new algebra'', refines algebra over $\ZZ$.
+
+\section{Further directions}\label{higher-categories:section-survey}
+
+\emph{$(\infty, n)$-categories} have $k$-morphisms for all $k$, invertible above $n$; they can be modelled by complete Segal spaces. The \emph{cobordism hypothesis} of Baez and Dolan, proved by Lurie in outline, states that the symmetric monoidal $(\infty, n)$-category of framed cobordisms is freely generated by a point, so that a fully extended framed topological field theory with values in $\mathcal{C}$ is determined by a fully dualisable object of $\mathcal{C}$ \cite{lurie-cobordism}. \emph{Derived algebraic geometry} replaces commutative rings by simplicial commutative rings or $E_\infty$-rings, which gives virtual fundamental classes and the correct intersection theory for non-transverse intersections. \emph{Condensed mathematics} (Clausen--Scholze) replaces topological abelian groups by sheaves on profinite sets, which form an abelian category. Finally, \emph{homotopy type theory} interprets the types of Martin-L\"of type theory as spaces and identity types as path spaces, and Voevodsky's \emph{univalence axiom} makes equivalent types equal; it is expected to be an internal language for $\infty$-topoi \cite{hott-book}.
+
+\noindent\textbf{Still planned in this chapter.} Proofs of Theorem~\ref{higher-categories:theorem-homotopy-category} in full and of the existence of the Kan--Quillen model structure; joins and slices; the homotopy coherent nerve; straightening in detail; Kan extensions; the derived $\infty$-category and its universal property; stable $\infty$-categories in detail (exactness, recollements); $\infty$-operads; complete Segal spaces and Rezk's comparison.
+
+\section{Exercises}\label{higher-categories:section-exercises}
+
+\begin{exercise}\label{higher-categories:exercise-simplices-count}
+Show that $\Delta^n$ has $\binom{n + m + 1}{m + 1}$ simplices of dimension $m$, and that $\partial\Delta^n$ and $\Lambda^n_k$ have $2^{n + 1} - 2$ and $2^{n + 1} - 3$ nondegenerate simplices.
+\end{exercise}
+
+\begin{solution}
+An $m$-simplex is a non-decreasing sequence $0 \leq a_0 \leq \cdots \leq a_m \leq n$, that is, a multiset of size $m + 1$ from $n + 1$ elements, of which there are $\binom{n + m + 1}{m + 1}$. Nondegenerate simplices are nonempty subsets of $[n]$; $\partial\Delta^n$ omits the whole set, and $\Lambda^n_k$ also omits the facet $[n] \setminus \{k\}$.
+\end{solution}
+
+\begin{exercise}\label{higher-categories:exercise-nerve-poset}
+Show that the nerve of the category $\mathcal{J}$ with two objects and an isomorphism between them is a Kan complex whose realisation is contractible, with two nondegenerate simplices in every dimension.
+\end{exercise}
+
+\begin{solution}
+$N(\mathcal{J})$ is Kan by Proposition~\ref{higher-categories:proposition-nerve-kan}. An $n$-simplex is a sequence of objects $x_0, \ldots, x_n$ (the morphisms being determined), nondegenerate when consecutive objects differ: there are exactly two, $abab\ldots$ and $baba\ldots$, in each dimension. Its realisation is the infinite-dimensional sphere $S^\infty$ with its cell structure having two cells in each dimension, which is contractible; alternatively, $\mathcal{J}$ is equivalent to the terminal category, and a natural transformation between functors realises to a homotopy, so equivalent categories have homotopy equivalent classifying spaces.
+\end{solution}
+
+\begin{exercise}\label{higher-categories:exercise-classifying-z2}
+Let $G = \ZZ/2$, viewed as a category with one object. Count the nondegenerate $n$-simplices of $N(G)$ and identify $|N(G)|$.
+\end{exercise}
+
+\begin{solution}
+An $n$-simplex is a sequence $(g_1, \ldots, g_n)$ of group elements, nondegenerate when no $g_i$ is the identity: one in each dimension, $(g, \ldots, g)$ with $g$ the generator. So $|N(G)|$ is a CW complex with one cell in each dimension; it is $\RR\PP^\infty = K(\ZZ/2, 1)$, the classifying space $B(\ZZ/2)$.
+\end{solution}
+
+\begin{exercise}\label{higher-categories:exercise-eckmann-hilton-group}
+Show that $\pi_1(G, e)$ is abelian for a topological group $G$, using Proposition~\ref{higher-categories:proposition-eckmann-hilton}.
+\end{exercise}
+
+\begin{solution}
+On loops at $e$ consider concatenation $\alpha \cdot \beta$ and the pointwise product $(\alpha * \beta)(t) = \alpha(t)\beta(t)$. Both descend to $\pi_1(G, e)$, with unit the class of the constant loop. The interchange law holds already for loops: $(\alpha \cdot \beta) * (\gamma \cdot \delta)$ is, for $t \leq \frac12$, $\alpha(2t)\gamma(2t)$, and for $t \geq \frac12$, $\beta(2t - 1)\delta(2t - 1)$, which is $(\alpha * \gamma) \cdot (\beta * \delta)$. By Eckmann--Hilton the two operations agree on $\pi_1$ and are commutative.
+\end{solution}
+
+\begin{exercise}\label{higher-categories:exercise-homotopy-category-kan}
+Let $X$ be a Kan complex. Show that every morphism of $hX$ is invertible, by filling horns $\Lambda^2_0$.
+\end{exercise}
+
+\begin{solution}
+Given $f \colon x \to y$, fill the horn $\Lambda^2_0 \to X$ with $f$ on $\{0, 1\}$ and $\mathrm{id}_x = s_0(x)$ on $\{0, 2\}$. The filler has an edge $g \colon y \to x$ on $\{1, 2\}$ and witnesses $[g] \circ [f] = [\mathrm{id}_x]$ in $hX$, by the definition of composition. Applying the same to $g$ gives $f^{\prime} \colon x \to y$ with $[f^{\prime}] \circ [g] = [\mathrm{id}_y]$. So $[g]$ has the left inverse $[f^{\prime}]$ and the right inverse $[f]$; these agree, and $[f]$ is invertible with inverse $[g]$.
+\end{solution}
