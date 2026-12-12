@@ -1,19 +1,316 @@
 \chapter{Moduli Spaces}\label{moduli-spaces}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Algebraic varieties and schemes that parametrise other geometric objects: representable functors, Hilbert and Quot schemes, quotients by geometric invariant theory, the moduli of curves and of vector
-bundles, and the language of stacks. The analytic side (Kodaira--Spencer, Kuranishi) is in Chapter~\ref{deformations}.
+\section{Introduction}\label{moduli-spaces:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{schemes} (Schemes and Coherent Sheaves), Chapter~\ref{curves} (Algebraic Curves and Riemann Surfaces), Chapter~\ref{algebraic-groups} (Algebraic Groups and
-Abelian Varieties) and Chapter~\ref{deformations} (Deformations and Moduli).
+A \emph{moduli space} is a space whose points are the isomorphism classes of some geometric objects, such as subvarieties of $\PP^n$, curves of genus $g$ or vector bundles on a curve, and whose geometry reflects how these objects vary in families. The idea goes back to Riemann, who counted that curves of genus $g \geq 2$ depend on $3g - 3$ complex parameters, his ``moduli''. Grothendieck made it precise by describing a moduli problem as a functor and asking whether it is representable. This chapter develops the functorial language, the model cases of projective spaces and Grassmannians, Hilbert schemes, Mumford's geometric invariant theory, the moduli of curves and their compactification by stable curves, moduli of vector bundles, and the language of stacks. The analytic side of the subject, through Kodaira--Spencer and Kuranishi theory, is in Chapter~\ref{deformations}.
 
-\noindent\textbf{Planned contents.}
+General references are \cite{harris-morrison}, \cite{mumford-git} and \cite{fga-explained}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{categories} (Categories), Chapter~\ref{complex-analysis} (Complex Analysis), Chapter~\ref{deformations} (Deformations and Moduli), Chapter~\ref{schemes} (Schemes and Coherent Sheaves), Chapter~\ref{curves} (Algebraic Curves and Riemann Surfaces), Chapter~\ref{algebraic-groups} (Algebraic Groups and Abelian Varieties) and Chapter~\ref{algebraic-surfaces} (Algebraic Surfaces).
+
+\section{Moduli problems as functors}\label{moduli-spaces:section-functors}
+
+\subsection{Fine and coarse moduli spaces}\label{moduli-spaces:subsection-fine-coarse}
+
+\begin{definition}\label{moduli-spaces:definition-moduli-problem}
+Fix a base field $k$ and let $\mathsf{Sch}_k$ be the category of schemes over $k$. A \emph{moduli problem} is a functor $\mathcal{F} \colon \mathsf{Sch}_k^{\mathrm{op}} \to \mathsf{Set}$, typically $\mathcal{F}(T) = \{\text{families of objects over } T\}/\text{isomorphism}$, with $\mathcal{F}(f)$ given by pulling back families along $f \colon T^{\prime} \to T$. A \emph{fine moduli space} is a scheme $M$ representing $\mathcal{F}$: an isomorphism $\mathcal{F} \cong h_M = \Hom(-, M)$ (Definition~\ref{categories:definition-representable}). The family $\mathcal{U} \in \mathcal{F}(M)$ corresponding to $\mathrm{id}_M$ is the \emph{universal family}.
+\end{definition}
+
+By the Yoneda lemma (Theorem~\ref{categories:theorem-yoneda}), a fine moduli space is unique up to unique isomorphism, and every family over $T$ is the pullback $f^*\mathcal{U}$ along a unique morphism $f \colon T \to M$, its \emph{classifying map}. Taking $T = \Spec k$, the $k$-points of $M$ are the isomorphism classes of objects over $k$.
+
+\begin{definition}\label{moduli-spaces:definition-coarse}
+A \emph{coarse moduli space} for $\mathcal{F}$ is a scheme $M$ with a natural transformation $\Phi \colon \mathcal{F} \to h_M$ such that $\Phi(\Spec K)$ is a bijection for every algebraically closed field $K \supseteq k$, and every natural transformation $\mathcal{F} \to h_N$ factors uniquely through $\Phi$.
+\end{definition}
+
+\begin{proposition}\label{moduli-spaces:proposition-isotrivial}
+Suppose $\mathcal{F}$ has a fine moduli space and $X \to T$ is a family over a connected reduced $k$-scheme $T$ of finite type, $k$ algebraically closed, all of whose fibres over closed points are isomorphic to a fixed object $X_0$. Then $X \to T$ is isomorphic to the trivial family $X_0 \times T$.
+\end{proposition}
+
+\begin{proof}
+The classifying map $f \colon T \to M$ sends every closed point to the point $[X_0]$, so, $T$ being reduced, connected and of finite type, $f$ is the constant map to $[X_0]$, which factors through $\Spec k$. Hence $X \cong f^*\mathcal{U}$ is the pullback of the family $X_0$ over $\Spec k$, which is $X_0 \times T$.
+\end{proof}
+
+\begin{example}\label{moduli-spaces:example-twist}
+Let $\mathrm{char}\,k \neq 2, 3$, fix $a, b \in k$ with $4a^3 + 27b^2 \neq 0$, and over $T = \mathbb{G}_m = \Spec k[t, t^{-1}]$ consider the family $\mathcal{E}$ of elliptic curves $ty^2 = x^3 + ax + b$. Over each closed point $t_0$, the substitution $y \mapsto y/\sqrt{t_0}$ gives an isomorphism with $E \colon y^2 = x^3 + ax + b$. But $\mathcal{E}$ is not isomorphic to $E \times T$: after the double covering $t = s^2$ it becomes trivial, while over $T$ itself an isomorphism with $E \times T$ would give, on the generic fibre over $k(t)$, an isomorphism of Weierstrass curves, which for $ab \neq 0$ must have the form $(x, y) \mapsto (x, \pm\sqrt{t}\,y)$ \cite[Chapter III]{silverman-aec}; and $\sqrt{t} \notin k(t)$. By Proposition~\ref{moduli-spaces:proposition-isotrivial}, elliptic curves have no fine moduli space. The obstruction is the automorphism $-1$ of every elliptic curve, which allows nontrivial twisted families; the $j$-line $\Aa^1$ is a coarse moduli space (over $\CC$, Theorem~\ref{deformations:theorem-elliptic-moduli}).
+\end{example}
+
+The cure is to \emph{rigidify}: add extra structure killing all automorphisms, such as a level-$N$ structure (a basis of the $N$-torsion) for $N \geq 3$, which gives the fine moduli spaces $Y(N)$ of modular curves; or to remember the automorphisms, which leads to stacks (Section~\ref{moduli-spaces:section-stacks}).
+
+\subsection{Projective spaces and Grassmannians}\label{moduli-spaces:subsection-grassmannians}
+
+\begin{theorem}\label{moduli-spaces:theorem-projective-space-functor}
+$\PP^n_k$ represents the functor sending $T$ to the set of isomorphism classes of surjections $\mathcal{O}_T^{n + 1} \to \mathcal{L}$ onto an invertible sheaf (two surjections being isomorphic if they differ by an isomorphism of the targets). The universal family is $\mathcal{O}^{n + 1} \to \mathcal{O}(1)$, $e_i \mapsto x_i$.
+\end{theorem}
+
+This is \cite[Theorem II.7.1]{hartshorne-ag}: a morphism $f \colon T \to \PP^n$ gives the surjection $\mathcal{O}_T^{n + 1} \to f^*\mathcal{O}(1)$, and conversely the images $s_0, \ldots, s_n$ of the basis vectors are sections of $\mathcal{L}$ without common zero, and $[s_0 : \cdots : s_n]$ is a morphism to $\PP^n$, defined on the open sets $\{s_i \neq 0\}$ by the functions $s_j/s_i$.
+
+\begin{definition}\label{moduli-spaces:definition-grassmannian}
+The \emph{Grassmannian functor} $\mathrm{Gr}(r, n)$ sends $T$ to the set of locally free quotients $\mathcal{O}_T^n \to \mathcal{Q}$ of rank $n - r$, up to isomorphism; equivalently (dually), of subbundles of rank $r$ of $\mathcal{O}_T^n$ with locally free quotient. Over a field it is the set of $r$-dimensional subspaces of $k^n$.
+\end{definition}
+
+\begin{theorem}\label{moduli-spaces:theorem-grassmannian}
+$\mathrm{Gr}(r, n)$ is represented by a smooth projective variety $G(r, n)$ of dimension $r(n - r)$, covered by open subsets isomorphic to $\Aa^{r(n - r)}$. The Pl\"ucker map $V \mapsto \Lambda^rV$ embeds it in $\PP(\Lambda^rk^n) = \PP^{\binom{n}{r} - 1}$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+\emph{Charts.} For a subset $I \subseteq \{1, \ldots, n\}$ of size $r$, let $\mathrm{Gr}_I$ be the subfunctor of subbundles $\mathcal{V} \subseteq \mathcal{O}_T^n$ whose projection to the coordinates in $I$ is an isomorphism. Such a $\mathcal{V}$ is the image of a unique matrix of size $n \times r$ whose $I$-rows form the identity; its other $(n - r)r$ entries are arbitrary functions on $T$. So $\mathrm{Gr}_I$ is represented by $\Aa^{r(n - r)}$.
+
+\emph{Gluing.} $\mathrm{Gr}_I \cap \mathrm{Gr}_J$ is represented by the open subset of $\Aa^{r(n - r)}$ where the $J$-minor is invertible, and the change of chart multiplies by the inverse of that minor. The subfunctors $\mathrm{Gr}_I$ form an open cover of $\mathrm{Gr}$ (for a subbundle over a local ring, some $r \times r$ minor is a unit), and a functor that is a Zariski sheaf and has an open cover by representable subfunctors is representable by the glued scheme \cite{fga-explained}.
+
+\emph{Projectivity.} The Pl\"ucker coordinates, the $r \times r$ minors $p_I$, define a morphism to $\PP^{\binom nr - 1}$. On the chart $p_I \neq 0$ the matrix entries are the minors $p_J/p_I$ with $|J \cap I| = r - 1$, so the morphism is a closed immersion on each chart, and its image is closed, being cut out by the Pl\"ucker relations (Exercise~\ref{multilinear-algebra:exercise-plucker}). The omitted verifications are the sheaf property and the closedness of the image.
+\end{proof}
+
+$G(1, n) = \PP^{n - 1}$, and $G(2, 4)$ is the quadric $p_{12}p_{34} - p_{13}p_{24} + p_{14}p_{23} = 0$ in $\PP^5$, the space of lines in $\PP^3$. For instance, the lines meeting four general lines in $\PP^3$ are the intersection of $G(2, 4)$ with four hyperplanes (meeting a fixed line is a linear condition on the Pl\"ucker coordinates); by B\'ezout there are $\deg G(2, 4) = 2$ of them, the classic answer of Schubert calculus.
+
+\section{Hilbert schemes}\label{moduli-spaces:section-hilbert}
+
+\begin{definition}\label{moduli-spaces:definition-hilbert-functor}
+Let $X \subseteq \PP^n_k$ be projective and $P \in \QQ[m]$ a polynomial. The \emph{Hilbert functor} $\mathrm{Hilb}^P_X$ sends $T$ to the set of closed subschemes $Z \subseteq X \times T$, flat over $T$, whose fibres $Z_t$ have Hilbert polynomial $P$ (Theorem~\ref{schemes:theorem-hilbert-polynomial}).
+\end{definition}
+
+Flatness is what makes the Hilbert polynomial locally constant in families \cite[Theorem III.9.9]{hartshorne-ag}, and it is the right notion of a continuous family: for instance, the family of pairs of points $\{0, t\}$ on the line has as flat limit at $t = 0$ the double point $\Spec k[x]/(x^2)$, not the reduced point.
+
+\begin{theorem}[Grothendieck]\label{moduli-spaces:theorem-hilbert-scheme}
+$\mathrm{Hilb}^P_X$ is represented by a projective scheme $\mathrm{Hilb}^P(X)$. The tangent space at a point $[Z]$ is $\Hom_{\mathcal{O}_X}(\mathcal{I}_Z, \mathcal{O}_Z)$, which is $H^0(Z, \mathcal{N}_{Z/X})$ when $Z \subseteq X$ is a local complete intersection; if moreover $H^1(Z, \mathcal{N}_{Z/X}) = 0$, then $\mathrm{Hilb}^P(X)$ is smooth at $[Z]$ of dimension $h^0(\mathcal{N}_{Z/X})$.
+\end{theorem}
+
+See \cite{fga-explained}. The construction embeds the Hilbert scheme in a Grassmannian. By \emph{Castelnuovo--Mumford regularity} there is an $m_0$, depending only on $P$, such that for every $Z$ with Hilbert polynomial $P$ and every $m \geq m_0$ the ideal sheaf $\mathcal{I}_Z(m)$ is globally generated with $H^i(\mathcal{I}_Z(m)) = 0$ for $i > 0$. Then $Z$ is determined by the subspace $H^0(\mathcal{I}_Z(m)) \subseteq H^0(\mathcal{O}_{\PP^n}(m))$, of codimension $P(m)$, a point of a Grassmannian, and the subspaces that arise form a locally closed subscheme, closed by the valuative criterion.
+
+\begin{proposition}\label{moduli-spaces:proposition-tangent-hilbert}
+Let $Z \subseteq X$ be a closed subscheme with ideal $I$, in the affine case $X = \Spec A$, $Z = \Spec A/I$. The closed subschemes $Z_\epsilon \subseteq X \times \Spec k[\epsilon]$, $\epsilon^2 = 0$, flat over $k[\epsilon]$ and restricting to $Z$, correspond bijectively to $\Hom_A(I, A/I)$.
+\end{proposition}
+
+\begin{proof}
+A first-order deformation is an ideal $I_\epsilon \subseteq A[\epsilon]$ with $A[\epsilon]/I_\epsilon$ flat over $k[\epsilon]$ and $I_\epsilon + \epsilon A[\epsilon] = I + \epsilon A[\epsilon]$. Given $\varphi \in \Hom_A(I, A/I)$, put $I_\epsilon = \{f + \epsilon g : f \in I, \ g \bmod I = \varphi(f)\}$. Conversely, flatness over $k[\epsilon]$ means that multiplication by $\epsilon$ induces an isomorphism $A/I \to \epsilon A[\epsilon]/(I_\epsilon \cap \epsilon A[\epsilon])$, that is, $I_\epsilon \cap \epsilon A[\epsilon] = \epsilon I$; then for $f \in I$ the elements $f + \epsilon g \in I_\epsilon$ have $g$ determined modulo $I$, and $\varphi(f) = g \bmod I$ is an $A$-linear map $I \to A/I$. The two constructions are inverse, and one checks that $I_\epsilon$ built from $\varphi$ satisfies the flatness condition, as $\epsilon g \in I_\epsilon$ forces $g \in I$.
+\end{proof}
+
+\begin{example}\label{moduli-spaces:example-hilbert}
 \begin{enumerate}
-\item Moduli problems as functors; fine and coarse moduli spaces; why automorphisms obstruct fine moduli; Grassmannians as the model case.
-\item Hilbert and Quot schemes: construction via Castelnuovo--Mumford regularity, tangent spaces and obstructions, Hilbert schemes of points on surfaces.
-\item Geometric invariant theory: reductive groups, affine and projective quotients, the Hilbert--Mumford criterion, stability; binary forms and plane cubics as examples.
-\item The moduli of curves: $M_g$ via GIT (survey), $\dim M_g = 3g - 3$, stable curves and the Deligne--Mumford compactification $\overline{M}_{g,n}$, $\overline{M}_{0,n}$ in detail.
-\item Moduli of vector bundles on curves: stability, Narasimhan--Seshadri (statement), Verlinde formula (survey).
-\item Stacks (survey): groupoids, algebraic stacks, $\overline{\mathcal{M}}_{g,n}$ as a Deligne--Mumford stack, intersection theory on it and Witten's conjecture (Kontsevich, statement).
-\item Exercises with solutions.
+\item Hypersurfaces of degree $d$ in $\PP^n$ have Hilbert polynomial $\binom{m + n}{n} - \binom{m - d + n}{n}$, and their Hilbert scheme is the projective space $\PP(H^0(\mathcal{O}(d))) = \PP^{\binom{n + d}{n} - 1}$ of equations up to scalars: plane conics form a $\PP^5$, plane cubics a $\PP^9$, cubic surfaces a $\PP^{19}$.
+\item $\mathrm{Hilb}^{t + 1}(\PP^3)$, the lines in $\PP^3$, is $G(2, 4)$, of dimension $4 = h^0(\mathcal{N}_{L/\PP^3}) = h^0(\mathcal{O}(1)^2)$.
+\item $\mathrm{Hilb}^{3t + 1}(\PP^3)$ has two components: the closure of the twisted cubics, of dimension $12 = \dim\mathrm{PGL}_4 - \dim\mathrm{PGL}_2$, and the plane cubics with an extra point, of dimension $3 + 9 + 3 = 15$, meeting along a divisor of the first (Piene--Schlessinger).
+\item For a surface $S$, the Hilbert scheme $S^{[n]} = \mathrm{Hilb}^n(S)$ of $n$ points is a smooth projective variety of dimension $2n$ (Fogarty), resolving the symmetric product $S^{(n)}$; $S^{[2]}$ is the blow-up of $S^{(2)}$ along the diagonal. In contrast, $\mathrm{Hilb}^n(\Aa^3)$ is singular for $n \geq 4$, and Hilbert schemes of points in higher dimension are reducible for large $n$.
 \end{enumerate}
+\end{example}
+
+The lines on a cubic surface (Theorem~\ref{algebraic-surfaces:theorem-27-lines}) form the \emph{Fano scheme} of lines, a closed subscheme of $G(2, 4)$, which is reduced and consists of $27$ points for every nonsingular cubic; the count can also be obtained as the top Chern class of $\mathrm{Sym}^3$ of the dual tautological bundle on $G(2, 4)$ (Chapter~\ref{mirror-symmetry}).
+
+\section{Geometric invariant theory}\label{moduli-spaces:section-git}
+
+\subsection{Affine quotients}\label{moduli-spaces:subsection-affine-quotients}
+
+Moduli spaces are often quotients: plane cubics modulo $\mathrm{PGL}_3$, curves in a fixed projective space modulo projective transformations. Quotients of varieties by group actions need not exist as varieties with good properties, and geometric invariant theory constructs the best available substitute.
+
+\begin{definition}\label{moduli-spaces:definition-linearly-reductive}
+An affine algebraic group $G$ over $k$ is \emph{linearly reductive} if every finite-dimensional representation is a direct sum of irreducible ones. For a linear action of $G$ on a vector space $W$, or on a $k$-algebra $A$ by automorphisms through finite-dimensional subrepresentations, the \emph{Reynolds operator} $R \colon A \to A^G$ is the projection onto the invariants along the sum of the nontrivial isotypic components.
+\end{definition}
+
+Finite groups of order prime to $\mathrm{char}\,k$ are linearly reductive, with $R(a) = \frac1{|G|}\sum_{g \in G}g \cdot a$ (Maschke). Tori $\mathbb{G}_m^r$ are linearly reductive in every characteristic, as their representations are sums of characters. In characteristic $0$, the linearly reductive groups are the reductive groups (Section~\ref{algebraic-groups:section-reductive}), such as $\mathrm{GL}_n$, $\mathrm{SL}_n$ and $\mathrm{SO}_n$ \cite{mumford-git}. The Reynolds operator is $A^G$-linear: for $b \in A^G$, multiplication by $b$ commutes with the action, hence preserves the isotypic decomposition.
+
+\begin{theorem}[Hilbert]\label{moduli-spaces:theorem-hilbert-finiteness}
+Let a linearly reductive group $G$ act linearly on a finite-dimensional vector space $W$, and so on $A = k[W] = \mathrm{Sym}(W^\vee)$ preserving degrees. Then the ring of invariants $A^G$ is a finitely generated $k$-algebra.
+\end{theorem}
+
+\begin{proof}
+Let $J \subseteq A$ be the ideal generated by the homogeneous invariants of positive degree. By the Hilbert basis theorem (Theorem~\ref{commutative-algebra:theorem-hilbert-basis}), $J = (f_1, \ldots, f_r)$ for finitely many homogeneous invariants $f_i$ of positive degree. We show by induction on the degree that every homogeneous invariant $f$ lies in $k[f_1, \ldots, f_r]$. If $\deg f = 0$ this is clear. If $\deg f > 0$, then $f \in J$, so $f = \sum_ia_if_i$ with $a_i \in A$ homogeneous of degree $\deg f - \deg f_i < \deg f$. Applying the $A^G$-linear Reynolds operator, which fixes $f$ and preserves degrees, $f = \sum_iR(a_i)f_i$, and the $R(a_i)$ are invariants of smaller degree, in $k[f_1, \ldots, f_r]$ by induction.
+\end{proof}
+
+Hilbert's fourteenth problem asked whether $A^G$ is always finitely generated; Nagata found a counterexample in $1959$ with a non-reductive group. For a linearly reductive $G$ acting on an affine variety $X = \Spec A$, the \emph{affine GIT quotient} is $X /\!/ G = \Spec A^G$, with the morphism $\pi \colon X \to X /\!/ G$ dual to the inclusion $A^G \subseteq A$.
+
+\begin{theorem}\label{moduli-spaces:theorem-affine-git}
+$\pi$ is surjective and constant on orbits, and two points have the same image if and only if the closures of their orbits meet. Each fibre contains a unique closed orbit, so the points of $X /\!/ G$ correspond to the closed orbits. $X /\!/ G$ is a categorical quotient: every $G$-invariant morphism from $X$ to a variety factors uniquely through $\pi$.
+\end{theorem}
+
+This is \cite[Theorem 1.1 and Corollary 1.2]{mumford-git}. The key point is that the Reynolds operator separates disjoint closed invariant subsets: if $Y_1$, $Y_2$ are closed, invariant and disjoint, a function equal to $0$ on $Y_1$ and $1$ on $Y_2$ exists by the Nullstellensatz, and its image under $R$ is an invariant with the same property.
+
+\begin{example}\label{moduli-spaces:example-gm-plane}
+Let $\mathbb{G}_m$ act on $\Aa^2$.
+\begin{enumerate}
+\item With weights $(1, 1)$, $t \cdot (x, y) = (tx, ty)$, the invariants of $k[x, y]$ are the constants, since $t$ multiplies a monomial of degree $d$ by $t^d$. So $\Aa^2 /\!/ \mathbb{G}_m$ is a point: every orbit closure contains the origin. The good quotient of $\Aa^2 \setminus \{0\}$ is $\PP^1$, which is the projective quotient of the next subsection.
+\item With weights $(1, -1)$, $t \cdot (x, y) = (tx, t^{-1}y)$, the invariants are $k[xy]$, and the quotient is $\Aa^1$ with $\pi(x, y) = xy$. The fibre over $c \neq 0$ is the hyperbola $xy = c$, a single closed orbit. The fibre over $0$ consists of three orbits, the punctured axes and the origin, and only the origin is closed; both punctured axes contain it in their closures.
+\item The group $\{\pm1\}$ acting by $-1$ on $\Aa^2$ has invariants $k[x^2, xy, y^2] = k[u, v, w]/(uw - v^2)$: the quotient is the quadric cone, singular at the image of the fixed point.
+\end{enumerate}
+\end{example}
+
+\subsection{Projective quotients and stability}\label{moduli-spaces:subsection-projective-quotients}
+
+Let $G$ act linearly on $W$, hence on $\PP(W)$, and let $X \subseteq \PP(W)$ be a closed invariant subvariety with homogeneous coordinate ring $A$.
+
+\begin{definition}\label{moduli-spaces:definition-stability}
+A point $x \in X$ with a lift $\hat x \in W \setminus \{0\}$ is \emph{semistable} if some homogeneous invariant $f \in A^G$ of positive degree has $f(x) \neq 0$, equivalently if $0 \notin \overline{G\hat x}$; \emph{stable} if moreover the orbit $G\hat x$ is closed in $W$ and the stabiliser of $\hat x$ is finite; and \emph{unstable} otherwise. The \emph{GIT quotient} is $X /\!/ G = \mathrm{Proj}(A^G)$, with a morphism $X^{\mathrm{ss}} \to X /\!/ G$ from the open set of semistable points.
+\end{definition}
+
+By Theorem~\ref{moduli-spaces:theorem-affine-git} applied to the cone, $X /\!/ G$ is a projective variety whose points correspond to the closed orbits in $X^{\mathrm{ss}}$, and the open subset $X^{\mathrm{s}}/G$ is an orbit space. To decide stability one uses one-parameter subgroups $\lambda \colon \mathbb{G}_m \to G$: in a basis diagonalising $\lambda$, $\lambda(t)$ multiplies the $i$-th coordinate by $t^{r_i}$, and one puts $\mu(x, \lambda) = \min\{r_i : \hat x_i \neq 0\}$.
+
+\begin{theorem}[Hilbert--Mumford criterion]\label{moduli-spaces:theorem-hilbert-mumford}
+Let $G$ be reductive. A point $x$ is semistable if and only if $\mu(x, \lambda) \leq 0$ for every one-parameter subgroup $\lambda$, and stable if and only if $\mu(x, \lambda) < 0$ for every nontrivial $\lambda$.
+\end{theorem}
+
+This is \cite[Theorem 2.1]{mumford-git}. The easy direction: if $\mu(x, \lambda) > 0$, then $\lambda(t)\hat x \to 0$ as $t \to 0$, so $0 \in \overline{G\hat x}$ and $x$ is unstable. The content of the theorem is that a destabilising one-parameter subgroup always exists.
+
+\begin{proposition}\label{moduli-spaces:proposition-binary-forms}
+Let $\mathrm{SL}_2$ act on the space $W_d$ of binary forms of degree $d$ in $x$, $y$. A form $f \neq 0$ is semistable if and only if no root of $f$ in $\PP^1$ has multiplicity $> d/2$, and stable if and only if no root has multiplicity $\geq d/2$.
+\end{proposition}
+
+\begin{proof}
+Every one-parameter subgroup of $\mathrm{SL}_2$ is conjugate to $\lambda_r(t) = \mathrm{diag}(t^{-r}, t^r)$ with $r \geq 0$ (a torus of $\mathrm{SL}_2$ is diagonalisable, and its image is diagonal in some basis). On $f = \sum_ia_ix^iy^{d - i}$, with $\lambda$ acting on the variables by $x \mapsto t^{-r}x$, $y \mapsto t^ry$, the monomial $x^iy^{d - i}$ has weight $r(d - 2i)$. So $\mu(f, \lambda_r) = r\min\{d - 2i : a_i \neq 0\}$, which for $r > 0$ is positive exactly when every monomial of $f$ has $i < d/2$, that is, when every term is divisible by $y^{d - i}$ with $d - i > d/2$: the root $[1 : 0]$ of $f$ (where $y = 0$) has multiplicity $> d/2$. Replacing $\lambda$ by a conjugate moves this root to any point of $\PP^1$. Similarly $\mu \geq 0$ for some nontrivial $\lambda$ exactly when some root has multiplicity $\geq d/2$. Apply Theorem~\ref{moduli-spaces:theorem-hilbert-mumford}.
+\end{proof}
+
+\begin{example}\label{moduli-spaces:example-binary-quartics}
+For binary quartics ($d = 4$), the stable forms have four distinct roots, and the strictly semistable ones have a double root but no triple root. The ring of invariants is $k[I, J]$ with $I$, $J$ of degrees $2$ and $3$ (for $f = x^4 + ax^2y^2 + bxy^3 + cy^4$, essentially the invariants $g_2$, $g_3$ of the elliptic curve $w^2 = f(x, 1)$), and $W_4 /\!/ \mathrm{SL}_2 = \mathrm{Proj}\,k[I, J] \cong \PP^1$, with coordinate $I^3/(I^3 - 27J^2)$ proportional to the $j$-invariant. The stable part is the $j$-line $\Aa^1$, and the strictly semistable forms, all with a double root, give one extra point: the quotient identifies all of them, as the closed orbit is that of $x^2y^2$. In the same way plane cubics modulo $\mathrm{SL}_3$ give $\PP^1$: nonsingular cubics are stable, nodal cubics strictly semistable, and cuspidal cubics unstable.
+\end{example}
+
+\section{Moduli of curves}\label{moduli-spaces:section-curves}
+
+\subsection{The coarse moduli space of curves}\label{moduli-spaces:subsection-mg}
+
+\begin{theorem}[Mumford, Deligne--Mumford]\label{moduli-spaces:theorem-mg}
+For $g \geq 2$ there is a coarse moduli space $M_g$ of nonsingular projective curves of genus $g$, an irreducible quasi-projective variety of dimension $3g - 3$. It is the GIT quotient of the locus of tricanonically embedded curves in $\mathrm{Hilb}^P(\PP^{5g - 6})$, $P(m) = (6m - 1)(g - 1)$, by $\mathrm{PGL}_{5g - 5}$.
+\end{theorem}
+
+See \cite{mumford-git} for the construction and \cite{deligne-mumford-1969} for the irreducibility in all characteristics; over $\CC$ irreducibility also follows from the connectedness of the space of branched coverings (Clebsch, Hurwitz). The tricanonical embedding uses the linear system $|3K_C|$, which is very ample with $h^0(3K_C) = 6(g - 1) - g + 1 = 5g - 5$ by Riemann--Roch (Theorem~\ref{curves:theorem-riemann-roch}), giving degree $6g - 6$ curves in $\PP^{5g - 6}$ with Hilbert polynomial $P(m) = 6m(g - 1) - g + 1$.
+
+\begin{proposition}[Riemann's count]\label{moduli-spaces:proposition-riemann-count}
+The dimension of $M_g$ is $3g - 3$ for $g \geq 2$.
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+\emph{First count, by coverings.} For $d$ large, every curve $C$ of genus $g$ has maps $C \to \PP^1$ of degree $d$, simply branched; by Riemann--Hurwitz (Chapter~\ref{curves}) such a map has $b = 2g - 2 + 2d$ branch points. Conversely the branch points in $\PP^1$, with finitely many choices of monodromy, determine the covering (Riemann existence). So these coverings form a family of dimension $b$. Modulo the automorphisms of $\PP^1$ ($3$ parameters), and since each curve has a family of such maps of dimension $g + 2(d - g - 1)$ (a line bundle of degree $d$, from the $g$-dimensional $\Pic^d$, and a pencil in its $(d - g + 1)$-dimensional space of sections, from a Grassmannian $G(2, d - g + 1)$ of dimension $2(d - g - 1)$), the dimension of $M_g$ is
+\[
+(2g - 2 + 2d) - 3 - \bigl(g + 2(d - g - 1)\bigr) = 3g - 3 .
+\]
+\emph{Second count, by deformations.} The tangent space to the deformations of $C$ is $H^1(C, T_C) \cong H^0(C, K_C^{\otimes 2})^\vee$, of dimension $3g - 3$, and the deformations are unobstructed since $H^2 = 0$ on a curve (Chapter~\ref{deformations}). The omitted verifications are the dimension of the Hurwitz family and that $M_g$ is locally the quotient of the deformation space by the finite group $\mathrm{Aut}(C)$.
+\end{proof}
+
+For small genus: $M_0$ is a point; $M_1 = M_{1,1}$ is the $j$-line; every curve of genus $2$ is hyperelliptic, $y^2 = f(x)$ with $f$ a sextic with distinct roots (Section~\ref{curves:section-canonical}), and $M_2$ is the quotient of the stable binary sextics by $\mathrm{SL}_2$, of dimension $6 - 3 = 3$ (Igusa). In general the hyperelliptic curves form a closed subvariety of $M_g$ of dimension $2g - 1$, a divisor only for $g = 3$; there $M_3$ is the union of the hyperelliptic divisor and the open set of plane quartics, of dimension $14 - 8 = 6 = 3 \cdot 3 - 3$.
+
+\subsection{Stable curves and the Deligne--Mumford compactification}\label{moduli-spaces:subsection-stable-curves}
+
+\begin{definition}\label{moduli-spaces:definition-stable-curve}
+An \emph{$n$-pointed stable curve} of genus $g$ is a connected projective curve $C$ of arithmetic genus $g$ whose only singularities are nodes, with $n$ distinct marked nonsingular points $p_1, \ldots, p_n$, such that $(C, p_1, \ldots, p_n)$ has finitely many automorphisms. Equivalently, every rational component of the normalisation has at least $3$ \emph{special points} (preimages of nodes or marked points), and every component of genus $1$ at least one.
+\end{definition}
+
+\begin{theorem}[Deligne--Mumford, Knudsen]\label{moduli-spaces:theorem-mgn-bar}
+For $2g - 2 + n > 0$ there is a coarse moduli space $\overline{M}_{g,n}$ of $n$-pointed stable curves of genus $g$, an irreducible projective variety of dimension $3g - 3 + n$ containing the moduli space $M_{g,n}$ of nonsingular pointed curves as a dense open subset. The boundary $\overline{M}_{g,n} \setminus M_{g,n}$ is a divisor with normal crossings (in the orbifold sense).
+\end{theorem}
+
+This is \cite{deligne-mumford-1969} for $n = 0$; see \cite{harris-morrison}. The compactness rests on the \emph{stable reduction theorem}: a family of nonsingular curves over a punctured disc can, after a finite base change, be completed by a stable curve over the centre, uniquely. The condition $2g - 2 + n > 0$ excludes $(g, n) = (0, 0), (0, 1), (0, 2), (1, 0)$, where infinite automorphism groups cannot be avoided.
+
+\subsection{Genus zero}\label{moduli-spaces:subsection-genus-zero}
+
+\begin{proposition}\label{moduli-spaces:proposition-m0n}
+For $n \geq 3$, $M_{0,n}$, the space of $n$ distinct ordered points on $\PP^1$ modulo $\mathrm{PGL}_2$, is a fine moduli space isomorphic to
+\[
+\{(\lambda_4, \ldots, \lambda_n) \in (\PP^1 \setminus \{0, 1, \infty\})^{n - 3} : \lambda_i \neq \lambda_j \text{ for } i \neq j\} ,
+\]
+of dimension $n - 3$. In particular $M_{0,3}$ is a point and $M_{0,4} = \PP^1 \setminus \{0, 1, \infty\}$, the coordinate being the cross-ratio.
+\end{proposition}
+
+\begin{proof}
+A M\"obius transformation is determined by the images of three distinct points, and any three distinct points can be sent to $0, 1, \infty$ (Definition~\ref{complex-analysis:definition-cross-ratio}; the argument is the same over any field). So every configuration $(p_1, \ldots, p_n)$ is equivalent to a unique one with $p_1 = 0$, $p_2 = 1$, $p_3 = \infty$, namely $\lambda_i = (p_i, p_1, p_2, p_3)$, the cross-ratio; the $\lambda_i$ are distinct and different from $0, 1, \infty$. The same normalisation works in families over any base (a family of $n$ disjoint sections of a $\PP^1$-bundle, with three of them, trivialises the bundle), which shows that the functor is represented by the open subset of $\Aa^{n - 3}$ displayed. Since $\mathrm{PGL}_2$ acts simply transitively on triples of distinct points, a pointed rational curve has no nontrivial automorphisms, in agreement with the existence of a fine moduli space.
+\end{proof}
+
+\begin{example}\label{moduli-spaces:example-m0n-bar}
+\begin{enumerate}
+\item $\overline{M}_{0,4} \cong \PP^1$. The three added points are the stable curves with two components, each a $\PP^1$ carrying two marked points and the node: the marked points are split as $\{1, 2\} \mid \{3, 4\}$, $\{1, 3\} \mid \{2, 4\}$ or $\{1, 4\} \mid \{2, 3\}$, and with $\lambda = (p_4, p_1, p_2, p_3)$ they are the limits as $\lambda \to \infty$, $1$, $0$ respectively (when $p_4$ collides with $p_3$, $p_2$, $p_1$).
+\item $\overline{M}_{0,5}$ is the blow-up of $\PP^2$ at four points in general position, the del Pezzo surface of degree $5$ (Section~\ref{algebraic-surfaces:subsection-del-pezzo}). Its boundary consists of $10$ curves, one for each partition of $\{1, \ldots, 5\}$ into two parts of sizes $2$ and $3$; they are exactly its $10$ lines, the $(-1)$-curves.
+\item In general the boundary divisors of $\overline{M}_{0,n}$ correspond to the partitions $\{1, \ldots, n\} = A \sqcup B$ with $|A|, |B| \geq 2$, of which there are $2^{n - 1} - n - 1$. Kapranov showed that $\overline{M}_{0,n}$ is an iterated blow-up of $\PP^{n - 3}$.
+\end{enumerate}
+\end{example}
+
+\section{Vector bundles on curves}\label{moduli-spaces:section-bundles}
+
+\begin{definition}\label{moduli-spaces:definition-slope-stability}
+Let $C$ be a nonsingular projective curve. The \emph{slope} of a nonzero vector bundle $E$ on $C$ is $\mu(E) = \deg E/\operatorname{rank}E$. $E$ is \emph{semistable} if $\mu(F) \leq \mu(E)$ for every nonzero proper subbundle $F \subset E$, and \emph{stable} if $\mu(F) < \mu(E)$ for all of them.
+\end{definition}
+
+On a curve every coherent subsheaf of a vector bundle is locally free, and its \emph{saturation} (the preimage of the torsion of the quotient) is a subbundle of the same rank and at least the same degree; so the conditions may be tested on subsheaves. Line bundles are stable. If $0 \to F \to E \to Q \to 0$ is exact, then $\deg E = \deg F + \deg Q$ and $\operatorname{rank}E = \operatorname{rank}F + \operatorname{rank}Q$, so $\mu(E)$ lies between $\mu(F)$ and $\mu(Q)$; hence semistability is equivalently $\mu(Q) \geq \mu(E)$ for all quotient bundles.
+
+\begin{proposition}\label{moduli-spaces:proposition-stable-simple}
+Let $E$, $F$ be semistable bundles on $C$.
+\begin{enumerate}
+\item If $\mu(E) > \mu(F)$, then $\Hom(E, F) = 0$.
+\item If $E$ and $F$ are stable with $\mu(E) = \mu(F)$, every nonzero homomorphism $E \to F$ is an isomorphism.
+\item If $k$ is algebraically closed and $E$ is stable, then $\mathrm{End}(E) = k$: stable bundles are \emph{simple}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\varphi \colon E \to F$ be nonzero, with image $I \neq 0$, a subsheaf of $F$, hence locally free, and a quotient of $E$. By semistability of $E$ (in the quotient form), $\mu(I) \geq \mu(E)$, and by semistability of $F$ applied to the saturation $I^{\prime}$ of $I$, $\mu(I) \leq \mu(I^{\prime}) \leq \mu(F)$. So $\mu(E) \leq \mu(F)$, which proves (1). In (2), always $\mu(E) \leq \mu(I) \leq \mu(I^{\prime}) \leq \mu(F) = \mu(E)$, so all are equal. If $\varphi$ were not injective, $I$ would be a quotient bundle of $E$ of smaller rank, and stability of $E$ would give $\mu(I) > \mu(E)$; so $\varphi$ is injective and $I \cong E$. If $I^{\prime} \neq F$, stability of $F$ would give $\mu(I^{\prime}) < \mu(F)$; so $I^{\prime} = F$, and $E$ and $F$ have the same rank and degree. Then $\det\varphi$ is a nonzero section of the line bundle $\det F \otimes (\det E)^{-1}$ of degree $0$, hence nowhere zero, and $\varphi$ is an isomorphism. (3) Let $\varphi \in \mathrm{End}(E)$ and $x \in C$. The linear map $\varphi_x$ on the fibre has an eigenvalue $\lambda \in k$, so $\varphi - \lambda$ is not an isomorphism, hence zero by (2).
+\end{proof}
+
+\begin{example}\label{moduli-spaces:example-bundles-p1}
+By Grothendieck's theorem every vector bundle on $\PP^1$ is a direct sum $\bigoplus\mathcal{O}(a_i)$ \cite{hartshorne-ag}. Such a sum is semistable if and only if all $a_i$ are equal, since $\mathcal{O}(\max a_i)$ is a subbundle of slope $\max a_i$; and stable only in rank $1$. So on $\PP^1$ the moduli spaces of semistable bundles are points. On an elliptic curve, Atiyah classified all bundles: for coprime rank and degree there is exactly one stable bundle for each determinant.
+\end{example}
+
+\begin{theorem}[Mumford, Seshadri, Narasimhan--Seshadri]\label{moduli-spaces:theorem-bundles-curves}
+Let $C$ be a curve of genus $g \geq 2$.
+\begin{enumerate}
+\item The S-equivalence classes of semistable bundles of rank $r$ and degree $d$ form a normal irreducible projective variety $U_C(r, d)$ of dimension $r^2(g - 1) + 1$, containing the stable bundles as a smooth open subset; for $\gcd(r, d) = 1$ it is a smooth fine moduli space.
+\item (Over $\CC$) A bundle of degree $0$ is stable if and only if it arises from an irreducible unitary representation $\pi_1(C) \to \mathrm{U}(r)$, and polystable if and only if it arises from a unitary representation.
+\end{enumerate}
+\end{theorem}
+
+Part (2) is \cite{narasimhan-seshadri-1965}; Donaldson gave a gauge-theoretic proof, and its generalisation to higher dimensions is the Donaldson--Uhlenbeck--Yau correspondence between stable bundles and Hermitian--Yang--Mills connections. For part (1) see \cite{huybrechts-lehn}. The dimension at a stable $E$ is $h^1(\mathrm{End}\,E) = \dim\mathrm{Ext}^1(E, E)$, the space of first-order deformations, and by Riemann--Roch $h^0(\mathrm{End}\,E) - h^1(\mathrm{End}\,E) = r^2(1 - g)$ with $h^0 = 1$ (Proposition~\ref{moduli-spaces:proposition-stable-simple}), so $h^1 = r^2(g - 1) + 1$. For $r = 1$ this is the Jacobian, of dimension $g$.
+
+The moduli space $SU_C(2)$ of rank-$2$ bundles with trivial determinant carries a determinant line bundle $\mathcal{L}$, and the \emph{Verlinde formula}, predicted from conformal field theory and proved by Faltings, Beauville--Laszlo and others, gives
+\[
+\dim H^0(SU_C(2), \mathcal{L}^k) = \Bigl(\frac{k + 2}2\Bigr)^{g - 1}\sum_{j=1}^{k + 1}\Bigl(\sin\frac{j\pi}{k + 2}\Bigr)^{2 - 2g} .
+\]
+
+\section{Stacks}\label{moduli-spaces:section-stacks}
+
+When objects have automorphisms, no fine moduli space exists (Example~\ref{moduli-spaces:example-twist}). A \emph{stack} keeps the automorphisms: instead of a functor to sets, it is a functor to groupoids, $T \mapsto \{\text{families over } T, \text{ with their isomorphisms}\}$, satisfying descent for an appropriate topology. A stack is \emph{algebraic} (Artin) if it has a smooth surjective morphism from a scheme and its diagonal is representable, and \emph{Deligne--Mumford} if the morphism can be chosen \'etale, which forces the automorphism groups of objects to be finite and reduced. The moduli stack $\overline{\mathcal{M}}_{g,n}$ is a smooth proper Deligne--Mumford stack, of which $\overline{M}_{g,n}$ is the coarse space \cite{deligne-mumford-1969}; the stack of vector bundles on a curve is an Artin stack, with $\mathbb{G}_m$ inside every automorphism group.
+
+The simplest example is the \emph{classifying stack} $BG$ of a finite group, the stack of $G$-torsors: it has one point, with automorphism group $G$, and its ``number of points'' is $1/|G|$. Counting objects weighted by $1/|\mathrm{Aut}|$ gives the \emph{mass formulas}: for instance the elliptic curves over $\mathbb{F}_q$, counted with weight $1/|\mathrm{Aut}|$, number exactly $q$, the number of points of the $j$-line. Over $\CC$, Harer and Zagier computed the orbifold Euler characteristic $\chi(\mathcal{M}_{g,1}) = \zeta(1 - 2g)$; for $g = 1$, $\chi(\mathcal{M}_{1,1}) = \zeta(-1) = -\frac1{12}$.
+
+Intersection theory on $\overline{\mathcal{M}}_{g,n}$ has rational values. With $\psi_i$ the first Chern class of the line bundle whose fibre is the cotangent line at the $i$-th marked point, the numbers $\langle\tau_{d_1}\cdots\tau_{d_n}\rangle_g = \int_{\overline{\mathcal{M}}_{g,n}}\psi_1^{d_1}\cdots\psi_n^{d_n}$, for $\sum d_i = 3g - 3 + n$, satisfy $\langle\tau_0^3\rangle_0 = 1$ and $\langle\tau_1\rangle_1 = \frac1{24}$. \emph{Witten's conjecture} \cite{witten-1991}, proved by Kontsevich \cite{kontsevich-1992}, states that their generating function is a $\tau$-function of the KdV hierarchy; equivalently they are determined by the string and dilaton equations and the Virasoro constraints. Mirzakhani gave another proof by computing volumes of moduli spaces of hyperbolic surfaces.
+
+\noindent\textbf{Still planned in this chapter.} Representability in detail (Zariski sheaves, the functor of points); the construction of the Hilbert scheme with proofs, and the Quot scheme; Castelnuovo--Mumford regularity with proofs; the proof of the Hilbert--Mumford criterion; GIT for plane cubics and for curves; the moduli of abelian varieties $\mathcal{A}_g$; the Picard scheme; $\overline{M}_{0,n}$ and Kapranov's construction; the tautological ring, Mumford's computation of $\mathrm{Pic}$ of $M_g$, and the Harris--Mumford theorem that $M_g$ is of general type for $g \geq 24$; Higgs bundles and the Hitchin fibration (survey); the formalism of stacks.
+
+\section{Exercises}\label{moduli-spaces:section-exercises}
+
+\begin{exercise}\label{moduli-spaces:exercise-cross-ratio-j}
+Show that permuting four points of $\PP^1$ changes their cross-ratio $\lambda$ to one of $\lambda$, $1 - \lambda$, $1/\lambda$, $1/(1 - \lambda)$, $\lambda/(\lambda - 1)$, $(\lambda - 1)/\lambda$, and that
+\[
+j(\lambda) = 256\frac{(\lambda^2 - \lambda + 1)^3}{\lambda^2(\lambda - 1)^2}
+\]
+is invariant under these six substitutions. Deduce that unordered $4$-tuples of distinct points of $\PP^1$ modulo $\mathrm{PGL}_2$ are parametrised by $j \in \Aa^1$.
+\end{exercise}
+
+\begin{solution}
+The Klein four-group of double transpositions preserves the cross-ratio, and $S_4$ acts on the six values through $S_4/V_4 \cong S_3$, generated by $\lambda \mapsto 1 - \lambda$ and $\lambda \mapsto 1/\lambda$. Under $\lambda \mapsto 1/\lambda$: $\lambda^2 - \lambda + 1 \mapsto (1 - \lambda + \lambda^2)/\lambda^2$ and $\lambda^2(\lambda - 1)^2 \mapsto (1 - \lambda)^2/\lambda^4$, so $j \mapsto \frac{(\lambda^2 - \lambda + 1)^3/\lambda^6}{(1 - \lambda)^2/\lambda^4} = j(\lambda)$. Under $\lambda \mapsto 1 - \lambda$: $\lambda^2 - \lambda + 1$ and $\lambda^2(\lambda - 1)^2$ are both unchanged. So $j$ is constant on orbits; as a rational function of degree $6$ in $\lambda$, its fibres over a general value are exactly the orbits of size $6$, and $j \colon M_{0,4} \to \Aa^1$ is the quotient by $S_3$. (This is the $j$-invariant of the elliptic curve $y^2 = x(x - 1)(x - \lambda)$, branched over the four points.)
+\end{solution}
+
+\begin{exercise}\label{moduli-spaces:exercise-dimensions}
+Check that $\dim\overline{M}_{g,n} = 3g - 3 + n$ is consistent with $M_{0,3} = \mathrm{pt}$, $\dim M_{1,1} = 1$, and with forgetting a marked point.
+\end{exercise}
+
+\begin{solution}
+$3 \cdot 0 - 3 + 3 = 0$ and $3 - 3 + 1 = 1$. Adding a marked point adds one parameter (its position on the curve), and indeed $3g - 3 + (n + 1) = (3g - 3 + n) + 1$; the forgetful map $\overline{M}_{g,n+1} \to \overline{M}_{g,n}$ has one-dimensional fibres, the universal curve.
+\end{solution}
+
+\begin{exercise}\label{moduli-spaces:exercise-binary-cubics}
+Show that all binary cubics with three distinct roots form a single $\mathrm{SL}_2$-orbit up to scalars, and that the GIT quotient $\PP(W_3) /\!/ \mathrm{SL}_2$ is a point. Which cubics are unstable?
+\end{exercise}
+
+\begin{solution}
+$\mathrm{PGL}_2$ acts transitively on triples of distinct points, so any cubic with distinct roots is a multiple of $xy(x - y)$ after a coordinate change. By Proposition~\ref{moduli-spaces:proposition-binary-forms} with $d = 3$, a cubic is stable if and only if no root has multiplicity $\geq 3/2$, that is, the roots are distinct; and semistable cubics are the same. So $\PP(W_3)^{\mathrm{ss}}$ is one orbit (an open orbit in $\PP^3$, the complement of the discriminant surface), and the quotient is a point. The unstable cubics are those with a multiple root. (The ring of invariants is generated by the discriminant, of degree $4$.)
+\end{solution}
+
+\begin{exercise}\label{moduli-spaces:exercise-finite-quotient}
+Let $\ZZ/n$ act on $\Aa^2$ over $\CC$ by $\zeta \cdot (x, y) = (\zeta x, \zeta^{-1}y)$, $\zeta = e^{2\pi i/n}$. Compute the invariant ring and the quotient.
+\end{exercise}
+
+\begin{solution}
+A monomial $x^ay^b$ is invariant if and only if $a \equiv b \pmod n$. The invariant ring is generated by $u = x^n$, $v = y^n$ and $w = xy$, with the single relation $uv = w^n$: every invariant monomial is $(xy)^{\min(a,b)}$ times $x^{a - b}$ or $y^{b - a}$, with $n \mid a - b$. The quotient is the surface $uv = w^n$ in $\Aa^3$, the $A_{n - 1}$ singularity; for $n = 2$ it is the quadric cone of Example~\ref{moduli-spaces:example-gm-plane}(3).
+\end{solution}
+
+\begin{exercise}\label{moduli-spaces:exercise-m0n-boundary}
+Show that the number of partitions of $\{1, \ldots, n\}$ into two subsets each of size at least $2$ is $2^{n - 1} - n - 1$, and list them for $n = 5$.
+\end{exercise}
+
+\begin{solution}
+Unordered partitions $\{A, B\}$ into two nonempty sets number $2^{n - 1} - 1$; those with a part of size $1$ number $n$ (for $n \geq 3$). So there are $2^{n - 1} - 1 - n$. For $n = 5$: $16 - 6 = 10$, the partitions $\{i, j\} \mid$ (the other three), one for each of the $\binom52 = 10$ pairs.
+\end{solution}
