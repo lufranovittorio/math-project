@@ -1,31 +1,810 @@
 \chapter{Quantum Mechanics}\label{quantum-mechanics}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-In quantum mechanics states are rays in a Hilbert space, observables are self-adjoint operators and
-symmetries are unitary representations. This chapter states the axioms precisely and solves the basic
-examples with the spectral theory and representation theory developed earlier in the book.
+\section{Introduction}\label{quantum-mechanics:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{functional-analysis} (Functional Analysis), Chapter~\ref{operator-algebras} (Operator Algebras), Chapter~\ref{harmonic-analysis} (Harmonic Analysis), Chapter~\ref{sobolev-spaces} (Partial Differential Equations), Chapter~\ref{representation-theory} (Representations of Groups and Lie Algebras), Chapter~\ref{lie-groups} (Lie Groups), Chapter~\ref{probability} (Probability Theory) and Chapter~\ref{classical-mechanics} (Classical Mechanics).
+At the beginning of the twentieth century experiments with light and atoms forced the physicists to abandon classical mechanics. An atom emits only light of certain frequencies, as if its energy could take only certain values. Electrons sent one by one through two slits arrive at single points of a screen, but after many arrivals the points form the pattern of an interference of waves. The theory which Heisenberg, Schr\"odinger, Born, Jordan, Dirac and von Neumann found in the years $1925$--$1932$
+describes all this with the following dictionary.
 
-\noindent\textbf{Planned contents.}
+\begin{center}
+\begin{tabular}{l|l|l}
+ & classical mechanics & quantum mechanics\\\hline
+states & points of a phase space & unit vectors of a Hilbert space, up to a phase\\
+observables & real functions & self-adjoint operators\\
+values & the value of the function & the spectrum, with probabilities\\
+motion & flow of a Hamiltonian function $H$ & the unitary group $e^{-itH}$
+\end{tabular}
+\end{center}
+
+The chapter states the rules precisely, and then works out the examples on which the subject was built: the free particle, the harmonic oscillator, the hydrogen atom, spin, and pairs of entangled particles. We do not discuss the interpretation of the theory; but the theorems of Bell and of Kochen and Specker show what an interpretation cannot be. General references are \cite{hall-quantum}, \cite{teschl-quantum} and \cite{reed-simon-1}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{functional-analysis} (Functional Analysis), Chapter~\ref{operator-algebras} (Operator Algebras), Chapter~\ref{distributions} (Distributions and the Fourier Transform), Chapter~\ref{special-functions} (Special Functions), Chapter~\ref{representation-theory} (Representations of Groups and Lie Algebras), Chapter~\ref{noncommutative-rings} (Noncommutative Rings) and, for the comparison, Chapter~\ref{classical-mechanics} (Classical Mechanics).
+
+\begin{notation}\label{quantum-mechanics:notation-units}
+Hilbert spaces are complex and separable, and the inner product $\langle\cdot, \cdot\rangle$ is linear in the \emph{first} variable. Physicists use the second, and write $\langle\varphi|A|\psi\rangle$ for our $\langle A\psi, \varphi\rangle$. Operators may be unbounded (Definition~\ref{operator-algebras:definition-unbounded}); $D(A)$ is the domain of $A$, the product $AB$ has the domain $\{\psi \in D(B) : B\psi \in D(A)\}$, and $[A, B] = AB - BA$ is the
+\emph{commutator}. We use units in which Planck's constant is $\hbar = 1$, and the particles have mass $1$. With all constants, the operator $-\frac12\Delta + V$ below reads $-\frac{\hbar^2}{2m}\Delta + V$.
+\end{notation}
+
+\section{States and observables}\label{quantum-mechanics:section-states}
+
+\subsection{The rules}\label{quantum-mechanics:subsection-rules}
+
+\begin{definition}\label{quantum-mechanics:definition-system}
+A \emph{quantum system} is described by a Hilbert space $\mathcal{H}$.
 \begin{enumerate}
-\item The axioms: states, observables, the Born rule, expectation values; the Heisenberg uncertainty
-principle; mixed states and density operators; Gleason's theorem (statement).
-\item Dynamics: Stone's theorem, the Schr\"odinger equation, the Schr\"odinger and Heisenberg pictures;
-the canonical commutation relations and the Stone--von Neumann theorem.
-\item Self-adjointness of Schr\"odinger operators: the Kato--Rellich theorem; free particle, the
-harmonic oscillator (Hermite functions, ladder operators), the particle in a box.
-\item Angular momentum and $\mathrm{SU}(2)$: spin, addition of angular momenta, Clebsch--Gordan
-coefficients; the hydrogen atom and its hidden $\mathrm{SO}(4)$ symmetry.
-\item Spectral theory of Schr\"odinger operators: discrete and essential spectrum, bound states,
-the min-max principle, scattering states (survey).
-\item Approximation methods: perturbation theory (Rayleigh--Schr\"odinger), the variational method,
-the WKB approximation.
-\item Composite systems: tensor products, identical particles, bosons and fermions, Fock space;
-entanglement and Bell's inequalities.
-\item Quantisation: from Poisson brackets to commutators, the Groenewold--van Hove theorem, Weyl
-quantisation (survey).
-\item Supersymmetric quantum mechanics: graded Hilbert spaces (Section~\ref{multilinear-algebra:section-super}), supercharges $Q$ with $H = Q^2$, pairing of bosonic and fermionic states, the
-Witten index $\operatorname{str}e^{-tH}$ and its invariance; Witten's deformation $d_t = e^{-tf}de^{tf}$ and the Morse inequalities.
-\item Exercises with solutions.
+\item A \emph{pure state} is given by a unit vector $\psi \in \mathcal{H}$; the vectors $\psi$ and $e^{i\alpha}\psi$ give the same state.
+\item An \emph{observable} is a self-adjoint operator $A$ on $\mathcal{H}$.
+\item (\emph{Born's rule}) A measurement of $A$ in the state $\psi$ gives a random number, which lies in a Borel set $B \subseteq \RR$ with the probability
+\[
+\mu_{A, \psi}(B) = \langle\mathbf{1}_B(A)\psi, \psi\rangle ,
+\]
+where $\mathbf{1}_B(A)$ is the spectral projection, obtained from the Borel functional calculus (Theorem~\ref{operator-algebras:theorem-spectral-unbounded}).
 \end{enumerate}
+For $\psi \in D(A)$ the \emph{expectation} is $\langle A\rangle_\psi = \langle A\psi, \psi\rangle$, and the \emph{uncertainty} of $A$ is $\Delta_\psi A = \|(A - \langle A\rangle_\psi)\psi\|$.
+\end{definition}
+
+If $A$ is multiplication by $g$ on $L^2(\Omega, \mu)$, then $\mu_{A, \psi}$ is the distribution of $g$ for the probability measure $|\psi|^2\mu$. So it is indeed a probability measure, carried by the spectrum $\sigma(A)$, its mean is $\langle A\rangle_\psi$, and $\Delta_\psi A$ is the standard deviation.
+
+\begin{proposition}\label{quantum-mechanics:proposition-sharp-value}
+Let $\psi \in D(A)$ be a unit vector. Then $\Delta_\psi A = 0$ if and only if $\psi$ is an eigenvector of $A$. If $(e_k)$ is an orthonormal basis with $Ae_k = \lambda_ke_k$, then a measurement of $A$ gives the value $\lambda$ with the probability $\sum_{\lambda_k = \lambda}|\langle\psi, e_k\rangle|^2$.
+\end{proposition}
+
+\begin{proof}
+$\|(A - \langle A\rangle_\psi)\psi\| = 0$ says $A\psi = \langle A\rangle_\psi\psi$; conversely, if $A\psi = \lambda\psi$, then $\langle A\rangle_\psi = \lambda$. In the basis $(e_k)$, $A$ is multiplication by the function $k \mapsto \lambda_k$ on $\ell^2$, so $\mathbf{1}_{\{\lambda\}}(A)$ is the projection on the span of the $e_k$ with $\lambda_k = \lambda$.
+\end{proof}
+
+\begin{example}[A qubit]\label{quantum-mechanics:example-qubit}
+The simplest system has $\mathcal{H} = \CC^2$. It describes, for instance, the spin of an electron, and it is the unit of quantum computation. The Hermitian matrices are the real combinations of the identity and of the \emph{Pauli matrices}
+\[
+\sigma_1 = \begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}, \qquad \sigma_2 = \begin{pmatrix}0 & -i\\ i & 0\end{pmatrix}, \qquad \sigma_3 = \begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix} .
+\]
+They satisfy $\sigma_k^2 = 1$ and $\sigma_1\sigma_2 = i\sigma_3 = -\sigma_2\sigma_1$, and the relations obtained by permuting $1, 2, 3$ cyclically. For a unit vector $n \in \RR^3$ the matrix $n \cdot \sigma = \sum n_k\sigma_k$ has the square $1$ and the trace $0$, so its eigenvalues are $\pm1$: a measurement of the spin in any direction gives one of two values. This was observed by Stern and Gerlach in $1922$. In the state $e_1$, $\sigma_3$ has the value $1$ with certainty, and
+$n \cdot \sigma$ has the expectation $n_3$; so it takes the value $1$ with the probability $\frac{1 + n_3}2 = \cos^2\frac\theta2$, where $\theta$ is the angle between $n$ and the third axis.
+\end{example}
+
+\begin{example}[A particle]\label{quantum-mechanics:example-particle}
+For a particle in $\RR^n$, $\mathcal{H} = L^2(\RR^n)$; the state $\psi$ is called the \emph{wave function}. The \emph{position} operators are $(X_j\psi)(x) = x_j\psi(x)$, so the position lies in a set $B$ with the probability $\int_B|\psi|^2$. The \emph{momentum} operators are $P_j = -i\frac{\partial}{\partial x_j}$. The Fourier transform takes $P_j$ to multiplication by $2\pi\xi_j$ (Theorem~\ref{distributions:theorem-fourier-schwartz}), so it is self-adjoint on the domain of the $\psi$ with
+$\xi_j\hat\psi \in L^2$, and the distribution of the momentum $p = 2\pi\xi$ is given by $|\hat\psi|^2$. On the Schwartz space $\mathcal{S}(\RR^n)$
+\begin{equation}\label{quantum-mechanics:equation-ccr}
+[X_j, P_k] = i\delta_{jk}, \qquad [X_j, X_k] = [P_j, P_k] = 0 ,
+\end{equation}
+since $-ix\psi^{\prime} + i(x\psi)^{\prime} = i\psi$. These are the \emph{canonical commutation relations}.
+\end{example}
+
+\subsection{The uncertainty principle}\label{quantum-mechanics:subsection-uncertainty}
+
+\begin{theorem}[Robertson]\label{quantum-mechanics:theorem-robertson}
+Let $A$, $B$ be observables, and $\psi$ a unit vector in $D(AB) \cap D(BA)$. Then
+\[
+\Delta_\psi A \cdot \Delta_\psi B \geq \tfrac12\bigl|\langle[A, B]\psi, \psi\rangle\bigr| .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $A_0 = A - \langle A\rangle_\psi$ and $B_0 = B - \langle B\rangle_\psi$; then $[A_0, B_0] = [A, B]$. As $A_0$ and $B_0$ are symmetric,
+\[
+\langle[A, B]\psi, \psi\rangle = \langle B_0\psi, A_0\psi\rangle - \langle A_0\psi, B_0\psi\rangle = -2i\operatorname{Im}\langle A_0\psi, B_0\psi\rangle ,
+\]
+and by the Cauchy--Schwarz inequality the absolute value is at most $2\|A_0\psi\|\|B_0\psi\|$.
+\end{proof}
+
+\begin{theorem}[Heisenberg's uncertainty principle]\label{quantum-mechanics:theorem-heisenberg}
+For every unit vector $\psi \in D(X) \cap D(P)$ in $L^2(\RR)$,
+\[
+\Delta_\psi X \cdot \Delta_\psi P \geq \tfrac12 ,
+\]
+with equality if and only if $\psi(x) = c\,e^{ipx}e^{-\gamma(x - q)^2/2}$ with $p, q \in \RR$, $\gamma > 0$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1.} For $\psi \in C_c^\infty(\RR)$ the preceding proof and \eqref{quantum-mechanics:equation-ccr} give $-2\operatorname{Im}\langle X\psi, P\psi\rangle = \|\psi\|^2$. Both sides are continuous for the norm $\|\psi\| + \|x\psi\| + \|\psi^{\prime}\|$, and $C_c^\infty(\RR)$ is dense in $D(X) \cap D(P)$ for it: multiply $\psi$ by $\chi(x/R)$, where $\chi \in C_c^\infty(\RR)$ is equal to $1$ near $0$, let $R \to \infty$, and then take convolutions with a smooth approximate identity. So the identity holds on $D(X) \cap D(P)$.
+
+\emph{Step 2.} Let $q$ and $p$ be the expectations, $X_0 = X - q$ and $P_0 = P - p$. The function $\varphi(x) = e^{-ipx}\psi(x + q)$ has $\|X\varphi\| = \|X_0\psi\|$ and $\|P\varphi\| = \|P_0\psi\|$. So we may suppose $p = q = 0$, and Step 1 gives $1 = \|\psi\|^2 \leq 2\|X\psi\|\|P\psi\|$.
+
+\emph{Step 3.} Equality holds if and only if $P\psi = \lambda X\psi$ with a complex $\lambda$ (as $X\psi \neq 0$) and $\langle X\psi, P\psi\rangle = \bar\lambda\|X\psi\|^2$ is a negative multiple of $i$, that is $\lambda = i\gamma$ with $\gamma > 0$. Then $-i\psi^{\prime} = i\gamma x\psi$, so $\psi = ce^{-\gamma x^2/2}$.
+\end{proof}
+
+A particle with a definite position does not have a definite momentum: this is a statement about the states, not about the imperfection of the instruments. In the language of analysis, a function and its Fourier transform cannot both be concentrated.
+
+\begin{counterexample}\label{quantum-mechanics:counterexample-uncertainty}
+The domains matter. On $L^2(0, 1)$ let $X$ be multiplication by $x$ and $P = -i\frac{d}{dx}$ with the periodic boundary condition $\psi(0) = \psi(1)$, which is self-adjoint (Counterexample~\ref{operator-algebras:counterexample-symmetric-not-self-adjoint}). Formally $[X, P] = i$. But for $\psi = 1$ we have $\Delta_\psi P = 0$ and $\Delta_\psi X = \frac1{\sqrt{12}}$, and the product is $0$. There is no contradiction with Theorem~\ref{quantum-mechanics:theorem-robertson}, because $X\psi = x$ is not periodic, so $\psi \notin D(PX)$.
+\end{counterexample}
+
+\subsection{Mixed states}\label{quantum-mechanics:subsection-mixed}
+
+If we know only that the system is in the state $\psi_k$ with the probability $p_k$, the expectation of a bounded observable $A$ is $\sum p_k\langle A\psi_k, \psi_k\rangle$. This depends only on the operator $\rho = \sum p_k\langle\cdot, \psi_k\rangle\psi_k$.
+
+\begin{definition}\label{quantum-mechanics:definition-density}
+For a positive operator $\rho \in B(\mathcal{H})$ the \emph{trace} is $\operatorname{tr}\rho = \sum_k\langle\rho e_k, e_k\rangle \in [0, \infty]$, $(e_k)$ an orthonormal basis. A \emph{density operator}, or \emph{mixed state}, is a positive operator with $\operatorname{tr}\rho = 1$. The expectation of a bounded observable $A$ in the state $\rho$ is $\operatorname{tr}(\rho A) = \sum_k\langle\rho Ae_k, e_k\rangle$.
+\end{definition}
+
+\begin{proposition}\label{quantum-mechanics:proposition-density}
+\begin{enumerate}
+\item The trace does not depend on the basis.
+\item Every density operator has the form $\rho = \sum_kp_k\langle\cdot, \psi_k\rangle\psi_k$ with an orthonormal system $(\psi_k)$, $p_k > 0$ and $\sum p_k = 1$; and $\operatorname{tr}(\rho A) = \sum_kp_k\langle A\psi_k, \psi_k\rangle$ for bounded $A$, with an absolutely convergent series defining the trace.
+\item $\operatorname{tr}(\rho^2) \leq 1$, with equality if and only if $\rho$ is pure, that is, $\rho = \langle\cdot, \psi\rangle\psi$. The pure states are the extreme points of the convex set of density operators.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $(e_k)$ and $(f_l)$ are orthonormal bases, $\sum_k\|\rho^{1/2}e_k\|^2 = \sum_{k, l}|\langle\rho^{1/2}e_k, f_l\rangle|^2 = \sum_l\|\rho^{1/2}f_l\|^2$.
+
+(2) Let $S = \rho^{1/2}$ and let $\pi_N$ be the projection on the span of $e_1, \ldots, e_N$. For a unit vector $x$, $\|S(1 - \pi_N)x\| \leq \sum_{k > N}|\langle x, e_k\rangle|\|Se_k\| \leq (\sum_{k > N}\|Se_k\|^2)^{1/2} \to 0$. So $S$ is a limit in norm of operators of finite rank, and $S$ and $\rho = S^2$ are compact. Theorem~\ref{functional-analysis:theorem-spectral-compact} gives the decomposition, with $\sum p_k = \operatorname{tr}\rho = 1$. For a basis $(e_j)$, $\langle\rho Ae_j, e_j\rangle = \sum_kp_k\langle Ae_j, \psi_k\rangle\langle\psi_k, e_j\rangle$, and
+$\sum_j|\langle e_j, A^*\psi_k\rangle\langle\psi_k, e_j\rangle| \leq \|A^*\psi_k\|\,\|\psi_k\| \leq \|A\|$. So the double series converges absolutely, and the sum over $j$ is $\langle\psi_k, A^*\psi_k\rangle = \langle A\psi_k, \psi_k\rangle$.
+
+(3) $\operatorname{tr}\rho^2 = \sum p_k^2 \leq \sum p_k = 1$, with equality only if one $p_k$ is $1$. A state with two nonzero $p_k$ is a proper convex combination of two others. Conversely, let $\langle\cdot, \psi\rangle\psi = t\rho_1 + (1 - t)\rho_2$ with $0 < t < 1$. For $x \perp \psi$ we get $\langle\rho_ix, x\rangle = 0$, so $\rho_i^{1/2}x = 0$ and $\rho_ix = 0$; so $\rho_i$ is a multiple of the projection on $\psi$, and equal to it as the trace is $1$.
+\end{proof}
+
+\begin{example}\label{quantum-mechanics:example-mixture-superposition}
+In $\CC^2$ consider the pure state $\psi = \frac{e_1 + e_2}{\sqrt2}$ and the mixture $\rho = \frac12$ of $e_1$ and $e_2$ in equal parts. A measurement of $\sigma_3$ gives $\pm1$ with equal probabilities in both. But $\sigma_1\psi = \psi$, so $\sigma_1$ has the value $1$ with certainty in the state $\psi$, while $\operatorname{tr}(\rho\sigma_1) = 0$. A superposition is not a lack of knowledge. Notice also that the same $\rho$ is the mixture in equal parts of any other orthonormal basis: no experiment can distinguish two ways of preparing the same density operator.
+\end{example}
+
+\begin{remark}[Gleason's theorem]\label{quantum-mechanics:remark-gleason}
+Could there be other assignments of probabilities? Suppose that to each closed subspace $E$ of $\mathcal{H}$ is assigned a number $\mu(E) \in [0, 1]$, with $\mu(\mathcal{H}) = 1$ and $\mu(\bigoplus E_i) = \sum\mu(E_i)$ for orthogonal $E_i$. If $\dim\mathcal{H} \geq 3$, Gleason proved that $\mu(E) = \operatorname{tr}(\rho\pi_E)$ for a density operator $\rho$, $\pi_E$ being the orthogonal projection \cite{gleason-1957}. So Born's rule is forced by the structure of the observables. In dimension $2$ this is false
+(Exercise~\ref{quantum-mechanics:exercise-gleason-two}).
+\end{remark}
+
+\section{Dynamics}\label{quantum-mechanics:section-dynamics}
+
+\subsection{The Schr\"odinger equation}\label{quantum-mechanics:subsection-schrodinger}
+
+The motion should preserve probabilities, so it is given by unitary operators $U_t$, and $U_{s+t} = U_sU_t$ if the laws do not change with time. By Stone's theorem (Theorem~\ref{operator-algebras:theorem-spectral-unbounded}), $U_t = e^{-itH}$ with a self-adjoint operator $H$, the \emph{Hamiltonian}; its observable is the energy. For a particle in a potential $V$ one takes
+\[
+H = \tfrac12P^2 + V(X) = -\tfrac12\Delta + V ,
+\]
+the \emph{Schr\"odinger operator}, imitating the classical energy (Chapter~\ref{classical-mechanics}).
+
+\begin{theorem}\label{quantum-mechanics:theorem-schrodinger}
+Let $H$ be self-adjoint and $\psi_0 \in D(H)$. Then $\psi_t = e^{-itH}\psi_0$ is the only differentiable curve in $\mathcal{H}$ with values in $D(H)$, the initial value $\psi_0$, and
+\[
+i\frac{d}{dt}\psi_t = H\psi_t .
+\]
+Moreover $\|\psi_t\|$ and $\langle H\psi_t, \psi_t\rangle$ are constant. An eigenvector $H\psi_0 = E\psi_0$ gives the stationary state $\psi_t = e^{-itE}\psi_0$.
+\end{theorem}
+
+\begin{proof}
+We may suppose that $H$ is multiplication by $g$ on $L^2(\Omega, \mu)$. Then $\psi_t = e^{-itg}\psi_0$, and $|\frac{e^{-ihg} - 1}h| \leq |g|$; by dominated convergence $\frac{\psi_{t+h} - \psi_t}h \to -ig\psi_t$ in $L^2$, because $g\psi_0 \in L^2$. The norm and the energy $\int g|\psi_t|^2$ do not depend on $t$. If $\varphi_t$ is the difference of two solutions, $\frac{d}{dt}\|\varphi_t\|^2 = 2\operatorname{Re}\langle-iH\varphi_t, \varphi_t\rangle = 0$, since $\langle H\varphi_t, \varphi_t\rangle$ is real; as
+$\varphi_0 = 0$, $\varphi_t = 0$.
+\end{proof}
+
+\begin{remark}[The two pictures]\label{quantum-mechanics:remark-pictures}
+Since $\langle A\psi_t, \psi_t\rangle = \langle A_t\psi_0, \psi_0\rangle$ with $A_t = e^{itH}Ae^{-itH}$, we may let the observables move and keep the states fixed. This is the \emph{Heisenberg picture}. Formally $\frac{d}{dt}A_t = i[H, A_t]$, which corresponds to the classical equation $\frac{d}{dt}f = \{f, H\}$ with the Poisson bracket replaced by $\frac1i[\cdot, \cdot]$. For $H = \frac12P^2 + V(X)$ on the line one finds $\frac{d}{dt}X_t = P_t$ and $\frac{d}{dt}P_t = -V^{\prime}(X_t)$, Newton's equation between
+operators. Taking expectations, $\frac{d^2}{dt^2}\langle X\rangle = -\langle V^{\prime}(X)\rangle$ (\emph{Ehrenfest}); this is the classical equation for $\langle X\rangle$ only if $V^{\prime}$ is linear.
+\end{remark}
+
+\begin{proposition}[Symmetries and conservation laws]\label{quantum-mechanics:proposition-conservation}
+Let $A$ and $H$ be self-adjoint, and suppose that $H$ is invariant under the one-parameter group generated by $A$, that is $e^{isA}e^{-itH}e^{-isA} = e^{-itH}$ for all $s, t$. Then the distribution of $A$ in the state $e^{-itH}\psi$ does not depend on $t$.
+\end{proposition}
+
+\begin{proof}
+The characteristic function of the distribution of $A$ in the state $\psi$ is $\int e^{is\lambda}d\mu_{A, \psi}(\lambda) = \langle e^{isA}\psi, \psi\rangle$. For the state $e^{-itH}\psi$ it is $\langle e^{isA}e^{-itH}\psi, e^{-itH}\psi\rangle = \langle e^{isA}\psi, \psi\rangle$, and the characteristic function determines the distribution (Theorem~\ref{probability:theorem-inversion}).
+\end{proof}
+
+For $A = P_j$ the group $e^{isP_j}$ is the group of translations; for the angular momentum we get the rotations. This is the quantum version of Noether's theorem (Theorem~\ref{calculus-of-variations:theorem-noether}), and it is simpler than the classical one.
+
+\subsection{The free particle}\label{quantum-mechanics:subsection-free}
+
+\begin{theorem}\label{quantum-mechanics:theorem-free-particle}
+The operator $H_0 = -\frac12\Delta$ on $L^2(\RR^n)$, with domain the Sobolev space $H^2(\RR^n)$, is self-adjoint with $\sigma(H_0) = [0, \infty)$, and has no eigenvalue. For $\psi \in L^1 \cap L^2$ and $t \neq 0$
+\[
+(e^{-itH_0}\psi)(x) = \frac1{(2\pi it)^{n/2}}\int_{\RR^n}e^{i|x - y|^2/2t}\psi(y)\,dy ,
+\]
+where $(it)^{1/2}$ is the root with positive real part. So $|e^{-itH_0}\psi(x)| \leq (2\pi|t|)^{-n/2}\|\psi\|_1$.
+\end{theorem}
+
+\begin{proof}
+The Fourier transform takes $H_0$ to multiplication by $2\pi^2|\xi|^2$, whose domain $\{\hat\psi : |\xi|^2\hat\psi \in L^2\}$ is that of $H^2$. The essential range is $[0, \infty)$, and no level set has positive measure, which gives the first statement.
+
+For real $z > 0$, the theorem on the Fourier transform of Gaussian functions gives
+\[
+\int e^{-2\pi^2z|\xi|^2}e^{2\pi ix\cdot\xi}\,d\xi = (2\pi z)^{-n/2}e^{-|x|^2/2z} ,
+\]
+and both sides are holomorphic in $z$ for $\operatorname{Re}z > 0$, so the equation holds there. Hence the operator $S_z$ with the multiplier $e^{-2\pi^2z|\xi|^2}$ is the convolution with the function on the right. Let $z = \varepsilon + it$ and $\varepsilon \to 0$. On the left $S_z\psi \to e^{-itH_0}\psi$ in $L^2$ by dominated convergence, and almost everywhere for a subsequence. On the right the integrals converge by dominated convergence, with the majorant $(2\pi|t|)^{-n/2}|\psi|$, to the formula of the theorem.
+\end{proof}
+
+\begin{corollary}\label{quantum-mechanics:corollary-spreading}
+Let $\psi \in L^2(\RR^n)$. For every bounded set $B$ the probability $\int_B|e^{-itH_0}\psi|^2$ of finding the particle in $B$ tends to $0$ as $|t| \to \infty$. For $\psi \in \mathcal{S}(\RR)$, $X_t = X + tP$, and $\Delta_{\psi_t}X$ grows like $|t|\Delta_\psi P$.
+\end{corollary}
+
+\begin{proof}
+Given $\varepsilon > 0$ choose $\varphi \in L^1 \cap L^2$ with $\|\psi - \varphi\| < \varepsilon$. Then $\|\mathbf{1}_Be^{-itH_0}\psi\| \leq \varepsilon + |B|^{1/2}(2\pi|t|)^{-n/2}\|\varphi\|_1$, which is smaller than $2\varepsilon$ for large $|t|$. The Fourier transform takes $X$ to $\frac i{2\pi}\frac{d}{d\xi}$, and
+$\frac i{2\pi}\frac{d}{d\xi}\bigl(e^{-2\pi^2it\xi^2}\hat\psi\bigr) = e^{-2\pi^2it\xi^2}\bigl(\frac i{2\pi}\hat\psi^{\prime} + 2\pi t\xi\hat\psi\bigr)$, that is $Xe^{-itH_0}\psi = e^{-itH_0}(X + tP)\psi$. So $\Delta_{\psi_t}X = \|(X_0 + tP_0)\psi\|$ with $X_0 = X - \langle X\rangle_\psi$, $P_0 = P - \langle P\rangle_\psi$, and
+$\bigl|\Delta_{\psi_t}X - |t|\Delta_\psi P\bigr| \leq \Delta_\psi X$.
+\end{proof}
+
+\subsection{The canonical commutation relations}\label{quantum-mechanics:subsection-ccr}
+
+Is the choice $X = x$, $P = -i\frac{d}{dx}$ forced by the relation $[X, P] = i$? First, no bounded operators satisfy it, which is the reason why unbounded operators are unavoidable.
+
+\begin{proposition}[Wintner, Wielandt]\label{quantum-mechanics:proposition-no-bounded-ccr}
+There are no bounded operators $X$, $P$ on a Hilbert space $\mathcal{H} \neq 0$ with $[X, P] = i$.
+\end{proposition}
+
+\begin{proof}
+By induction $[X, P^n] = [X, P]P^{n-1} + P[X, P^{n-1}] = inP^{n-1}$. If $P^n = 0$ for some $n \geq 1$, then $P^{n-1} = 0$, and finally $1 = P^0 = 0$, which is false. So $P^{n-1} \neq 0$, and $n\|P^{n-1}\| \leq 2\|X\|\|P^n\| \leq 2\|X\|\|P\|\|P^{n-1}\|$ gives $n \leq 2\|X\|\|P\|$ for all $n$, a contradiction.
+\end{proof}
+
+The bounded form of the relation, proposed by Weyl, uses the groups $U(a) = e^{iaX}$, $V(b) = e^{ibP}$, in the case above $(U(a)f)(x) = e^{iax}f(x)$ and $(V(b)f)(x) = f(x + b)$. They satisfy
+\begin{equation}\label{quantum-mechanics:equation-weyl}
+V(b)U(a) = e^{iab}U(a)V(b) .
+\end{equation}
+
+\begin{theorem}[Stone, von Neumann]\label{quantum-mechanics:theorem-stone-von-neumann}
+Let $U$ and $V$ be strongly continuous one-parameter groups of unitary operators on a separable Hilbert space $\mathcal{H} \neq 0$ which satisfy \eqref{quantum-mechanics:equation-weyl}. Then $\mathcal{H}$ is an orthogonal direct sum of closed subspaces invariant under $U$ and $V$, on each of which $(U, V)$ is unitarily equivalent to the multiplications and translations on $L^2(\RR)$. If $\mathcal{H}$ has no invariant closed subspace except $0$ and $\mathcal{H}$, there is one summand.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: a projective representation of the plane.} For $z = (a, b)$ put $W(z) = e^{iab/2}U(a)V(b)$, and for $w = (c, d)$ let $s(z, w) = bc - ad$, an alternating form. By \eqref{quantum-mechanics:equation-weyl}
+\[
+W(z)W(w) = e^{is(z, w)/2}W(z + w), \qquad W(z)^* = W(-z) .
+\]
+
+\emph{Step 2: von Neumann's operator.} Let
+\[
+\Pi = \frac1{2\pi}\int_{\RR^2}e^{-|z|^2/4}W(z)\,dz ,
+\]
+defined by $\langle\Pi x, y\rangle = \frac1{2\pi}\int e^{-|z|^2/4}\langle W(z)x, y\rangle dz$. It is bounded, and self-adjoint since $W(z)^* = W(-z)$. It is not zero on any $\mathcal{H} \neq 0$: we have $W(w)W(z)W(-w) = e^{is(w, z)}W(z)$, so $\Pi = 0$ would imply, for all $w$,
+\[
+0 = 2\pi\langle W(w)\Pi W(-w)x, y\rangle = \int e^{-|z|^2/4}\langle W(z)x, y\rangle e^{is(w, z)}\,dz .
+\]
+So the Fourier transform of the integrable continuous function $e^{-|z|^2/4}\langle W(z)x, y\rangle$ would vanish, hence the function itself, and for $z = 0$ we would get $\langle x, y\rangle = 0$ for all $x, y$.
+
+\emph{Step 3: $\Pi W(u)\Pi = e^{-|u|^2/4}\Pi$.} By Step 1 $W(z)W(u)W(w) = e^{i(s(z, u) + s(z + u, w))/2}W(z + u + w)$. With the new variable $v = z + u + w$, and as $s(z + u, z + u) = 0$, the phase is $\frac i2(s(z, u + v) + s(u, v))$. So
+\[
+\Pi W(u)\Pi = \frac1{4\pi^2}\int e^{\frac i2s(u, v)}\biggl(\int e^{-\frac14(|z|^2 + |v - u - z|^2) + \frac i2s(z, u + v)}\,dz\biggr)W(v)\,dv .
+\]
+Substitute $z = \frac{v - u}2 + y$: then $|z|^2 + |v - u - z|^2 = 2|y|^2 + \frac12|v - u|^2$ and $s(v - u, u + v) = -2s(u, v)$. The inner integral is
+\[
+e^{-\frac18|v - u|^2 - \frac i2s(u, v)}\int e^{-\frac12|y|^2 + \frac i2s(y, u + v)}\,dy = 2\pi\,e^{-\frac18|v - u|^2 - \frac i2s(u, v) - \frac18|u + v|^2} ,
+\]
+and $|v - u|^2 + |u + v|^2 = 2|u|^2 + 2|v|^2$. The phases cancel, and the claim follows. For $u = 0$ it says $\Pi^2 = \Pi$, so $\Pi$ is an orthogonal projection.
+
+\emph{Step 4: the decomposition.} Let $(e_i)$ be an orthonormal basis of $\Pi\mathcal{H}$. By Steps 1 and 3
+\[
+\langle W(z)e_i, W(w)e_j\rangle = e^{-is(w, z)/2}\langle\Pi W(z - w)\Pi e_i, e_j\rangle = \delta_{ij}\,e^{-is(w, z)/2}e^{-|z - w|^2/4} .
+\]
+So the closed spans $\mathcal{H}_i$ of $\{W(z)e_i : z \in \RR^2\}$ are invariant and orthogonal to each other. The orthogonal complement $\mathcal{K}$ of their sum is invariant, and $\Pi$ vanishes on it, since $\Pi\mathcal{H} \subseteq \bigoplus\mathcal{H}_i$; by Step 2 $\mathcal{K} = 0$. As the inner products do not depend on $i$, nor on $\mathcal{H}$, the map $W(z)e_i \mapsto W(z)e_j$ extends to a unitary equivalence $\mathcal{H}_i \cong \mathcal{H}_j$, also when $\mathcal{H}_j$ belongs to another pair $(U, V)$.
+
+\emph{Step 5: the pair on $L^2(\RR)$ is irreducible.} So it is one of the $\mathcal{H}_i$, and the theorem follows. Let $T$ be the projection on an invariant closed subspace; it commutes with $U$ and $V$. Let $g = e^{-x^2}$ and $m = Tg/g$. For a finite sum $q = \sum c_ke^{ia_kx}$, $T(qg) = q\,Tg = m \cdot qg$. The functions $qg$ are dense in $L^2(\RR)$: if $f$ is orthogonal to all of them, the Fourier transform of $fg \in L^1$ vanishes, so $f = 0$. Given $f \in L^2$, let $f_k \to f$ with $f_k$ of this form; then $Tf_k = mf_k$, and, for a
+subsequence, almost everywhere, $Tf = mf$. As $T$ commutes with the translations, $m(x + b) = m(x)$ for almost all $x$, for each $b$, and $m$ is constant. So $T = 0$ or $T = 1$.
+\end{proof}
+
+The theorem holds with the same proof for $n$ degrees of freedom. It says that Heisenberg's matrices and Schr\"odinger's waves are the same theory. For infinitely many degrees of freedom, as in field theory, there are many inequivalent representations.
+
+\begin{counterexample}\label{quantum-mechanics:counterexample-ccr}
+The relation $[X, P] = i$ on a dense domain is not enough. The operators of Counterexample~\ref{quantum-mechanics:counterexample-uncertainty} satisfy it on $C_c^\infty((0, 1))$, but $X$ is bounded with spectrum $[0, 1]$, and they are not equivalent to a sum of copies of the operators on $L^2(\RR)$. The group $e^{ibP}$ consists here of the rotations of the circle, and the relation \eqref{quantum-mechanics:equation-weyl} fails when a point passes through $0$.
+\end{counterexample}
+
+\section{Schr\"odinger operators}\label{quantum-mechanics:section-schrodinger-operators}
+
+\subsection{Self-adjointness}\label{quantum-mechanics:subsection-self-adjointness}
+
+For the Hamiltonian $-\frac12\Delta + V$ it is easy to see that it is symmetric, on $C_c^\infty$ say. For a motion it must be self-adjoint, and this has to be proved.
+
+\begin{lemma}\label{quantum-mechanics:lemma-criterion}
+Let $T$ be a symmetric operator such that $T + i\mu$ and $T - i\mu$ are surjective $D(T) \to \mathcal{H}$ for some $\mu > 0$. Then $T$ is self-adjoint. If $T$ is self-adjoint, $T \pm i\mu$ is bijective for all $\mu > 0$.
+\end{lemma}
+
+\begin{proof}
+Let $y \in D(T^*)$. There is an $x \in D(T)$ with $(T - i\mu)x = (T^* - i\mu)y$. So $(T^* - i\mu)(y - x) = 0$, which means $\langle(T + i\mu)u, y - x\rangle = \langle u, (T^* - i\mu)(y - x)\rangle = 0$ for all $u \in D(T)$. As $T + i\mu$ is surjective, $y = x \in D(T)$. The second statement is clear for multiplication by a real function $g$, since $|g \pm i\mu| \geq \mu$.
+\end{proof}
+
+\begin{theorem}[Kato, Rellich]\label{quantum-mechanics:theorem-kato-rellich}
+Let $A$ be self-adjoint, and $B$ symmetric with $D(A) \subseteq D(B)$, and suppose that there are $\alpha < 1$ and $\beta \geq 0$ with
+\[
+\|Bu\| \leq \alpha\|Au\| + \beta\|u\| \qquad \text{for all } u \in D(A) .
+\]
+Then $A + B$ is self-adjoint on $D(A)$.
+\end{theorem}
+
+\begin{proof}
+For $\mu > 0$ and $u \in D(A)$, $\|(A \pm i\mu)u\|^2 = \|Au\|^2 + \mu^2\|u\|^2$. So, with $u = (A \pm i\mu)^{-1}v$, $\|Au\| \leq \|v\|$ and $\|u\| \leq \mu^{-1}\|v\|$, and $K = B(A \pm i\mu)^{-1}$ has the norm $\|K\| \leq \alpha + \frac\beta\mu$, which is smaller than $1$ for large $\mu$. Then $1 + K$ is invertible, and
+$A + B \pm i\mu = (1 + K)(A \pm i\mu)$ is surjective. Apply Lemma~\ref{quantum-mechanics:lemma-criterion}.
+\end{proof}
+
+\begin{theorem}[Kato]\label{quantum-mechanics:theorem-kato}
+Let $V = V_1 + V_2$ be real with $V_1 \in L^2(\RR^3)$ and $V_2 \in L^\infty(\RR^3)$. Then $-\frac12\Delta + V$ is self-adjoint on the domain $H^2(\RR^3)$. This applies to the Coulomb potential $V = -\frac Z{|x|}$.
+\end{theorem}
+
+\begin{proof}
+Let $u \in H^2(\RR^3)$ and $\lambda > 0$. By the Cauchy--Schwarz inequality
+\[
+\begin{aligned}
+\|u\|_\infty &\leq \int|\hat u| \leq \biggl(\int_{\RR^3}\frac{d\xi}{(1 + \lambda|\xi|^2)^2}\biggr)^{1/2}\bigl\|(1 + \lambda|\xi|^2)\hat u\bigr\|_2\\
+&\leq C\lambda^{-3/4}\Bigl(\|u\|_2 + \frac\lambda{4\pi^2}\|\Delta u\|_2\Bigr) .
+\end{aligned}
+\]
+So for every $\varepsilon > 0$ there is a $C_\varepsilon$ with $\|u\|_\infty \leq \varepsilon\|\Delta u\|_2 + C_\varepsilon\|u\|_2$, and
+$\|Vu\|_2 \leq \|V_1\|_2\|u\|_\infty + \|V_2\|_\infty\|u\|_2$ is bounded as in Theorem~\ref{quantum-mechanics:theorem-kato-rellich}, with $\alpha$ as small as we like. The function $\frac1{|x|}$ is square integrable on the unit ball, and bounded outside.
+\end{proof}
+
+\begin{proposition}[Hardy's inequality]\label{quantum-mechanics:proposition-hardy}
+For $u \in C_c^\infty(\RR^3)$, $\displaystyle\int\frac{|u|^2}{4|x|^2}\,dx \leq \int|\nabla u|^2\,dx$.
+\end{proposition}
+
+\begin{proof}
+The vector field $F = \frac x{|x|^2}$ has the divergence $\frac1{|x|^2}$ on $\RR^3 \setminus 0$. Therefore
+\[
+\begin{aligned}
+0 \leq \int\Bigl|\nabla u + \tfrac12uF\Bigr|^2 &= \int|\nabla u|^2 + \frac14\int\frac{|u|^2}{|x|^2} + \frac12\int\nabla|u|^2 \cdot F\\
+&= \int|\nabla u|^2 - \frac14\int\frac{|u|^2}{|x|^2} .
+\end{aligned}
+\]
+In the integration by parts the boundary term on a sphere of radius $\varepsilon$ around $0$ is $O(\varepsilon^2 \cdot \varepsilon^{-1})$.
+\end{proof}
+
+\begin{remark}[Why atoms do not collapse]\label{quantum-mechanics:remark-stability}
+In classical mechanics the energy $\frac12|p|^2 - \frac1{|x|}$ is not bounded from below, and an electron that loses energy by radiation should fall into the nucleus. Hardy's inequality is a form of the uncertainty principle: to be near $0$ costs kinetic energy. For a unit vector $u$,
+\[
+\tfrac12\|\nabla u\|^2 - \int\frac{|u|^2}{|x|} \geq \tfrac12\|\nabla u\|^2 - \Bigl\|\frac u{|x|}\Bigr\| \geq \tfrac12\|\nabla u\|^2 - 2\|\nabla u\| \geq -2 .
+\]
+The exact minimum is $-\frac12$ (Theorem~\ref{quantum-mechanics:theorem-hydrogen}).
+\end{remark}
+
+\subsection{The harmonic oscillator}\label{quantum-mechanics:subsection-oscillator}
+
+The most important Hamiltonian is $H = \frac12(P^2 + X^2)$ on $L^2(\RR)$, because every potential is approximately quadratic near a minimum. Dirac's method is algebraic. On the Schwartz space $\mathcal{S}(\RR)$ let
+\[
+a = \frac{X + iP}{\sqrt2} = \frac1{\sqrt2}\Bigl(x + \frac{d}{dx}\Bigr), \qquad a^* = \frac{X - iP}{\sqrt2} = \frac1{\sqrt2}\Bigl(x - \frac{d}{dx}\Bigr) .
+\]
+Then $\langle a\varphi, \psi\rangle = \langle\varphi, a^*\psi\rangle$, $[a, a^*] = 1$, and $H = a^*a + \frac12$.
+
+\begin{theorem}\label{quantum-mechanics:theorem-oscillator}
+Let $h_0 = \pi^{-1/4}e^{-x^2/2}$ and $h_n = \frac1{\sqrt{n!}}(a^*)^nh_0$, the \emph{Hermite functions}. Then $(h_n)_{n \geq 0}$ is an orthonormal basis of $L^2(\RR)$, and
+\[
+a^*h_n = \sqrt{n + 1}\,h_{n+1}, \qquad ah_n = \sqrt n\,h_{n-1}, \qquad Hh_n = \bigl(n + \tfrac12\bigr)h_n .
+\]
+So $H$ is self-adjoint on the domain $\{\sum c_nh_n : \sum n^2|c_n|^2 < \infty\}$, with spectrum $\{\frac12, \frac32, \frac52, \ldots\}$. Moreover $h_n = (2^nn!\sqrt\pi)^{-1/2}H_n(x)e^{-x^2/2}$ with the Hermite polynomials $H_n$.
+\end{theorem}
+
+\begin{proof}
+We have $ah_0 = 0$ and $\|h_0\| = 1$. From $[a, a^*] = 1$ it follows by induction that $a(a^*)^n = (a^*)^na + n(a^*)^{n-1}$, so $a(a^*)^nh_0 = n(a^*)^{n-1}h_0$. This gives the formulas for $a$ and $a^*$, and $a^*ah_n = nh_n$. Further $\|(a^*)^nh_0\|^2 = \langle a(a^*)^nh_0, (a^*)^{n-1}h_0\rangle = n\|(a^*)^{n-1}h_0\|^2 = n!$, so $\|h_n\| = 1$; and eigenvectors of the symmetric operator $a^*a$ with different eigenvalues are orthogonal.
+
+As $\sqrt2a^*(qe^{-x^2/2}) = (2xq - q^{\prime})e^{-x^2/2}$ and $H_{n+1} = 2xH_n - H_n^{\prime}$, by the definition of the Hermite polynomials (Example~\ref{special-functions:example-classical-polynomials}), $(\sqrt2a^*)^ne^{-x^2/2} = H_ne^{-x^2/2}$, with $\deg H_n = n$. So the span of the $h_n$ contains all functions $x^ne^{-x^2/2}$.
+
+\emph{Completeness.} Let $f \in L^2(\RR)$ be orthogonal to all of these. The function $F(z) = \int f(x)e^{-x^2/2}e^{-izx}dx$ is holomorphic on $\CC$, and its derivatives at $0$ are $(-i)^n\int f(x)x^ne^{-x^2/2}dx = 0$. So $F = 0$, and since $F$ is, on the real axis, the Fourier transform of $fe^{-x^2/2}$ up to scaling, $f = 0$. In the basis $(h_n)$ the operator $H$ is multiplication by $n + \frac12$ on $\ell^2$, which is self-adjoint on the domain given.
+\end{proof}
+
+The energy comes in equal portions; for a frequency $\omega$ they are $\hbar\omega$, as Planck had supposed in $1900$. The lowest energy is not zero: by the uncertainty principle $\frac12(\langle P^2\rangle + \langle X^2\rangle) \geq \Delta P\,\Delta X \geq \frac12$, with equality only for $h_0$. The operators $a^*$ and $a$ are called \emph{creation} and \emph{annihilation} operators, for a reason to be seen in Section~\ref{quantum-mechanics:section-composite}.
+
+\begin{remark}\label{quantum-mechanics:remark-fourier-oscillator}
+The classical oscillator rotates the phase plane, and after a quarter of a period it exchanges position and momentum. So does the quantum one: $e^{-i\frac\pi2H}h_n = e^{-i\pi/4}(-i)^nh_n$, and the unitary Fourier transform $f \mapsto \frac1{\sqrt{2\pi}}\int f(y)e^{-ixy}dy$ has the same eigenvectors with the eigenvalues $(-i)^n$ (Exercise~\ref{quantum-mechanics:exercise-fourier-hermite}). The Fourier transform is the oscillator after a quarter of a period, up to the factor $e^{-i\pi/4}$.
+\end{remark}
+
+\subsection{Boxes, barriers and wells}\label{quantum-mechanics:subsection-boxes}
+
+\begin{example}[Particle in a box]\label{quantum-mechanics:example-box}
+For a particle enclosed in $(0, L)$, $H = -\frac12\frac{d^2}{dx^2}$ with $\psi(0) = \psi(L) = 0$. The functions $\sqrt{\frac2L}\sin\frac{n\pi x}L$, $n \geq 1$, are an orthonormal basis of eigenvectors (extend a function to an odd one of period $2L$, and use Fourier series), with the energies $E_n = \frac{\pi^2n^2}{2L^2}$. A smaller box has a larger minimal energy: confinement costs energy. Other boundary conditions, for instance $\psi^{\prime}(0) = \psi^{\prime}(L) = 0$, give another self-adjoint operator, with other energies; they describe other walls.
+\end{example}
+
+\begin{example}[Tunnelling]\label{quantum-mechanics:example-tunnelling}
+Let $V = V_0 > 0$ on $[0, L]$ and $V = 0$ elsewhere. A classical particle with energy $E < V_0$ is reflected. The equation $-\frac12\psi^{\prime\prime} + V\psi = E\psi$ has a solution, of class $C^1$, with
+\[
+\psi = e^{ikx} + re^{-ikx} \quad (x < 0), \qquad \psi = \tau e^{ikx} \quad (x > L), \qquad k = \sqrt{2E} ,
+\]
+and combinations of $e^{\pm\kappa x}$ in between, $\kappa = \sqrt{2(V_0 - E)}$. It is not square integrable, but describes a beam of particles coming from the left; a part $|r|^2$ is reflected and a part $|\tau|^2$ passes. Matching the values and the derivatives at $0$ and $L$ one finds $|r|^2 + |\tau|^2 = 1$ and
+\[
+|\tau|^2 = \Bigl(1 + \frac{V_0^2\sinh^2\kappa L}{4E(V_0 - E)}\Bigr)^{-1} .
+\]
+For $\kappa L$ large this is of order $e^{-2\kappa L}$: very small, not zero, and extremely sensitive to $L$. Gamow explained in this way in $1928$ the radioactive decay and the enormous differences between the lifetimes of the nuclei; the tunnelling microscope uses the same formula to see single atoms.
+\end{example}
+
+\begin{remark}[The spectrum in general]\label{quantum-mechanics:remark-essential-spectrum}
+Suppose that $V \in L^2(\RR^3) + L^\infty(\RR^3)$ tends to $0$ at infinity. Then the spectrum of $-\frac12\Delta + V$ is $[0, \infty)$, the energies of particles that can escape, together with at most countably many negative eigenvalues of finite multiplicity, which can accumulate only at $0$: the energies of the \emph{bound states}. This follows from Weyl's theorem on the invariance of the essential spectrum under relatively compact perturbations \cite{teschl-quantum}. If $V(x) \to \infty$ as $|x| \to \infty$, as for the oscillator, the spectrum consists of eigenvalues only.
+\end{remark}
+
+\section{Angular momentum and the hydrogen atom}\label{quantum-mechanics:section-hydrogen}
+
+\subsection{Angular momentum}\label{quantum-mechanics:subsection-angular-momentum}
+
+\begin{definition}\label{quantum-mechanics:definition-angular-momentum}
+\emph{Angular momentum operators} on a finite-dimensional Hilbert space are Hermitian operators $J_1, J_2, J_3$ with
+\[
+[J_1, J_2] = iJ_3, \qquad [J_2, J_3] = iJ_1, \qquad [J_3, J_1] = iJ_2 .
+\]
+Put $J_\pm = J_1 \pm iJ_2$ and $J^2 = J_1^2 + J_2^2 + J_3^2$.
+\end{definition}
+
+\begin{example}\label{quantum-mechanics:example-angular-momentum}
+\begin{enumerate}
+\item On $\CC^2$ take $J_k = \frac12\sigma_k$. This is the \emph{spin} $\frac12$.
+\item On functions on $\RR^3$ the \emph{orbital} angular momentum is $L = X \times P$, that is $L_3 = X_1P_2 - X_2P_1$ and cyclically. The relations follow from \eqref{quantum-mechanics:equation-ccr}: $[X_2P_3 - X_3P_2, X_3P_1 - X_1P_3] = X_2[P_3, X_3]P_1 + X_1[X_3, P_3]P_2 = i(X_1P_2 - X_2P_1)$. In polar coordinates $L_3 = -i\frac\partial{\partial\varphi}$. These operators preserve the finite-dimensional space $\mathcal{H}_l$ of the harmonic polynomials of degree $l$.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}\label{quantum-mechanics:theorem-angular-momentum}
+Let $(J_k)$ be angular momentum operators on a space $W \neq 0$ without proper invariant subspace. Then there is a $j \in \{0, \frac12, 1, \frac32, \ldots\}$, the \emph{spin}, such that $\dim W = 2j + 1$, $J^2 = j(j + 1)$, and $J_3$ has the simple eigenvalues $-j, -j + 1, \ldots, j$. For each $j$ there is exactly one such $W$ up to unitary equivalence.
+\end{theorem}
+
+\begin{proof}
+The operators $h = 2J_3$, $e = J_+$, $f = J_-$ satisfy $[h, e] = 2e$, $[h, f] = -2f$ and $[e, f] = -2i[J_1, J_2] = 2J_3 = h$, the relations of $\mathfrak{sl}_2$. By the classification of the irreducible representations of $\mathfrak{sl}_2$ (Theorem~\ref{representation-theory:theorem-sl2-irreducibles}) there is one for each dimension $2j + 1$, and in it $h$ has the simple eigenvalues $-2j, -2j + 2, \ldots, 2j$. Further
+\[
+J_-J_+ = J_1^2 + J_2^2 + i[J_1, J_2] = J^2 - J_3^2 - J_3 ,
+\]
+and $J^2$ commutes with all $J_k$; on the eigenvector of $J_3$ with the eigenvalue $j$, $J_+$ vanishes, so $J^2 = j^2 + j$ there, and then everywhere, because the eigenspace of $J^2$ is invariant.
+
+It remains to see that the operators can be made Hermitian in one way only. If $v_j$ is a unit vector with $J_3v_j = jv_j$, the conditions $J_- = J_+^*$ and $J_-J_+ = j(j + 1) - J_3^2 - J_3$ determine the inner product in the basis $J_-^kv_j$: these vectors are orthogonal, and $\|J_-u\|^2 = \langle J_+J_-u, u\rangle = \bigl(j(j + 1) - m^2 + m\bigr)\|u\|^2$ if $J_3u = mu$. The right side is positive for $-j < m \leq j$, so this does define an inner product, for which $J_3$ is Hermitian, and $J_- = J_+^*$.
+\end{proof}
+
+\begin{corollary}\label{quantum-mechanics:corollary-orbital}
+The space $\mathcal{H}_l$ of the harmonic polynomials of degree $l$ in $\RR^3$ is irreducible under the orbital angular momentum, with spin $l$. On functions on the sphere, $L^2 = L_1^2 + L_2^2 + L_3^2$ has the eigenvalue $l(l + 1)$ on $\mathcal{H}_l$, so that it is $-\Delta_{S^2}$.
+\end{corollary}
+
+\begin{proof}
+The polynomial $q = (x_1 + ix_2)^l$ is harmonic, $L_3q = lq$, and $L_+q$, being an eigenvector of $L_3$ with the eigenvalue $l + 1$ or zero, vanishes: on a polynomial of degree $l$, the eigenvalues of $L_3 = -i\frac\partial{\partial\varphi}$ are at most $l$. The invariant subspace generated by $q$ is irreducible with $j = l$, and has the dimension $2l + 1 = \dim\mathcal{H}_l$ (Theorem~\ref{special-functions:theorem-harmonic-decomposition}). The eigenvalue of $\Delta_{S^2}$ is $-l(l + 1)$ by Corollary~\ref{riemannian-geometry:corollary-spherical-harmonics}.
+\end{proof}
+
+So orbital angular momentum has integral spin. Half-integral values do not come from functions on $\RR^3$. If $J_k = \frac12\sigma_k$, then $e^{-2\pi iJ_3} = -1$: a full rotation changes the sign of the vector, and only after two full rotations it returns. The vectors of spin $\frac12$ are a representation not of the group $\mathrm{SO}(3)$, but of its double cover $\mathrm{SU}(2)$ (Example~\ref{lie-groups:example-su2}). As $\psi$ and $-\psi$ are the same state, physics allows this, and uses it: the electron, the proton and the neutron have spin $\frac12$.
+
+\begin{theorem}[Clebsch, Gordan]\label{quantum-mechanics:theorem-clebsch-gordan}
+Let $W_j$ be the irreducible space of spin $j$. The operators $J_k \otimes 1 + 1 \otimes J_k$ on $W_i \otimes W_j$ are angular momentum operators, and
+\[
+W_i \otimes W_j \cong W_{i + j} \oplus W_{i + j - 1} \oplus \cdots \oplus W_{|i - j|} .
+\]
+\end{theorem}
+
+\begin{proof}
+The relations are clear, since the two summands commute. The eigenvalues of $J_3$ are the sums $m + m^{\prime}$, with $m \in \{-i, \ldots, i\}$, $m^{\prime} \in \{-j, \ldots, j\}$. The space is a direct sum of irreducible ones, as the orthogonal complement of an invariant subspace is invariant; let $c_s$ be the number of summands of spin $s$, and $d_s$ the number of pairs with $m + m^{\prime} = s$. Then $d_s = \sum_{t \geq s}c_t$ for $s \geq 0$ (with $t - s$ integral), so $c_s = d_s - d_{s+1}$. Let $i \geq j$. For
+$s = i + j - k \geq 0$, with $k \geq 0$ an integer, the number of ways to write $k = (i - m) + (j - m^{\prime})$ is $d_s = \min(k, 2j) + 1$, as $k \leq i + j \leq 2i$. So $c_s = 1$ for $0 \leq k \leq 2j$, that is for $i - j \leq s \leq i + j$, and $c_s = 0$ for smaller $s$.
+\end{proof}
+
+\begin{example}\label{quantum-mechanics:example-singlet}
+Two particles of spin $\frac12$: $W_{1/2} \otimes W_{1/2} = W_1 \oplus W_0$. The \emph{triplet} $W_1$ consists of the symmetric tensors, and the \emph{singlet} $W_0$ is spanned by $\frac1{\sqrt2}(e_1 \otimes e_2 - e_2 \otimes e_1)$, which is invariant under all rotations.
+\end{example}
+
+\subsection{The hydrogen atom}\label{quantum-mechanics:subsection-hydrogen}
+
+An electron in the field of a proton has, in suitable units, the Hamiltonian $H = -\frac12\Delta - \frac1{|x|}$ on $L^2(\RR^3)$, self-adjoint on $H^2(\RR^3)$ by Theorem~\ref{quantum-mechanics:theorem-kato}.
+
+\begin{lemma}[Virial theorem]\label{quantum-mechanics:lemma-virial}
+If $H\psi = E\psi$ with $\psi \in H^2(\RR^3)$ a unit vector, then $\langle-\frac12\Delta\psi, \psi\rangle = -E$ and $\langle-\frac1{|x|}\psi, \psi\rangle = 2E$. In particular $E < 0$.
+\end{lemma}
+
+\begin{proof}
+Let $T = -\frac12\Delta$ and $V = -\frac1{|x|}$, and let $(U_s\psi)(x) = e^{3s/2}\psi(e^sx)$, a unitary operator. Then $TU_s = e^{2s}U_sT$ and $VU_s = e^sU_sV$. Since $H$ is symmetric,
+\[
+\langle U_s(e^{2s}T + e^sV)\psi, \psi\rangle = \langle HU_s\psi, \psi\rangle = \langle U_s\psi, H\psi\rangle = E\langle U_s\psi, \psi\rangle = \langle U_s(T + V)\psi, \psi\rangle .
+\]
+Subtract, divide by $s$ and let $s \to 0$: $2\langle T\psi, \psi\rangle + \langle V\psi, \psi\rangle = 0$. Together with $\langle T\psi, \psi\rangle + \langle V\psi, \psi\rangle = E$ this gives the claim; and $\langle T\psi, \psi\rangle = \frac12\|\nabla\psi\|^2 > 0$.
+\end{proof}
+
+\begin{theorem}[Schr\"odinger, Pauli]\label{quantum-mechanics:theorem-hydrogen}
+The eigenvalues of $H = -\frac12\Delta - \frac1{|x|}$ are the numbers
+\[
+E_n = -\frac1{2n^2}, \qquad n = 1, 2, 3, \ldots,
+\]
+and the eigenspace of $E_n$ has the dimension $n^2$. It is spanned by the functions $r^le^{-r/n}q_{n, l}(r)Y$, where $0 \leq l \leq n - 1$, $Y \in \mathcal{H}_l$ is a spherical harmonic and $q_{n, l}$ a certain polynomial of degree $n - l - 1$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: separation of variables.} Let $H\psi = E\psi$, $\psi \neq 0$. By Lemma~\ref{quantum-mechanics:lemma-virial} $E = -\frac{\kappa^2}2$ with $\kappa > 0$. On $\RR^3 \setminus 0$ the function $\psi$ is smooth, by the regularity of the solutions of elliptic equations (Section~\ref{distributions:section-elliptic}), and it is bounded, as $H^2(\RR^3) \subseteq L^\infty$. For $Y \in \mathcal{H}_l$ let $f(r) = \int_{S^2}\psi(r\theta)\overline{Y(\theta)}\,d\theta$. As the spherical harmonics span a dense subspace of $L^2(S^2)$, some $f$ is
+not zero. The formula for the Laplacian in polar coordinates (Proposition~\ref{riemannian-geometry:proposition-laplacian-polar}) and $\Delta_{S^2}Y = -l(l + 1)Y$ give for $u = rf$
+\begin{equation}\label{quantum-mechanics:equation-radial}
+u^{\prime\prime} = \Bigl(\frac{l(l + 1)}{r^2} - \frac2r + \kappa^2\Bigr)u , \qquad \int_0^\infty|u|^2\,dr < \infty .
+\end{equation}
+
+\emph{Step 2: the behaviour at $0$.} The point $0$ is a regular singular point with the exponents $l + 1$ and $-l$. By the theorem of Frobenius (Theorem~\ref{special-functions:theorem-frobenius}) there is a solution $r^{l+1}(1 + O(r))$, and every solution which is not a multiple of it is $\sim cr^{-l}$ with $c \neq 0$. For $l \geq 1$ the latter is not square integrable at $0$; for $l = 0$ it would give $f \sim \frac cr$, but $f$ is bounded. So $u = r^{l+1}e^{-\kappa r}v(r)$ with a convergent power series $v = \sum_{k \geq 0}c_kr^k$, $c_0 \neq 0$.
+
+\emph{Step 3: the behaviour at infinity.} Equation \eqref{quantum-mechanics:equation-radial} becomes $rv^{\prime\prime} + (2l + 2 - 2\kappa r)v^{\prime} + 2(1 - \kappa(l + 1))v = 0$, or
+\[
+c_{k+1} = \frac{2\bigl(\kappa(k + l + 1) - 1\bigr)}{(k + 1)(k + 2l + 2)}\,c_k .
+\]
+Suppose that no $c_k$ vanishes. For large $k$ the quotient $\frac{c_{k+1}}{c_k}$ is greater than $\frac{3\kappa/2}{k + 1}$, so the $c_k$ have the same sign for $k \geq k_0$, and $|c_k| \geq c\frac{(3\kappa/2)^k}{k!}$ with $c > 0$. So $|v(r)| \geq ce^{3\kappa r/2} - O(r^{k_0})$, and $|u|$ grows like $e^{\kappa r/2}$ at least, which is not square integrable. Hence the series ends: $\kappa(k + l + 1) = 1$ for some $k \geq 0$, that is $\kappa = \frac1n$ with $n = k + l + 1 \geq l + 1$, and $v$ is a polynomial of degree $n - l - 1$, determined up to a factor.
+
+\emph{Step 4: these functions are eigenvectors.} Let $\psi = v(r)e^{-r/n}\tilde Y(x)$ with the polynomial $\tilde Y = r^lY$. It decreases exponentially. It is smooth outside $0$, where $H\psi = -\frac1{2n^2}\psi$ by construction, and near $0$ it is a polynomial times a smooth function of $r$, so its first derivatives are bounded and the second ones are $O(\frac1r)$. So these are square integrable, and they are the derivatives in the sense of distributions, since the boundary terms on small spheres tend to $0$. Thus $\psi \in H^2(\RR^3)$ and $H\psi = E_n\psi$.
+
+For fixed $n$, every eigenvector is orthogonally decomposed into the functions with $l = 0, \ldots, n - 1$, and the dimension is $\sum_{l=0}^{n-1}(2l + 1) = n^2$.
+\end{proof}
+
+\begin{example}\label{quantum-mechanics:example-balmer}
+The unit of energy here is $27.2$ electron volts, so $E_1$ is $-13.6$ eV, the energy needed to ionise hydrogen. If the electron passes from the level $m$ to the level $n < m$, the atom emits light with the frequency $\nu = \frac{E_m - E_n}{2\pi\hbar}$, proportional to $\frac1{n^2} - \frac1{m^2}$. For $n = 2$ and $m = 3, 4, 5, 6$ one obtains the wave lengths $656$, $486$, $434$, $410$ nanometres. The teacher Balmer had found the formula for these four lines in $1885$, by playing with the numbers. The \emph{ground state} is $\psi = \pi^{-1/2}e^{-r}$.
+\end{example}
+
+\begin{remark}[The hidden symmetry]\label{quantum-mechanics:remark-hidden-symmetry}
+By the symmetry under rotations each eigenspace is a sum of spaces $\mathcal{H}_l$ of dimension $2l + 1$. That different $l$ give the same energy is not explained by that. The reason is the conservation of the Laplace--Runge--Lenz vector (Section~\ref{classical-mechanics:section-kepler}), in the form
+\[
+A = \tfrac12(P \times L - L \times P) - \frac X{|X|} .
+\]
+On the eigenspace $\mathcal{E}_n$ the operators $\frac12(L \pm nA)$ are two sets of angular momentum operators that commute with each other, and $\mathcal{E}_n \cong W_j \otimes W_j$ with $2j + 1 = n$, of dimension $n^2$. So the symmetry is that of $\mathfrak{su}_2 \times \mathfrak{su}_2 = \mathfrak{so}_4$. Pauli found the spectrum by this calculation in $1926$, before Schr\"odinger's equation was published \cite{hall-quantum}.
+\end{remark}
+
+\section{Approximation methods}\label{quantum-mechanics:section-approximation}
+
+Few Hamiltonians can be diagonalised exactly. Already the helium atom needs approximations.
+
+\begin{theorem}[Variational principle]\label{quantum-mechanics:theorem-variational}
+Let $H$ be self-adjoint. Then
+\[
+\inf\sigma(H) = \inf\{\langle H\psi, \psi\rangle : \psi \in D(H), \|\psi\| = 1\} .
+\]
+If the infimum is attained by $\psi$, then $\psi$ is an eigenvector with the lowest energy.
+\end{theorem}
+
+\begin{proof}
+Let $H$ be multiplication by $g$ on $L^2(\Omega, \mu)$, and $E$ the essential infimum of $g$, which is $\inf\sigma(H)$. Then $\int g|\psi|^2 \geq E\int|\psi|^2$. If $\lambda > E$, the set $\{g < \lambda\}$ has positive measure, and contains a subset of positive measure on which $g$ is bounded (if $E = -\infty$, one on which moreover $g < \lambda$ still); its normalised indicator function has $\langle H\psi, \psi\rangle < \lambda$. If $\int(g - E)|\psi|^2 = 0$, then $g = E$ almost everywhere where $\psi \neq 0$, so $H\psi = E\psi$.
+\end{proof}
+
+\begin{example}\label{quantum-mechanics:example-variational-hydrogen}
+For hydrogen try the Gaussian functions $\psi = Ce^{-sr^2}$. One computes $\langle-\frac12\Delta\rangle = \frac{3s}2$ and $\langle-\frac1r\rangle = -2\sqrt{\frac{2s}\pi}$, and the minimum of the sum over $s$ is $-\frac4{3\pi} = -0.424\ldots$, an upper bound for the true value $-\frac12$, from functions that do not look very similar to the ground state $e^{-r}$. With sums of several Gaussians, chemists calculate the energies of molecules in this way to a high precision.
+\end{example}
+
+\begin{theorem}[Perturbation of a simple eigenvalue]\label{quantum-mechanics:theorem-perturbation}
+Let $H_0$, $V$ be Hermitian matrices, $(\psi_k)$ an orthonormal basis with $H_0\psi_k = E_k\psi_k$, and $E_0$ a simple eigenvalue of $H_0$. For small real $\varepsilon$ there is a unique eigenvalue $E(\varepsilon)$ of $H_0 + \varepsilon V$ near $E_0$; it is a smooth function of $\varepsilon$, and
+\[
+E(\varepsilon) = E_0 + \varepsilon\langle V\psi_0, \psi_0\rangle + \varepsilon^2\sum_{k \neq 0}\frac{|\langle V\psi_0, \psi_k\rangle|^2}{E_0 - E_k} + O(\varepsilon^3) .
+\]
+\end{theorem}
+
+\begin{proof}
+Consider the smooth map $F(\varepsilon, E, \varphi) = (H_0 + \varepsilon V - E)(\psi_0 + \varphi)$ for $E \in \CC$ and $\varphi \perp \psi_0$. The derivative with respect to $(E, \varphi)$ at $(0, E_0, 0)$ is $(E^{\prime}, \varphi^{\prime}) \mapsto -E^{\prime}\psi_0 + (H_0 - E_0)\varphi^{\prime}$, which is bijective, because $H_0 - E_0$ is invertible on $\psi_0^\perp$. By the implicit function theorem there are unique smooth $E(\varepsilon)$, $\varphi(\varepsilon)$ near $(E_0, 0)$ with $F = 0$. As the roots of the characteristic polynomial depend continuously on $\varepsilon$, there is only one
+eigenvalue near $E_0$.
+
+Write $\varphi = \varepsilon\varphi_1 + O(\varepsilon^2)$ and $E = E_0 + \varepsilon e_1 + \varepsilon^2e_2 + O(\varepsilon^3)$. The coefficient of $\varepsilon$ in $F = 0$ is $(H_0 - E_0)\varphi_1 + (V - e_1)\psi_0 = 0$. The inner product with $\psi_0$ gives $e_1 = \langle V\psi_0, \psi_0\rangle$, that with $\psi_k$ gives $\langle\varphi_1, \psi_k\rangle = \frac{\langle V\psi_0, \psi_k\rangle}{E_0 - E_k}$. The inner product of $F = 0$ with $\psi_0$ is exactly $E = E_0 + \varepsilon\langle V(\psi_0 + \varphi), \psi_0\rangle$. So
+$e_2 = \langle V\varphi_1, \psi_0\rangle = \sum_{k \neq 0}\langle\varphi_1, \psi_k\rangle\langle V\psi_k, \psi_0\rangle$, which is the formula.
+\end{proof}
+
+The second-order correction of the \emph{lowest} eigenvalue is never positive, and the levels repel each other. In infinite dimension the theorem remains true if $V$ is bounded relatively to $H_0$ as in Theorem~\ref{quantum-mechanics:theorem-kato-rellich}. Without such a condition the series may be useless or only asymptotic.
+
+\begin{example}[The anharmonic oscillator]\label{quantum-mechanics:example-anharmonic}
+For $H = \frac12(P^2 + X^2) + \varepsilon X^4$ and $\varepsilon > 0$, the formula gives for the lowest energy $\frac12 + \varepsilon\langle x^4h_0, h_0\rangle = \frac12 + \frac34\varepsilon$ in the first order, and $-\frac{21}8\varepsilon^2$ in the second. But the series diverges for every $\varepsilon \neq 0$. One may expect it: for $\varepsilon < 0$, however small, the potential tends to $-\infty$, the particle can tunnel away, and there is no ground state; so the energy cannot be a holomorphic function near $\varepsilon = 0$. The series is
+asymptotic, and determines the energy by Borel summation \cite{reed-simon-4}.
+\end{example}
+
+\section{Composite systems}\label{quantum-mechanics:section-composite}
+
+\subsection{Entanglement}\label{quantum-mechanics:subsection-entanglement}
+
+The space of a system composed of two parts is the Hilbert tensor product $\mathcal{H}_A \otimes \mathcal{H}_B$, the completion of the algebraic one for $\langle x \otimes y, x^{\prime} \otimes y^{\prime}\rangle = \langle x, x^{\prime}\rangle\langle y, y^{\prime}\rangle$; for instance $L^2(\RR^3) \otimes L^2(\RR^3) = L^2(\RR^6)$. An observable $S$ of the first part becomes $S \otimes 1$. Here is the great difference to classical mechanics: the state of the whole is in general not given by states of the parts.
+
+\begin{definition}\label{quantum-mechanics:definition-entangled}
+A state $\psi \in \mathcal{H}_A \otimes \mathcal{H}_B$ is \emph{separable} if $\psi = x \otimes y$, otherwise \emph{entangled}.
+\end{definition}
+
+\begin{proposition}[Schmidt decomposition]\label{quantum-mechanics:proposition-schmidt}
+Let $\mathcal{H}_A$, $\mathcal{H}_B$ be finite-dimensional. Every unit vector $\psi$ has the form $\psi = \sum_k\sqrt{p_k}\,x_k \otimes y_k$, with orthonormal systems $(x_k)$ and $(y_k)$, $p_k > 0$ and $\sum p_k = 1$. The numbers $p_k$ are determined by $\psi$, and $\psi$ is separable if and only if there is only one. The expectations of the observables of the first part are those of the mixed state $\rho_A = \sum p_k\langle\cdot, x_k\rangle x_k$.
+\end{proposition}
+
+\begin{proof}
+Write $\psi = \sum m_{ij}e_i \otimes f_j$ in orthonormal bases. The singular value decomposition (Proposition~\ref{linear-algebra:proposition-svd}) of the matrix $M = (m_{ij})$ is the statement. For an observable $S$ of the first part, $\langle(S \otimes 1)\psi, \psi\rangle = \sum_{k, l}\sqrt{p_kp_l}\langle Sx_k, x_l\rangle\langle y_k, y_l\rangle = \sum_kp_k\langle Sx_k, x_k\rangle = \operatorname{tr}(\rho_AS)$. The operator $\rho_A$ is determined by these numbers for all $S$, and the $p_k$ are its nonzero eigenvalues. If $\psi = x \otimes y$, then
+$\rho_A$ is the projection on $x$, and there is one $p_k$.
+\end{proof}
+
+So an observer who sees only one part of an entangled pure state sees a mixture: the whole can be known completely, and the parts not.
+
+\begin{proposition}[No cloning]\label{quantum-mechanics:proposition-no-cloning}
+Let $\dim\mathcal{H} \geq 2$ and $e \in \mathcal{H}$ a unit vector. There is no unitary operator $U$ on $\mathcal{H} \otimes \mathcal{H}$ such that $U(\psi \otimes e) = \psi \otimes \psi$ for all unit vectors $\psi$.
+\end{proposition}
+
+\begin{proof}
+As $U$ preserves inner products, $\langle\psi, \varphi\rangle = \langle\psi, \varphi\rangle^2$ for all unit vectors, so $\langle\psi, \varphi\rangle \in \{0, 1\}$. This is false for $\varphi = \frac{\psi + \chi}{\sqrt2}$ with $\chi \perp \psi$.
+\end{proof}
+
+\subsection{Bell's theorem}\label{quantum-mechanics:subsection-bell}
+
+Einstein, Podolsky and Rosen argued in $1935$ that quantum mechanics is incomplete: the results of the measurements are determined in advance by some hidden variables, which we do not know, as in the throw of a coin. Bell discovered in $1964$ that this can be tested \cite{bell-1964}. We present the version of Clauser, Horne, Shimony and Holt \cite{chsh-1969}. Two observers, far away from each other, each receive one of two particles, and each chooses to measure one of two observables with values $\pm1$: the first one $A_1$ or $A_2$, the second one $B_1$ or $B_2$.
+
+\begin{theorem}[Bell; Clauser, Horne, Shimony, Holt; Tsirelson]\label{quantum-mechanics:theorem-bell}
+\begin{enumerate}
+\item If $A_1, A_2, B_1, B_2$ are random variables on one probability space with values in $\{1, -1\}$, then
+\[
+\bigl|\mathbf{E}(A_1B_1) + \mathbf{E}(A_1B_2) + \mathbf{E}(A_2B_1) - \mathbf{E}(A_2B_2)\bigr| \leq 2 .
+\]
+\item If $A_i$ and $B_j$ are self-adjoint operators with square $1$ on $\mathcal{H}_A$ and $\mathcal{H}_B$, then the same combination of the expectations $\langle(A_i \otimes B_j)\psi, \psi\rangle$ is at most $2\sqrt2$, for every state $\psi$.
+\item The value $2\sqrt2$ is attained in $\CC^2 \otimes \CC^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $A_1(B_1 + B_2) + A_2(B_1 - B_2)$ takes only the values $\pm2$, because one of $B_1 + B_2$ and $B_1 - B_2$ is $0$ and the other is $\pm2$.
+
+(2) Write $A_i$ for $A_i \otimes 1$ and $B_j$ for $1 \otimes B_j$, and $S = A_1B_1 + A_1B_2 + A_2B_1 - A_2B_2$. As the $A_i$ commute with the $B_j$ and all squares are $1$, we have $S^2 = 4 - [A_1, A_2][B_1, B_2]$: the squares of the four terms give $4$, the products of the first two terms and of the last two give $B_1B_2 + B_2B_1 - (B_1B_2 + B_2B_1) = 0$, similarly the first and third with the second and fourth, $A_1A_2 + A_2A_1 - (A_1A_2 + A_2A_1) = 0$, and there remain
+$-A_1A_2B_1B_2 - A_2A_1B_2B_1 + A_1A_2B_2B_1 + A_2A_1B_1B_2$. As the norms of the commutators are at most $2$, $\|S\|^2 = \|S^2\| \leq 8$.
+
+(3) Let $\psi = \frac1{\sqrt2}(e_1 \otimes e_1 + e_2 \otimes e_2)$. Then $\langle(A \otimes B)\psi, \psi\rangle = \frac12\sum_{i, j}A_{ij}B_{ij}$, which for real symmetric matrices is $\frac12\operatorname{tr}(AB)$. Take $A_1 = \sigma_3$, $A_2 = \sigma_1$, $B_1 = \frac{\sigma_3 + \sigma_1}{\sqrt2}$, $B_2 = \frac{\sigma_3 - \sigma_1}{\sqrt2}$. All have the square $1$, and the four expectations are $\frac1{\sqrt2}, \frac1{\sqrt2}, \frac1{\sqrt2}, -\frac1{\sqrt2}$, with the combination $\frac4{\sqrt2} = 2\sqrt2$.
+\end{proof}
+
+The experiments of Freedman and Clauser, of Aspect and of others, and since $2015$ some without any known loophole, agree with quantum mechanics and violate the inequality (1). So no theory in which each particle carries with it the answers to all questions, uninfluenced by what is asked of the distant partner, can be right. On the other hand, the correlations cannot be used to send messages, since the expectations of the observables of one part do not depend on what is done to the other
+(Proposition~\ref{quantum-mechanics:proposition-schmidt}).
+
+In Bell's theorem the state is special, and the argument statistical. The next theorem is independent of the state, and purely algebraic. The proof is due to Mermin and Peres.
+
+\begin{theorem}[Kochen, Specker]\label{quantum-mechanics:theorem-kochen-specker}
+It is not possible to assign to each Hermitian operator $A$ on $\CC^2 \otimes \CC^2$ with $A^2 = 1$ a value $v(A) \in \{1, -1\}$ so that $v(1) = 1$, $v(-1) = -1$, and $v(AB) = v(A)v(B)$ whenever $A$ and $B$ commute.
+\end{theorem}
+
+\begin{proof}
+Consider the nine operators
+\[
+\begin{matrix}
+\sigma_1 \otimes 1 & 1 \otimes \sigma_1 & \sigma_1 \otimes \sigma_1\\
+1 \otimes \sigma_2 & \sigma_2 \otimes 1 & \sigma_2 \otimes \sigma_2\\
+\sigma_1 \otimes \sigma_2 & \sigma_2 \otimes \sigma_1 & \sigma_3 \otimes \sigma_3
+\end{matrix}
+\]
+All have the square $1$. Those in the same row commute, as do those in the same column, since different Pauli matrices anticommute, and two changes of sign cancel. The product of the operators of each row is $1$; for the third, $\sigma_1\sigma_2 \otimes \sigma_2\sigma_1 = i\sigma_3 \otimes (-i\sigma_3) = \sigma_3 \otimes \sigma_3$. The product of each of the first two columns is $1$; but for the third column it is $\sigma_1\sigma_2\sigma_3 \otimes \sigma_1\sigma_2\sigma_3 = i \cdot i = -1$. So the product of the nine values
+is $1$, if computed by rows, and $-1$, if computed by columns.
+\end{proof}
+
+\subsection{Identical particles}\label{quantum-mechanics:subsection-identical}
+
+Two electrons have no names. So the state of two of them must not change when they are exchanged, and the exchange operator $x \otimes y \mapsto y \otimes x$, whose square is $1$, multiplies $\psi$ by $1$ or by $-1$.
+
+\begin{definition}\label{quantum-mechanics:definition-bosons-fermions}
+Let $\mathcal{H}$ be the space of one particle. The states of $n$ identical \emph{bosons} are the unit vectors of the closed subspace $S^n\mathcal{H} \subseteq \mathcal{H}^{\otimes n}$ of the tensors invariant under permutations, those of $n$ identical \emph{fermions} the unit vectors of $\Lambda^n\mathcal{H}$, the tensors which a permutation multiplies with its sign. The \emph{Fock spaces} are the Hilbert direct sums
+\[
+\mathcal{F}_+ = \bigoplus_{n \geq 0}S^n\mathcal{H}, \qquad \mathcal{F}_- = \bigoplus_{n \geq 0}\Lambda^n\mathcal{H} ,
+\]
+with the space $\CC\Omega$ of dimension one, the \emph{vacuum}, for $n = 0$.
+\end{definition}
+
+Particles with integral spin, as the photon, are bosons, and those with half-integral spin, as the electron, are fermions. In the relativistic theory this is a theorem, here it is a fact. If $\psi = x \otimes x \otimes \cdots$, antisymmetry gives $\psi = 0$: two fermions cannot be in the same state. This is \emph{Pauli's exclusion principle}.
+
+\begin{example}\label{quantum-mechanics:example-periodic-table}
+If one neglects the mutual repulsion of the electrons of an atom, each of them can occupy the states of Theorem~\ref{quantum-mechanics:theorem-hydrogen}, $n^2$ for each $n$, and twice as many with the spin. So the shells have room for $2, 8, 18, 32$ electrons. The lowest state of an atom fills them from below, and the chemical properties depend on the last, incomplete one. These numbers are the lengths of the rows of the periodic table, up to some delays caused by the repulsion. Chemistry, and the fact that matter takes up space, rest on a minus sign.
+\end{example}
+
+\begin{proposition}\label{quantum-mechanics:proposition-fock}
+Let $(e_k)_{k \geq 1}$ be an orthonormal basis of $\mathcal{H}$.
+\begin{enumerate}
+\item $\mathcal{F}_+$ has an orthonormal basis of vectors $|n_1, n_2, \ldots\rangle$, with $n_k \geq 0$ almost all zero, such that $n_k$ is the number of particles in the state $e_k$. The operators
+\[
+\begin{aligned}
+a_k|\ldots, n_k, \ldots\rangle &= \sqrt{n_k}\,|\ldots, n_k - 1, \ldots\rangle ,\\
+a_k^*|\ldots, n_k, \ldots\rangle &= \sqrt{n_k + 1}\,|\ldots, n_k + 1, \ldots\rangle
+\end{aligned}
+\]
+satisfy $[a_k, a_l^*] = \delta_{kl}$, $[a_k, a_l] = 0$ on finite sums of these vectors.
+\item $\mathcal{F}_-$ has an orthonormal basis of such vectors with $n_k \in \{0, 1\}$, and the operators $a_k^* = e_k \wedge \cdot$ and their adjoints $a_k$ satisfy $a_ka_l^* + a_l^*a_k = \delta_{kl}$, $a_ka_l + a_la_k = 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The symmetrisation of $e_{k_1} \otimes \cdots \otimes e_{k_n}$ depends only on the numbers $n_k$ of indices equal to $k$; for different $(n_k)$ these are orthogonal, not zero, and span $S^n\mathcal{H}$. Normalise them. The relations for one $k$ are those of Theorem~\ref{quantum-mechanics:theorem-oscillator}, $a_ka_k^* - a_k^*a_k = (n_k + 1) - n_k$, and for $k \neq l$ the operators act on different indices.
+
+(2) The vectors $e_{k_1} \wedge \cdots \wedge e_{k_n}$ with $k_1 < \cdots < k_n$, normalised, are an orthonormal basis. In it $a_k^*$ maps a basis vector to $0$ if it contains $k$, and otherwise to $\pm$ the one with $k$ added, and $a_k$ is the reverse. So of $a_ka_k^*$ and $a_k^*a_k$ one is $1$ and the other $0$ on each basis vector. The relation $a_k^*a_l^* + a_l^*a_k^* = 0$ is the antisymmetry of $\wedge$, and its adjoint is that for $a_k$, $a_l$. For $k \neq l$, both $a_ka_l^*$ and $a_l^*a_k$ are zero unless the vector contains $k$ and not $l$; then write it as
+$\pm e_k \wedge w$, with $w$ not containing $k$ and $l$: $a_ka_l^*(e_k \wedge w) = a_k(-e_k \wedge e_l \wedge w) = -e_l \wedge w$, and $a_l^*a_k(e_k \wedge w) = e_l \wedge w$.
+\end{proof}
+
+So the Fock space of bosons is the space of states of a system of independent oscillators, one for each $k$, and the $n$-th excited state of the oscillator is a state with $n$ particles. In this way the quantised electromagnetic field consists of photons. This is where quantum field theory begins.
+
+\section{Quantisation}\label{quantum-mechanics:section-quantisation}
+
+Classical mechanics should appear as the limit of quantum mechanics when the actions are large compared with $\hbar$. Conversely one would like to have a rule which produces from a function $f(x, p)$ on the phase space the operator $Q(f)$. Dirac proposed that the Poisson bracket $\{f, g\} = \frac{\partial f}{\partial x}\frac{\partial g}{\partial p} - \frac{\partial f}{\partial p}\frac{\partial g}{\partial x}$ should become the commutator. This is impossible already for polynomials. Let $\mathcal{W}$ be the Weyl algebra, generated by $X$
+and $P$ with the relation $XP - PX = i$.
+
+\begin{theorem}[Groenewold, van Hove]\label{quantum-mechanics:theorem-groenewold}
+There is no linear map $Q \colon \CC[x, p] \to \mathcal{W}$ with $Q(1) = 1$, $Q(x) = X$, $Q(p) = P$ and
+\[
+Q(\{f, g\}) = \tfrac1i[Q(f), Q(g)] \qquad \text{for all } f, g .
+\]
+\end{theorem}
+
+\begin{proof}
+Suppose there is one. First, an element of $\mathcal{W}$ which commutes with $X$ and $P$ is a constant. Indeed, $\mathcal{W}$ is the Weyl algebra $A_1(\CC)$ with $x = X$ and $\partial = iP$, and the monomials $x^k\partial^l$ are a basis (Theorem~\ref{noncommutative-rings:theorem-weyl-algebra}). As $[\partial, x^k\partial^l] = kx^{k-1}\partial^l$ and $[x, x^k\partial^l] = -lx^k\partial^{l-1}$, an element $\sum c_{kl}x^k\partial^l$ which commutes with $\partial$ has $c_{kl} = 0$ for $k \geq 1$, and one which moreover commutes with $x$ has $c_{0l} = 0$ for $l \geq 1$.
+
+\emph{Degree two.} $\{x^2, x\} = 0$ and $\{x^2, p\} = 2x$, and $X^2$ has the same commutators with $X$ and $P$ as $Q(x^2)$. So $Q(x^2) = X^2 + \alpha$, and in the same way $Q(p^2) = P^2 + \beta$. From $\{x^2, p^2\} = 4xp$ we get $Q(xp) = \frac1{4i}[X^2, P^2] = \frac12(XP + PX)$. Then $\{xp, x^2\} = -2x^2$ gives $Q(x^2) = -\frac1{2i}[\frac12(XP + PX), X^2] = X^2$, so $\alpha = 0$, and likewise $\beta = 0$.
+
+\emph{Degree three.} $\{x^3, x\} = 0$, $\{x^3, p\} = 3x^2$, so $Q(x^3) = X^3 + \gamma$, and $\{xp, x^3\} = -3x^3$ gives $\gamma = 0$. Likewise $Q(p^3) = P^3$. From $\{x^3, p^2\} = 6x^2p$ and $\{x^2, p^3\} = 6xp^2$ we find
+\[
+Q(x^2p) = \tfrac1{6i}[X^3, P^2] = \tfrac12(X^2P + PX^2), \qquad Q(xp^2) = \tfrac12(XP^2 + P^2X) .
+\]
+
+\emph{Degree four.} Now $\{x^3, p^3\} = 9x^2p^2$ and $\{x^2p, xp^2\} = 4x^2p^2 - x^2p^2 = 3x^2p^2$. So
+\[
+Q(x^2p^2) = \tfrac1{9i}[X^3, P^3] = \tfrac1{3i}[Q(x^2p), Q(xp^2)] .
+\]
+But the two are different. Let $\mathcal{W}$ act on $\CC[x]$ by $X = x$, $P = -i\frac{d}{dx}$, and apply both sides to the polynomial $1$. First, $[X^3, P^3]1 = -P^3x^3 = -(-i)^3 \cdot 6 = -6i$, which gives $-\frac23$. For the second, $Q(xp^2)1 = \frac12P^2x = 0$, $Q(x^2p)1 = \frac12Px^2 = -ix$ and $Q(xp^2)x = \frac12P^2x^2 = -1$; so the commutator applied to $1$ is $-Q(xp^2)(-ix) = -i$, which gives $-\frac13$.
+\end{proof}
+
+\begin{remark}\label{quantum-mechanics:remark-quantisation}
+Up to degree two the rule is consistent: this is the reason why the oscillator and the free particle follow the classical motion exactly, and it leads to the representation of the double cover of the symplectic group. In general one is content with $Q(\{f, g\}) = \frac1{i\hbar}[Q(f), Q(g)] + O(\hbar)$. \emph{Weyl's quantisation} assigns to $e^{i(ax + bp)}$ the operator $e^{i(aX + bP)}$. \emph{Geometric quantisation} constructs the Hilbert space from sections of a line bundle on a symplectic manifold (Chapter~\ref{symplectic-geometry}), and
+\emph{deformation quantisation} keeps the functions and changes their product.
+\end{remark}
+
+\section{Supersymmetric quantum mechanics}\label{quantum-mechanics:section-supersymmetry}
+
+\begin{definition}\label{quantum-mechanics:definition-susy}
+A \emph{supersymmetric} quantum system is a Hilbert space with a decomposition $\mathcal{H} = \mathcal{H}_+ \oplus \mathcal{H}_-$ (Section~\ref{multilinear-algebra:section-super}), and a self-adjoint operator $Q$, the \emph{supercharge}, which is odd, that is $\varepsilon Q\varepsilon = -Q$ where $\varepsilon = \pm1$ on $\mathcal{H}_\pm$. The Hamiltonian is $H = Q^2$. If $\ker H$ is finite-dimensional, the \emph{Witten index} is $\dim\ker H|_{\mathcal{H}_+} - \dim\ker H|_{\mathcal{H}_-}$.
+\end{definition}
+
+\begin{proposition}\label{quantum-mechanics:proposition-witten-index}
+Suppose that $\mathcal{H}$ has an orthonormal basis of eigenvectors of $H$, with finite multiplicities, and $\operatorname{tr}e^{-tH} < \infty$ for $t > 0$. Then $H \geq 0$, the eigenspaces of $H$ for each $E > 0$ in $\mathcal{H}_+$ and $\mathcal{H}_-$ have the same dimension, and the Witten index is
+\[
+\operatorname{str}e^{-tH} = \operatorname{tr}\bigl(\varepsilon e^{-tH}\bigr) \qquad \text{for every } t > 0 .
+\]
+\end{proposition}
+
+\begin{proof}
+$\langle H\psi, \psi\rangle = \|Q\psi\|^2 \geq 0$. The operator $Q$ commutes with $H$ and exchanges $\mathcal{H}_+$ and $\mathcal{H}_-$; on the eigenspace for $E > 0$ its square is $E$, so it is an isomorphism between the even and the odd part. In the supertrace $\sum_Ee^{-tE}(\dim\mathcal{H}_{+, E} - \dim\mathcal{H}_{-, E})$ only $E = 0$ remains.
+\end{proof}
+
+So the index does not depend on $t$, and, as it is an integer, it does not change when the system is deformed continuously in a reasonable way. The formula is one of the roads to the index theorem (Theorem~\ref{spin-geometry:theorem-index-spin}): for $t \to 0$ the supertrace becomes an integral over the manifold.
+
+\begin{example}[One dimension]\label{quantum-mechanics:example-susy-line}
+Let $W$ be a real polynomial, and $A = \frac1{\sqrt2}\bigl(\frac{d}{dx} + W^{\prime}\bigr)$, with the adjoint $A^* = \frac1{\sqrt2}\bigl(-\frac{d}{dx} + W^{\prime}\bigr)$. On $L^2(\RR) \oplus L^2(\RR)$ let $Q = \begin{pmatrix}0 & A^*\\ A & 0\end{pmatrix}$. Then
+\[
+\begin{aligned}
+H_+ &= A^*A = \tfrac12\Bigl(-\frac{d^2}{dx^2} + (W^{\prime})^2 - W^{\prime\prime}\Bigr),\\
+H_- &= AA^* = \tfrac12\Bigl(-\frac{d^2}{dx^2} + (W^{\prime})^2 + W^{\prime\prime}\Bigr) .
+\end{aligned}
+\]
+The two Schr\"odinger operators have the same spectrum, except for the eigenvalue $0$. A solution of $A\psi = 0$ is $e^{-W}$, one of $A^*\psi = 0$ is $e^W$. For a nonconstant $W$, the first is square integrable if $W \to +\infty$ on both sides, the second if $W \to -\infty$ on both sides, and neither if the limits are different. So the index is $1$, $-1$ or $0$: it depends only on the behaviour of $W$ at infinity. For $W = \frac{x^2}2$, $H_\pm$ is the oscillator shifted by $\mp\frac12$.
+\end{example}
+
+\begin{remark}[Witten's proof of the Morse inequalities]\label{quantum-mechanics:remark-morse}
+Let $M$ be a compact Riemannian manifold, $\mathcal{H}$ the square integrable differential forms, graded by the parity of the degree, and $Q = d + d^*$. Then $H$ is the Laplacian, by Hodge's theorem the states of energy $0$ are the cohomology of $M$, and the index is the Euler characteristic. Witten replaces $d$ by $d_s = e^{-sf}de^{sf}$ with a Morse function $f$. The cohomology is the same, but the Hamiltonian now contains the potential $s^2|\nabla f|^2$. For large $s$ the states of low energy are concentrated near the critical points of $f$, where the system is
+approximately a harmonic oscillator, and each critical point of index $k$ contributes one state, a form of degree $k$. So the $k$-th Betti number is at most the number of the critical points of index $k$ \cite{witten-morse}.
+\end{remark}
+
+\noindent\textbf{Still planned in this chapter.} Weyl's theorem on the essential spectrum, with proof; the min-max principle for the higher eigenvalues; scattering theory; the WKB approximation and Bohr--Sommerfeld quantisation; path integrals and the Feynman--Kac formula; the Dirac equation; Weyl quantisation in detail; proofs of the Morse inequalities and of Gleason's theorem; the stability of matter; quantum information.
+
+\section{Exercises}\label{quantum-mechanics:section-exercises}
+
+\begin{exercise}\label{quantum-mechanics:exercise-bloch}
+Show that the density matrices on $\CC^2$ are the matrices $\rho = \frac12(1 + b \cdot \sigma)$ with $b \in \RR^3$, $|b| \leq 1$ (the \emph{Bloch ball}), and that the pure states correspond to the points of the sphere $|b| = 1$.
+\end{exercise}
+
+\begin{solution}
+A Hermitian matrix of trace $1$ has this form with a unique $b \in \RR^3$, as the $\sigma_k$ have trace $0$. Since $(b \cdot \sigma)^2 = |b|^2$ and the trace is $0$, the eigenvalues of $b \cdot \sigma$ are $\pm|b|$, those of $\rho$ are $\frac{1 \pm |b|}2$; they are nonnegative if and only if $|b| \leq 1$. The state is pure if they are $1$ and $0$.
+\end{solution}
+
+\begin{exercise}\label{quantum-mechanics:exercise-gleason-two}
+Show that Gleason's theorem is false in dimension $2$.
+\end{exercise}
+
+\begin{solution}
+The lines in $\CC^2$ correspond to the points $b$ of the sphere $S^2$ (Exercise~\ref{quantum-mechanics:exercise-bloch}), and orthogonal lines to opposite points. So $\mu$ is given by any function $f \colon S^2 \to [0, 1]$ with $f(b) + f(-b) = 1$, for instance $f = \mathbf{1}_{b_3 > 0} + \frac12\mathbf{1}_{b_3 = 0}$. A density operator gives $f(b) = \frac{1 + b \cdot c}2$, which is continuous.
+\end{solution}
+
+\begin{exercise}[Coherent states]\label{quantum-mechanics:exercise-coherent}
+For $z \in \CC$ let $\varphi_z = e^{-|z|^2/2}\sum_{n \geq 0}\frac{z^n}{\sqrt{n!}}h_n$. Show that it is a unit vector with $a\varphi_z = z\varphi_z$, that the number $n$ has a Poisson distribution in this state, and that $e^{-itH}\varphi_z = e^{-it/2}\varphi_{e^{-it}z}$ for the harmonic oscillator.
+\end{exercise}
+
+\begin{solution}
+$\|\varphi_z\|^2 = e^{-|z|^2}\sum\frac{|z|^{2n}}{n!} = 1$, and the probability of $n$ is $e^{-|z|^2}\frac{|z|^{2n}}{n!}$. As $ah_n = \sqrt nh_{n-1}$, $a\varphi_z = e^{-|z|^2/2}\sum_{n \geq 1}\frac{z^n}{\sqrt{(n - 1)!}}h_{n-1} = z\varphi_z$. Finally $e^{-itH}h_n = e^{-it/2}(e^{-it})^nh_n$. So the expectation of $X = \frac{a + a^*}{\sqrt2}$ is $\sqrt2\operatorname{Re}(e^{-it}z)$, the classical oscillation.
+\end{solution}
+
+\begin{exercise}\label{quantum-mechanics:exercise-fourier-hermite}
+Let $(\mathcal{G}f)(x) = \frac1{\sqrt{2\pi}}\int f(y)e^{-ixy}dy$. Show that $\mathcal{G}h_n = (-i)^nh_n$.
+\end{exercise}
+
+\begin{solution}
+For $f \in \mathcal{S}(\RR)$, $\mathcal{G}(f^{\prime}) = ix\,\mathcal{G}f$ and $\mathcal{G}(yf) = i(\mathcal{G}f)^{\prime}$. So $\mathcal{G}\bigl((y - \frac{d}{dy})f\bigr) = i(\frac{d}{dx} - x)\mathcal{G}f$, that is $\mathcal{G}a^* = -ia^*\mathcal{G}$. As $\mathcal{G}h_0 = h_0$, the claim follows from $h_n = \frac1{\sqrt{n!}}(a^*)^nh_0$.
+\end{solution}
+
+\begin{exercise}[Zeno's paradox]\label{quantum-mechanics:exercise-zeno}
+A measurement which finds the system in the state $\psi$ leaves it in this state. Let $\psi \in D(H)$. If one checks $N$ times, at the times $\frac tN, \frac{2t}N, \ldots, t$, whether the system is still in the state $\psi$, the probability to find it there each time is $|\langle e^{-itH/N}\psi, \psi\rangle|^{2N}$. Show that it tends to $1$ as $N \to \infty$: a watched pot never boils.
+\end{exercise}
+
+\begin{solution}
+Let $\mu$ be the distribution of $H$ in the state $\psi$, with the mean $m$ and the variance $v$, and $s = \frac tN$. Then $|\langle e^{-isH}\psi, \psi\rangle| = |\int e^{-is(\lambda - m)}d\mu| \geq \int\cos(s(\lambda - m))d\mu \geq 1 - \frac{s^2v}2$. So the probability is at least $\bigl(1 - \frac{t^2v}{2N^2}\bigr)^{2N} \geq 1 - \frac{t^2v}N$ for large $N$, by Bernoulli's inequality.
+\end{solution}
+
+\begin{exercise}\label{quantum-mechanics:exercise-finite-well}
+Let $V \leq 0$ be a continuous function on $\RR$ with compact support, not identically zero. Show that the infimum of $\langle(-\frac12\frac{d^2}{dx^2} + V)\psi, \psi\rangle$ over the unit vectors is negative, however small $V$ is. (So in dimension one there is always a bound state, by Remark~\ref{quantum-mechanics:remark-essential-spectrum}, which holds also there. In dimension three this is false; compare Proposition~\ref{quantum-mechanics:proposition-hardy}.)
+\end{exercise}
+
+\begin{solution}
+Let $\psi_s(x) = \sqrt s\,\varphi(sx)$ with a unit vector $\varphi \in C_c^\infty(\RR)$, $\varphi(0) \neq 0$, and $s \to 0$. The kinetic energy is $\frac{s^2}2\|\varphi^{\prime}\|^2$, while $\int V|\psi_s|^2 = s\int V(x)|\varphi(sx)|^2dx$ is $\sim s|\varphi(0)|^2\int V < 0$. So the sum is negative for small $s$. In dimension three, if $|V| \leq \frac1{8|x|^2}$, Hardy's inequality shows that the energy is never negative.
+\end{solution}
+
+\begin{exercise}[Teleportation]\label{quantum-mechanics:exercise-teleportation}
+Let $\beta_0 = \frac1{\sqrt2}(e_1 \otimes e_1 + e_2 \otimes e_2)$ and $\beta_k = (\sigma_k \otimes 1)\beta_0$ for $k = 1, 2, 3$. Show that $(\beta_k)$ is an orthonormal basis of $\CC^2 \otimes \CC^2$, and that for every $\psi \in \CC^2$
+\[
+\psi \otimes \beta_0 = \frac12\sum_{k=0}^3\beta_k \otimes \tau_k\psi \qquad \text{with } \tau_k \in \{1, \pm\sigma_1, \pm\sigma_2, \pm\sigma_3\} .
+\]
+Explain how Alice, who has the first two particles, can transmit the unknown state $\psi$ to Bob, who has the third, by telling him two bits.
+\end{exercise}
+
+\begin{solution}
+As $\langle(S \otimes 1)\beta_0, \beta_0\rangle = \frac12\operatorname{tr}S$, we have $\langle\beta_k, \beta_l\rangle = \frac12\operatorname{tr}(\sigma_l\sigma_k) = \delta_{kl}$ (with $\sigma_0 = 1$). Let $\psi = \sum_ix_ie_i$. The component of $\psi \otimes \beta_0 = \frac1{\sqrt2}\sum_{i, j}x_ie_i \otimes e_j \otimes e_j$ along $\beta_k = \frac1{\sqrt2}\sum_{i, j}(\sigma_k)_{ij}e_i \otimes e_j$ is $\frac12\sum_{i, j}\overline{(\sigma_k)_{ij}}x_ie_j = \frac12\sigma_k\psi$, because $\overline{(\sigma_k)_{ij}} = (\sigma_k)_{ji}$. So
+$\tau_k = \sigma_k$. Alice measures an observable with the eigenvectors $\beta_k$ and different eigenvalues. Each result has the probability $\frac14$, whatever $\psi$ is, and leaves Bob with $\sigma_k\psi$. She tells him $k$, two bits, and he applies $\sigma_k$ and has $\psi$. Her copy is destroyed, in agreement with Proposition~\ref{quantum-mechanics:proposition-no-cloning}, and nothing travels faster than her message.
+\end{solution}
+
+\begin{exercise}\label{quantum-mechanics:exercise-thomas-reiche-kuhn}
+Let $H = \frac12P^2 + V(X)$ on the line have an orthonormal basis of eigenvectors $\psi_n \in \mathcal{S}(\RR)$ with the eigenvalues $E_n$, $V$ a polynomial. Prove the sum rule $\sum_n(E_n - E_0)|\langle X\psi_0, \psi_n\rangle|^2 = \frac12$.
+\end{exercise}
+
+\begin{solution}
+On $\mathcal{S}(\RR)$, $[H, X] = \frac12[P^2, X] = -iP$ and $[X, [H, X]] = -i[X, P] = 1$. The expectation of the double commutator $XHX - X^2H - HX^2 + XHX$ in $\psi_0$ is $2\langle HX\psi_0, X\psi_0\rangle - 2E_0\|X\psi_0\|^2$, and expanding $X\psi_0$ in the basis this is $2\sum_n(E_n - E_0)|\langle X\psi_0, \psi_n\rangle|^2$.
+\end{solution}
