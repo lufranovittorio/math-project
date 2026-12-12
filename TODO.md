@@ -258,13 +258,13 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   maps, optimal transport (Monge–Kantorovich, Brenier).
 
 ### X. Numerical Analysis and Optimisation
-- `numerical-analysis` (planned): plus FFT, wavelets numerics, Monte Carlo methods, spectral methods.
+- `numerical-analysis` (draft 2026-12-12): still to add FFT, wavelets numerics, Monte Carlo methods, spectral methods.
   Planned section `section-constants` (2026-12-06, from the list of 100 formulas): Archimedes and
   Viete for pi, Machin-type formulas, Gauss-Legendre/Brent-Salamin, Ramanujan and Chudnovsky series,
   BBP formula and hexadecimal digit extraction, fast computation of e, log 2, gamma, zeta(3).
-- `convex-analysis` (planned): plus semidefinite programming, interior point methods,
+- `convex-analysis` (draft 2026-12-12): still to add semidefinite programming, interior point methods,
   combinatorial optimisation (matchings, network flows, integer programming), stochastic gradient.
-- `game-theory` (planned): plus evolutionary game theory, social choice (Arrow's theorem), voting.
+- `game-theory` (draft 2026-12-12): still to add evolutionary game theory, social choice (Arrow's theorem), voting.
 
 ### XI. Differential Geometry
 - `differential-topology` (planned 2026-12-06, coverage review): transversality, intersection numbers, Poincare-Hopf, Whitney embedding, Nash-Kuiper and Nash isometric embedding (added 2026-12-06), Morse theory and handles, classification of surfaces, cobordism, h-cobordism and exotic spheres (survey).
@@ -707,6 +707,18 @@ spectral-sequences 300 (then everything below about 800 lines).
   sphere (construction described, non-simple-connectivity quoted), generalized Schoenflies (Brown) quoted, wild
   embeddings). poincare-duality:corollary-jordan-brouwer became remark-jordan-brouwer (tag kept). To do later in
   low-dimensional-topology: prove the horned sphere's exterior is not simply connected, 2D Schoenflies.
+
+- [x] 2026-12-12: Part XI brought to draft:
+  numerical-analysis (floating point, interpolation, splines, quadrature, Newton; LU, Cholesky, QR, Eckart-Young,
+  Gershgorin, iterative methods, CG; one-step and multistep ODE schemes, A-stability, symplectic Euler; FD, CFL,
+  finite elements; computing pi: Archimedes to BBP); convex-analysis (Caratheodory, Radon, Helly, projection and
+  separation, bipolar, Minkowski, Birkhoff-von Neumann, subgradients, Fenchel-Moreau, Slater duality, LP duality,
+  vertices, simplex, total unimodularity, gradient descent rates); game-theory (Nash equilibria, dominance, minimax
+  via LP duality, Nash's theorem via Brouwer, Sperner's lemma, backward induction, Zermelo, Chomp,
+  Bondareva-Shapley, Shapley value, Arrow, Vickrey, Nim, Sprague-Grundy, evolutionary stability).
+  Each has a "Still planned" paragraph.
+- [x] 2026-12-12: martingales: exercise-ant-cube (random walk on the cube: recurrence, return and hitting times,
+  n-step return probabilities, lazy walk; requested by the user).
 
 - [x] 2026-12-11: Part X (user: "i would really like to see part XI and X written") brought to draft:
   partial-differential-equations (Gauss-Green on balls, transport, characteristics, Burgers and shocks,

@@ -874,6 +874,56 @@ for each other direction, so there are $4 \cdot 42 = 168$ edges and the total de
 $E_{\text{corner}}[T] = 336/2 = 168$ (the graph is connected).
 \end{solution}
 
+\begin{exercise}[An ant on a cube]\label{martingales:exercise-ant-cube}
+An ant starts at a vertex $O$ of a cube and at each step walks along one of the three edges at its current vertex, chosen uniformly at random and independently of the past. Let $O^{\prime}$ be the vertex opposite to $O$.
+\begin{enumerate}
+\item Show that the chain is irreducible and recurrent, of period $2$, find its stationary distribution, and deduce the expected number of steps until the ant first returns to $O$.
+\item Compute the expected number of steps until the ant first reaches $O^{\prime}$.
+\item Compute the probability that the ant reaches $O^{\prime}$ before returning to $O$, and the expected number of returns to $O$ before the first visit to $O^{\prime}$.
+\item Show that the probability of being at $O$ after $n$ steps is $p^n(O, O) = \frac14(1 + 3^{1-n})$ for $n$ even and $0$ for $n$ odd. Check the recurrence of $O$ with Theorem~\ref{martingales:theorem-recurrence-criterion}, and explain why
+$p^n(O, O)$ does not converge to the stationary probability of $O$.
+\item A \emph{lazy} ant stays where it is with probability $\frac12$ and otherwise moves as before. Show that now $p^n(O, O) = \frac18\bigl(1 + 3(\frac23)^n + 3(\frac13)^n\bigr)$ for $n \geq 1$, which tends to $\frac18$.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+Identify the vertices with $\{0, 1\}^3$, with $O = (0, 0, 0)$ and $O^{\prime} = (1, 1, 1)$: a step chooses one of the three coordinates uniformly and flips it. Let $d(x) = x_1 + x_2 + x_3$ be the distance from $O$. Since the three coordinates play
+symmetric roles, from a vertex at distance $d$ the ant moves to distance $d - 1$ with probability $d/3$ and to distance $d + 1$ with probability $(3 - d)/3$; so the distance is itself a Markov chain on $\{0, 1, 2, 3\}$, and questions (2)
+and (3) only concern it.
+
+(1) The cube graph is connected, so the chain is irreducible; a finite irreducible chain is recurrent (the expected numbers of visits $E_i[N_j]$ cannot all be finite, as $\sum_jN_j = \infty$, and
+Theorem~\ref{martingales:theorem-recurrence-criterion} applies). Every step changes the parity of $d$, so returns to $O$ happen only at even times, and $p^2(O, O) = \frac13 > 0$: the period is $2$. The graph is $3$-regular with $12$ edges, so by
+Example~\ref{martingales:example-stationary}(1) the stationary distribution is $\pi(v) = \frac{3}{24} = \frac18$, uniform. By Theorem~\ref{martingales:theorem-stationary}, $E_O[T_O] = 1/\pi(O) = 8$.
+
+(2) Let $h(d)$ be the expected time to reach distance $3$ from distance $d$. Conditioning on the first step,
+\[
+\begin{aligned}
+h(0) &= 1 + h(1), & h(1) &= 1 + \tfrac13h(0) + \tfrac23h(2),\\
+h(2) &= 1 + \tfrac23h(1) + \tfrac13h(3), & h(3) &= 0 .
+\end{aligned}
+\]
+Substituting the other three equations into the one for $h(1)$ gives $h(1) = 2 + \frac79h(1)$, so $h(1) = 9$, $h(2) = 7$ and $h(0) = 10$: the ant needs $10$ steps on average.
+
+(3) Let $g(d)$ be the probability of reaching distance $3$ before distance $0$, from distance $d$. Then $g(0) = 0$, $g(3) = 1$, $g(1) = \frac23g(2)$ and $g(2) = \frac13 + \frac23g(1)$, so $g(1) = \frac29 + \frac49g(1)$ and $g(1) = \frac25$. The first step
+always leads to distance $1$, so the probability is $\frac25$. By the strong Markov property (Proposition~\ref{martingales:proposition-strong-markov}) at each return to $O$, the excursions are independent, and each one returns to $O$
+before visiting $O^{\prime}$ with probability $\frac35$. So the number $R$ of returns before the first visit to $O^{\prime}$ satisfies $P(R \geq k) = (\frac35)^k$, and $E[R] = \sum_{k \geq 1}(\frac35)^k = \frac32$.
+
+As a check on (1) and (2): the expected time to come back from distance $1$ to $0$ satisfies $k(1) = 1 + \frac23k(2)$, $k(2) = 1 + \frac23k(1) + \frac13k(3)$, $k(3) = 1 + k(2)$, which give $k(1) = 7$ and $E_O[T_O] = 1 + k(1) = 8$.
+
+(4) For $S \subseteq \{1, 2, 3\}$ let $\chi_S(x) = (-1)^{\sum_{i \in S}x_i}$. A step flips coordinate $i$ with probability $\frac13$, which changes the sign of $\chi_S$ exactly when $i \in S$; so $E[\chi_S(X_{n+1}) \mid X_n] = (1 - \frac{2|S|}{3})\chi_S(X_n)$, and
+$E_O[\chi_S(X_n)] = (1 - \frac{2|S|}{3})^n$. Since $\frac18\sum_S\chi_S(x)$ equals $1$ for $x = O$ and $0$ otherwise (for $x \neq O$ pair the subsets $S$ differing in one coordinate $i$ with $x_i = 1$),
+\[
+p^n(O, O) = \frac18\sum_SE_O[\chi_S(X_n)] = \frac18\Bigl(1 + 3\bigl(\tfrac13\bigr)^n + 3\bigl(-\tfrac13\bigr)^n + (-1)^n\Bigr),
+\]
+which is $\frac14(1 + 3^{1-n})$ for even $n$ and $0$ for odd $n$; for instance $p^2(O, O) = \frac13$. The terms $p^{2m}(O, O)$ tend to $\frac14$, so $\sum_np^n(O, O) = \infty$ and $O$ is recurrent. The limit is $\frac14 = 2\pi(O)$, not
+$\pi(O) = \frac18$: at even times the ant is on the four vertices of even distance, uniformly in the limit, and at odd times on the other four. This is why Theorem~\ref{martingales:theorem-convergence-equilibrium} assumes
+aperiodicity.
+
+(5) Now a step leaves $x$ unchanged with probability $\frac12$, and otherwise flips a uniform coordinate; so $E[\chi_S(X_{n+1}) \mid X_n] = \bigl(\frac12 + \frac12(1 - \frac{2|S|}{3})\bigr)\chi_S(X_n) = (1 - \frac{|S|}{3})\chi_S(X_n)$, and the same computation gives
+$p^n(O, O) = \frac18\bigl(1 + 3(\frac23)^n + 3(\frac13)^n + 0^n\bigr)$, with $0^n = 0$ for $n \geq 1$. The lazy chain is aperiodic, and $p^n(O, O) \to \frac18$ geometrically, at rate $(\frac23)^n$, in accordance with
+Theorem~\ref{martingales:theorem-convergence-equilibrium}.
+\end{solution}
+
 \begin{exercise}\label{martingales:exercise-branching-poisson}
 For a branching process with $\mathrm{Poi}(m)$ offspring, show that the extinction probability $q$ satisfies $q = e^{m(q - 1)}$, and compute $q$ numerically for $m = 2$.
 \end{exercise}

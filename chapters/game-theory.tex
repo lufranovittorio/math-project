@@ -1,18 +1,486 @@
 \chapter{Game Theory}\label{game-theory}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Mathematical models of strategic interaction: equilibria, their existence, and the design of games.
+\section{Introduction}\label{game-theory:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{convex-analysis} (Convex Analysis), Section~\ref{convex-analysis:section-linear-programming} (Linear Programming) and Chapter~\ref{singular-homology} (Singular Homology).
+Game theory is the mathematics of strategic interaction: several agents, each choosing an action, each caring about an outcome that depends on all the choices. Its central notion, the \emph{Nash equilibrium},
+is a profile of choices from which no agent gains by deviating alone. Section~\ref{game-theory:section-strategic} introduces games in normal form, dominance and equilibria. Section~\ref{game-theory:section-zero-sum}
+proves von Neumann's minimax theorem for two-person zero-sum games, by linear programming duality, and Section~\ref{game-theory:section-existence} proves Nash's theorem with Brouwer's fixed point theorem, and
+Sperner's combinatorial lemma behind it. Section~\ref{game-theory:section-extensive} treats games played in turns: backward induction, Zermelo's theorem, strategy stealing. Section~\ref{game-theory:section-cooperative}
+is about cooperative games: the core and the Shapley value. Section~\ref{game-theory:section-social-choice} proves Arrow's impossibility theorem and analyses the second-price auction, and
+Section~\ref{game-theory:section-combinatorial} treats combinatorial games such as Nim. Section~\ref{game-theory:section-evolutionary} is a short introduction to evolutionary stability. Stable matchings were treated in
+Theorem~\ref{graph-theory:theorem-gale-shapley}. References: \cite{osborne-rubinstein-1994}, \cite{maschler-solan-zamir-2013}, \cite{von-neumann-morgenstern-1944}.
 
-\noindent\textbf{Planned contents.}
+\noindent\textbf{Prerequisites.} Chapter~\ref{convex-analysis} (Convex Analysis and Optimisation), Chapter~\ref{singular-homology} (Singular Homology, for Brouwer's fixed point theorem),
+Chapter~\ref{graph-theory} (Graph Theory) and Chapter~\ref{forcing} (for determinacy of infinite games).
+
+\begin{notation}\label{game-theory:notation-games}
+Players are numbered $1, \ldots, n$. For a profile $s = (s_1, \ldots, s_n)$ we write $s_{-i}$ for the profile of the other players and $(t_i, s_{-i})$ for $s$ with $s_i$ replaced by $t_i$. $\Delta(S)$ is the set of probability vectors on a finite set
+$S$ (the simplex of Definition~\ref{convex-analysis:definition-convex-set}). Payoffs are \emph{utilities}: each player wants to maximise their own payoff, and only the ordering of outcomes (for pure strategies) or
+expected utility (for mixed strategies) matters.
+\end{notation}
+
+\section{Strategic games and Nash equilibria}\label{game-theory:section-strategic}
+
+\begin{definition}\label{game-theory:definition-strategic-game}
+A \emph{game in normal form} (or \emph{strategic game}) consists of a finite set of players $\{1, \ldots, n\}$, for each player $i$ a nonempty set $S_i$ of \emph{strategies}, and \emph{payoff functions} $u_i \colon S_1 \times \cdots \times S_n \to \RR$. It is
+\emph{finite} if all $S_i$ are finite. A two-player finite game is given by a \emph{bimatrix}: the entry in row $j$ and column $k$ is the pair $(u_1, u_2)$ of payoffs when player $1$ plays row $j$ and player $2$ column $k$.
+\end{definition}
+
+\begin{definition}\label{game-theory:definition-nash-equilibrium}
+A strategy $s_i$ is a \emph{best response} to $s_{-i}$ if $u_i(s_i, s_{-i}) \geq u_i(t_i, s_{-i})$ for all $t_i \in S_i$. A profile $s^*$ is a \emph{Nash equilibrium} if every $s_i^*$ is a best response to $s^*_{-i}$: no player gains by
+deviating unilaterally. A strategy $s_i$ is \emph{strictly dominated} by $t_i$ if $u_i(t_i, s_{-i}) > u_i(s_i, s_{-i})$ for all $s_{-i}$.
+\end{definition}
+
+\begin{example}\label{game-theory:example-classic-games}
 \begin{enumerate}
-\item Games in normal form, dominance, Nash equilibria.
-\item Zero-sum games: von Neumann's minimax theorem.
-\item Existence of Nash equilibria via Brouwer and Kakutani; Sperner's lemma.
-\item Extensive games, backward induction, subgame perfection, Zermelo's theorem.
-\item Cooperative games: the core, Bondareva--Shapley, the Shapley value.
-\item Social choice: Arrow's theorem; auctions and mechanism design.
-\item Combinatorial games: impartial games, Nim and the Sprague--Grundy theorem, partisan games and Conway's surreal numbers.
-\item Exercises with solutions.
+\item \emph{The prisoner's dilemma.} Each of two suspects may Cooperate (stay silent) or Defect (confess): payoffs $(C, C) = (3, 3)$, $(C, D) = (0, 4)$, $(D, C) = (4, 0)$, $(D, D) = (1, 1)$. Defecting strictly dominates
+cooperating for each player, so $(D, D)$ is the unique Nash equilibrium, although both prefer $(C, C)$: individual rationality does not lead to a collectively good (\emph{Pareto efficient}) outcome.
+\item \emph{Matching pennies.} Each player shows heads or tails; player $1$ wins $1$ from player $2$ if they match, and loses $1$ otherwise. There is no Nash equilibrium in pure strategies: in each cell one player wants to
+switch.
+\item \emph{Battle of the sexes.} Two players want to go out together, one preferring the opera, the other football: $(O, O) = (2, 1)$, $(F, F) = (1, 2)$, mismatches $(0, 0)$. There are two pure equilibria, $(O, O)$ and $(F, F)$, and
+the theory does not say which is played: a coordination problem.
 \end{enumerate}
+\end{example}
+
+\begin{example}[Cournot duopoly]\label{game-theory:example-cournot}
+Two firms produce quantities $q_1, q_2 \geq 0$ of a good sold at price $P = a - b(q_1 + q_2)$ (when positive), with unit cost $c < a$. Firm $i$'s profit is $u_i = q_i(a - b(q_1 + q_2) - c)$, a concave function of $q_i$ maximised at
+$q_i = \frac{a - c - bq_j}{2b}$ (the best response). The unique Nash equilibrium solves both equations: $q_1 = q_2 = \frac{a - c}{3b}$. The total output $\frac{2(a - c)}{3b}$ is larger than a monopolist's $\frac{a - c}{2b}$ and smaller
+than the competitive output $\frac{a - c}{b}$, where price equals cost.
+\end{example}
+
+\begin{proposition}\label{game-theory:proposition-iterated-dominance}
+Iteratively removing strictly dominated strategies (in any order, any number at a time) never removes a strategy that is part of a Nash equilibrium. In a finite game, if the process leaves a single profile, it is
+the unique Nash equilibrium.
+\end{proposition}
+
+\begin{proof}
+Let $s^*$ be a Nash equilibrium, and suppose $s^*_i$ is the first of its strategies to be removed, at a stage where the remaining strategy sets are $T_j \ni s^*_j$; so some $t_i \in T_i$ satisfies $u_i(t_i, s_{-i}) > u_i(s_i^*, s_{-i})$ for all
+$s_{-i} \in \prod_{j \neq i}T_j$, in particular for $s^*_{-i}$, contradicting that $s_i^*$ is a best response. For the second statement, let $s$ be the remaining profile and let $t_i$ maximise $u_i(\cdot, s_{-i})$ over the finite set $S_i$. If $t_i \neq s_i$, then $t_i$ was removed at some stage by
+some $t_i^{\prime}$ with $u_i(t_i^{\prime}, r_{-i}) > u_i(t_i, r_{-i})$ for all remaining $r_{-i}$, in particular for $s_{-i}$, which is never removed; this contradicts the maximality of $t_i$. So $s_i$ is a best response, and $s$ is a
+Nash equilibrium; it is unique by the first statement.
+\end{proof}
+
+\subsection{Mixed strategies}\label{game-theory:subsection-mixed}
+
+Matching pennies has no equilibrium in pure strategies, but it has an obvious solution: choose heads or tails at random with probability $\frac12$.
+
+\begin{definition}\label{game-theory:definition-mixed-strategy}
+In a finite game, a \emph{mixed strategy} of player $i$ is a probability vector $\sigma_i \in \Delta(S_i)$, and payoffs of mixed profiles are expected payoffs, the players randomising independently:
+$u_i(\sigma) = \sum_su_i(s)\prod_j\sigma_j(s_j)$. The \emph{support} of $\sigma_i$ is $\{s_i : \sigma_i(s_i) > 0\}$. A \emph{mixed Nash equilibrium} is a Nash equilibrium of the game with strategy sets $\Delta(S_i)$ and these payoffs.
+\end{definition}
+
+\begin{lemma}[Indifference principle]\label{game-theory:lemma-indifference}
+A mixed profile $\sigma$ is a Nash equilibrium if and only if for every player $i$, every pure strategy in the support of $\sigma_i$ is a best response to $\sigma_{-i}$ among pure strategies. In particular, all pure strategies in the
+support give player $i$ the same payoff $u_i(\sigma)$.
+\end{lemma}
+
+\begin{proof}
+$u_i(\tau_i, \sigma_{-i}) = \sum_{s_i}\tau_i(s_i)u_i(s_i, \sigma_{-i})$ is linear in $\tau_i$, so its maximum over $\Delta(S_i)$ is $M_i = \max_{s_i}u_i(s_i, \sigma_{-i})$, attained exactly by the $\tau_i$ supported on pure strategies achieving $M_i$. So $\sigma_i$ is a
+best response if and only if its support consists of such strategies.
+\end{proof}
+
+\begin{example}\label{game-theory:example-mixed-equilibria}
+In matching pennies the unique equilibrium is $(\frac12, \frac12)$ for both players: if player $2$ played heads with probability $q \neq \frac12$, player $1$ would have a unique pure best response, and then player $2$ would not be
+indifferent. In the battle of the sexes, besides the two pure equilibria there is a mixed one: player $1$ plays $O$ with probability $p$ making player $2$ indifferent, $p \cdot 1 = (1 - p) \cdot 2$, so $p = \frac23$, and symmetrically player $2$
+plays $O$ with probability $\frac13$; each gets $\frac23$, less than in either pure equilibrium.
+\end{example}
+
+\section{Two-person zero-sum games}\label{game-theory:section-zero-sum}
+
+\begin{definition}\label{game-theory:definition-matrix-game}
+A \emph{matrix game} is a two-player finite game with $u_2 = -u_1$, given by the matrix $A = (a_{jk})$ of payoffs to player $1$ (the row player, who maximises), paid by player $2$ (who minimises). For mixed strategies
+$x \in \Delta_m$, $y \in \Delta_n$ the expected payoff is $x^TAy$. The \emph{lower} and \emph{upper values} are
+\[
+\underline v = \max_{x \in \Delta_m}\min_{y \in \Delta_n}x^TAy, \qquad \bar v = \min_{y \in \Delta_n}\max_{x \in \Delta_m}x^TAy .
+\]
+\end{definition}
+
+The maxima and minima exist by compactness and continuity. $\underline v$ is what player $1$ can guarantee by announcing a mixed strategy in advance; $\bar v$ is what player $2$ can hold player $1$ to.
+
+\begin{lemma}\label{game-theory:lemma-maximin}
+$\underline v \leq \bar v$. A pair $(x^*, y^*)$ is a Nash equilibrium of the matrix game if and only if it is a \emph{saddle point}, $x^TAy^* \leq x^{*T}Ay^* \leq x^{*T}Ay$ for all $x$, $y$; and if a saddle point exists, then
+$\underline v = \bar v = x^{*T}Ay^*$, and $x^*$, $y^*$ attain the maximum and minimum in the definitions.
+\end{lemma}
+
+\begin{proof}
+For all $x$, $y$: $\min_{y^{\prime}}x^TAy^{\prime} \leq x^TAy \leq \max_{x^{\prime}}x^{\prime T}Ay$; take the maximum over $x$ on the left and the minimum over $y$ on the right. The saddle condition is the definition of a Nash equilibrium with $u_2 = -u_1$.
+At a saddle point, $\bar v \leq \max_xx^TAy^* = x^{*T}Ay^* = \min_yx^{*T}Ay \leq \underline v$.
+\end{proof}
+
+\begin{theorem}[von Neumann's minimax theorem]\label{game-theory:theorem-minimax}
+For every matrix game, $\underline v = \bar v$: there are optimal mixed strategies $x^*$, $y^*$ forming a saddle point. The common value $v = x^{*T}Ay^*$ is the \emph{value} of the game.
+\end{theorem}
+
+\begin{proof}
+Adding a constant $c$ to all entries adds $c$ to $x^TAy$ for all probability vectors, so we may assume all $a_{jk} > 0$. Consider the dual pair of linear programs (Definition~\ref{convex-analysis:definition-linear-program})
+\[
+\text{(P)} \quad \max\{\langle\mathbf{1}, w\rangle : Aw \leq \mathbf{1}, \ w \geq 0\}, \qquad \text{(D)} \quad \min\{\langle\mathbf{1}, u\rangle : A^Tu \geq \mathbf{1}, \ u \geq 0\} .
+\]
+(P) is feasible ($w = 0$) and (D) is feasible ($u$ a large multiple of $\mathbf{1}$, as $A > 0$). By Theorem~\ref{convex-analysis:theorem-lp-duality} both have optimal solutions $w^*$, $u^*$ with $\langle\mathbf{1}, w^*\rangle = \langle\mathbf{1}, u^*\rangle = t$, and
+$t > 0$ since small positive $w$ are feasible. Put $x^* = u^*/t \in \Delta_m$ and $y^* = w^*/t \in \Delta_n$. From $A^Tu^* \geq \mathbf{1}$, $x^{*T}Ay \geq \frac1t$ for every $y \in \Delta_n$; from $Aw^* \leq \mathbf{1}$, $x^TAy^* \leq \frac1t$ for every $x \in \Delta_m$.
+Hence $\underline v \geq \frac1t \geq \bar v$, and with Lemma~\ref{game-theory:lemma-maximin} all are equal, and $(x^*, y^*)$ is a saddle point.
+\end{proof}
+
+Von Neumann proved the theorem in 1928, with a fixed point argument.
+
+\begin{example}\label{game-theory:example-matrix-games}
+\begin{enumerate}
+\item \emph{Rock--paper--scissors} has value $0$ by symmetry (the matrix is antisymmetric, so $x^TAx = 0$), and the unique optimal strategy is uniform.
+\item For $A = \bigl(\begin{smallmatrix}2 & -1\\ -1 & 1\end{smallmatrix}\bigr)$ there is no saddle point in pure strategies. If player $1$ plays the first row with probability $p$, the two columns give $3p - 1$ and $1 - 2p$; these are equal at $p = \frac25$, with
+value $\frac15$. Symmetrically player $2$ plays the first column with probability $\frac25$.
+\end{enumerate}
+\end{example}
+
+\section{Existence of equilibria}\label{game-theory:section-existence}
+
+\begin{lemma}[Brouwer for convex sets]\label{game-theory:lemma-brouwer-convex}
+Every continuous map $f \colon K \to K$ of a nonempty compact convex set $K \subseteq \RR^m$ has a fixed point.
+\end{lemma}
+
+\begin{proof}
+For $m = 0$ there is nothing to prove. Choose a closed ball $B$ of radius $R$ containing $K$, and let $P_K \colon B \to K$ be the nearest point projection, which is continuous (Theorem~\ref{convex-analysis:theorem-projection}). The
+map $f \circ P_K \colon B \to K \subseteq B$ has a fixed point $x$ by Brouwer's theorem (Corollary~\ref{singular-homology:corollary-sphere-applications}(1), $B$ being homeomorphic to the unit disc $D^m$). As $x = f(P_K(x)) \in K$, $P_K(x) = x$ and
+$f(x) = x$.
+\end{proof}
+
+\begin{theorem}[Nash]\label{game-theory:theorem-nash}
+Every finite game has a Nash equilibrium in mixed strategies.
+\end{theorem}
+
+\begin{proof}
+The set $K = \prod_i\Delta(S_i)$ of mixed profiles is a compact convex subset of a Euclidean space. For $\sigma \in K$, a player $i$ and $s \in S_i$ let $g_{i,s}(\sigma) = \max\bigl(0, u_i(s, \sigma_{-i}) - u_i(\sigma)\bigr)$, the gain from switching to $s$, and define
+$f(\sigma) = \sigma^{\prime}$ by
+\[
+\sigma^{\prime}_i(s) = \frac{\sigma_i(s) + g_{i,s}(\sigma)}{1 + \sum_{t \in S_i}g_{i,t}(\sigma)} .
+\]
+This is a continuous map $K \to K$ (the payoffs are polynomials in $\sigma$), so it has a fixed point $\sigma$ by Lemma~\ref{game-theory:lemma-brouwer-convex}. Fix $i$ and let $G = \sum_tg_{i,t}(\sigma)$. Since $u_i(\sigma) = \sum_s\sigma_i(s)u_i(s, \sigma_{-i})$ is
+an average over the support of $\sigma_i$, some $s$ in the support has $u_i(s, \sigma_{-i}) \leq u_i(\sigma)$, hence $g_{i,s} = 0$; the fixed point equation at this $s$ reads $\sigma_i(s)(1 + G) = \sigma_i(s)$, so $G = 0$. Thus no pure strategy improves
+on $u_i(\sigma)$, and by Lemma~\ref{game-theory:lemma-indifference} (whose proof shows that the best mixed payoff equals the best pure payoff) $\sigma_i$ is a best response.
+\end{proof}
+
+Nash's first proof (1950) used Kakutani's fixed point theorem for the best-response correspondence: a correspondence $\Phi$ from a compact convex $K \subseteq \RR^m$ to itself with nonempty convex values and closed graph has a
+point $x \in \Phi(x)$ \cite{kakutani-1941}, \cite{nash-1950}. The equilibria need not be unique; for two players the Lemke--Howson algorithm finds one by a path-following argument related to the following lemma.
+
+\begin{definition}\label{game-theory:definition-sperner-labelling}
+Let $T$ be a triangle with vertices $v_1, v_2, v_3$, and let a finite set of triangles triangulate $T$: they cover $T$, and two of them meet in a common edge, a common vertex, or not at all. A \emph{Sperner labelling} assigns
+to each vertex of the triangulation a label in $\{1, 2, 3\}$ such that $v_i$ has label $i$, and every vertex on the edge $[v_i, v_j]$ has label $i$ or $j$. A small triangle is \emph{fully labelled} if its vertices carry all three labels.
+\end{definition}
+
+\begin{theorem}[Sperner's lemma]\label{game-theory:theorem-sperner}
+For every Sperner labelling the number of fully labelled triangles is odd; in particular it is at least one.
+\end{theorem}
+
+\begin{proof}
+Call an edge of the triangulation a \emph{door} if its endpoints have labels $1$ and $2$. \emph{Step 1: count doors per triangle.} A fully labelled triangle has exactly one door; a triangle with labels $\{1, 1, 2\}$ or $\{1, 2, 2\}$ has two;
+every other triangle has none. \emph{Step 2: double counting.} Summing the number of doors over all small triangles counts every interior door twice (an interior edge lies in exactly two triangles) and every boundary
+door once. So the number of fully labelled triangles has the same parity as the number of boundary doors. \emph{Step 3: the boundary.} Doors on the boundary lie on $[v_1, v_2]$, since the other two sides carry no label pair
+$\{1, 2\}$. Walking along $[v_1, v_2]$ from $v_1$ (label $1$) to $v_2$ (label $2$) through the vertices on it, all labelled $1$ or $2$, the label changes an odd number of times. So the number of boundary doors is odd.
+\end{proof}
+
+The same argument works in every dimension, by induction. Sperner's lemma gives a combinatorial proof of Brouwer's theorem: for $f \colon T \to T$, label each vertex $x$ of a fine triangulation by an index $i$ with $\lambda_i(x) > 0$ and $\lambda_i(f(x)) \leq \lambda_i(x)$
+(where $\lambda_i$ are barycentric coordinates; such $i$ exists since both coordinate vectors sum to $1$). This is a Sperner labelling, and fully labelled triangles of finer and finer triangulations accumulate at a
+point $x$ with $\lambda_i(f(x)) \leq \lambda_i(x)$ for all $i$, that is, a fixed point. It also gives a proof that the game of
+Hex cannot end in a draw \cite{gale-1979}.
+
+\section{Extensive games}\label{game-theory:section-extensive}
+
+\begin{definition}\label{game-theory:definition-extensive-game}
+A finite \emph{extensive game with perfect information} is a finite rooted tree whose non-terminal nodes are labelled by the player who moves there, and whose terminal nodes (leaves) are labelled by payoff vectors.
+A \emph{strategy} of player $i$ assigns to each node where $i$ moves a child of that node. A strategy profile determines a path from the root to a leaf, and so payoffs; this defines the \emph{normal form} of the game. A
+\emph{subgame} is the game on the subtree below a node. A profile is a \emph{subgame perfect equilibrium} if it induces a Nash equilibrium in every subgame.
+\end{definition}
+
+\begin{theorem}[Backward induction; Kuhn]\label{game-theory:theorem-backward-induction}
+Every finite extensive game with perfect information has a subgame perfect equilibrium in pure strategies. If no player has the same payoff at two different leaves, it is unique.
+\end{theorem}
+
+\begin{proof}
+By induction on the height of the tree. At a node all of whose children are leaves, let the mover choose a child with the largest payoff for them. In general, assume subgame perfect equilibria have been chosen in
+the subgames at the children of the root, with payoff vectors $p^{(c)}$; let the player moving at the root choose a child $c$ maximising their component of $p^{(c)}$. The resulting profile is a Nash equilibrium of the whole
+game: deviating at the root leads to some child's subgame, where the continuation is fixed by the profile, and gives at most the chosen payoff; deviating inside subgames is unprofitable by induction (and deviations
+in subgames off the path do not change the outcome). It is subgame perfect by construction. With no ties, every choice is forced.
+\end{proof}
+
+\begin{example}[An incredible threat]\label{game-theory:example-entry}
+A potential entrant decides to enter a market or stay out ($(0, 2)$: entrant $0$, incumbent $2$). After entry, the incumbent can fight ($(-1, -1)$) or accommodate ($(1, 1)$). The profile (stay out, fight) is a Nash equilibrium of the
+normal form: given the threat to fight, staying out is optimal, and the threat is never tested. But it is not subgame perfect: once entry has occurred, fighting is worse for the incumbent. Backward induction gives
+(enter, accommodate). Subgame perfection rules out threats that would not be carried out.
+\end{example}
+
+\begin{theorem}[Zermelo]\label{game-theory:theorem-zermelo}
+In a finite two-player game with perfect information whose outcomes are win for player $1$, win for player $2$, or draw, exactly one of the following holds: player $1$ has a strategy that wins against every strategy of
+player $2$; player $2$ has a strategy that wins against every strategy of player $1$; each player has a strategy that guarantees at least a draw.
+\end{theorem}
+
+\begin{proof}
+Give payoffs $1, -1, 0$ to player $1$ for a win, loss or draw, and the negatives to player $2$. By Theorem~\ref{game-theory:theorem-backward-induction} there is a pure subgame perfect equilibrium $(s_1, s_2)$ with outcome value $w$. As
+it is a Nash equilibrium of a zero-sum game, it is a saddle point: $s_1$ guarantees player $1$ at least $w$ against everything, and $s_2$ holds player $1$ to at most $w$. The three cases are $w = 1, -1, 0$, and they exclude each other.
+\end{proof}
+
+So chess, which is finite by the rules on repetition, is \emph{determined}: either White can force a win, or Black can, or both can force a draw; which one is unknown. For infinite games the analogous statement is the
+Gale--Stewart theorem for open games (Theorem~\ref{forcing:theorem-gale-stewart}).
+
+\begin{proposition}[Chomp]\label{game-theory:proposition-chomp}
+\emph{Chomp} is played on an $m \times n$ rectangle of squares, $mn > 1$; a move chooses a remaining square and removes it together with all squares above and to the right of it; the player who must take the bottom left
+square (the poisoned one) loses. The first player has a winning strategy.
+\end{proposition}
+
+\begin{proof}
+The game is finite and has no draws, so by Zermelo's theorem one of the players has a winning strategy. Suppose it is the second player. Let the first player remove only the top right square. The second player now
+has a winning reply, removing some square $X$. But the position after that reply is the same as the position obtained by removing $X$ at the very first move, since the region removed by $X$ contains the top right
+square. So the first player could have made that move first and then followed the second player's winning strategy: the first player has a winning strategy, a contradiction.
+\end{proof}
+
+This \emph{strategy-stealing argument} proves the existence of a winning strategy without describing it; for general rectangles none is known. The same argument shows that the first player wins Hex.
+
+\section{Cooperative games}\label{game-theory:section-cooperative}
+
+\begin{definition}\label{game-theory:definition-tu-game}
+A \emph{cooperative game with transferable utility} on the player set $N = \{1, \ldots, n\}$ is a function $v \colon 2^N \to \RR$ with $v(\emptyset) = 0$: $v(S)$ is the total payoff that the \emph{coalition} $S$ can secure, and can divide among its
+members. An \emph{allocation} is $x \in \RR^N$ with $\sum_{i \in N}x_i = v(N)$; we write $x(S) = \sum_{i \in S}x_i$. The \emph{core} is the set of allocations with $x(S) \geq v(S)$ for every coalition $S$: no coalition can do better on its own.
+\end{definition}
+
+\begin{definition}\label{game-theory:definition-balanced}
+A family of weights $(\lambda_S)_{\emptyset \neq S \subseteq N}$, $\lambda_S \geq 0$, is \emph{balanced} if $\sum_{S \ni i}\lambda_S = 1$ for every player $i$. The game is \emph{balanced} if $\sum_S\lambda_Sv(S) \leq v(N)$ for every balanced family.
+\end{definition}
+
+A partition of $N$, with weights $1$ on its blocks, is balanced; so is $\lambda_S = \frac{1}{n-1}$ on the $n$ coalitions of size $n - 1$. Think of $\lambda_S$ as the fraction of time each member of $S$ spends in coalition $S$.
+
+\begin{theorem}[Bondareva--Shapley]\label{game-theory:theorem-bondareva-shapley}
+The core is nonempty if and only if the game is balanced.
+\end{theorem}
+
+\begin{proof}
+Let $M$ be the matrix with rows indexed by the nonempty coalitions $S$ and columns by players, with entry $1$ if $i \in S$ and $0$ otherwise, and let $m$ be the minimum of $x(N)$ subject to $Mx \geq v$ (that is, $x(S) \geq v(S)$ for all $S$),
+$x \in \RR^N$. If $m \leq v(N)$, a minimiser satisfies $x(N) \geq v(N)$ (the constraint for $S = N$), so $x(N) = v(N)$ and $x$ is in the core; conversely a core element is feasible with $x(N) = v(N)$. So the core is nonempty if and only if
+$m \leq v(N)$ (and then $m = v(N)$).
+
+Writing $x = x^+ - x^-$ with $x^\pm \geq 0$, this program is (D) of Definition~\ref{convex-analysis:definition-linear-program} with variables $(x^+, x^-)$, objective vector $(\mathbf{1}, -\mathbf{1})$ and constraint matrix with transpose $(M, -M)$. Its dual (P)
+is $\max\{\langle v, \lambda\rangle : M^T\lambda \leq \mathbf{1}, \ -M^T\lambda \leq -\mathbf{1}, \ \lambda \geq 0\}$, that is, the maximum of $\sum_S\lambda_Sv(S)$ over balanced families. Both programs are feasible (a large constant vector $x$, and
+$\lambda_N = 1$), so by Theorem~\ref{convex-analysis:theorem-lp-duality} $m = \max_\lambda\sum_S\lambda_Sv(S)$. Hence $m \leq v(N)$ if and only if the game is balanced.
+\end{proof}
+
+\begin{example}[The glove game]\label{game-theory:example-glove}
+Player $1$ owns a left glove, players $2$ and $3$ a right glove each; a pair is worth $1$. So $v(S) = 1$ if $1 \in S$ and $S \cap \{2, 3\} \neq \emptyset$, and $0$ otherwise. The core is $\{(1, 0, 0)\}$: the constraints $x_1 + x_2 \geq 1$, $x_1 + x_3 \geq 1$ and
+$x_1 + x_2 + x_3 = 1$ force $x_3 \leq 0$ and $x_2 \leq 0$, and $x_2, x_3 \geq 0$. The scarce glove captures everything: the competition between the owners of right gloves drives their price to zero.
+\end{example}
+
+The core may be empty (three players, $v(S) = 1$ for $|S| \geq 2$: the balanced weights $\frac12$ on the three pairs give $\frac32 > 1$), and when it is not, it may be large. The Shapley value selects one allocation by axioms.
+
+\begin{definition}\label{game-theory:definition-shapley-axioms}
+A \emph{value} assigns to every game $v$ on $N$ an allocation $\varphi(v) \in \RR^N$. Player $i$ is a \emph{null player} if $v(S \cup \{i\}) = v(S)$ for all $S$; players $i$, $j$ are \emph{symmetric} if $v(S \cup \{i\}) = v(S \cup \{j\})$ for all $S$ not
+containing $i, j$. The \emph{Shapley axioms} are: \emph{efficiency} $\sum_i\varphi_i(v) = v(N)$; \emph{symmetry} $\varphi_i(v) = \varphi_j(v)$ for symmetric players; \emph{null player} $\varphi_i(v) = 0$ for null players; and \emph{additivity}
+$\varphi(v + w) = \varphi(v) + \varphi(w)$.
+\end{definition}
+
+\begin{theorem}[Shapley]\label{game-theory:theorem-shapley}
+There is exactly one value satisfying the Shapley axioms, namely
+\[
+\varphi_i(v) = \sum_{S \subseteq N \setminus \{i\}}\frac{|S|!\,(n - |S| - 1)!}{n!}\bigl(v(S \cup \{i\}) - v(S)\bigr),
+\]
+the average, over all $n!$ orders in which the players can arrive, of the marginal contribution of $i$ to the players who arrived before $i$.
+\end{theorem}
+
+\begin{proof}
+\emph{The formula as an average.} In a uniformly random order, the set $S$ of players before $i$ equals a given $S \subseteq N \setminus \{i\}$ with probability $|S|!(n - |S| - 1)!/n!$; this gives the second description.
+
+\emph{It satisfies the axioms.} For a fixed order the marginal contributions add up to $v(N)$ (telescoping), so their average does too: efficiency. Null players contribute $0$. Exchanging $i$ and $j$ in every order is a bijection of
+the orders which, for symmetric players, exchanges their marginal contributions: symmetry. Additivity is clear, the formula being linear in $v$.
+
+\emph{Uniqueness.} For $\emptyset \neq T \subseteq N$ let $u_T$ be the \emph{unanimity game}, $u_T(S) = 1$ if $T \subseteq S$ and $0$ otherwise. The $2^n - 1$ games $u_T$ are linearly independent (order the $T$ by size: $u_T(T) = 1$ while $u_{T^{\prime}}(T) = 0$
+for $T^{\prime} \not\subseteq T$, a triangular system), so they form a basis of the space of games. For a real $c$, in the game $cu_T$ the players outside $T$ are null and those in $T$ are symmetric; so any value with the axioms gives
+$\varphi_i(cu_T) = c/|T|$ for $i \in T$ and $0$ otherwise. By additivity, $\varphi(v) = \sum_Tc_T\varphi(u_T)$ is determined for $v = \sum_Tc_Tu_T$.
+\end{proof}
+
+In the glove game, player $1$ contributes $1$ unless arriving first, so $\varphi_1 = \frac23$, and $\varphi_2 = \varphi_3 = \frac16$: unlike the core, the Shapley value rewards the right gloves for their potential. In \emph{weighted voting games}
+($v(S) = 1$ if the weights in $S$ reach a quota), the Shapley value is the \emph{Shapley--Shubik power index}; it can differ greatly from the weights (Exercise~\ref{game-theory:exercise-weighted-voting}) \cite{shapley-1953}.
+
+\section{Social choice and mechanisms}\label{game-theory:section-social-choice}
+
+\subsection{Arrow's theorem}\label{game-theory:subsection-arrow}
+
+Let $A$ be a finite set of \emph{alternatives} and $\mathcal{L}$ the set of strict linear orders of $A$ (rankings). A \emph{social welfare function} for $n$ voters is a map $F \colon \mathcal{L}^n \to \mathcal{L}$, aggregating individual rankings
+$(\succ_1, \ldots, \succ_n)$ into a social ranking $\succ$. Majority voting between pairs is not one: with three voters ranking $a \succ b \succ c$, $b \succ c \succ a$, $c \succ a \succ b$, each of $a \succ b$, $b \succ c$, $c \succ a$ wins two votes to one, a
+cycle (the \emph{Condorcet paradox}).
+
+\begin{definition}\label{game-theory:definition-arrow-axioms}
+A social welfare function $F$ satisfies \emph{unanimity} if whenever every voter ranks $a$ above $b$, so does society; \emph{independence of irrelevant alternatives} (IIA) if the social ranking of $a$ versus $b$ depends only on the
+individual rankings of $a$ versus $b$; and it is a \emph{dictatorship} if there is a voter $d$ with $F(\succ_1, \ldots, \succ_n) = {\succ_d}$ for all profiles.
+\end{definition}
+
+\begin{theorem}[Arrow]\label{game-theory:theorem-arrow}
+If $|A| \geq 3$, every social welfare function satisfying unanimity and independence of irrelevant alternatives is a dictatorship.
+\end{theorem}
+
+\begin{proof}
+We follow \cite{geanakoplos-2005}. Fix an alternative $b$.
+
+\emph{Step 1: extremal alternatives stay extremal.} Suppose every voter ranks $b$ either at the top or at the bottom. Then society ranks $b$ at the top or at the bottom. Otherwise $a \succ b \succ c$ socially for some $a$, $c$. Let every voter
+move $c$ just above $a$ (if $c$ was below $a$), leaving everything else in place. Since $b$ is extreme for every voter, no voter's comparison of $a$ with $b$, or of $b$ with $c$, changes, so by IIA society still has $a \succ b$ and $b \succ c$, hence
+$a \succ c$. But now every voter ranks $c$ above $a$, so by unanimity $c \succ a$: a contradiction.
+
+\emph{Step 2: a pivotal voter.} Start from a profile in which every voter ranks $b$ at the bottom; by unanimity so does society. Now let voters $1, 2, \ldots, n$ in turn move $b$ to the top, leaving the rest of their rankings unchanged. When all
+have done so, society ranks $b$ at the top. Let $d$ be the first voter whose move changes society's position of $b$; by Step 1, it jumps from the bottom to the top. Call the profiles just before and after $d$'s move
+$\Pi_I$ (society: $b$ at the bottom) and $\Pi_{II}$ (society: $b$ at the top).
+
+\emph{Step 3: $d$ dictates every pair not containing $b$.} Let $a$, $c$ be different from $b$, and let $\Pi$ be any profile in which $d$ ranks $a \succ_d c$. Form $\Pi^{\prime}$ from $\Pi$ by moving $b$ to the top for voters before $d$, to the bottom for voters after
+$d$, and to a place between $a$ and $c$ for $d$, without changing other comparisons. In $\Pi^{\prime}$ every voter compares $a$ with $b$ as in $\Pi_I$ (voters before $d$: $b$ on top; $d$: $a$ above $b$, as when $b$ was at $d$'s bottom; voters after $d$: $b$
+at the bottom), so by IIA society has $a \succ b$, as in $\Pi_I$. Every voter compares $b$ with $c$ as in $\Pi_{II}$, so society has $b \succ c$. By transitivity society has $a \succ c$ in $\Pi^{\prime}$, and by IIA also in $\Pi$, since the comparisons of $a$ with $c$
+are the same in $\Pi$ and $\Pi^{\prime}$.
+
+\emph{Step 4: $d$ also dictates pairs containing $b$.} Let $a \neq b$, and choose $c \notin \{a, b\}$ (here $|A| \geq 3$ is used). Steps 1--3 applied to $c$ instead of $b$ give a voter $d^{\prime}$ who dictates every pair not containing $c$, in particular
+$\{a, b\}$. But in passing from $\Pi_I$ to $\Pi_{II}$ only $d$'s ranking changed, and society's comparison of $a$ with $b$ changed (from $a \succ b$ to $b \succ a$). If $d^{\prime} \neq d$, $d^{\prime}$'s comparison of $a$ and $b$ is the same in both profiles,
+contradicting that $d^{\prime}$ dictates it. So $d^{\prime} = d$, and $d$ dictates every pair: $F$ is the dictatorship of $d$.
+\end{proof}
+
+Arrow's theorem (1951) \cite{arrow-1951} is the founding result of social choice theory. Its relative for voting rules that choose a single winner is the \emph{Gibbard--Satterthwaite theorem}: with at least three possible
+winners, every voting rule that is onto and \emph{strategy-proof} (no voter ever gains by misreporting their ranking) is dictatorial \cite{gibbard-1973}, \cite{satterthwaite-1975}.
+
+\subsection{Auctions}\label{game-theory:subsection-auctions}
+
+A single object is sold to $n$ bidders; bidder $i$ values it at $v_i$ and submits a sealed bid $b_i$. In the \emph{second-price} (Vickrey) auction the highest bidder wins (ties broken by any fixed rule) and pays the second-highest bid;
+the utility of the winner is $v_i$ minus the price, and $0$ for the others.
+
+\begin{theorem}[Vickrey]\label{game-theory:theorem-vickrey}
+In the second-price auction, bidding one's true value $b_i = v_i$ is a weakly dominant strategy: whatever the others bid, it gives at least as much utility as any other bid.
+\end{theorem}
+
+\begin{proof}
+Fix the other bids and let $m$ be their maximum. Bidding $b_i$ wins at price $m$ when $b_i > m$ (and possibly when $b_i = m$), and gives $0$ otherwise; the price does not depend on $b_i$. If $v_i > m$, bidding $v_i$ wins and earns $v_i - m > 0$, the best possible.
+If $v_i < m$, bidding $v_i$ loses and earns $0$, while any winning bid would earn $v_i - m < 0$. If $v_i = m$, every outcome earns $0$.
+\end{proof}
+
+Truthful bidding is therefore a Nash equilibrium (in dominant strategies), and the object goes to the bidder who values it most \cite{vickrey-1961}. In the first-price auction bidders shade their bids below their values; by
+the \emph{revenue equivalence theorem}, with independent private values drawn from a common distribution, the expected revenue is the same in both formats \cite{myerson-1981}.
+
+\section{Combinatorial games}\label{game-theory:section-combinatorial}
+
+\begin{definition}\label{game-theory:definition-impartial-game}
+An \emph{impartial game} is a finite directed acyclic graph of \emph{positions}, with a starting position; the two players alternately move along an edge from the current position, the same moves being available to both,
+and under \emph{normal play} the player who cannot move loses. A position is a \emph{P-position} if the previous player (the one who just moved) wins with correct play, and an \emph{N-position} if the next player does. The
+\emph{sum} $G + H$ of two games is played on pairs of positions: a move is a move in exactly one component.
+\end{definition}
+
+By Zermelo's theorem every position is either a P- or an N-position; concretely, by induction along the acyclic graph, terminal positions are P-positions, a position is an N-position if and only if some move leads to a
+P-position.
+
+\begin{theorem}[Bouton's theorem on Nim]\label{game-theory:theorem-nim}
+In \emph{Nim}, a position is a finite list of heap sizes $(n_1, \ldots, n_k)$, and a move reduces one heap. The position is a P-position if and only if the \emph{Nim-sum} $n_1 \oplus \cdots \oplus n_k$ is $0$, where $\oplus$ is addition of binary
+expansions without carry (bitwise exclusive or).
+\end{theorem}
+
+\begin{proof}
+It suffices to show: the terminal position has Nim-sum $0$; from Nim-sum $0$ every move leads to nonzero Nim-sum; from nonzero Nim-sum some move leads to Nim-sum $0$. The first is clear. If one heap $n_i$ changes to
+$n_i^{\prime} \neq n_i$, the Nim-sum changes by $n_i \oplus n_i^{\prime} \neq 0$. If $s = n_1 \oplus \cdots \oplus n_k \neq 0$, let $2^r$ be its highest binary digit, and choose a heap $n_i$ having the digit $2^r$. Then $n_i \oplus s < n_i$ (the digits above $2^r$ agree and the
+digit $2^r$ is removed), so reducing heap $i$ to $n_i \oplus s$ is a legal move, after which the Nim-sum is $s \oplus s = 0$.
+\end{proof}
+
+\begin{definition}\label{game-theory:definition-grundy}
+The \emph{minimal excludant} of a finite set $X$ of natural numbers is $\operatorname{mex}X = \min(\NN \setminus X)$. The \emph{Grundy value} of a position $x$ of an impartial game is defined recursively by
+$g(x) = \operatorname{mex}\{g(y) : y \text{ a move from } x\}$.
+\end{definition}
+
+\begin{theorem}[Sprague--Grundy]\label{game-theory:theorem-sprague-grundy}
+\begin{enumerate}
+\item A position $x$ is a P-position if and only if $g(x) = 0$.
+\item For positions $x$ of $G$ and $y$ of $H$, $g(x, y) = g(x) \oplus g(y)$ in $G + H$.
+\end{enumerate}
+Consequently every impartial game is equivalent, in sums, to a single Nim heap of size $g(x)$; a single Nim heap of size $n$ has Grundy value $n$.
+\end{theorem}
+
+\begin{proof}
+(1) By induction: $g(x) = 0$ exactly when no move leads to a position of value $0$, which by induction means no move leads to a P-position.
+
+(2) By induction on the total number of positions reachable from $(x, y)$. Let $a = g(x)$, $b = g(y)$; the options of $(x, y)$ are $(x^{\prime}, y)$ and $(x, y^{\prime})$, with values $g(x^{\prime}) \oplus b$ and $a \oplus g(y^{\prime})$ by induction. None of them equals
+$a \oplus b$: $g(x^{\prime}) \neq a$ by definition of $\operatorname{mex}$, and $\oplus b$ is injective. Every $c < a \oplus b$ is attained: let $d = c \oplus a \oplus b \neq 0$ and $2^r$ its highest digit; then $a \oplus b$ has the digit $2^r$ and $c$ does not, and one
+of $a$, $b$, say $a$, has the digit $2^r$. Then $a \oplus d < a$, so some option $x^{\prime}$ has $g(x^{\prime}) = a \oplus d$ (all values below $a$ occur among options, by definition of $\operatorname{mex}$), and $g(x^{\prime}) \oplus b = a \oplus d \oplus b = c$. So $g(x, y) = \operatorname{mex} = a \oplus b$.
+For a Nim heap, the options of $n$ are the heaps $0, \ldots, n - 1$, so by induction its value is $\operatorname{mex}\{0, \ldots, n - 1\} = n$.
+\end{proof}
+
+\begin{example}\label{game-theory:example-subtraction}
+In the \emph{subtraction game} where a move removes $1$, $2$ or $3$ counters from a pile, $g(n) = n \bmod 4$ (by induction, the options of $n$ have the values of $n - 1, n - 2, n - 3$, which are the three residues other than $n \bmod 4$).
+So with several piles, the player to move loses exactly when the Nim-sum of the residues mod $4$ is zero.
+\end{example}
+
+\begin{remark}\label{game-theory:remark-partisan}
+In \emph{partisan} games the two players have different moves (as in Go, chess, Hackenbush). Conway's theory assigns to every such game a value in a large ordered class, which contains the real numbers and the
+ordinals and forms an ordered field, the \emph{surreal numbers}, together with infinitesimals such as $\ast$ and $\uparrow$ that are not numbers \cite{conway-1976}, \cite{berlekamp-conway-guy-1982}.
+\end{remark}
+
+\section{Evolutionary stability}\label{game-theory:section-evolutionary}
+
+In biology, strategies are inherited behaviours, payoffs are reproductive success, and a population playing a strategy should resist invasion by mutants. Consider a symmetric two-player game with payoff matrix $A$
+($u(x, y) = x^TAy$ is the payoff of mixed strategy $x$ against $y$).
+
+\begin{definition}\label{game-theory:definition-ess}
+A mixed strategy $\sigma$ is \emph{evolutionarily stable} if for every $\tau \neq \sigma$: $u(\sigma, \sigma) \geq u(\tau, \sigma)$, and if equality holds then $u(\sigma, \tau) > u(\tau, \tau)$.
+\end{definition}
+
+The first condition says $(\sigma, \sigma)$ is a Nash equilibrium; the second says that a mutant doing as well against the population does worse against itself, so a small fraction of mutants dies out \cite{maynard-smith-price-1973}.
+
+\begin{proposition}[Hawks and doves]\label{game-theory:proposition-hawk-dove}
+Two animals contest a resource of value $V > 0$. Hawks fight, at cost $C > V$ to the loser; doves display and retreat. The payoffs are $u(H, H) = \frac{V - C}{2}$, $u(H, D) = V$, $u(D, H) = 0$, $u(D, D) = \frac V2$. The strategy playing $H$ with
+probability $p = V/C$ is the unique evolutionarily stable strategy.
+\end{proposition}
+
+\begin{proof}
+Against $\sigma = (p, 1 - p)$, $H$ earns $p\frac{V - C}{2} + (1 - p)V$ and $D$ earns $(1 - p)\frac V2$; these are equal if and only if $V - pC = 0$. So by Lemma~\ref{game-theory:lemma-indifference} every $\tau$ is a best response to $\sigma$, and the first
+condition holds with equality for all $\tau$. For $\tau = (q, 1 - q) \neq \sigma$ write $\sigma - \tau = (\delta, -\delta)$, $\delta \neq 0$. Since $(\sigma - \tau)^TA\sigma = 0$,
+\[
+u(\sigma, \tau) - u(\tau, \tau) = (\sigma - \tau)^TA\tau = -(\sigma - \tau)^TA(\sigma - \tau) = -\delta^2\Bigl(\frac{V - C}{2} - V - 0 + \frac V2\Bigr) = \frac{\delta^2C}{2} > 0 .
+\]
+So $\sigma$ is stable. Neither pure strategy is a Nash equilibrium of the symmetric game ($D$ invades $H$ since $0 > \frac{V - C}{2}$, and $H$ invades $D$), and any other mixed strategy is not, by the indifference principle, so
+$\sigma$ is the only candidate.
+\end{proof}
+
+The \emph{replicator dynamics} $\dot x_k = x_k\bigl((Ax)_k - x^TAx\bigr)$ model the population shares $x_k$ of the pure strategies; evolutionarily stable strategies are asymptotically stable rest points \cite{hofbauer-sigmund-1998}.
+
+\noindent\textbf{Still planned in this chapter.} Kakutani's fixed point theorem with proof and games with continuous strategy sets; the Lemke--Howson algorithm; correlated equilibria; Bayesian games and
+incomplete information; repeated games and the folk theorem; bargaining (Nash's solution); the nucleolus; Myerson's optimal auction; Conway's theory of partisan games with proofs; Hex.
+
+\section{Exercises}\label{game-theory:section-exercises}
+
+\begin{exercise}\label{game-theory:exercise-nim-move}
+Find all winning moves in Nim from the position $(3, 5, 7)$.
+\end{exercise}
+
+\begin{solution}
+In binary $3 = 011$, $5 = 101$, $7 = 111$, with Nim-sum $001 = 1$. The heaps containing the digit $1$ are all three, and $3 \oplus 1 = 2$, $5 \oplus 1 = 4$, $7 \oplus 1 = 6$: the winning moves are to remove one counter from any heap.
+\end{solution}
+
+\begin{exercise}\label{game-theory:exercise-weighted-voting}
+Three parties have $2$, $1$ and $1$ seats, and a majority needs $3$ seats. Compute the Shapley--Shubik power index and the core.
+\end{exercise}
+
+\begin{solution}
+The winning coalitions are $\{1, 2\}$, $\{1, 3\}$, $\{1, 2, 3\}$. In a random order, party $1$ is pivotal when it arrives second or third ($4$ orders out of $6$), and party $2$ is pivotal only in the order $1, 2, 3$ (it completes $\{1, 2\}$); so
+$\varphi = (\frac23, \frac16, \frac16)$, while the seat shares are $(\frac12, \frac14, \frac14)$. This is the glove game of Example~\ref{game-theory:example-glove}, whose core is $\{(1, 0, 0)\}$. (For the majority game with weights $(1, 1, 1)$ and
+quota $2$ the core is empty, as shown after that example.)
+\end{solution}
+
+\begin{exercise}\label{game-theory:exercise-optimal-convex}
+In a matrix game, show that the set of optimal strategies of player $1$ is a nonempty compact convex polytope.
+\end{exercise}
+
+\begin{solution}
+$x$ is optimal if and only if $x^TAe_k \geq v$ for every column $k$ (then $x^TAy \geq v$ for all $y$, which is the guarantee $\underline v = v$). So the optimal set is $\Delta_m \cap \{x : x^TAe_k \geq v \ \forall k\}$, a bounded polyhedron, hence a polytope
+(Theorem~\ref{convex-analysis:theorem-minkowski-weyl}); it is nonempty by the minimax theorem.
+\end{solution}
+
+\begin{exercise}\label{game-theory:exercise-overbid}
+Show that in the second-price auction, bidding above one's value can be strictly worse than bidding truthfully.
+\end{exercise}
+
+\begin{solution}
+Let $v_i = 10$, $b_i = 15$, and let the highest other bid be $12$. Then bidder $i$ wins and pays $12$, with utility $-2$, while bidding $10$ loses with utility $0$.
+\end{solution}
+
+\begin{exercise}\label{game-theory:exercise-dominance-chain}
+Solve the game with rows $T, B$ and columns $L, M, R$ and payoffs $(T, L) = (1, 0)$, $(T, M) = (1, 2)$, $(T, R) = (0, 1)$, $(B, L) = (0, 3)$, $(B, M) = (0, 1)$, $(B, R) = (2, 0)$ by iterated elimination of strictly dominated strategies.
+\end{exercise}
+
+\begin{solution}
+For player $2$, $M$ strictly dominates $R$ ($2 > 1$ against $T$, $1 > 0$ against $B$). Without $R$, $T$ strictly dominates $B$ for player $1$ ($1 > 0$ twice). Against $T$, player $2$ prefers $M$ ($2 > 0$). The unique Nash equilibrium is
+$(T, M)$, by Proposition~\ref{game-theory:proposition-iterated-dominance}.
+\end{solution}
