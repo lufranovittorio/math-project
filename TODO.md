@@ -109,7 +109,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   tilings, Voronoi/Delaunay, Tverberg with proof.
 
 ### IV. Topology
-- `homotopy-theory` (planned 2026-12-06, coverage review): Whitehead, Freudenthal, fibrations, Serre spectral sequence, homotopy groups of spheres, obstruction theory, Postnikov towers, classifying spaces, spectra and rational homotopy (survey).
+- `homotopy-theory` (draft 2026-12-12; still to add: spectra, rational homotopy, Adams spectral sequence): Whitehead, Freudenthal, fibrations, Serre spectral sequence, homotopy groups of spheres, obstruction theory, Postnikov towers, classifying spaces, spectra and rational homotopy (survey).
 - `general-topology` (complete, 2125): uniform spaces, nets and filters, paracompactness and
   partitions of unity, metrisation theorems, Stone–Čech, Baire and its applications, dimension theory.
 - `homotopy` (complete, 781): CW complexes, cellular approximation, higher homotopy groups, the
@@ -121,11 +121,11 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   universal coefficients, cup products and the cohomology rings of projective spaces.
 - `cohomology-operations` (complete, 235, thin): Steenrod squares and reduced powers, Adem
   relations, Hopf invariant, the Steenrod algebra; consider merging into `singular-homology`.
-- `low-dimensional-topology` (planned, new): surfaces, mapping class groups, knots and their
+- `low-dimensional-topology` (draft 2026-12-12; still to add: Schoenflies, Dehn-Lickorish, signature, HOMFLY-PT, concordance, knot homologies, Kirby calculus): surfaces, mapping class groups, knots and their
   invariants, braids, 3-manifolds, survey of 4-manifolds. Knot theory enlarged (user,
   2026-11-08): HOMFLY-PT, Vassiliev invariants, concordance, hyperbolic knots, Khovanov and knot
   Floer homology, quantum invariants (surveys).
-- `geometric-group-theory` (planned, new): Cayley graphs, quasi-isometries, Švarc–Milnor, Bass–Serre,
+- `geometric-group-theory` (draft 2026-12-12; still to add: Bass-Serre with proofs, Morse lemma and Dehn's algorithm, small cancellation, Folner/Tarski proofs, property (T)): Cayley graphs, quasi-isometries, Švarc–Milnor, Bass–Serre,
   growth (Gromov, Grigorchuk), hyperbolic groups, ends, amenability and Banach–Tarski.
 - `singular-homology`: add *persistent homology* (topological data analysis) as a section.
 - `poincare-duality`: the *Jordan curve theorem* is not in the book yet (prove it there, with
@@ -267,7 +267,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 - `game-theory` (draft 2026-12-12): still to add evolutionary game theory, social choice (Arrow's theorem), voting.
 
 ### XI. Differential Geometry
-- `differential-topology` (planned 2026-12-06, coverage review): transversality, intersection numbers, Poincare-Hopf, Whitney embedding, Nash-Kuiper and Nash isometric embedding (added 2026-12-06), Morse theory and handles, classification of surfaces, cobordism, h-cobordism and exotic spheres (survey).
+- `differential-topology` (draft 2026-12-12; still to add: proofs of extension theorem, 1-manifolds, trace formula, handle attachment, Morse homology, Pontryagin-Thom in full): transversality, intersection numbers, Poincare-Hopf, Whitney embedding, Nash-Kuiper and Nash isometric embedding (added 2026-12-06), Morse theory and handles, classification of surfaces, cobordism, h-cobordism and exotic spheres (survey).
 - `smooth-manifolds`, `lie-groups`, `vector-bundles`, `differential-forms`, `de-rham`,
   `connections`, `characteristic-classes` (complete): slower rewrite (see Phase 2); Lie groups:
   maximal tori, Weyl group, classification of compact Lie groups, homogeneous spaces.
@@ -318,8 +318,8 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   points, Jacobians; étale: sites, étale fundamental group, comparison theorems, Weil conjectures).
 - `algebraic-groups`, `intersection-theory` (complete): Chow rings, Grassmannians and Schubert
   calculus, enumerative geometry (27 lines, 2875 lines on the quintic, survey).
-- `algebraic-surfaces` (planned, new); plus toric varieties and the minimal model programme (survey).
-- `moduli-spaces` (planned, new): moduli functors, Hilbert and Quot schemes, GIT, M_g and
+- `algebraic-surfaces` (draft 2026-12-12; still to add: factorisation proofs, ruled surfaces over curves, elliptic and K3 surfaces in detail, Castelnuovo's criterion); plus toric varieties and the minimal model programme (survey).
+- `moduli-spaces` (draft 2026-12-12; still to add: Hilbert/Quot construction, Hilbert-Mumford proof, A_g, Picard scheme, tautological ring, Higgs bundles): moduli functors, Hilbert and Quot schemes, GIT, M_g and
   Deligne–Mumford, vector bundles on curves, stacks (survey).
 - `schemes`: derived categories of coherent sheaves, Fourier–Mukai, Bondal–Orlov (or in
   `mirror-symmetry`); tropical geometry (survey) somewhere in this part.
@@ -697,6 +697,14 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-12: every planned chapter brought to draft: homotopy-theory, low-dimensional-topology (surface
+  classification, Jones polynomial with proof, lens spaces), geometric-group-theory (Svarc-Milnor, Nielsen-Schreier,
+  ping-pong, PSL_2(Z), growth, amenability of Z^n and not F_2), differential-topology (transversality, intersection
+  numbers, Lefschetz, Morse lemma and inequalities, Reeb, Poincare-Hopf), algebraic-surfaces (Riemann-Roch, blow-ups,
+  Hirzebruch, Cremona, 27 lines and E_6, classification), moduli-spaces (Grassmannians, Hilbert schemes, Hilbert finiteness,
+  binary forms, M_g, M_{0,n}, stable bundles), higher-categories (simplicial sets, quasicategories, stable infinity-categories).
+  Next: reread the chapter list and add missing chapters, then recheck every chapter with the criterion "could a reader
+  replace the standard introductory and semi-advanced books with it?" (user, 2026-12-12).
 - [x] 2026-12-12: Part XV (mathematical physics) brought to draft: quantum-mechanics (Robertson, Stone-von Neumann, Kato-Rellich,
   oscillator, hydrogen with SO(4), Bell/CHSH, Kochen-Specker, no-cloning, Groenewold, Witten index), statistical-mechanics
   (Gibbs variational principle, 1D Ising, Curie-Weiss, Peierls, percolation bounds, Thomson/Rayleigh, Nash-Williams),
