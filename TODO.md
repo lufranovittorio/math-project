@@ -697,6 +697,14 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-12: second recheck started (criterion: could the chapter replace the standard introductory and
+  semi-advanced books?). logic: normal forms, Sheffer stroke, affine connectives, de Bruijn-Erdos via compactness;
+  sets: cardinal arithmetic, Konig's theorem, beth numbers, dependent choice; number-systems: Holder embedding, Q(t);
+  model-theory: quantifier elimination (DLO, model completeness, o-minimality, survey of ACF/RCF/Presburger), types,
+  saturation, omitting types, Ryll-Nardzewski, Morley; categories: comma categories, reflective subcategories, Freyd's
+  adjoint functor theorem, monads (Eilenberg-Moore, Kleisli, Beck), density of representables, Kan extensions, ends,
+  monoidal and cartesian closed categories, topoi (survey). Still owed: the model theory of fields (ACF QE with proof,
+  Lefschetz principle, Ax-Grothendieck, real closed fields) in `fields`, as announced in model-theory.
 - [x] 2026-12-12: chapter list reread for gaps (no Frenet frame, Schauder, persistent homology, GUE anywhere); four new chapters
   written directly as drafts: curves-and-surfaces (before smooth-manifolds), nonlinear-analysis (after sobolev-spaces),
   applied-topology (after geometric-group-theory; also the first simplicial complexes and simplicial homology of the book),

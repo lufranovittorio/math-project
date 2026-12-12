@@ -6,7 +6,9 @@
 Category theory is the language in which most of this project is written.
 This chapter introduces categories, functors and natural transformations,
 proves the Yoneda lemma, and develops equivalences, limits and colimits,
-adjoint functors, filtered colimits and additive categories. Abelian
+adjoint functors and Freyd's adjoint functor theorem, monads, Kan extensions and
+the density of representable presheaves, monoidal and cartesian closed
+categories, filtered colimits and additive categories. Abelian
 categories are treated in Chapter~\ref{homological-algebra}.
 
 Categories, functors and natural transformations were introduced in
@@ -1011,6 +1013,383 @@ admit homomorphisms to $\QQ$ and to $\mathbb{F}_2$, which is impossible by the
 argument of Counterexample~\ref{categories:counterexample-fields-products}.
 \end{counterexample}
 
+\section{The adjoint functor theorem}\label{categories:section-adjoint-functor-theorem}
+
+Adjoints are unique when they exist (Proposition~\ref{categories:proposition-adjoint-unique}), and right adjoints preserve limits
+(Theorem~\ref{categories:theorem-adjoints-preserve-limits}). This section shows that adjoints can be constructed one object at a time, and that preservation of limits is,
+up to a smallness condition, also sufficient for a functor to have a left adjoint. In this section all categories are locally small.
+
+\begin{definition}\label{categories:definition-comma}
+Let $G \colon \mathcal{D} \to \mathcal{C}$ be a functor and $X \in \mathcal{C}$. The \emph{comma category} $(X \downarrow G)$ has as objects the pairs $(Y, f)$ with $Y \in \mathcal{D}$ and
+$f \colon X \to G(Y)$, and as morphisms $(Y, f) \to (Y^{\prime}, f^{\prime})$ the morphisms $h \colon Y \to Y^{\prime}$ of $\mathcal{D}$ with $G(h) \circ f = f^{\prime}$. An initial object of
+$(X \downarrow G)$ is a \emph{universal arrow} from $X$ to $G$.
+\end{definition}
+
+A universal arrow $(F_X, \eta_X)$ is thus a morphism $\eta_X \colon X \to G(F_X)$ through which every morphism $f \colon X \to G(Y)$ factors as $f = G(h) \circ \eta_X$ for a unique
+$h \colon F_X \to Y$. The free monoid of Example~\ref{categories:example-adjunctions}, with the inclusion of the generators, is the basic example.
+
+\begin{proposition}\label{categories:proposition-pointwise-adjoint}
+A functor $G \colon \mathcal{D} \to \mathcal{C}$ has a left adjoint if and only if $(X \downarrow G)$ has an initial object for every $X \in \mathcal{C}$. If $(F_X, \eta_X)$ is an
+initial object for each $X$, there is a unique way to make $X \mapsto F_X$ into a functor $F$ such that $\eta$ is natural, and then $F \dashv G$ with unit $\eta$.
+\end{proposition}
+
+\begin{proof}
+\emph{Necessity.} If $F \dashv G$, then $(F(X), \eta_X)$ is initial: for $f \colon X \to G(Y)$, the morphisms $g \colon F(X) \to Y$ with $G(g) \circ \eta_X = f$ are those with
+$\varphi(g) = f$ (Proposition~\ref{categories:proposition-unit-counit}), and $\varphi$ is bijective. \emph{Sufficiency.} Choose an initial $(F_X, \eta_X)$ for each $X$. For
+$u \colon X \to X^{\prime}$, let $F(u) \colon F_X \to F_{X^{\prime}}$ be the unique morphism with $G(F(u)) \circ \eta_X = \eta_{X^{\prime}} \circ u$; this equation is the naturality of
+$\eta$, so the choice is forced. By uniqueness, $F(\id_X) = \id$ and $F(u^{\prime} \circ u) = F(u^{\prime}) \circ F(u)$, since both sides satisfy the defining equation of the
+left side. The map $\varphi(g) = G(g) \circ \eta_X$ from $\Hom(F_X, Y)$ to $\Hom(X, G(Y))$ is bijective by initiality, natural in $Y$ by functoriality of $G$, and natural in $X$
+because $\varphi(g \circ F(u)) = G(g) \circ G(F(u)) \circ \eta_X = G(g) \circ \eta_{X^{\prime}} \circ u = \varphi(g) \circ u$.
+\end{proof}
+
+\begin{definition}\label{categories:definition-reflective}
+A full subcategory $\mathcal{D} \subseteq \mathcal{C}$ is \emph{reflective} if the inclusion functor has a left adjoint, called a \emph{reflector}.
+\end{definition}
+
+\begin{example}\label{categories:example-reflective}
+These examples use notions of later chapters.
+\begin{enumerate}
+\item $\cat{Ab} \subseteq \cat{Grp}$: the reflector sends $G$ to its abelianisation $G/[G, G]$, since every homomorphism to an abelian group kills the commutators.
+\item Compact Hausdorff spaces in $\cat{Top}$: the reflector is the Stone--\v{C}ech compactification (Chapter~\ref{general-topology}).
+\item Complete metric spaces among metric spaces with uniformly continuous maps: the reflector is the completion.
+\item Sheaves among presheaves on a topological space: the reflector is sheafification (Chapter~\ref{sheaves}).
+\item Torsion-free abelian groups in $\cat{Ab}$: $A \mapsto A/A_{\mathrm{tors}}$. By contrast the torsion groups form a \emph{coreflective} subcategory: $A \mapsto A_{\mathrm{tors}}$ is right
+adjoint to the inclusion.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{categories:proposition-fully-faithful-counit}
+Let $F \dashv G$ with $G$ fully faithful. Then the counit $\varepsilon \colon FG \Rightarrow \id_{\mathcal{D}}$ is a natural isomorphism. In particular, for a reflective subcategory,
+reflecting an object that already lies in the subcategory gives an isomorphic object.
+\end{proposition}
+
+\begin{proof}
+Let $Y \in \mathcal{D}$. As $G$ is full, $\eta_{G(Y)} = G(e)$ for some $e \colon Y \to FG(Y)$. By the second triangle identity
+(Proposition~\ref{categories:proposition-unit-counit}), $G(\varepsilon_Y \circ e) = G(\varepsilon_Y) \circ \eta_{G(Y)} = \id_{G(Y)} = G(\id_Y)$, so $\varepsilon_Y \circ e = \id_Y$ since
+$G$ is faithful. Moreover $\varphi(e \circ \varepsilon_Y) = G(e) \circ G(\varepsilon_Y) \circ \eta_{G(Y)} = \eta_{G(Y)} = \varphi(\id_{FG(Y)})$, and $\varphi$ is injective, so
+$e \circ \varepsilon_Y = \id$. Hence $\varepsilon_Y$ is an isomorphism with inverse $e$.
+\end{proof}
+
+The next lemma constructs initial objects from limits; it is the heart of the adjoint functor theorem. A set $\{A_i\}_{i \in I}$ of objects of $\mathcal{A}$ is \emph{weakly initial} if
+every object of $\mathcal{A}$ receives at least one morphism from some $A_i$.
+
+\begin{lemma}\label{categories:lemma-initial-object}
+Let $\mathcal{A}$ be a locally small category with all small limits and a small weakly initial set of objects. Then $\mathcal{A}$ has an initial object.
+\end{lemma}
+
+\begin{proof}
+\emph{A weakly initial object.} The product $P = \prod_iA_i$ is weakly initial: compose a morphism $A_i \to A$ with the projection $P \to A_i$. \emph{Equalising endomorphisms.} The
+endomorphisms of $P$ form a small set, since $\mathcal{A}$ is locally small. Let $e \colon E \to P$ be their joint equaliser, the limit of the diagram consisting of $P$ and all its
+endomorphisms; so $s \circ e = e$ for every endomorphism $s$ of $P$, and $e$ is a monomorphism (if $e \circ a = e \circ b$, both $a$ and $b$ are the unique factorisation of the cone
+$e \circ a$ through the limit). $E$ is weakly initial, since $P$ is and $E$ maps to $P$. \emph{Uniqueness.} Let $f, g \colon E \to A$, and let $k \colon K \to E$ be their equaliser. As
+$P$ is weakly initial there is $t \colon P \to K$. Then $e \circ k \circ t$ is an endomorphism of $P$, so $e \circ k \circ t \circ e = e = e \circ \id_E$, and $k \circ t \circ e = \id_E$
+because $e$ is a monomorphism. Hence $f = f \circ k \circ t \circ e = g \circ k \circ t \circ e = g$. So every object receives exactly one morphism from $E$.
+\end{proof}
+
+\begin{theorem}[Freyd's general adjoint functor theorem]\label{categories:theorem-adjoint-functor}
+Let $\mathcal{D}$ be a locally small category with all small limits, and $G \colon \mathcal{D} \to \mathcal{C}$ a functor preserving small limits. Then $G$ has a left adjoint if and
+only if it satisfies the \emph{solution set condition}: for every $X \in \mathcal{C}$ there is a small set of morphisms $f_i \colon X \to G(Y_i)$, $i \in I$, such that every
+$f \colon X \to G(Y)$ factors as $f = G(h) \circ f_i$ for some $i$ and some $h \colon Y_i \to Y$.
+\end{theorem}
+
+\begin{proof}
+If $F \dashv G$, the single morphism $\eta_X$ is a solution set. Conversely, by Proposition~\ref{categories:proposition-pointwise-adjoint} it suffices to show that
+$(X \downarrow G)$ has an initial object, and by Lemma~\ref{categories:lemma-initial-object} that it is locally small, has small limits, and has a small weakly initial set. It is
+locally small because its hom-sets are subsets of those of $\mathcal{D}$. The solution set is a weakly initial set by definition. For limits, let $j \mapsto (Y_j, f_j)$ be a
+small diagram in $(X \downarrow G)$ and $(L, \lambda)$ a limit of $j \mapsto Y_j$ in $\mathcal{D}$. Since $G$ preserves it, $(G(L), G(\lambda))$ is a limit of $j \mapsto G(Y_j)$, and
+the $f_j$ form a cone over this diagram (because the transition maps of the diagram are morphisms in the comma category), so there is a unique $f \colon X \to G(L)$ with
+$G(\lambda_j) \circ f = f_j$. Then $((L, f), \lambda)$ is a cone in $(X \downarrow G)$, and it is a limit: a cone $((M, g), \mu)$ gives a unique $m \colon M \to L$ with
+$\lambda_j \circ m = \mu_j$, and $G(m) \circ g = f$ because both have the same composites $f_j$ with the limit projections $G(\lambda_j)$.
+\end{proof}
+
+\begin{example}\label{categories:example-adjoint-functor-theorem}
+\emph{Free groups.} The category $\cat{Grp}$ has small limits, computed on underlying sets (products and equalisers of groups are products and equalisers of sets with the
+induced operations), so the forgetful functor $U \colon \cat{Grp} \to \Sets$ preserves them. For the solution set: a map $f \colon S \to U(H)$ factors through the subgroup
+$H^{\prime}$ generated by $f(S)$, whose cardinality is at most $\kappa = \max(|S|, \aleph_0)$ (its elements are finite words in $f(S)$ and their inverses). Every group of cardinality at
+most $\kappa$ is isomorphic to a group whose underlying set is a subset of $\kappa$; these form a small set, and with all maps from $S$ to them they form a solution set. So free
+groups exist, without any construction by reduced words. The same argument gives free rings, free modules, free Lie algebras, and in general free algebras of any
+equational theory (Chapter~\ref{order-and-lattices}).
+\end{example}
+
+\begin{remark}\label{categories:remark-solution-set}
+The solution set condition cannot be dropped. The category of complete Boolean algebras and homomorphisms preserving all suprema and infima has small limits, computed on
+underlying sets, but there is no free complete Boolean algebra on countably many generators (Gaifman, Hales): such algebras generated by countably many elements can be
+arbitrarily large, so no small set of them can serve as solution set \cite{johnstone-stone-spaces}. When $\mathcal{D}$ has a small \emph{cogenerating} set and is
+well-powered, the solution set condition is automatic (the \emph{special} adjoint functor theorem); this gives for instance the Stone--\v{C}ech compactification as a left
+adjoint \cite[Section V.8]{maclane-categories}.
+\end{remark}
+
+\section{Monads}\label{categories:section-monads}
+
+Composing an adjunction in the other order, $G \circ F$, gives an endofunctor of $\mathcal{C}$ with extra structure, a monad. Monads capture ``algebraic structure on objects of
+$\mathcal{C}$'': the free monoid functor, the power set, the formal sums of elements. They also model computational effects in functional programming.
+
+\begin{notation}\label{categories:notation-whiskering}
+For functors $S, T \colon \mathcal{C} \to \mathcal{C}$ and a natural transformation $\alpha \colon S \Rightarrow S^{\prime}$, we write $T\alpha \colon TS \Rightarrow TS^{\prime}$ for the
+natural transformation with components $(T\alpha)_X = T(\alpha_X)$, and $\alpha T \colon ST \Rightarrow S^{\prime}T$ for the one with components $(\alpha T)_X = \alpha_{T(X)}$
+(\emph{whiskering}). Composites of functors are written by juxtaposition, $TS = T \circ S$.
+\end{notation}
+
+\begin{definition}\label{categories:definition-monad}
+A \emph{monad} on a category $\mathcal{C}$ is a triple $(T, \eta, \mu)$ of a functor $T \colon \mathcal{C} \to \mathcal{C}$ and natural transformations $\eta \colon \id_{\mathcal{C}} \Rightarrow T$
+(the \emph{unit}) and $\mu \colon TT \Rightarrow T$ (the \emph{multiplication}) such that
+\[
+\mu \circ T\mu = \mu \circ \mu T, \qquad \mu \circ T\eta = \id_T = \mu \circ \eta T.
+\]
+\end{definition}
+
+The axioms say that $\mu$ is associative and $\eta$ is a two-sided unit, in the same way as for a monoid; Section~\ref{categories:section-monoidal} makes this analogy precise.
+
+\begin{proposition}\label{categories:proposition-monad-of-adjunction}
+Let $F \dashv G$ with unit $\eta$ and counit $\varepsilon$, $F \colon \mathcal{C} \to \mathcal{D}$. Then $(GF, \eta, G\varepsilon F)$ is a monad on $\mathcal{C}$.
+\end{proposition}
+
+\begin{proof}
+Write $T = GF$ and $\mu = G\varepsilon F$, so $\mu_X = G(\varepsilon_{F(X)})$. \emph{Associativity.} Naturality of $\varepsilon$ applied to the morphism
+$\varepsilon_{F(X)} \colon FGF(X) \to F(X)$ gives $\varepsilon_{F(X)} \circ FG(\varepsilon_{F(X)}) = \varepsilon_{F(X)} \circ \varepsilon_{FGF(X)}$; applying $G$ gives
+$\mu_X \circ T(\mu_X) = \mu_X \circ \mu_{T(X)}$. \emph{Units.} $\mu_X \circ T(\eta_X) = G(\varepsilon_{F(X)} \circ F(\eta_X)) = G(\id_{F(X)})$ by the first triangle identity, and
+$\mu_X \circ \eta_{T(X)} = G(\varepsilon_{F(X)}) \circ \eta_{G(F(X))} = \id$ by the second (Proposition~\ref{categories:proposition-unit-counit}).
+\end{proof}
+
+\begin{example}\label{categories:example-monads}
+\begin{enumerate}
+\item \emph{The list monad.} The free monoid adjunction of Example~\ref{categories:example-adjunctions} gives the monad $W$ on $\Sets$ sending $S$ to the set of finite words in
+$S$, with $\eta_S(s) = (s)$ the one-letter word and $\mu_S$ the concatenation of a word of words.
+\item \emph{The power set monad.} $\mathcal{P}$ on $\Sets$ with $\eta_S(s) = \{s\}$ and $\mu_S(\mathcal{A}) = \bigcup\mathcal{A}$ for $\mathcal{A} \subseteq \mathcal{P}(S)$. The axioms say that
+$\bigcup$ of a union is the union of the unions, and that $\bigcup\{\{s\} : s \in A\} = A = \bigcup\{A\}$.
+\item \emph{The maybe monad.} $T(S) = S \sqcup \{\ast\}$, with $\eta$ the inclusion and $\mu$ identifying the two added points of $T(T(S))$ with $\ast$.
+\item \emph{Distributions.} $D(S)$ is the set of finitely supported probability measures on $S$, $\eta_S(s) = \delta_s$, and $\mu_S$ averages a distribution of distributions:
+$\mu_S(\sum_ip_i\delta_{\nu_i}) = \sum_ip_i\nu_i$.
+\item \emph{Closure operators.} A monad on a preordered set, viewed as a category (Example~\ref{categories:example-preorder}), is a monotone map $c$ with $x \leq c(x)$ and
+$c(c(x)) \leq c(x)$: a closure operator.
+\end{enumerate}
+\end{example}
+
+\begin{definition}\label{categories:definition-algebra-monad}
+Let $(T, \eta, \mu)$ be a monad on $\mathcal{C}$. A \emph{$T$-algebra} (or Eilenberg--Moore algebra) is a pair $(A, a)$ with $a \colon T(A) \to A$ such that $a \circ \eta_A = \id_A$
+and $a \circ T(a) = a \circ \mu_A$. A morphism $(A, a) \to (B, b)$ is a morphism $f \colon A \to B$ with $f \circ a = b \circ T(f)$. They form the \emph{Eilenberg--Moore category}
+$\mathcal{C}^T$, with the forgetful functor $U^T(A, a) = A$. For every $X$, $(T(X), \mu_X)$ is a $T$-algebra, the \emph{free algebra} on $X$, by the monad axioms.
+\end{definition}
+
+\begin{theorem}[Eilenberg--Moore]\label{categories:theorem-eilenberg-moore}
+The functor $F^T(X) = (T(X), \mu_X)$, $F^T(u) = T(u)$, is left adjoint to $U^T$, and the monad of this adjunction (Proposition~\ref{categories:proposition-monad-of-adjunction}) is
+$(T, \eta, \mu)$. In particular every monad arises from an adjunction.
+\end{theorem}
+
+\begin{proof}
+$F^T(u)$ is a morphism of algebras by naturality of $\mu$. For an algebra $(A, a)$, define $\varphi(g) = g \circ \eta_X$ for $g \colon (T(X), \mu_X) \to (A, a)$ and
+$\psi(f) = a \circ T(f)$ for $f \colon X \to A$. \emph{$\psi(f)$ is a morphism of algebras:} $a \circ T(f) \circ \mu_X = a \circ \mu_A \circ TT(f) = a \circ T(a) \circ TT(f)$ by naturality of
+$\mu$ and the algebra axiom. \emph{Inverse bijections:} $\varphi(\psi(f)) = a \circ T(f) \circ \eta_X = a \circ \eta_A \circ f = f$ by naturality of $\eta$, and
+$\psi(\varphi(g)) = a \circ T(g) \circ T(\eta_X) = g \circ \mu_X \circ T(\eta_X) = g$, since $g$ is a morphism of algebras and by the unit axiom. Naturality of $\varphi$ is clear, so
+$F^T \dashv U^T$, with unit $\varphi(\id_{F^T(X)}) = \eta_X$. The counit at $(A, a)$ is $\psi(\id_A) = a$, so the multiplication of the induced monad is
+$U^T(\varepsilon_{F^T(X)}) = \mu_X$, and its functor is $U^TF^T = T$.
+\end{proof}
+
+\begin{proposition}\label{categories:proposition-list-algebras}
+The algebras of the list monad $W$ are the monoids: a monoid $M$ gives the algebra $a(m_1, \ldots, m_n) = m_1 \cdots m_n$ (the empty word going to $1$), and every $W$-algebra is of
+this form for a unique monoid structure; the morphisms of algebras are the monoid homomorphisms. So $\Sets^W$ is isomorphic to $\cat{Mon}$.
+\end{proposition}
+
+\begin{proof}
+For a monoid, $a$ satisfies the unit axiom ($a$ of a one-letter word is the letter) and $a \circ W(a) = a \circ \mu$ (multiplying the products of the blocks of a word of words gives the
+product of the concatenation, by associativity). Conversely, given $(A, a)$ put $xy = a(x, y)$ and $1 = a()$. Applying $a \circ W(a) = a \circ \mu$ to the words of words
+$((x, y), (z))$ and $((x), (y, z))$, whose concatenations are both $(x, y, z)$, gives $a(xy, z) = a(x, y, z) = a(x, yz)$, using $a(z) = z$; so the multiplication is associative.
+Applying it to $((), (x))$ gives $a(1, x) = a(x) = x$, and similarly $x1 = x$. Applying it to $((x_1), (x_2, \ldots, x_n))$ shows by induction that $a(x_1, \ldots, x_n) = x_1 \cdots x_n$,
+so $a$ is determined by the monoid structure. A map $f$ commutes with $a$ on words of length $0$ and $2$ exactly when it is a homomorphism, and then on all words.
+\end{proof}
+
+In the same way, the algebras of the power set monad are the complete lattices, with $a(S) = \sup S$ and morphisms the maps preserving all suprema
+(Exercise~\ref{categories:exercise-powerset-algebras}); the algebras of the distribution monad are the convex sets; and the algebras of the maybe monad are the pointed sets.
+
+\begin{definition}\label{categories:definition-kleisli}
+The \emph{Kleisli category} $\mathcal{C}_T$ of a monad has the objects of $\mathcal{C}$, morphisms $X \to Y$ the morphisms $f \colon X \to T(Y)$ of $\mathcal{C}$, identities $\eta_X$, and
+composition $g \ast f = \mu_Z \circ T(g) \circ f$ for $f \colon X \to T(Y)$, $g \colon Y \to T(Z)$.
+\end{definition}
+
+The monad axioms are exactly what makes $\ast$ associative and unital. The Kleisli category is equivalent to the full subcategory of free algebras in $\mathcal{C}^T$ (send $X$ to
+$F^T(X)$ and $f$ to $\psi(f)$), and it also gives an adjunction inducing $T$; among all adjunctions inducing $T$ it is the initial one, and the Eilenberg--Moore adjunction is the
+terminal one \cite[Section VI.5]{maclane-categories}. For the maybe monad, Kleisli morphisms $X \to Y \sqcup \{\ast\}$ are partial maps; for the power set monad, they are relations; in
+functional programming, Kleisli composition is the composition of programs with side effects (Moggi, Wadler).
+
+\begin{theorem}[Beck's monadicity theorem]\label{categories:theorem-beck}
+Let $F \dashv G$ with $G \colon \mathcal{D} \to \mathcal{C}$, inducing the monad $T$. The comparison functor $K \colon \mathcal{D} \to \mathcal{C}^T$, $K(Y) = (G(Y), G(\varepsilon_Y))$, is an
+equivalence if and only if $G$ reflects isomorphisms, and $\mathcal{D}$ has, and $G$ preserves, coequalisers of those pairs $f, g \colon Y \rightrightarrows Y^{\prime}$ for which
+$G(f), G(g)$ have a split coequaliser in $\mathcal{C}$.
+\end{theorem}
+
+See \cite[Section VI.7]{maclane-categories}. A functor $G$ satisfying these conditions is called \emph{monadic}. The forgetful functors from groups, rings, modules, Lie algebras, and
+any category of algebras defined by operations and equations, to $\Sets$ are monadic; so is the forgetful functor from compact Hausdorff spaces to $\Sets$, whose monad sends a
+set to its set of ultrafilters (Manes). The forgetful functor $\cat{Top} \to \Sets$ is not monadic (Exercise~\ref{categories:exercise-top-not-monadic}).
+
+\section{Presheaves and Kan extensions}\label{categories:section-kan-extensions}
+
+\begin{definition}\label{categories:definition-category-of-elements}
+Let $F \colon \mathcal{C}^{\op} \to \Sets$ be a presheaf. Its \emph{category of elements} $\int F$ has as objects the pairs $(X, x)$ with $X \in \mathcal{C}$ and $x \in F(X)$, and as
+morphisms $(X, x) \to (X^{\prime}, x^{\prime})$ the morphisms $a \colon X \to X^{\prime}$ with $F(a)(x^{\prime}) = x$. The projection $\pi \colon \int F \to \mathcal{C}$ sends $(X, x)$ to $X$.
+\end{definition}
+
+By the Yoneda lemma, the objects of $\int F$ are the natural transformations $\eta^x \colon h_X \Rightarrow F$, and the morphisms are the commuting triangles
+$\eta^{x^{\prime}} \circ h_a = \eta^x$ (Proposition~\ref{categories:proposition-yoneda-natural}). The next theorem says that $F$ is glued from representables along this category.
+
+\begin{theorem}[Density of representables]\label{categories:theorem-density}
+Let $\mathcal{C}$ be a small category and $F \colon \mathcal{C}^{\op} \to \Sets$ a functor. Then $F$, with the cocone $(\eta^x \colon h_X \Rightarrow F)_{(X, x) \in \int F}$, is a colimit of the
+diagram $(X, x) \mapsto h_X$ in $\Fun(\mathcal{C}^{\op}, \Sets)$. In particular every presheaf is a colimit of representable presheaves.
+\end{theorem}
+
+\begin{proof}
+The $\eta^x$ form a cocone by Proposition~\ref{categories:proposition-yoneda-natural}. Let $(\theta_{(X, x)} \colon h_X \Rightarrow G)$ be another cocone, so that
+$\theta_{(X^{\prime}, x^{\prime})} \circ h_a = \theta_{(X, x)}$ for every morphism $a \colon (X, x) \to (X^{\prime}, x^{\prime})$; evaluated at $\id_X$, this says
+\begin{equation}\label{categories:equation-cocone}
+\theta_{(X^{\prime}, x^{\prime})}(a) = \theta_{(X, F(a)(x^{\prime}))}(\id_X) \qquad \text{for all } a \colon X \to X^{\prime},\ x^{\prime} \in F(X^{\prime}),
+\end{equation}
+where we omit the object index of the components. \emph{Uniqueness.} If $\psi \colon F \Rightarrow G$ satisfies $\psi \circ \eta^x = \theta_{(X, x)}$, then
+$\psi_X(x) = \psi_X(\eta^x_X(\id_X)) = \theta_{(X, x)}(\id_X)$. \emph{Existence.} Define $\psi_X(x) = \theta_{(X, x)}(\id_X)$. For $a \colon X \to X^{\prime}$ and $x^{\prime} \in F(X^{\prime})$,
+naturality of $\theta_{(X^{\prime}, x^{\prime})}$ and \eqref{categories:equation-cocone} give
+$G(a)(\psi_{X^{\prime}}(x^{\prime})) = \theta_{(X^{\prime}, x^{\prime})}(a) = \psi_X(F(a)(x^{\prime}))$, so $\psi$ is natural. Finally, for $g \colon Z \to X$,
+$(\psi \circ \eta^x)_Z(g) = \psi_Z(F(g)(x)) = \theta_{(X, x)}(g)$ by \eqref{categories:equation-cocone}, so $\psi \circ \eta^x = \theta_{(X, x)}$.
+\end{proof}
+
+\begin{definition}\label{categories:definition-kan-extension}
+Let $K \colon \mathcal{C} \to \mathcal{E}$ and $F \colon \mathcal{C} \to \mathcal{D}$ be functors. A \emph{left Kan extension} of $F$ along $K$ is a functor $L \colon \mathcal{E} \to \mathcal{D}$
+with a natural transformation $\alpha \colon F \Rightarrow LK$ such that for every functor $H \colon \mathcal{E} \to \mathcal{D}$ the map
+\[
+\Nat(L, H) \longrightarrow \Nat(F, HK), \qquad \beta \longmapsto \beta K \circ \alpha,
+\]
+is bijective. We write $L = \operatorname{Lan}_KF$. Dually, a \emph{right Kan extension} $\operatorname{Ran}_KF$ comes with $\beta \colon \operatorname{Ran}_K(F)K \Rightarrow F$ through which every
+$HK \Rightarrow F$ factors uniquely.
+\end{definition}
+
+Like every universal object, a Kan extension is unique up to unique isomorphism. If $\operatorname{Lan}_KF$ exists for every $F$, the definition says that
+$\operatorname{Lan}_K$ is left adjoint to the restriction functor $K^* \colon \Fun(\mathcal{E}, \mathcal{D}) \to \Fun(\mathcal{C}, \mathcal{D})$, $H \mapsto HK$, and $\operatorname{Ran}_K$ is right
+adjoint to it.
+
+\begin{example}\label{categories:example-kan-extensions}
+\begin{enumerate}
+\item If $\mathcal{E}$ is the category with one object and one morphism, a functor $\mathcal{E} \to \mathcal{D}$ is an object $D$, a transformation $F \Rightarrow DK$ is a cocone over $F$ with
+vertex $D$, and $\operatorname{Lan}_KF$ is the colimit of $F$; similarly $\operatorname{Ran}_KF = \lim F$. Kan extensions generalise limits and colimits.
+\item Let $f \colon H \to G$ be a homomorphism of groups, viewed as a functor between one-object categories, and $\mathcal{D}$ the category of vector spaces over a field $k$. A functor
+$H \to \mathcal{D}$ is a representation of $H$; the left Kan extension along $f$ is the induced representation $k[G] \otimes_{k[H]} V$ and the right Kan extension the coinduced
+representation $\Hom_{k[H]}(k[G], V)$ (Chapter~\ref{representation-theory}); Frobenius reciprocity is the adjunction $\operatorname{Lan}_f \dashv f^*$.
+\item If $F \dashv G$, then $G$ is the left Kan extension of $\id_{\mathcal{C}}$ along $F$, with $\alpha = \eta$ \cite[Section X.7]{maclane-categories}.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}[Pointwise Kan extensions]\label{categories:theorem-pointwise-kan}
+Let $\mathcal{C}$ be small, $\mathcal{E}$ locally small, and $\mathcal{D}$ a category with all small colimits. For $K \colon \mathcal{C} \to \mathcal{E}$ and $F \colon \mathcal{C} \to \mathcal{D}$, the left
+Kan extension exists and is given by
+\[
+(\operatorname{Lan}_KF)(E) = \operatorname{colim}_{(C, u \colon K(C) \to E)}F(C),
+\]
+the colimit over the comma category $(K \downarrow E)$ of pairs $(C, u)$, of the functor $(C, u) \mapsto F(C)$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+A morphism $E \to E^{\prime}$ induces a functor $(K \downarrow E) \to (K \downarrow E^{\prime})$ by composition, hence a morphism of colimits, and this makes $L = \operatorname{Lan}_KF$ a
+functor. The pairs $(C, \id_{K(C)})$ give $\alpha_C \colon F(C) \to L(K(C))$. Given $H$ and $\gamma \colon F \Rightarrow HK$, the morphisms $H(u) \circ \gamma_C \colon F(C) \to H(E)$, for
+$(C, u) \in (K \downarrow E)$, form a cocone, hence induce $\beta_E \colon L(E) \to H(E)$; this is the unique $\beta$ with $\beta K \circ \alpha = \gamma$. The omitted verifications are
+the naturality checks \cite[Section X.3]{maclane-categories}.
+\end{proof}
+
+For $K$ the Yoneda embedding $\mathcal{C} \to \Fun(\mathcal{C}^{\op}, \Sets)$ and $\mathcal{D}$ cocomplete, the formula gives $(\operatorname{Lan}_KF)(P) = \operatorname{colim}_{(X, x) \in \int P}F(X)$,
+because the comma category $(K \downarrow P)$ is $\int P$ by the Yoneda lemma. Combined with Theorem~\ref{categories:theorem-density}, this shows that the presheaf category is the
+\emph{free cocompletion} of $\mathcal{C}$: every functor $F \colon \mathcal{C} \to \mathcal{D}$ to a cocomplete category extends, uniquely up to isomorphism, to a colimit-preserving functor on
+presheaves, namely $\operatorname{Lan}_KF$, and this extension has a right adjoint $D \mapsto \Hom_{\mathcal{D}}(F(-), D)$ \cite[Section 1.5]{riehl-context}. The geometric realisation of
+simplicial sets and the nerve of a category (Chapter~\ref{higher-categories}) are the instance where $\mathcal{C}$ is the simplex category.
+
+\begin{remark}\label{categories:remark-ends}
+\emph{Ends and coends.} For a functor $S \colon \mathcal{C}^{\op} \times \mathcal{C} \to \Sets$, the \emph{end} $\int_CS(C, C)$ is the set of families $(s_C \in S(C, C))_C$ with
+$S(\id, f)(s_C) = S(f, \id)(s_{C^{\prime}})$ for every $f \colon C \to C^{\prime}$, and the \emph{coend} $\int^CS(C, C)$ is dually a quotient of $\bigsqcup_CS(C, C)$. With this notation,
+$\Nat(F, G) = \int_C\Hom(F(C), G(C))$, the Yoneda lemma reads $F(X) \cong \int^C\Hom(X, C) \times F(C)$ for covariant $F$ (the \emph{co-Yoneda lemma}), and the Kan extension formula
+becomes $\operatorname{Lan}_KF(E) = \int^C\Hom(K(C), E) \cdot F(C)$, where $S \cdot D$ is the coproduct of $|S|$ copies of $D$. Tensor products of modules, $M \otimes_RN$, are coends
+\cite[Chapter IX]{maclane-categories}.
+\end{remark}
+
+\section{Monoidal and cartesian closed categories}\label{categories:section-monoidal}
+
+\begin{definition}\label{categories:definition-monoidal}
+A \emph{monoidal category} is a category $\mathcal{C}$ with a functor $\otimes \colon \mathcal{C} \times \mathcal{C} \to \mathcal{C}$ (the \emph{tensor product}), an object $I$ (the
+\emph{unit}), and natural isomorphisms
+\[
+\alpha_{X,Y,Z} \colon (X \otimes Y) \otimes Z \to X \otimes (Y \otimes Z), \qquad \lambda_X \colon I \otimes X \to X, \qquad \rho_X \colon X \otimes I \to X,
+\]
+the \emph{associator} and the \emph{unitors}, such that the \emph{pentagon} and \emph{triangle} identities hold:
+\[
+\begin{aligned}
+\alpha_{X,Y,Z \otimes W} \circ \alpha_{X \otimes Y,Z,W} &= (\id_X \otimes \alpha_{Y,Z,W}) \circ \alpha_{X,Y \otimes Z,W} \circ (\alpha_{X,Y,Z} \otimes \id_W), \\
+(\id_X \otimes \lambda_Y) \circ \alpha_{X,I,Y} &= \rho_X \otimes \id_Y.
+\end{aligned}
+\]
+It is \emph{symmetric} if there are moreover natural isomorphisms $\sigma_{X,Y} \colon X \otimes Y \to Y \otimes X$ with $\sigma_{Y,X} \circ \sigma_{X,Y} = \id$ compatible with $\alpha$ (the
+\emph{hexagon} identity, \cite[Section XI.1]{maclane-categories}).
+\end{definition}
+
+\begin{notation}\label{categories:notation-monoidal}
+The tensor product is written $\otimes$ in general and replaced by the specific operation in examples ($\times$, $\sqcup$, $\circ$); it is written additively when it is a direct sum.
+When the associator and unitors are identities (a \emph{strict} monoidal category), or when they are clear from the context, we omit them and write $X \otimes Y \otimes Z$.
+\end{notation}
+
+\begin{example}\label{categories:example-monoidal}
+\begin{enumerate}
+\item A category with finite products is monoidal under $\times$, with unit a terminal object, and the isomorphisms given by the universal property (\emph{cartesian} monoidal
+structure); dually under finite coproducts. Both are symmetric.
+\item Abelian groups under $\otimes_{\ZZ}$ with unit $\ZZ$, vector spaces over $k$ under $\otimes_k$ with unit $k$, modules over a commutative ring $R$ under $\otimes_R$
+(Chapter~\ref{multilinear-algebra}): symmetric monoidal, and not cartesian.
+\item Chain complexes under the tensor product of complexes, with the symmetry $x \otimes y \mapsto (-1)^{|x||y|}y \otimes x$ (the \emph{Koszul sign rule}); a different, equally valid
+choice of $\sigma$ without signs fails to be compatible with the differential.
+\item The endofunctors of a category $\mathcal{C}$ under composition, with unit $\id_{\mathcal{C}}$: a strict monoidal category that is not symmetric.
+\item A monoid $M$ viewed as a discrete category (objects the elements, only identities) is strict monoidal; it is symmetric if and only if $M$ is commutative.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}[Mac Lane's coherence theorem]\label{categories:theorem-coherence}
+In a monoidal category, every diagram built from components of $\alpha$, $\lambda$, $\rho$, their inverses, identities and $\otimes$ commutes. Every monoidal category is monoidally
+equivalent to a strict one.
+\end{theorem}
+
+See \cite[Section VII.2]{maclane-categories}. This is why the pentagon and the triangle suffice: from them, all ways of rebracketing $X_1 \otimes \cdots \otimes X_n$ agree.
+
+\begin{definition}\label{categories:definition-monoid-object}
+A \emph{monoid} in a monoidal category is an object $M$ with morphisms $m \colon M \otimes M \to M$ and $e \colon I \to M$ such that $m \circ (m \otimes \id) = m \circ (\id \otimes m) \circ \alpha$,
+$m \circ (e \otimes \id) = \lambda_M$ and $m \circ (\id \otimes e) = \rho_M$.
+\end{definition}
+
+Monoids in $(\Sets, \times)$ are monoids; in $(\cat{Ab}, \otimes)$ they are rings; in $(\mathrm{Vect}_k, \otimes)$, $k$-algebras; in chain complexes, differential graded algebras. In
+the category of endofunctors of $\mathcal{C}$ under composition, a monoid is a functor $T$ with $\mu \colon TT \Rightarrow T$ and $\eta \colon \id \Rightarrow T$ satisfying exactly the axioms of
+Definition~\ref{categories:definition-monad}: \emph{a monad is a monoid in the category of endofunctors}.
+
+\begin{definition}\label{categories:definition-cartesian-closed}
+A category $\mathcal{C}$ with finite products is \emph{cartesian closed} if for every object $B$ the functor $- \times B \colon \mathcal{C} \to \mathcal{C}$ has a right adjoint, written
+$C \mapsto C^B$ and called the \emph{exponential}; so $\Hom(A \times B, C) \cong \Hom(A, C^B)$ naturally in $A$ and $C$.
+\end{definition}
+
+\begin{example}\label{categories:example-cartesian-closed}
+\begin{enumerate}
+\item $\Sets$, with $C^B$ the set of maps (Example~\ref{categories:example-adjunctions}).
+\item The category of small categories, with $\mathcal{C}^{\mathcal{B}} = \Fun(\mathcal{B}, \mathcal{C})$: a functor $\mathcal{A} \times \mathcal{B} \to \mathcal{C}$ is the same as a functor
+$\mathcal{A} \to \Fun(\mathcal{B}, \mathcal{C})$.
+\item A preorder with finite meets, viewed as a category, is cartesian closed if and only if it has an operation $c^b = (b \Rightarrow c)$ with $a \wedge b \leq c \iff a \leq (b \Rightarrow c)$:
+a Heyting algebra (Chapter~\ref{order-and-lattices}). Boolean algebras are examples, with $b \Rightarrow c = \neg b \vee c$.
+\item For $\mathcal{C}$ small, the presheaf category $\Fun(\mathcal{C}^{\op}, \Sets)$ is cartesian closed, with $G^F(X) = \Nat(h_X \times F, G)$: by the Yoneda lemma this formula is forced,
+and Theorem~\ref{categories:theorem-density} shows that it works \cite[Section I.6]{maclane-moerdijk}.
+\end{enumerate}
+\end{example}
+
+\begin{counterexample}\label{categories:counterexample-not-cartesian-closed}
+A category with a zero object (both initial and terminal) and an object $B \not\cong 0$ is not cartesian closed, for instance $\cat{Grp}$, $\cat{Ab}$ or vector spaces. Indeed, a left
+adjoint preserves initial objects (Theorem~\ref{categories:theorem-adjoints-preserve-limits}), so $0 \times B$ would be initial; but $0$ is terminal, so $0 \times B \cong B$. The
+category $\cat{Top}$ is not cartesian closed either: $- \times \QQ$ does not preserve quotient maps \cite[Section VII.8]{maclane-categories}. The category of compactly generated weak Hausdorff spaces, which is cartesian
+closed, is the usual replacement in homotopy theory.
+\end{counterexample}
+
+\begin{remark}\label{categories:remark-topos}
+\emph{Logic and topoi.} Cartesian closed categories are the semantics of the simply typed $\lambda$-calculus (Lambek): types are objects, terms are morphisms, and the exponential
+interprets function types (compare the Curry--Howard correspondence in Chapter~\ref{proof-theory}). An \emph{elementary topos} is a cartesian closed category with finite limits
+and a \emph{subobject classifier}, an object $\Omega$ with a morphism $\top \colon 1 \to \Omega$ such that subobjects of every $X$ correspond to morphisms $X \to \Omega$; in $\Sets$,
+$\Omega = \{0, 1\}$ (Example~\ref{categories:example-power-set-representable}). Presheaf categories and categories of sheaves on a space are topoi, and the subobjects of an object form
+a Heyting algebra, so the internal logic of a topos is intuitionistic. Grothendieck invented topoi of sheaves on sites for étale cohomology (Chapter~\ref{etale-cohomology}); Lawvere
+and Tierney axiomatised them, and Cohen's forcing becomes the construction of a sheaf topos in which the continuum hypothesis fails \cite{maclane-moerdijk}.
+\end{remark}
+
 \section{Filtered colimits}\label{categories:section-filtered-colimits}
 
 \begin{definition}\label{categories:definition-filtered}
@@ -1306,6 +1685,52 @@ sense of Exercise~\ref{categories:exercise-covariant-yoneda}) if and only if it 
 a left adjoint $F$ with $F(\{0\}) \cong X$ for some $X$, provided $\mathcal{D}$ has
 coproducts indexed by small sets. (Hint: $F(S) = \coprod_{s \in S} X$.)
 \end{exercise}
+
+\begin{exercise}\label{categories:exercise-powerset-algebras}
+Show that an algebra $(A, a)$ of the power set monad (Example~\ref{categories:example-monads}) is the same as a partial order on $A$ in which every subset $S$ has a supremum, namely
+$a(S)$, and that morphisms of algebras are the maps preserving all suprema.
+\end{exercise}
+
+\begin{solution}
+Given $(A, a)$, define $x \leq y$ if $a(\{x, y\}) = y$. The axiom $a \circ \mathcal{P}(a) = a \circ \bigcup$ says $a(\{a(S_i) : i\}) = a(\bigcup_iS_i)$, and $a(\{x\}) = x$. Reflexivity:
+$a(\{x, x\}) = a(\{x\}) = x$. Antisymmetry: if $a(\{x, y\}) = y$ and $a(\{y, x\}) = x$ then $x = y$. Transitivity: if $a(\{x, y\}) = y$ and $a(\{y, z\}) = z$, then $a(\{x, z\}) = a(\{x, a(\{y, z\})\}) = a(\{x, y, z\}) = a(\{a(\{x, y\}), z\}) = a(\{y, z\}) = z$, each step
+being the axiom $a(\{a(S_i) : i\}) = a(\bigcup_iS_i)$ for a suitable family of subsets. For
+$S \subseteq A$ and $s \in S$, $a(\{s, a(S)\}) = a(\{s\} \cup S) = a(S)$, so $a(S)$ is an upper bound; if $u$ is an upper bound, $a(\{a(S), u\}) = a(S \cup \{u\}) = a(\{a(\{s, u\}) : s \in S\} \cup \{u\})
+= a(\{u\}) = u$, so $a(S) \leq u$. Conversely, sup in a complete lattice satisfies the axioms ($\sup\{\sup S_i\} = \sup\bigcup S_i$). A morphism is a map with
+$f(a(S)) = b(f(S))$: it preserves suprema.
+\end{solution}
+
+\begin{exercise}\label{categories:exercise-maybe-kleisli}
+Show that the Kleisli category of the maybe monad on $\Sets$ is isomorphic to the category of sets and partial maps, and that the Eilenberg--Moore category is isomorphic to the
+category of pointed sets (sets with a distinguished element, and maps preserving it).
+\end{exercise}
+
+\begin{solution}
+A Kleisli morphism $f \colon X \to Y \sqcup \{\ast\}$ is the partial map defined on $f^{-1}(Y)$; the Kleisli composite $\mu \circ T(g) \circ f$ is undefined at $x$ exactly when $f(x) = \ast$ or
+$g(f(x)) = \ast$, which is composition of partial maps, and $\eta$ gives the identities. An algebra $a \colon A \sqcup \{\ast\} \to A$ has $a|_A = \id_A$ by the unit axiom, so it is determined by
+the point $a(\ast) \in A$, and the associativity axiom holds automatically; a morphism of algebras is a map with $f(a(\ast)) = b(\ast)$.
+\end{solution}
+
+\begin{exercise}\label{categories:exercise-top-not-monadic}
+Show that the monad on $\Sets$ induced by the adjunction between the discrete topology and the forgetful functor $U \colon \cat{Top} \to \Sets$ is the identity monad, that its
+Eilenberg--Moore category is isomorphic to $\Sets$, and deduce that $U$ is not monadic.
+\end{exercise}
+
+\begin{solution}
+$UD(S) = S$, the unit is $\id_S$ and the multiplication is $U(\varepsilon_{D(S)}) = \id_S$, since the counit at a discrete space is the identity. An algebra $(A, a)$ of the identity monad
+has $a = a \circ \id_A = \id_A$ by the unit axiom, so the Eilenberg--Moore category is $\Sets$, and the comparison functor is $U$ itself. It is not an equivalence, because it is not full: on a
+set with two elements, the identity map from the indiscrete to the discrete topology is a morphism between the images in $\Sets$ that is not continuous.
+\end{solution}
+
+\begin{exercise}\label{categories:exercise-cartesian-closed-distributive}
+Let $\mathcal{C}$ be cartesian closed. Show that $A \times (B \sqcup C) \cong (A \times B) \sqcup (A \times C)$ whenever the coproducts exist, and that $A \times 0 \cong 0$ for an initial
+object $0$.
+\end{exercise}
+
+\begin{solution}
+The functor $A \times - \cong - \times A$ is a left adjoint, so it preserves colimits (Theorem~\ref{categories:theorem-adjoints-preserve-limits}), in particular binary coproducts and the
+initial object, the colimit of the empty diagram.
+\end{solution}
 
 \begin{exercise}\label{categories:exercise-zero-morphisms}
 In an additive category, show that $f + g$ equals the composite
