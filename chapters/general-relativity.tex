@@ -1,26 +1,468 @@
 \chapter{Special and General Relativity}\label{general-relativity}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-Relativity replaces Galilean spacetime by a Lorentzian manifold whose curvature is gravity. The
-mathematics is pseudo-Riemannian geometry and hyperbolic partial differential equations; this chapter
-develops it from special relativity to black holes and the singularity theorems.
+\section{Introduction}\label{general-relativity:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{smooth-manifolds} (Smooth Manifolds), Chapter~\ref{connections} (Connections and Curvature), Chapter~\ref{riemannian-geometry} (Riemannian Geometry), Chapter~\ref{sobolev-spaces} (Partial Differential Equations) and Chapter~\ref{classical-mechanics} (Classical Mechanics).
+Relativity replaces Galilean spacetime by a Lorentzian manifold whose curvature is gravity. The mathematics is pseudo-Riemannian geometry and hyperbolic partial differential equations. This chapter develops it from special relativity ($1905$), in which spacetime is a flat four-dimensional vector space with an indefinite inner product, to general relativity ($1915$), in which the metric is curved by matter according to Einstein's equations \cite{einstein-1915}, and to its two great predictions, black holes and the expansion of the universe.
 
-\noindent\textbf{Planned contents.}
+General references are \cite{wald-gr}, \cite{oneill-semi} and \cite{hawking-ellis}. We use units in which the speed of light and Newton's constant of gravitation are $1$: one second is then $299\,792\,458$ metres, and the mass of the Sun is $1476.6$ metres.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{smooth-manifolds} (Smooth Manifolds), Chapter~\ref{connections} (Connections and Curvature), Chapter~\ref{riemannian-geometry} (Riemannian Geometry), Chapter~\ref{classical-mechanics} (Classical Mechanics) and Chapter~\ref{continuum-mechanics} (Continuum Mechanics and Fluids).
+
+\section{Special relativity}\label{general-relativity:section-special}
+
+\subsection{Minkowski space}\label{general-relativity:subsection-minkowski}
+
+Two facts of experience underlie special relativity: the laws of physics are the same for all observers in uniform motion, and the speed of light is the same for all of them (Michelson and Morley, $1887$). The second is incompatible with the Galilean addition of velocities; Einstein concluded that time and space must mix under a change of observer, in a way that preserves the quantity $-t^2 + x_1^2 + x_2^2 + x_3^2$, which vanishes along light rays.
+
+\begin{definition}\label{general-relativity:definition-minkowski}
+\emph{Minkowski space} is $\RR^4$ with coordinates $(t, x_1, x_2, x_3)$ and the symmetric bilinear form
+\[
+\eta(u, v) = -u^0v^0 + u^1v^1 + u^2v^2 + u^3v^3 ,
+\]
+written $\eta = -dt^2 + dx_1^2 + dx_2^2 + dx_3^2$. A nonzero vector $u$ is \emph{timelike} if $\eta(u, u) < 0$, \emph{null} (or \emph{lightlike}) if $\eta(u, u) = 0$, \emph{spacelike} if $\eta(u, u) > 0$, and \emph{causal} if it is timelike or null. A causal vector is \emph{future directed} if $u^0 > 0$. For a causal $u$ we write $|u| = \sqrt{-\eta(u, u)}$. The \emph{Lorentz group} $\mathrm{O}(1, 3)$ is the group of linear maps preserving $\eta$, and the \emph{Poincar\'e group} is the group of maps $x \mapsto \Lambda x + a$ with $\Lambda \in \mathrm{O}(1, 3)$.
+\end{definition}
+
+\begin{notation}\label{general-relativity:notation-signature}
+We use the signature $(-, +, +, +)$, as in \cite{wald-gr}; many physics texts use $(+, -, -, -)$. Indices $\mu, \nu, \ldots$ run over $0, 1, 2, 3$ with $x^0 = t$, Latin indices $i, j, \ldots$ over the space coordinates $1, 2, 3$, and repeated upper and lower indices are summed (Remark~\ref{multilinear-algebra:remark-einstein-convention}). Indices are raised and lowered with the metric. The speed of light is $1$.
+\end{notation}
+
+The set of null vectors is the \emph{light cone}; the future-directed causal vectors form a closed convex cone, the \emph{future cone} (Proposition~\ref{general-relativity:proposition-reverse-cauchy-schwarz}). An \emph{event} is a point of Minkowski space, and an event $q$ can be influenced by $p$ only if $q - p$ is future directed causal or zero: nothing travels faster than light.
+
+\begin{example}[Boosts]\label{general-relativity:example-boost}
+For $\theta \in \RR$, the map
+\[
+\Lambda_\theta(t, x_1, x_2, x_3) = (t\cosh\theta + x_1\sinh\theta,\ t\sinh\theta + x_1\cosh\theta,\ x_2,\ x_3)
+\]
+preserves $\eta$, as $\cosh^2\theta - \sinh^2\theta = 1$. It maps the worldline $x = 0$ of an observer at rest to the line $x_1 = vt$ with $v = \tanh\theta \in (-1, 1)$: it describes an observer moving with velocity $v$. The parameter $\theta$ is the \emph{rapidity}, and $\Lambda_\theta\Lambda_\phi = \Lambda_{\theta + \phi}$. In terms of velocities, $\cosh\theta = \gamma = (1 - v^2)^{-1/2}$, the \emph{Lorentz factor}, and adding rapidities gives the relativistic addition of velocities
+\[
+\tanh(\theta + \phi) = \frac{v + w}{1 + vw} .
+\]
+For $|v|, |w| < 1$ this is again less than $1$ in absolute value: no combination of velocities below that of light reaches it.
+\end{example}
+
+\begin{proposition}[Reversed Cauchy--Schwarz inequality]\label{general-relativity:proposition-reverse-cauchy-schwarz}
+If $u$ and $v$ are future-directed causal vectors, then $\eta(u, v) \leq 0$, with equality only if $u$ and $v$ are null and parallel; so the future-directed causal vectors form a convex cone. If $u$ is timelike and $v$ causal, then $|\eta(u, v)| \geq |u||v|$, with equality if and only if $u$ and $v$ are parallel. Consequently, for future-directed timelike $u$, $v$
+\[
+|u + v| \geq |u| + |v| ,
+\]
+with equality if and only if $u$ and $v$ are parallel: the \emph{reversed triangle inequality}.
+\end{proposition}
+
+\begin{proof}
+Write $u = (u^0, \vec u)$ with $\vec u \in \RR^3$. A vector is future-directed causal if and only if $|\vec u| \leq u^0$ and $u^0 > 0$.
+
+\emph{Step 1: the sign and the cone.} By the Cauchy--Schwarz inequality in $\RR^3$, $\eta(u, v) = -u^0v^0 + \vec u \cdot \vec v \leq -u^0v^0 + |\vec u||\vec v| \leq 0$, with equality only if $|\vec u| = u^0$, $|\vec v| = v^0$ and $\vec u$, $\vec v$ are positively parallel. Moreover $|\vec u + \vec v| \leq u^0 + v^0$, so $u + v$ is future-directed causal.
+
+\emph{Step 2: the inequality.} Let $u$ be timelike. If $\eta(u, w) = 0$, then $|u^0w^0| = |\vec u \cdot \vec w| \leq |\vec u||\vec w|$ and $|\vec u| < |u^0|$, so $|w^0| < |\vec w|$ unless $w = 0$: the orthogonal complement of $u$ is spacelike. Rescale so that $\eta(u, u) = -1$, and write $v = \alpha u + w$ with $\eta(u, w) = 0$. Then $\eta(v, v) = -\alpha^2 + \eta(w, w) \leq 0$, and
+$\eta(u, v)^2 = \alpha^2 \geq \alpha^2 - \eta(w, w) = |v|^2$, with equality if and only if $w = 0$.
+
+\emph{Step 3: the triangle inequality.} $|u + v|^2 = |u|^2 + |v|^2 - 2\eta(u, v) \geq |u|^2 + |v|^2 + 2|u||v|$, by Steps 1 and 2, with equality if and only if $u$ and $v$ are parallel.
+\end{proof}
+
+\begin{counterexample}\label{general-relativity:counterexample-spacelike}
+The hypothesis that both vectors are future directed is needed: $u = (2, 1, 0, 0)$ is future and $v = (-2, 1, 0, 0)$ past directed, both timelike with $|u| = |v| = \sqrt3$, and their sum $(0, 2, 0, 0)$ is spacelike. For spacelike vectors the ordinary triangle inequality fails too: $u = (1, 2, 0, 0)$ and $v = (1, -2, 0, 0)$ are spacelike with $\sqrt{\eta(u, u)} = \sqrt{\eta(v, v)} = \sqrt3$, but $u + v = (2, 0, 0, 0)$ is timelike.
+\end{counterexample}
+
+\subsection{Proper time and the twin paradox}\label{general-relativity:subsection-proper-time}
+
+\begin{definition}\label{general-relativity:definition-proper-time}
+A $C^1$ curve $\gamma \colon [a, b] \to \RR^4$ is \emph{future timelike} if $\dot\gamma(s)$ is future-directed timelike for every $s$. Its \emph{proper time} is
+\[
+\tau(\gamma) = \int_a^b|\dot\gamma(s)|\,ds = \int_a^b\sqrt{-\eta(\dot\gamma, \dot\gamma)}\,ds ,
+\]
+which does not depend on the parametrisation. The worldline of a clock is a future timelike curve, and the clock measures its proper time.
+\end{definition}
+
+For a clock moving with the velocity $\frac{dx}{dt}$, parametrised by $t$, $d\tau = \sqrt{1 - |dx/dt|^2}\,dt$: a moving clock runs slow by the factor $\gamma^{-1}$ (\emph{time dilation}).
+
+\begin{theorem}[Straight lines maximise proper time]\label{general-relativity:theorem-twin}
+Let $q - p$ be future-directed timelike, and $\gamma$ a future timelike curve from $p$ to $q$. Then $\tau(\gamma) \leq |q - p|$, with equality if and only if $\gamma$ is a reparametrisation of the segment from $p$ to $q$.
+\end{theorem}
+
+\begin{proof}
+After a translation, a boost and a rotation, $p = 0$ and $q = (T, 0, 0, 0)$ with $T = |q - p|$. Since $\dot\gamma^0 > 0$, we may parametrise $\gamma$ by $t \in [0, T]$, $\gamma(t) = (t, x(t))$. Then $\tau(\gamma) = \int_0^T\sqrt{1 - |\dot x|^2}\,dt \leq T$, with equality if and only if $\dot x = 0$.
+\end{proof}
+
+\begin{example}[The twin paradox]\label{general-relativity:example-twins}
+One twin stays on Earth, the other travels for $5$ years (Earth time) with the speed $0.8$ to a star and returns in $5$ years with the same speed. The traveller's proper time is $10\sqrt{1 - 0.64} = 6$ years: on return, the traveller is $4$ years younger. There is no paradox: the situation is not symmetric, since the traveller's worldline is not straight (the traveller feels the acceleration at the turning point), and by Theorem~\ref{general-relativity:theorem-twin} the straight worldline is the longest. In Euclidean geometry the straight line is the \emph{shortest} curve; in Minkowski geometry the timelike straight line is the \emph{longest}. The effect has been measured with atomic clocks in airplanes (Hafele and Keating, $1971$) and with the lifetime of fast muons (Exercise~\ref{general-relativity:exercise-muons}).
+\end{example}
+
+\subsection{Energy and momentum}\label{general-relativity:subsection-energy}
+
+A particle of mass $m > 0$ moving along a future timelike curve parametrised by proper time has the \emph{four-velocity} $u = \dot\gamma$, with $\eta(u, u) = -1$, and the \emph{four-momentum} $P = mu$. In the rest frame of an observer, $u = \gamma(1, v)$ with $\gamma = (1 - |v|^2)^{-1/2}$, and
+\[
+\begin{aligned}
+P &= (E, p), \qquad p = \frac{mv}{\sqrt{1 - |v|^2}},\\
+E &= \frac m{\sqrt{1 - |v|^2}} = m + \frac12m|v|^2 + \frac38m|v|^4 + \cdots .
+\end{aligned}
+\]
+For small velocities $p$ is Newton's momentum, and $E$ is the kinetic energy $\frac12m|v|^2$ plus the \emph{rest energy} $m$, which in ordinary units is $E = mc^2$. The identity $\eta(P, P) = -m^2$ reads $E^2 = m^2 + |p|^2$; it makes sense for $m = 0$ too, and describes photons, with $E = |p|$. The law of conservation of the total four-momentum in collisions contains the conservation of energy and of momentum; it allows mass to turn into kinetic energy, which is what happens in nuclear fission.
+
+The electromagnetic field is a $2$-form $F$ on Minkowski space, and Maxwell's equations are $dF = 0$ and $d{*F} = {*J}$ (Proposition~\ref{continuum-mechanics:proposition-maxwell-forms}); they are invariant under the Poincar\'e group, while Newton's equations are invariant under the Galilei group instead. Special relativity resolved the conflict in favour of Maxwell.
+
+\section{Lorentzian geometry}\label{general-relativity:section-lorentzian}
+
+\subsection{Lorentzian manifolds}\label{general-relativity:subsection-lorentzian-manifolds}
+
+Gravity acts in the same way on all bodies (Galileo's experiments of free fall, the \emph{equivalence principle}): a freely falling observer does not feel it. So gravity cannot be a force in the ordinary sense. Einstein's idea was that it is the curvature of spacetime, and that freely falling bodies move along its geodesics.
+
+\begin{definition}\label{general-relativity:definition-lorentzian}
+A \emph{Lorentzian manifold} is a smooth manifold $M$ of dimension $n + 1 \geq 2$ with a smooth symmetric $(0, 2)$-tensor field $g$ that is nondegenerate of signature $(-, +, \ldots, +)$ at every point: each $(T_pM, g_p)$ is isometric to Minkowski space of dimension $n + 1$. Timelike, null, spacelike and causal vectors are defined as in Definition~\ref{general-relativity:definition-minkowski}. A \emph{time orientation} is a continuous timelike vector field $T$; a causal vector $v$ is then \emph{future directed} if $g(v, T) < 0$. A \emph{spacetime} is a connected time-oriented Lorentzian manifold of dimension $4$.
+\end{definition}
+
+The proof of the fundamental theorem of Riemannian geometry (Theorem~\ref{riemannian-geometry:theorem-levi-civita}) uses only that $g$ is symmetric and nondegenerate. So a Lorentzian manifold has a unique torsion-free metric connection, its \emph{Levi-Civita connection}, given by the same Koszul formula and the same Christoffel symbols. Its curvature tensor $R$, Ricci tensor $\mathrm{Ric}$ and scalar curvature $s$ are defined as in Definition~\ref{riemannian-geometry:definition-curvature-tensor}, with the same formula in coordinates (Proposition~\ref{riemannian-geometry:proposition-curvature-coordinates}). The proofs of the symmetries of $R$ and of the Bianchi identities are again algebraic and use no positivity, so the contracted Bianchi identity (Corollary~\ref{riemannian-geometry:corollary-contracted-bianchi}) holds: the \emph{Einstein tensor}
+\[
+G = \mathrm{Ric} - \tfrac12s\,g
+\]
+is divergence free. Geodesics are defined as in Definition~\ref{riemannian-geometry:definition-geodesic}, and $g(\dot\gamma, \dot\gamma)$ is constant along a geodesic, by the metric property; so a geodesic is timelike, null or spacelike throughout. Freely falling particles move along timelike geodesics, light along null geodesics.
+
+\begin{lemma}\label{general-relativity:lemma-geodesic-lowered}
+A curve $x(s)$ in a chart is a geodesic if and only if, for every $k$,
+\[
+\frac d{ds}\bigl(g_{kj}\dot x^j\bigr) = \frac12\partial_kg_{ij}\,\dot x^i\dot x^j .
+\]
+In particular, if the metric coefficients do not depend on the coordinate $x^k$, then $g_{kj}\dot x^j = g(\partial_k, \dot x)$ is constant along every geodesic.
+\end{lemma}
+
+\begin{proof}
+$\frac d{ds}(g_{kj}\dot x^j) = \partial_lg_{kj}\dot x^l\dot x^j + g_{kj}\ddot x^j$. By the formula for the Christoffel symbols, $g_{kj}\Gamma^j_{il}\dot x^i\dot x^l = \frac12(2\partial_ig_{lk} - \partial_kg_{il})\dot x^i\dot x^l$. So the geodesic equation $\ddot x^j = -\Gamma^j_{il}\dot x^i\dot x^l$, multiplied by the invertible matrix $(g_{kj})$, is equivalent to $\frac d{ds}(g_{kj}\dot x^j) = \partial_lg_{kj}\dot x^l\dot x^j - \partial_ig_{lk}\dot x^i\dot x^l + \frac12\partial_kg_{il}\dot x^i\dot x^l = \frac12\partial_kg_{il}\dot x^i\dot x^l$.
+\end{proof}
+
+These are the Euler--Lagrange equations (Proposition~\ref{classical-mechanics:proposition-euler-lagrange}) of the Lagrangian $\frac12g_{ij}\dot x^i\dot x^j$, and the conserved quantity is the one given by Noether's theorem (Proposition~\ref{classical-mechanics:proposition-noether}) for the symmetry $x^k \mapsto x^k + c$.
+
+\begin{remark}[The variational principle]\label{general-relativity:remark-maximal}
+By the first variation formula, whose proof (Proposition~\ref{riemannian-geometry:proposition-first-variation}) carries over with signs, timelike geodesics are the critical points of the proper time $\int\sqrt{-g(\dot\gamma, \dot\gamma)}$. As in Theorem~\ref{general-relativity:theorem-twin}, short timelike geodesics locally \emph{maximise} proper time among nearby causal curves \cite{oneill-semi}; a free particle follows the path of longest proper time.
+\end{remark}
+
+\subsection{Causality}\label{general-relativity:subsection-causality}
+
+\begin{definition}\label{general-relativity:definition-causal-future}
+Let $M$ be a spacetime. A piecewise $C^1$ curve is \emph{future causal} (\emph{timelike}) if its velocity vectors are future-directed causal (timelike). The \emph{causal future} $J^+(p)$ is the set of points reached from $p$ by future causal curves, together with $p$; the \emph{chronological future} $I^+(p)$ is the set reached by future timelike curves. The spacetime is \emph{causal} if it has no closed causal curve. A \emph{Cauchy surface} is a subset $S$ met exactly once by every inextendible causal curve. $M$ is \emph{globally hyperbolic} if it is causal and every set $J^+(p) \cap J^-(q)$ is compact.
+\end{definition}
+
+\begin{counterexample}[Time machines]\label{general-relativity:counterexample-closed-timelike}
+The quotient of Minkowski space by the translation $t \mapsto t + 1$ is a flat spacetime, locally indistinguishable from Minkowski space, in which the curve $s \mapsto (s, 0, 0, 0)$ is a closed timelike curve: an observer meets their own past. Einstein's equations, being local, do not forbid such spacetimes; G\"odel found in $1949$ a rotating universe, a solution with dust, through every point of which passes a closed timelike curve. Global hyperbolicity excludes them.
+\end{counterexample}
+
+\begin{theorem}[Geroch]\label{general-relativity:theorem-geroch}
+A spacetime is globally hyperbolic if and only if it has a Cauchy surface. In that case $M$ is diffeomorphic to $\RR \times S$, the Cauchy surfaces may be chosen as the smooth spacelike hypersurfaces $\{t\} \times S$ of a time function $t$, and all Cauchy surfaces are homeomorphic.
+\end{theorem}
+
+This is due to Geroch \cite{geroch-1970}, with the smooth version due to Bernal and S\'anchez \cite{bernal-sanchez-2003}. It says that a globally hyperbolic spacetime is the evolution of the space $S$ in time, and leads to the Cauchy problem.
+
+\begin{theorem}[Choquet-Bruhat, Geroch]\label{general-relativity:theorem-cauchy-problem}
+Let $S$ be a $3$-manifold with a Riemannian metric $h$ and a symmetric $(0, 2)$-tensor $k$ satisfying the \emph{constraint equations}
+\[
+s_h - |k|_h^2 + (\operatorname{tr}_hk)^2 = 0, \qquad \operatorname{div}_hk - d(\operatorname{tr}_hk) = 0 .
+\]
+Then there is a globally hyperbolic spacetime $(M, g)$ with $\mathrm{Ric} = 0$ containing $S$ as a Cauchy surface with induced metric $h$ and second fundamental form $k$, and it is unique up to isometry among such developments that are maximal.
+\end{theorem}
+
+Local existence is due to Four\`es-Bruhat (later Choquet-Bruhat) \cite{choquet-bruhat-1952}, the maximal development to Choquet-Bruhat and Geroch \cite{choquet-bruhat-geroch-1969}. The key is that in \emph{harmonic coordinates}, with $\square_gx^\mu = 0$, the vacuum equations become a quasilinear system of wave equations $g^{\alpha\beta}\partial_\alpha\partial_\beta g_{\mu\nu} = Q_{\mu\nu}(g, \partial g)$. Christodoulou and Klainerman proved in $1993$ that Minkowski space is stable: small perturbations of its initial data have developments that are geodesically complete and approach Minkowski space \cite{christodoulou-klainerman}.
+
+\section{Einstein's equations}\label{general-relativity:section-einstein}
+
+\subsection{The field equations}\label{general-relativity:subsection-field-equations}
+
+Matter is described by a symmetric $(0, 2)$-tensor $T$, the \emph{stress--energy tensor}: for an observer with four-velocity $u$, $T(u, u)$ is the energy density measured. As in continuum mechanics (Section~\ref{continuum-mechanics:section-balance}), conservation of energy and momentum is the equation $\operatorname{div}T = 0$.
+
+\begin{example}\label{general-relativity:example-perfect-fluid}
+A \emph{perfect fluid} with energy density $\rho$, pressure $p$ and four-velocity $u$ ($g(u, u) = -1$) has
+\[
+T = (\rho + p)\,u \otimes u + p\,g ,
+\]
+lowering the index of $u$. In the rest frame of the fluid at a point, with $u = e_0$ for an orthonormal basis, $T$ is the diagonal matrix $(\rho, p, p, p)$; the spatial part is the stress $-\sigma = pI$ of Section~\ref{continuum-mechanics:section-ideal}. \emph{Dust} is a perfect fluid with $p = 0$.
+\end{example}
+
+\begin{definition}\label{general-relativity:definition-einstein-equations}
+\emph{Einstein's equations} with cosmological constant $\Lambda$ are
+\begin{equation}\label{general-relativity:equation-einstein}
+\mathrm{Ric} - \frac12s\,g + \Lambda g = 8\pi T .
+\end{equation}
+The \emph{vacuum} equations are those with $T = 0$ and $\Lambda = 0$.
+\end{definition}
+
+The left side is the only natural candidate: by the contracted Bianchi identity it is divergence free, as the right side must be, and Lovelock proved in $1971$ that in dimension $4$ every divergence-free symmetric tensor built from $g$ and its first two derivatives is a combination of $G$ and $g$ \cite{lovelock-1971}.
+
+\begin{proposition}\label{general-relativity:proposition-trace-reversed}
+In dimension $4$, \eqref{general-relativity:equation-einstein} is equivalent to
+\[
+\mathrm{Ric} = 8\pi\bigl(T - \tfrac12(\operatorname{tr}_gT)g\bigr) + \Lambda g .
+\]
+In particular the vacuum equations are $\mathrm{Ric} = 0$.
+\end{proposition}
+
+\begin{proof}
+Taking the trace of \eqref{general-relativity:equation-einstein}, with $\operatorname{tr}_gg = 4$, gives $s - 2s + 4\Lambda = 8\pi\operatorname{tr}_gT$, so $s = 4\Lambda - 8\pi\operatorname{tr}_gT$. Substituting, $\mathrm{Ric} = 8\pi T + \frac12sg - \Lambda g = 8\pi T - 4\pi(\operatorname{tr}_gT)g + \Lambda g$. The converse is the same computation backwards: the trace of the second form gives $s = -8\pi\operatorname{tr}_gT + 4\Lambda$ again.
+\end{proof}
+
+So in vacuum the Ricci tensor vanishes, but not the full curvature tensor: the gravitational field of the Sun, outside the Sun, is a Ricci-flat metric that is not flat (Section~\ref{general-relativity:section-schwarzschild}).
+
+\begin{proposition}[Dust moves on geodesics]\label{general-relativity:proposition-dust-geodesics}
+Let $T = \rho\,u \otimes u$ with $\rho > 0$ and $g(u, u) = -1$. Then $\operatorname{div}T = 0$ if and only if $\operatorname{div}(\rho u) = 0$ and $\nabla_uu = 0$. Hence in a solution of Einstein's equations with dust, the flow lines of the dust are timelike geodesics.
+\end{proposition}
+
+\begin{proof}
+$(\operatorname{div}T)_k = \nabla^j(\rho u_ju_k) = \operatorname{div}(\rho u)\,u_k + \rho\,(\nabla_uu)_k$. Differentiating $g(u, u) = -1$ gives $g(\nabla_uu, u) = 0$. So contracting $\operatorname{div}T$ with $u$ gives $-\operatorname{div}(\rho u)$; if $\operatorname{div}T = 0$, then $\operatorname{div}(\rho u) = 0$ and then $\rho\nabla_uu = 0$. The converse is clear. The last claim follows since the left side of \eqref{general-relativity:equation-einstein} is divergence free.
+\end{proof}
+
+The law of motion of matter is thus a consequence of the field equations, not a separate postulate, unlike in Newton's theory.
+
+\begin{remark}[The Einstein--Hilbert action]\label{general-relativity:remark-hilbert}
+Hilbert found the vacuum equations in $1915$ almost simultaneously with Einstein, as the Euler--Lagrange equations of the action $\int_Ms\,d\mathrm{vol}_g$: for a compactly supported variation $g + \epsilon h$ one finds $\frac d{d\epsilon}\int s\,d\mathrm{vol} = -\int\langle G, h\rangle\,d\mathrm{vol}$, the variation of $\mathrm{Ric}$ contributing only a divergence \cite[Appendix E]{wald-gr}. The same functional on Riemannian metrics of volume $1$ on a compact manifold has the Einstein metrics as critical points (Remark~\ref{riemannian-geometry:remark-einstein-equations}).
+\end{remark}
+
+\subsection{The Newtonian limit}\label{general-relativity:subsection-newtonian-limit}
+
+\begin{example}\label{general-relativity:example-newtonian-limit}
+Let $g = -(1 + 2\Phi)\,dt^2 + dx_1^2 + dx_2^2 + dx_3^2$ with a small function $\Phi(x)$ independent of $t$, and neglect products of $\Phi$ with $\Phi$ or with the small velocity $\dot x$. Then $\Gamma^i_{tt} = -\frac12\partial_ig_{tt} = \partial_i\Phi$, and the geodesic equation of a slowly moving particle, for which $\frac{dt}{d\tau} \approx 1$, becomes
+\[
+\frac{d^2x_i}{dt^2} \approx -\partial_i\Phi ,
+\]
+Newton's law of motion in the gravitational potential $\Phi$. The Ricci tensor is, to first order, $R_{tt} \approx \partial_i\Gamma^i_{tt} = \Delta\Phi$ (Proposition~\ref{riemannian-geometry:proposition-curvature-coordinates}). For dust at rest, $T_{tt} = \rho$ and $\operatorname{tr}_gT = -\rho$, so Proposition~\ref{general-relativity:proposition-trace-reversed} gives $R_{tt} = 8\pi(\rho - \frac12\rho) = 4\pi\rho$, that is,
+\[
+\Delta\Phi = 4\pi\rho ,
+\]
+Poisson's equation of Newtonian gravity (with $G = 1$). This fixes the constant $8\pi$ in \eqref{general-relativity:equation-einstein}. At the surface of the Earth $\Phi \approx -7 \cdot 10^{-10}$: all of everyday gravity comes from the fact that clocks run slower by this relative amount near the ground.
+\end{example}
+
+\begin{remark}[Satellite navigation]\label{general-relativity:remark-gps}
+The clocks on the GPS satellites run faster than those on the ground by about $45$ microseconds per day, because they are higher in the gravitational potential, and slower by about $7$ microseconds per day, because they move (Example~\ref{general-relativity:example-twins}). The net $38$ microseconds per day would, if not corrected, make the positions drift by more than $10$ kilometres per day.
+\end{remark}
+
+\section{The Schwarzschild solution}\label{general-relativity:section-schwarzschild}
+
+\subsection{Static spherically symmetric metrics}\label{general-relativity:subsection-static}
+
+Use spherical coordinates $(r, \theta, \phi)$ in space, and write $d\Omega^2 = d\theta^2 + \sin^2\theta\,d\phi^2$ for the metric of the unit sphere.
+
+\begin{proposition}\label{general-relativity:proposition-static-ricci}
+For functions $a(r)$, $b(r)$, the metric $g = -e^{2a}dt^2 + e^{2b}dr^2 + r^2d\Omega^2$ has the diagonal Ricci tensor
+\[
+\begin{aligned}
+R_{tt} &= e^{2(a - b)}\Bigl(a^{\prime\prime} + a^{\prime 2} - a^{\prime}b^{\prime} + \frac2ra^{\prime}\Bigr), &\qquad R_{rr} &= -a^{\prime\prime} - a^{\prime 2} + a^{\prime}b^{\prime} + \frac2rb^{\prime},\\
+R_{\theta\theta} &= e^{-2b}\bigl(r(b^{\prime} - a^{\prime}) - 1\bigr) + 1, & R_{\phi\phi} &= \sin^2\theta\,R_{\theta\theta} .
+\end{aligned}
+\]
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+The nonzero Christoffel symbols are, up to the symmetry $\Gamma^k_{ij} = \Gamma^k_{ji}$,
+\[
+\begin{aligned}
+&\Gamma^t_{tr} = a^{\prime}, \quad \Gamma^r_{tt} = a^{\prime}e^{2(a - b)}, \quad \Gamma^r_{rr} = b^{\prime}, \quad \Gamma^r_{\theta\theta} = -re^{-2b}, \quad \Gamma^r_{\phi\phi} = -re^{-2b}\sin^2\theta,\\
+&\Gamma^\theta_{r\theta} = \Gamma^\phi_{r\phi} = \frac1r, \quad \Gamma^\theta_{\phi\phi} = -\sin\theta\cos\theta, \quad \Gamma^\phi_{\theta\phi} = \cot\theta ,
+\end{aligned}
+\]
+by the formula of Theorem~\ref{riemannian-geometry:theorem-levi-civita}. The omitted verification is the substitution of these into Proposition~\ref{riemannian-geometry:proposition-curvature-coordinates} and the contraction $R_{jk} = R_{ijk}{}^i$; it is routine, and was also checked by computer algebra.
+\end{proof}
+
+\begin{theorem}[Schwarzschild, $1916$]\label{general-relativity:theorem-schwarzschild}
+Let $m \geq 0$. On $\{r > 2m\}$ the \emph{Schwarzschild metric}
+\[
+g = -\Bigl(1 - \frac{2m}r\Bigr)dt^2 + \Bigl(1 - \frac{2m}r\Bigr)^{-1}dr^2 + r^2d\Omega^2
+\]
+satisfies the vacuum equations $\mathrm{Ric} = 0$. Conversely, every metric of the form of Proposition~\ref{general-relativity:proposition-static-ricci} with $\mathrm{Ric} = 0$ is, after the rescaling $t \mapsto ct$, of this form with some $m \in \RR$.
+\end{theorem}
+
+\begin{proof}
+Let $g$ be as in Proposition~\ref{general-relativity:proposition-static-ricci} and Ricci flat. Then $0 = e^{2(b - a)}R_{tt} + R_{rr} = \frac2r(a^{\prime} + b^{\prime})$, so $a + b$ is a constant, which the rescaling of $t$ makes $0$. With $b = -a$ and $f = e^{2a}$, $R_{\theta\theta} = 1 - rf^{\prime} - f = 1 - (rf)^{\prime}$; so $rf = r - 2m$ for a constant $m$, and $f = 1 - \frac{2m}r$. Conversely, for this $f$ and $b = -a$, $R_{\theta\theta} = 0$, and $R_{rr} = -(a^{\prime\prime} + 2a^{\prime 2} + \frac2ra^{\prime}) = -\frac{(r^2f^{\prime})^{\prime}}{2r^2f}$, which vanishes as $r^2f^{\prime} = 2m$ is constant; so does $R_{tt} = -f^2R_{rr}$.
+\end{proof}
+
+For large $r$, $g_{tt} = -(1 + 2\Phi)$ with $\Phi = -\frac mr$, the Newtonian potential of a mass $m$ (Example~\ref{general-relativity:example-newtonian-limit}): the Schwarzschild metric is the field outside a spherical star of mass $m$. \emph{Birkhoff's theorem} says more: every spherically symmetric solution of the vacuum equations, static or not, is locally isometric to a piece of the Schwarzschild metric \cite[Chapter 6]{wald-gr}. So a spherical star that pulsates radially emits no gravitational waves.
+
+\subsection{Orbits}\label{general-relativity:subsection-orbits}
+
+\begin{proposition}[The orbit equation]\label{general-relativity:proposition-orbit-equation}
+Let $\gamma$ be a geodesic of the Schwarzschild metric with $g(\dot\gamma, \dot\gamma) = -\kappa$, where $\kappa = 1$ for a particle parametrised by proper time and $\kappa = 0$ for light. After a rotation, $\gamma$ lies in the plane $\theta = \frac\pi2$, and
+\[
+E = \Bigl(1 - \frac{2m}r\Bigr)\dot t, \qquad L = r^2\dot\phi
+\]
+are constant. If $L \neq 0$, then $u = \frac1r$, as a function of $\phi$, satisfies
+\[
+u^{\prime\prime} + u = \frac{m\kappa}{L^2} + 3mu^2 .
+\]
+\end{proposition}
+
+\begin{proof}
+The rotations of the sphere are isometries, so we may rotate the initial position and velocity into the plane $\theta = \frac\pi2$. The equation of Lemma~\ref{general-relativity:lemma-geodesic-lowered} for $k = \theta$ reads $\frac d{ds}(r^2\dot\theta) = r^2\sin\theta\cos\theta\,\dot\phi^2$, which has the solution $\theta \equiv \frac\pi2$ for the given initial data; by uniqueness of geodesics, $\gamma$ stays in that plane. The metric does not depend on $t$ and $\phi$, so by Lemma~\ref{general-relativity:lemma-geodesic-lowered} $g_{tt}\dot t = -E$ and $g_{\phi\phi}\dot\phi = L$ are constant. Write $f = 1 - \frac{2m}r$. Then
+\[
+-\kappa = -\frac{E^2}f + \frac{\dot r^2}f + \frac{L^2}{r^2}, \qquad\text{so}\qquad \dot r^2 = E^2 - f\Bigl(\kappa + \frac{L^2}{r^2}\Bigr) .
+\]
+Since $\dot\phi = Lu^2$, $\dot r = -\frac{u^{\prime}}{u^2}\dot\phi = -Lu^{\prime}$, and the equation becomes $L^2u^{\prime 2} = E^2 - (1 - 2mu)(\kappa + L^2u^2)$. Differentiating in $\phi$ and dividing by $2L^2u^{\prime}$ (where $u^{\prime} \neq 0$; elsewhere by continuity, or for circular orbits directly) gives $u^{\prime\prime} = \frac{m\kappa}{L^2} + mu^2 - u + 2mu^2$.
+\end{proof}
+
+Without the term $3mu^2$ this is the equation of the Kepler problem: $u^{\prime\prime} + u = \frac m{L^2}$ has the solutions $u = \frac m{L^2}(1 + e\cos\phi)$, the conics of Theorem~\ref{classical-mechanics:theorem-kepler}. The term $3mu^2$ is tiny in the solar system ($3mu^2 / u = 3m/r \approx 8 \cdot 10^{-8}$ for Mercury), but has two famous consequences.
+
+\begin{proposition}[Perihelion precession]\label{general-relativity:proposition-perihelion}
+For a bound orbit with $\epsilon = \frac{3m^2}{L^2}$ small, the solution of the orbit equation is $u = \frac m{L^2}\bigl(1 + e\cos((1 - \epsilon)\phi)\bigr) + O(\epsilon)$, uniformly for $0 \leq \phi \leq C/\epsilon$. So the perihelion advances by $2\pi\epsilon$ per revolution, which is approximately
+\[
+\Delta\phi = \frac{6\pi m}{a(1 - e^2)} ,
+\]
+where $a$ is the semi-major axis and $e$ the eccentricity.
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+Write $u = \frac m{L^2}w$; then $w^{\prime\prime} + w = 1 + \epsilon w^2$. Insert $w = 1 + e\cos\phi + \epsilon w_1$ and keep first order: $w_1^{\prime\prime} + w_1 = (1 + e\cos\phi)^2 = 1 + \frac{e^2}2 + 2e\cos\phi + \frac{e^2}2\cos2\phi$. The term $2e\cos\phi$ is resonant and has the particular solution $e\phi\sin\phi$; the others give bounded terms of order $\epsilon$. So $w \approx 1 + e(\cos\phi + \epsilon\phi\sin\phi) \approx 1 + e\cos((1 - \epsilon)\phi)$. The omitted verification is the error estimate on the long interval $\phi \leq C/\epsilon$, which is the Poincar\'e--Lindstedt method: one makes the ansatz $w = 1 + e\cos(\lambda\phi) + \epsilon w_1$, chooses $\lambda = 1 - \epsilon + O(\epsilon^2)$ to remove the resonant term, and bounds the remainder by Gronwall's lemma. Finally $\frac{L^2}m = a(1 - e^2)$ for the Kepler ellipse, so $2\pi\epsilon = \frac{6\pi m^2}{L^2} = \frac{6\pi m}{a(1 - e^2)}$.
+\end{proof}
+
+For Mercury, $m = 1476.6$ metres (the Sun), $a = 5.791 \cdot 10^{10}$ metres and $e = 0.2056$ give $\Delta\phi = 5.02 \cdot 10^{-7}$ per revolution, and $415.2$ revolutions per century give $43$ seconds of arc per century. Le Verrier had found in $1859$ that the perihelion of Mercury advances by about this amount more than the perturbations of the other planets explain. Einstein's computation of it, in November $1915$, convinced him that the theory was right.
+
+\begin{example}[Bending of light]\label{general-relativity:example-light-bending}
+For light, $\kappa = 0$ and $u^{\prime\prime} + u = 3mu^2$. Without the right side, the straight line $u = \frac{\sin\phi}b$ passes the centre at the distance $b$. To first order in $\frac mb$, $u = \frac{\sin\phi}b + \frac m{b^2}(1 + \cos^2\phi)$, as one checks by substitution. The ray comes from and goes to infinity where $u = 0$, at $\phi \approx -\frac{2m}b$ and $\phi \approx \pi + \frac{2m}b$: it is deflected by the angle $\frac{4m}b$. For a ray grazing the Sun, $b = 6.957 \cdot 10^8$ metres, this is $1.75$ seconds of arc, twice the value one gets from Newton's theory for a particle moving with the speed of light. Eddington's expedition to observe the solar eclipse of $29$ May $1919$ confirmed it and made Einstein famous.
+\end{example}
+
+\subsection{Black holes}\label{general-relativity:subsection-black-holes}
+
+The Schwarzschild metric seems to break down at the \emph{Schwarzschild radius} $r = 2m$, which is $2.95$ kilometres for the Sun, far inside the Sun, where the metric does not apply. A body whose mass is concentrated inside its Schwarzschild radius is a black hole. The breakdown at $r = 2m$ is an artefact of the coordinates.
+
+\begin{proposition}[Eddington--Finkelstein coordinates]\label{general-relativity:proposition-eddington-finkelstein}
+On $\{r > 2m\}$ put $v = t + r + 2m\log\bigl(\frac r{2m} - 1\bigr)$. In the coordinates $(v, r, \theta, \phi)$ the Schwarzschild metric is
+\[
+g = -\Bigl(1 - \frac{2m}r\Bigr)dv^2 + 2\,dv\,dr + r^2d\Omega^2 ,
+\]
+and this formula defines a Lorentzian metric on the larger region $\{r > 0\}$, which is Ricci flat.
+\end{proposition}
+
+\begin{proof}
+Write $f = 1 - \frac{2m}r$. Then $\frac d{dr}\bigl(r + 2m\log(\frac r{2m} - 1)\bigr) = 1 + \frac{2m}{r - 2m} = \frac1f$, so $dt = dv - \frac{dr}f$, and
+$-f\,dt^2 + \frac{dr^2}f = -f\,dv^2 + 2\,dv\,dr - \frac{dr^2}f + \frac{dr^2}f$. The new matrix of $g$ in the $(v, r)$ block is $\bigl(\begin{smallmatrix}-f & 1\\ 1 & 0\end{smallmatrix}\bigr)$ with determinant $-1$, so $g$ is nondegenerate of signature $(-, +, +, +)$ for all $r > 0$. The components of $\mathrm{Ric}$ are polynomials in $\frac1r$ and the trigonometric functions of $\theta$, and they vanish on $\{r > 2m\}$, an open set of the connected region; by analyticity they vanish everywhere.
+\end{proof}
+
+\begin{theorem}[Nothing escapes]\label{general-relativity:theorem-nothing-escapes}
+Write $f = 1 - \frac{2m}r$, and time-orient the region $\{r > 0\}$ of Proposition~\ref{general-relativity:proposition-eddington-finkelstein} by the vector field $T = c\,\partial_v - \partial_r$ with $c = (1 + |f|)^{-1}$. Then $T$ is timelike, the null vector field $-\partial_r$ is future directed, the orientation agrees with the one given by $\partial_t$ on $\{r > 2m\}$, and along every future causal curve in $\{0 < r < 2m\}$ the coordinate $r$ strictly decreases. Moreover, no future causal curve starting in $\{r \leq 2m\}$ reaches $\{r > 2m\}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the orientation.} Since $g(\partial_v, \partial_v) = -f$, $g(\partial_v, \partial_r) = 1$ and $g(\partial_r, \partial_r) = 0$, we get $g(T, T) = -c(fc + 2) < 0$, as $fc > -1$; and $g(-\partial_r, T) = -c < 0$, so $-\partial_r$ is future directed. On $\{r > 2m\}$, $\partial_t = \partial_v$ (the coordinate $r$ being the same) and $g(\partial_v, T) = -fc - 1 < 0$, so the two orientations agree.
+
+\emph{Step 2: an inequality.} Let $X = V\partial_v + R\partial_r + Y$ be future causal, where $Y$ is tangent to the sphere. By Proposition~\ref{general-relativity:proposition-reverse-cauchy-schwarz}, applied in the tangent space, $g(X, -\partial_r) = -V \leq 0$, so $V \geq 0$. Now $0 \geq g(X, X) = -fV^2 + 2VR + r^2|Y|^2$. If $V > 0$ this gives $R \leq \frac f2V$. If $V = 0$, it gives $Y = 0$, so $X = R\partial_r$ is future directed and $R < 0$. In all cases $R \leq \frac f2V$, with $R < 0$ where $f < 0$.
+
+\emph{Step 3.} So along a future causal curve, $\dot r < 0$ where $r < 2m$. For the last claim, let $\psi = r - 2m = rf$ along the curve, starting at $\psi(s_0) \leq 0$. By Step 2, $\dot\psi \leq \frac{\psi}{2r}\dot v$ with $\dot v \geq 0$. With $\mu(s) = \int_{s_0}^s\frac{\dot v}{2r}$, $\frac d{ds}(\psi e^{-\mu}) = e^{-\mu}(\dot\psi - \dot\mu\psi) \leq 0$, so $\psi(s) \leq \psi(s_0)e^{\mu(s)} \leq 0$ for $s \geq s_0$.
+\end{proof}
+
+The hypersurface $r = 2m$ is the \emph{event horizon}: signals from inside never reach the outside. A body falling in reaches $r = 0$ after a finite proper time (Exercise~\ref{general-relativity:exercise-fall}), where the curvature invariant $R_{abcd}R^{abcd} = \frac{48m^2}{r^6}$ blows up: $r = 0$ is a true singularity. Kruskal ($1960$) found coordinates covering the maximal extension of the Schwarzschild spacetime, with a second exterior region and a white hole. Kerr found in $1963$ the metrics of rotating black holes \cite{kerr-1963}; the expectation that every stationary black hole is a Kerr black hole, and that these are stable, is a central topic of current research. The first image of a black hole, in the galaxy M87, was published by the Event Horizon Telescope in $2019$.
+
+\begin{theorem}[Penrose's singularity theorem]\label{general-relativity:theorem-penrose}
+Let $(M, g)$ be a globally hyperbolic spacetime with a noncompact Cauchy surface, satisfying $\mathrm{Ric}(v, v) \geq 0$ for every null vector $v$. If $M$ contains a closed trapped surface, then $M$ is not null geodesically complete.
+\end{theorem}
+
+This is \cite{penrose-1965}; a \emph{closed trapped surface} is a compact spacelike surface both of whose families of future null normal geodesics converge initially, like the spheres $r = \mathrm{const} < 2m$ in Schwarzschild. The condition on $\mathrm{Ric}$ follows from Einstein's equations whenever $T(v, v) \geq 0$ for null $v$, as for every reasonable matter. The theorem says that gravitational collapse, once it has gone far enough, leads to a singularity regardless of symmetry: black holes are not an artefact of the exact spherical symmetry of Schwarzschild's solution. Hawking and Penrose proved in $1970$ a version that applies to the whole universe \cite{hawking-penrose-1970}. Penrose received the Nobel prize for physics in $2020$.
+
+\begin{theorem}[Positive mass theorem]\label{general-relativity:theorem-positive-mass}
+Let $(S, h)$ be a complete asymptotically flat Riemannian $3$-manifold with nonnegative scalar curvature. Then its ADM mass is nonnegative, and it is zero only for Euclidean space.
+\end{theorem}
+
+This was proved by Schoen and Yau \cite{schoen-yau-1979} with minimal surfaces, and by Witten \cite{witten-1981} with spinors. (A time-symmetric initial data set, $k = 0$, satisfies $s_h = 16\pi T(n, n) \geq 0$ by the constraint equations with matter.) It says that a gravitating system cannot have negative total energy, so that Minkowski space is the ground state.
+
+\section{Cosmology}\label{general-relativity:section-cosmology}
+
+On large scales, beyond $10^8$ light years, the universe looks the same in all directions and at all places. A spacetime with this symmetry is of the form
+\[
+g = -dt^2 + a(t)^2h ,
+\]
+on $I \times S$, where $(S, h)$ is a complete Riemannian $3$-manifold of constant sectional curvature $k \in \{1, 0, -1\}$ (Proposition~\ref{riemannian-geometry:proposition-ricci-constant-curvature}) and $a > 0$ the \emph{scale factor}: a \emph{Friedmann--Lema\^itre--Robertson--Walker} (FLRW) spacetime. Matter is a perfect fluid at rest, $u = \partial_t$, with $\rho$ and $p$ functions of $t$.
+
+\begin{proposition}[Friedmann's equations]\label{general-relativity:proposition-friedmann}
+The FLRW metric with a perfect fluid at rest satisfies Einstein's equations \eqref{general-relativity:equation-einstein} if and only if
+\[
+\Bigl(\frac{\dot a}a\Bigr)^2 = \frac{8\pi}3\rho - \frac k{a^2} + \frac\Lambda3, \qquad \frac{\ddot a}a = -\frac{4\pi}3(\rho + 3p) + \frac\Lambda3 .
+\]
+These imply the continuity equation $\dot\rho = -3\frac{\dot a}a(\rho + p)$.
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+The Ricci tensor of the FLRW metric is $R_{tt} = -3\frac{\ddot a}a$, $R_{ti} = 0$, $R_{ij} = (a\ddot a + 2\dot a^2 + 2k)h_{ij}$; the omitted verification is this computation, done as in Proposition~\ref{general-relativity:proposition-static-ricci} in coordinates in which $h = \frac{dr^2}{1 - kr^2} + r^2d\Omega^2$ (it was also checked by computer algebra). For the perfect fluid, $\operatorname{tr}_gT = -\rho + 3p$, so $T - \frac12(\operatorname{tr}_gT)g$ has the components $\frac12(\rho + 3p)$ in $tt$ and $\frac12(\rho - p)a^2h_{ij}$ in $ij$. By Proposition~\ref{general-relativity:proposition-trace-reversed}, Einstein's equations become
+\[
+-3\frac{\ddot a}a = 4\pi(\rho + 3p) - \Lambda, \qquad a\ddot a + 2\dot a^2 + 2k = 4\pi(\rho - p)a^2 + \Lambda a^2 .
+\]
+The first is the second Friedmann equation. Substituting $a\ddot a = -\frac{4\pi}3(\rho + 3p)a^2 + \frac\Lambda3a^2$ from it into the second gives $2\dot a^2 + 2k = \frac{16\pi}3\rho a^2 + \frac23\Lambda a^2$, the first Friedmann equation; and conversely. Differentiating the first, $2\dot a\ddot a = \frac{8\pi}3(\dot\rho a^2 + 2\rho a\dot a) + \frac23\Lambda a\dot a$; substituting $\ddot a$ from the second gives $\frac{8\pi}3\dot\rho a^2 = -8\pi a\dot a(\rho + p)$.
+\end{proof}
+
+\begin{theorem}[The Big Bang]\label{general-relativity:theorem-big-bang}
+Let $a \colon (t_-, t_0] \to (0, \infty)$ be a $C^2$ solution of Friedmann's equations, with $\rho$, $p$ of class $C^1$, $\Lambda \leq 0$, $\rho + 3p > 0$, and $H_0 = \frac{\dot a(t_0)}{a(t_0)} > 0$. Then $t_- \geq t_0 - \frac1{H_0}$: the universe is younger than the \emph{Hubble time} $\frac1{H_0}$. Moreover $a$ is increasing, and if $p \geq 0$, then $\rho a^3$ is nonincreasing, so that $\rho \to \infty$ whenever $a \to 0$.
+\end{theorem}
+
+\begin{proof}
+By the second Friedmann equation $\ddot a < 0$, so $a$ is concave and lies below its tangent at $t_0$: $a(t) \leq a(t_0) + \dot a(t_0)(t - t_0)$, which vanishes at $t_0 - \frac1{H_0}$. As $a > 0$ on the interval, $t_- \geq t_0 - \frac1{H_0}$. Since $\dot a$ is decreasing, $\dot a \geq \dot a(t_0) > 0$ on the interval, so $a$ is increasing. For $p \geq 0$ the continuity equation gives $\frac d{dt}(\rho a^3) = \dot\rho a^3 + 3\rho a^2\dot a = -3pa^2\dot a \leq 0$; so in the past $\rho a^3 \geq \rho(t_0)a(t_0)^3$, and $\rho \to \infty$ if $a \to 0$ (when $\rho(t_0) > 0$).
+\end{proof}
+
+\begin{example}\label{general-relativity:example-cosmologies}
 \begin{enumerate}
-\item Special relativity: Minkowski space, the Lorentz and Poincar\'e groups, causal structure,
-proper time, the twin paradox, relativistic energy and momentum; Maxwell's equations in tensor form.
-\item Lorentzian geometry: causal vectors and curves, time orientation, geodesics and the
-Levi-Civita connection in Lorentzian signature, the reversed triangle inequality.
-\item Einstein's equations: the stress--energy tensor, the Einstein--Hilbert action, the vacuum
-equations; the Newtonian limit.
-\item The Schwarzschild solution: Birkhoff's theorem, the perihelion of Mercury, the bending of light,
-Kruskal coordinates and the black hole; Kerr spacetime (survey).
-\item Cosmology: Friedmann--Lema\^itre--Robertson--Walker models, the Big Bang.
-\item Causality theory: global hyperbolicity, Cauchy surfaces, Geroch's theorem; the Cauchy problem
-for Einstein's equations (Choquet-Bruhat, statement).
-\item The singularity theorems of Penrose and Hawking; the positive mass theorem (statement).
-\item Gravitational waves: the linearised equations.
-\item Exercises with solutions.
+\item (\emph{Einstein--de Sitter}, $k = 0$, $p = 0$, $\Lambda = 0$.) The continuity equation gives $\rho a^3 = C$, and $\dot a^2 = \frac{8\pi C}{3a}$, so $a(t) = (6\pi C)^{1/3}t^{2/3}$. Here $H = \frac2{3t}$, and the age of the universe is $\frac2{3H_0}$.
+\item (\emph{de Sitter}, $\rho = p = 0$, $k = 0$, $\Lambda > 0$.) $a(t) = e^{Ht}$ with $H = \sqrt{\Lambda/3}$: exponential expansion forever, with no beginning.
 \end{enumerate}
+\end{example}
+
+The distance between two galaxies at rest in the coordinates of $S$ is proportional to $a(t)$, so it grows at the rate $H = \frac{\dot a}a$ times the distance: this is \emph{Hubble's law} ($1929$). With $H_0 \approx 70$ km/s per megaparsec, the Hubble time $\frac1{H_0}$ is about $14$ billion years. Observations of distant supernovae showed in $1998$ that the expansion is accelerating, which in Friedmann's equations requires $\Lambda > 0$ (or another form of ``dark energy''); the current standard model has $k = 0$ and an age of $13.8$ billion years. Einstein himself had introduced $\Lambda$ in $1917$ to obtain a static universe, and abandoned it after Hubble's discovery.
+
+\section{Gravitational waves}\label{general-relativity:section-waves}
+
+Write $g = \eta + h$ on $\RR^4$ with $h$ small, and keep the terms of first order in $h$. Raise indices with $\eta$, write $\square = \eta^{\mu\nu}\partial_\mu\partial_\nu = -\partial_t^2 + \Delta$, and let $\bar h = h - \frac12(\operatorname{tr}_\eta h)\eta$ be the \emph{trace-reversed} perturbation.
+
+\begin{proposition}[Linearised Einstein equations]\label{general-relativity:proposition-linearised}
+To first order in $h$,
+\[
+R_{\mu\nu} = \frac12\bigl(\partial_\rho\partial_\mu h^\rho{}_\nu + \partial_\rho\partial_\nu h^\rho{}_\mu - \square h_{\mu\nu} - \partial_\mu\partial_\nu h\bigr), \qquad h = \operatorname{tr}_\eta h .
+\]
+A change of coordinates $x \mapsto x + \xi(x)$ with small $\xi$ changes $h$ by $\partial_\mu\xi_\nu + \partial_\nu\xi_\mu$, and $\xi$ can be chosen so that $\partial^\mu\bar h_{\mu\nu} = 0$ (the \emph{Lorenz gauge}). In this gauge the linearised vacuum equations are the wave equations $\square\bar h_{\mu\nu} = 0$.
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+The Christoffel symbols are $\Gamma^\rho_{\mu\nu} = \frac12(\partial_\mu h^\rho{}_\nu + \partial_\nu h^\rho{}_\mu - \partial^\rho h_{\mu\nu})$ to first order, and the products $\Gamma\Gamma$ in Proposition~\ref{riemannian-geometry:proposition-curvature-coordinates} are of second order; the contraction is routine. The change of $h$ under $x \mapsto x + \xi$ is the Lie derivative of $\eta$ along $\xi$. Under it $\partial^\mu\bar h_{\mu\nu}$ changes by $\square\xi_\nu$, so solving the wave equation $\square\xi_\nu = -\partial^\mu\bar h_{\mu\nu}$ (Chapter~\ref{partial-differential-equations}) gives the gauge. In it, $\partial_\rho h^\rho{}_\nu = \frac12\partial_\nu h$, so the first two terms cancel the last, and $R_{\mu\nu} = -\frac12\square h_{\mu\nu}$; and $R_{\mu\nu} = 0$ is equivalent to $\square\bar h_{\mu\nu} = 0$.
+\end{proof}
+
+So gravitational disturbances propagate with the speed of light. A residual gauge freedom reduces the plane waves to two polarisations, which stretch and squeeze a ring of free particles in two directions orthogonal to the direction of propagation, alternately, with the relative amplitude $|h|$. Einstein predicted the waves in $1916$; the expected amplitudes on Earth are about $10^{-21}$. The two LIGO detectors, laser interferometers with arms of $4$ kilometres, observed on $14$ September $2015$ the waves emitted by the merger of two black holes of about $36$ and $29$ solar masses, $1.3$ billion light years away \cite{ligo-2016}. Weiss, Barish and Thorne received the Nobel prize for physics in $2017$.
+
+\noindent\textbf{Still planned in this chapter.} The Lorentz group in detail ($\mathrm{SL}(2, \CC)$ as its double cover); Maxwell's equations in tensor form on spacetimes; the Raychaudhuri equation and the proof of Penrose's theorem; Birkhoff's theorem with proof; Kruskal coordinates and the Penrose diagram; the Reissner--Nordstr\"om and Kerr solutions; the Hawking area theorem and black-hole thermodynamics; the cosmic microwave background; the Cauchy problem in harmonic gauge; the ADM mass; the quadrupole formula and the binary pulsar.
+
+\section{Exercises}\label{general-relativity:section-exercises}
+
+\begin{exercise}[Muons]\label{general-relativity:exercise-muons}
+Muons are produced in the upper atmosphere, at a height of about $10$ km, with the speed $0.995$; at rest they decay with the mean lifetime $2.2$ microseconds. How far does a muon travel in $2.2$ microseconds of its own proper time, according to an observer on the ground?
+\end{exercise}
+
+\begin{solution}
+The Lorentz factor is $\gamma = (1 - 0.995^2)^{-1/2} \approx 10.0$. In $2.2$ microseconds of proper time, $22$ microseconds pass on the ground, during which the muon travels $0.995 \cdot 2.998 \cdot 10^8 \cdot 22 \cdot 10^{-6} \approx 6.6$ km, not the $660$ m one would compute without time dilation. This is why many muons reach the ground; the observation (Rossi and Hall, $1941$) was one of the first direct tests of time dilation.
+\end{solution}
+
+\begin{exercise}\label{general-relativity:exercise-schwarzschild-radius}
+Compute the Schwarzschild radius $\frac{2GM}{c^2}$ of the Sun ($GM = 1.327 \cdot 10^{20}$ m$^3$/s$^2$) and of the Earth ($GM = 3.986 \cdot 10^{14}$ m$^3$/s$^2$).
+\end{exercise}
+
+\begin{solution}
+With $c = 2.998 \cdot 10^8$ m/s, the Sun gives $2.95$ km and the Earth $8.9$ mm. To become a black hole the Earth would have to be compressed to the size of a marble.
+\end{solution}
+
+\begin{exercise}[Falling into a black hole]\label{general-relativity:exercise-fall}
+A particle is released at rest at $r = R > 2m$ and falls radially in the Schwarzschild spacetime. Show that it reaches $r = 0$ after the finite proper time $\pi m\bigl(\frac R{2m}\bigr)^{3/2}$.
+\end{exercise}
+
+\begin{solution}
+For radial motion $L = 0$, and $\dot r^2 = E^2 - (1 - \frac{2m}r)$ by the proof of Proposition~\ref{general-relativity:proposition-orbit-equation}, which remains valid for $r \leq 2m$: in the coordinates of Proposition~\ref{general-relativity:proposition-eddington-finkelstein} the metric does not depend on $v$, so $E = -g(\partial_v, \dot\gamma) = f\dot v - \dot r$ is conserved (Lemma~\ref{general-relativity:lemma-geodesic-lowered}), and $-1 = -f\dot v^2 + 2\dot v\dot r$ gives $\dot r^2 = E^2 - f$ where $f \neq 0$, hence everywhere by continuity. At rest at $r = R$, $E^2 = 1 - \frac{2m}R$, so $\dot r^2 = \frac{2m}r - \frac{2m}R$. Put $r = \frac R2(1 + \cos\eta)$. Then $\dot r = -\frac R2\sin\eta\,\dot\eta$ and $\frac{2m}r - \frac{2m}R = \frac{2m}R\frac{1 - \cos\eta}{1 + \cos\eta}$, so $\frac{R^2}4\sin^2\eta\,\dot\eta^2 = \frac{2m}R\frac{\sin^2\eta}{(1 + \cos\eta)^2}$ and $d\tau = \sqrt{\frac{R^3}{8m}}(1 + \cos\eta)\,d\eta$. From $\eta = 0$ to $\eta = \pi$ this gives $\tau = \pi\sqrt{\frac{R^3}{8m}} = \pi m\bigl(\frac R{2m}\bigr)^{3/2}$. The same cycloid describes, in Newton's theory, the fall of a particle into a point mass. The coordinate time $t$, in contrast, tends to infinity as $r \to 2m$: a distant observer never sees the particle cross the horizon.
+\end{solution}
+
+\begin{exercise}[Gravitational redshift]\label{general-relativity:exercise-redshift}
+A static observer at radius $r$ in the Schwarzschild spacetime has the four-velocity $u = f(r)^{-1/2}\partial_t$, and measures the frequency $\omega = -g(u, k)$ of a light ray with tangent $k$. Show that light sent from $r_1$ and received at $r_2$ has $\frac{\omega_2}{\omega_1} = \sqrt{\frac{f(r_1)}{f(r_2)}}$.
+\end{exercise}
+
+\begin{solution}
+By Lemma~\ref{general-relativity:lemma-geodesic-lowered}, $E = -g(\partial_t, k)$ is constant along the null geodesic. So $\omega_i = f(r_i)^{-1/2}E$, and the ratio follows. Light climbing out of a gravitational field ($r_1 < r_2$) is shifted to the red. Pound and Rebka measured the effect in $1959$ over the height of $22.5$ metres of a tower at Harvard, a relative shift of $gh/c^2 \approx 2.5 \cdot 10^{-15}$.
+\end{solution}
+
+\begin{exercise}\label{general-relativity:exercise-addition}
+Show that if $|v|, |w| < 1$ then $\bigl|\frac{v + w}{1 + vw}\bigr| < 1$, directly, without rapidities.
+\end{exercise}
+
+\begin{solution}
+$1 - \bigl(\frac{v + w}{1 + vw}\bigr)^2 = \frac{(1 + vw)^2 - (v + w)^2}{(1 + vw)^2} = \frac{(1 - v^2)(1 - w^2)}{(1 + vw)^2} > 0$.
+\end{solution}
+
+\begin{exercise}[de Sitter space]\label{general-relativity:exercise-de-sitter}
+Show that the hyperboloid $\{-x_0^2 + x_1^2 + \cdots + x_4^2 = \ell^2\}$ in five-dimensional Minkowski space, with the induced metric, is a Lorentzian manifold, and that $x_0 = \ell\sinh(t/\ell)$, $x_i = \ell\cosh(t/\ell)\,\omega_i$ with $\omega \in S^3$ give the metric $-dt^2 + \ell^2\cosh^2(t/\ell)\,d\omega^2$, an FLRW metric with $k = 1$.
+\end{exercise}
+
+\begin{solution}
+The normal vector $x$ is spacelike, $\eta(x, x) = \ell^2 > 0$, so its orthogonal complement, the tangent space, has signature $(-, +, +, +)$. In the given coordinates, $dx_0 = \cosh(t/\ell)\,dt$ and $dx_i = \sinh(t/\ell)\,\omega_i\,dt + \ell\cosh(t/\ell)\,d\omega_i$. Since $\sum\omega_i^2 = 1$, $\sum\omega_i\,d\omega_i = 0$, so $\sum dx_i^2 = \sinh^2(t/\ell)\,dt^2 + \ell^2\cosh^2(t/\ell)\,d\omega^2$, and $-dx_0^2 + \sum dx_i^2 = -dt^2 + \ell^2\cosh^2(t/\ell)\,d\omega^2$. With $a = \ell\cosh(t/\ell)$, $\frac{\ddot a}a = \frac1{\ell^2}$ and $\frac{\dot a^2}{a^2} + \frac1{a^2} = \frac1{\ell^2}$: Friedmann's equations hold with $\rho = p = 0$ and $\Lambda = \frac3{\ell^2}$.
+\end{solution}
