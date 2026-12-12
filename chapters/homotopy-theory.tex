@@ -1,24 +1,286 @@
 \chapter{Homotopy Theory}\label{homotopy-theory}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-The homotopy theory of CW complexes beyond the fundamental group: Whitehead's theorem, the Freudenthal suspension theorem and stable homotopy, the Serre spectral sequence and its
-computations, the first homotopy groups of spheres, obstruction theory, Postnikov towers, classifying spaces, and a survey of spectra and rational homotopy theory.
+\section{Introduction}\label{homotopy-theory:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{general-topology} (General Topology), Chapter~\ref{homotopy} (Homotopy), Chapter~\ref{singular-homology} (Singular Homology),
-Chapter~\ref{poincare-duality} (Poincar\'e Duality) and Chapter~\ref{homological-algebra} (Homological Algebra, for spectral sequences).
+Chapter~\ref{homotopy} introduced the higher homotopy groups $\pi_n(X)$, the long exact sequence of a fibration and Whitehead's theorem. This chapter develops the homotopy theory of spaces beyond the fundamental group: the fibrations that relate the homotopy groups of different spaces, the suspension theorem and the stable groups, the spectral sequence of Serre that relates the homology of the base, fibre and total space of a fibration, the obstructions to extending maps, and the spaces that represent cohomology. The central and still unsolved problem of the subject is the computation of the homotopy groups $\pi_k(S^n)$ of spheres; we compute the first few of them.
 
-\noindent\textbf{Planned contents.}
+General references are \cite{hatcher-at} and \cite{mccleary-users-guide}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{general-topology} (General Topology), Chapter~\ref{homotopy} (Homotopy), Chapter~\ref{singular-homology} (Singular Homology), Chapter~\ref{poincare-duality} (Poincar\'e Duality) and Chapter~\ref{homological-algebra} (Homological Algebra).
+
+\begin{notation}\label{homotopy-theory:notation-spaces}
+All spaces have base points, usually not written, and maps and homotopies preserve them. $[X, Y]$ is the set of based homotopy classes of maps $X \to Y$. $\Sigma X = X \times I/(X \times \{0, 1\} \cup \{x_0\} \times I)$ is the reduced suspension, so that $\Sigma S^n = S^{n + 1}$, and $\Omega X$ is the space of loops $I \to X$ at the base point, with the compact-open topology. $\iota_n \in \pi_n(S^n)$ is the class of the identity.
+\end{notation}
+
+\section{Fibrations}\label{homotopy-theory:section-fibrations}
+
+\subsection{Path spaces and homotopy fibres}\label{homotopy-theory:subsection-path-spaces}
+
+Recall (Definition~\ref{homotopy:definition-fibration}) that $p \colon E \to B$ is a Hurewicz fibration if every homotopy $Y \times I \to B$ with a lift of its beginning has a lift.
+
+\begin{proposition}[The path fibration]\label{homotopy-theory:proposition-path-fibration}
+Let $X$ be a space and $PX = \{\gamma \colon I \to X : \gamma(0) = x_0\}$ the space of paths starting at the base point. Then $p \colon PX \to X$, $p(\gamma) = \gamma(1)$, is a Hurewicz fibration with fibre $\Omega X$ over $x_0$, and $PX$ is contractible. Consequently, if $X$ is path-connected, $\pi_n(\Omega X) \cong \pi_{n + 1}(X)$ for all $n \geq 0$.
+\end{proposition}
+
+\begin{proof}
+\emph{Lifting.} Let $F \colon Y \times I \to X$ be a homotopy and $\tilde F_0 \colon Y \to PX$ a lift of $F_0$, so that $\tilde F_0(y)(1) = F(y, 0)$. Define $\tilde F(y, t)$ to be the path that runs through $\tilde F_0(y)$ and then through $s \mapsto F(y, s)$ for $s \in [0, t]$, parametrised by $I$ in the proportion $1 : t$: explicitly $\tilde F(y, t)(u) = \tilde F_0(y)((1 + t)u)$ for $u \leq \frac1{1 + t}$ and $F(y, (1 + t)u - 1)$ for $u \geq \frac1{1 + t}$. This is continuous (the exponential law for the compact-open topology, Chapter~\ref{general-topology}), $\tilde F(y, 0) = \tilde F_0(y)$ and $\tilde F(y, t)(1) = F(y, t)$.
+
+\emph{Contraction.} $H(\gamma, s)(u) = \gamma((1 - s)u)$ deforms $PX$ to the constant path.
+
+\emph{Homotopy groups.} The long exact sequence (Theorem~\ref{homotopy:theorem-long-exact-sequences}) of $\Omega X \to PX \to X$ has $\pi_k(PX) = 0$, so the boundary maps $\pi_{n + 1}(X) \to \pi_n(\Omega X)$ are bijective for $n \geq 0$ (for $n = 0$, $\pi_0(\Omega X) \cong \pi_1(X)$ as sets, and as groups with the concatenation of loops).
+\end{proof}
+
+\begin{proposition}[Every map is a fibration]\label{homotopy-theory:proposition-mapping-path-space}
+Let $f \colon A \to X$ be a map, and $E_f = \{(a, \gamma) \in A \times X^I : \gamma(0) = f(a)\}$. Then $A \to E_f$, $a \mapsto (a, \text{constant path at } f(a))$, is a homotopy equivalence, $p \colon E_f \to X$, $p(a, \gamma) = \gamma(1)$, is a Hurewicz fibration, and $p$ composed with the inclusion of $A$ is $f$.
+\end{proposition}
+
+\begin{proof}
+The projection $E_f \to A$ is a homotopy inverse of the inclusion: the composite $A \to E_f \to A$ is the identity, and $((a, \gamma), s) \mapsto (a, u \mapsto \gamma((1 - s)u))$ deforms $E_f$ onto the image of $A$. The lifting property is proved as in Proposition~\ref{homotopy-theory:proposition-path-fibration}, by prolonging the paths.
+\end{proof}
+
+The fibre $F_f = p^{-1}(x_0)$ is the \emph{homotopy fibre} of $f$. Its long exact sequence relates the homotopy groups of $A$, $X$ and $F_f$, for any map $f$. Iterating, one obtains the \emph{fibre sequence} $\cdots \to \Omega^2X \to \Omega F_f \to \Omega A \to \Omega X \to F_f \to A \to X$, in which any two consecutive maps form, up to homotopy, a fibration and its fibre. Dually, cofibrations $A \hookrightarrow X \to X/A$ and suspensions give the \emph{Puppe sequence} $A \to X \to X/A \to \Sigma A \to \Sigma X \to \cdots$, to which $[-, Y]$ applies to give a long exact sequence of pointed sets.
+
+\begin{lemma}\label{homotopy-theory:lemma-loop-suspension}
+$[\Sigma X, Y] \cong [X, \Omega Y]$ naturally, by sending $f$ to $x \mapsto (t \mapsto f(x, t))$. Both are groups when $X$ is a suspension or $Y$ is a loop space, and abelian when $X$ is a double suspension.
+\end{lemma}
+
+\begin{proof}
+The bijection is the exponential law, applied to maps that send $X \times \{0, 1\} \cup \{x_0\} \times I$ to the base point, and to homotopies. The group structure on $[X, \Omega Y]$ is the concatenation of loops, and on $[\Sigma X, Y]$ the concatenation in the suspension coordinate; they correspond. Commutativity for double suspensions is the argument of Proposition~\ref{homotopy:proposition-higher-abelian}.
+\end{proof}
+
+\subsection{The Hopf fibrations}\label{homotopy-theory:subsection-hopf}
+
+A \emph{fibre bundle} with fibre $F$ is a map $p \colon E \to B$ such that every point of $B$ has a neighbourhood $U$ with a homeomorphism $p^{-1}(U) \cong U \times F$ over $U$. Every fibre bundle is a Serre fibration \cite[Section 4.2]{hatcher-at}, and over a paracompact base a Hurewicz fibration \cite{spanier-at}.
+
+\begin{proposition}\label{homotopy-theory:proposition-hopf}
 \begin{enumerate}
-\item Cellular and CW approximation, Whitehead's theorem, the Hurewicz theorem revisited, homotopy excision (Blakers--Massey, statement) and the Freudenthal suspension theorem,
-$\pi_n(S^n) = \ZZ$ and stable homotopy groups.
-\item Fibrations: the homotopy lifting property, fibre sequences and the Puppe sequence, path and loop spaces, the long exact sequence revisited, Hopf fibrations and
-$\pi_3(S^2) = \ZZ$.
-\item The Serre spectral sequence: construction for a fibration over a CW complex, the Gysin and Wang sequences, the cohomology of loop spaces $\Omega S^n$, of $\mathrm{U}(n)$
-and of Stiefel manifolds, transgression.
-\item Applications: Serre's finiteness theorem for $\pi_i(S^n)$, $\pi_{n+1}(S^n) = \ZZ/2$ for $n \geq 3$, $\pi_4(S^3)$ and the table of the first homotopy groups of spheres.
-\item Obstruction theory: extending maps and homotopies cell by cell, obstruction classes, the Hopf classification theorem $[X, S^n] = H^n(X; \ZZ)$ for $\dim X = n$.
-\item Postnikov towers and $k$-invariants, Moore--Postnikov factorisations, Whitehead towers and the string group (survey).
-\item Classifying spaces: $BG$ by Milnor's construction, principal bundles and $[X, BG]$, $B\mathrm{U}(n)$ and $B\mathrm{O}(n)$ and the link with characteristic classes.
-\item Survey: spectra and generalised cohomology theories, the Adams spectral sequence, Bott periodicity in homotopy, rational homotopy theory (Sullivan models, formality).
-\item Exercises with solutions.
+\item The map $h \colon S^{2n + 1} \to \CC\PP^n$, $(z_0, \ldots, z_n) \mapsto [z_0 : \cdots : z_n]$, is a fibre bundle with fibre $S^1$.
+\item $\pi_2(\CC\PP^n) \cong \ZZ$ and $\pi_k(\CC\PP^n) \cong \pi_k(S^{2n + 1})$ for $k \geq 3$. In particular $\pi_k(S^2) \cong \pi_k(S^3)$ for $k \geq 3$, and $\pi_3(S^2) \cong \ZZ$, generated by the class $\eta$ of $h \colon S^3 \to S^2$.
+\item Likewise, with the quaternions $\HH$, $S^{4n + 3} \to \HH\PP^n$ is a fibre bundle with fibre $S^3$; for $n = 1$ it is a bundle $S^7 \to S^4$ with fibre $S^3$.
 \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) On $U_i = \{[z] : z_i \neq 0\}$, the unit vector $w([z]) = \frac{|z_i|}{z_i}\frac z{|z|}$ does not depend on the representative $z$, and is the point of the fibre with positive real $i$-th coordinate. The map $U_i \times S^1 \to h^{-1}(U_i)$, $([z], \lambda) \mapsto \lambda w([z])$, commutes with the projections and has the continuous inverse $v \mapsto (h(v), v_i/|v_i|)$. (3) is the same with $\HH$ instead of $\CC$, the fibre being the unit quaternions.
+(2) $S^1$ has the universal covering $\RR$, so $\pi_k(S^1) = 0$ for $k \geq 2$ (Proposition~\ref{homotopy:proposition-covering-higher}). The long exact sequence of the fibration gives $\pi_k(S^{2n + 1}) \cong \pi_k(\CC\PP^n)$ for $k \geq 3$, and $0 = \pi_2(S^{2n + 1}) \to \pi_2(\CC\PP^n) \to \pi_1(S^1) = \ZZ \to \pi_1(S^{2n + 1}) = 0$. For $n = 1$, $\CC\PP^1 = S^2$ and $\pi_3(S^3) = \ZZ$ is generated by $\iota_3$ (by the Hurewicz theorem, Theorem~\ref{singular-homology:theorem-hurewicz-general}), whose image is $h_*\iota_3 = \eta$.
+\end{proof}
+
+\begin{counterexample}\label{homotopy-theory:counterexample-hopf}
+The spaces $S^2$ and $S^3 \times \CC\PP^\infty$ have isomorphic homotopy groups in every degree: $\pi_2$ is $\ZZ$ for both ($\pi_2(\CC\PP^\infty) = \ZZ$ by Proposition~\ref{homotopy-theory:proposition-hopf}(2) and cellular approximation, as every map from a sphere lands in some $\CC\PP^n$), and in degrees $k \geq 3$, $\pi_k(S^3 \times \CC\PP^\infty) = \pi_k(S^3) \oplus 0 \cong \pi_k(S^2)$. But $H^4(S^2) = 0$ while $H^4(S^3 \times \CC\PP^\infty) \supseteq H^4(\CC\PP^\infty) = \ZZ$ (Theorem~\ref{singular-homology:theorem-projective-spaces}). By Whitehead's theorem (Theorem~\ref{homotopy:theorem-whitehead}) there is no map between them inducing the isomorphisms.
+\end{counterexample}
+
+\begin{proposition}\label{homotopy-theory:proposition-null-fibre}
+Let $F \xrightarrow{i} E \xrightarrow{p} B$ be a Serre fibration with $B$ path-connected, and suppose $i$ is homotopic to a constant map. Then for $k \geq 2$ there are short exact sequences $0 \to \pi_k(E) \to \pi_k(B) \to \pi_{k - 1}(F) \to 0$. For the quaternionic Hopf fibration this gives $0 \to \ZZ \to \pi_7(S^4) \to \pi_6(S^3) \to 0$: the group $\pi_7(S^4)$ has an element of infinite order.
+\end{proposition}
+
+\begin{proof}
+A null-homotopic map induces $0$ on homotopy groups, so the long exact sequence breaks into the short exact sequences. For $S^3 \to S^7 \to S^4$, the inclusion of a fibre $S^3 \to S^7$ is null-homotopic since $\pi_3(S^7) = 0$ (Remark~\ref{homotopy:remark-higher-computations}), and $\pi_7(S^7) = \ZZ$.
+\end{proof}
+
+The extension splits, $\pi_7(S^4) \cong \ZZ \oplus \pi_6(S^3) = \ZZ \oplus \ZZ/12$ \cite{toda-1962}. The octonions give a fourth Hopf fibration $S^7 \to S^{15} \to S^8$; there are no others with spheres as fibre, total space and base, by Adams' theorem on the Hopf invariant (Chapter~\ref{cohomology-operations}).
+
+\section{Suspension and stable homotopy}\label{homotopy-theory:section-suspension}
+
+Suspension $f \mapsto \Sigma f$ gives homomorphisms $E \colon \pi_k(S^n) \to \pi_{k + 1}(S^{n + 1})$.
+
+\begin{theorem}[Freudenthal suspension theorem]\label{homotopy-theory:theorem-freudenthal}
+The suspension $E \colon \pi_k(S^n) \to \pi_{k + 1}(S^{n + 1})$ is an isomorphism for $k < 2n - 1$ and surjective for $k = 2n - 1$. More generally, for an $(n - 1)$-connected CW complex $X$, $\pi_k(X) \to \pi_{k + 1}(\Sigma X)$ is an isomorphism for $k < 2n - 1$ and surjective for $k = 2n - 1$.
+\end{theorem}
+
+This is proved in \cite[Section 4.2]{hatcher-at}, from the homotopy excision theorem of Blakers and Massey. It gives once more $\pi_n(S^n) \cong \pi_1(S^1) \cong \ZZ$ for all $n$, by induction from $\pi_2(S^2) \cong \pi_1(S^1)$ (Proposition~\ref{homotopy-theory:proposition-hopf}(2) with $n = 1$ and the surjectivity of $E$ for $k = 1$) and isomorphisms afterwards; and it says that $\pi_{n + k}(S^n)$ does not depend on $n$ for $n > k + 1$: this is the \emph{$k$-th stable homotopy group of spheres} $\pi_k^s$.
+
+\begin{lemma}\label{homotopy-theory:lemma-composition}
+Let $f \colon S^m \to S^n$ be a map, $g \colon S^n \to S^n$ of degree $d$ and $e \colon S^m \to S^m$ of degree $d^{\prime}$. Then $[f \circ e] = d^{\prime}[f]$ in $\pi_m(S^n)$; and if $f = \Sigma f^{\prime}$ is a suspension, $[g \circ f] = d[f]$.
+\end{lemma}
+
+\begin{proof}
+Maps $S^k \to S^k$ are classified up to homotopy by their degree, since $\pi_k(S^k) \cong H_k(S^k) = \ZZ$ by the Hurewicz theorem; so $e \simeq d^{\prime}\iota_m$, the sum of $d^{\prime}$ copies of the identity, formed with the pinch map $c \colon S^m \to S^m \vee S^m$. Then $f \circ (\iota + \iota) = f \circ (\iota \vee \iota) \circ c = (f \vee f) \circ c = [f] + [f]$, and similarly for any $d^{\prime}$. For the second claim, write $g \simeq d\iota_n = (\iota \vee \cdots \vee \iota) \circ c$; a suspension commutes with the pinch maps, $c \circ \Sigma f^{\prime} = (\Sigma f^{\prime} \vee \Sigma f^{\prime}) \circ c$, as both pinch the suspension coordinate. So $(g_1 + g_2) \circ \Sigma f^{\prime} = (g_1 \vee g_2) \circ (\Sigma f^{\prime} \vee \Sigma f^{\prime}) \circ c = g_1\Sigma f^{\prime} + g_2\Sigma f^{\prime}$, and the claim follows.
+\end{proof}
+
+\begin{proposition}\label{homotopy-theory:proposition-pi-n-plus-one}
+For $n \geq 3$, $\pi_{n + 1}(S^n)$ is cyclic, generated by the suspension $\Sigma^{n - 2}\eta$ of the Hopf map, and has order at most $2$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{homotopy-theory:theorem-freudenthal}, $E \colon \pi_3(S^2) \to \pi_4(S^3)$ is surjective ($k = 3 = 2n - 1$ for $n = 2$) and $\pi_{n + 1}(S^n) \to \pi_{n + 2}(S^{n + 1})$ is an isomorphism for $n \geq 3$. So $\pi_{n + 1}(S^n)$ is generated by $\Sigma^{n - 2}\eta$, and it suffices to show $2\Sigma\eta = 0$. Let $c_3(z_1, z_2) = (\bar z_1, \bar z_2)$ on $S^3 \subseteq \CC^2$ and $c_2[z_1 : z_2] = [\bar z_1 : \bar z_2]$ on $S^2 = \CC\PP^1$. Then $h \circ c_3 = c_2 \circ h$. As a linear map of $\RR^4$, $c_3$ is the product of two reflections, so it has degree $1$ (Proposition~\ref{singular-homology:proposition-degree}) and is homotopic to the identity; $c_2$ is complex conjugation of the Riemann sphere, a reflection of degree $-1$. Hence $\eta = [h \circ c_3] = [c_2 \circ h]$, and suspending, $\Sigma\eta = [\Sigma c_2 \circ \Sigma h] = -\Sigma\eta$ by Lemma~\ref{homotopy-theory:lemma-composition}, as $\Sigma c_2$ has degree $-1$ and $\Sigma h$ is a suspension.
+\end{proof}
+
+In fact $\pi_{n + 1}(S^n) \cong \ZZ/2$ for $n \geq 3$; that $\Sigma\eta \neq 0$ is detected by the Steenrod square $\mathrm{Sq}^2$ on the cohomology of $\CC\PP^2$ (Chapter~\ref{cohomology-operations}). The first homotopy groups of spheres are \cite{toda-1962}:
+\[
+\begin{array}{c|cccccccc}
+ & \pi_{n} & \pi_{n + 1} & \pi_{n + 2} & \pi_{n + 3} & \pi_{n + 4} & \pi_{n + 5} & \pi_{n + 6} & \pi_{n + 7}\\
+\hline
+S^1 & \ZZ & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+S^2 & \ZZ & \ZZ & \ZZ/2 & \ZZ/2 & \ZZ/12 & \ZZ/2 & \ZZ/2 & \ZZ/3\\
+S^3 & \ZZ & \ZZ/2 & \ZZ/2 & \ZZ/12 & \ZZ/2 & \ZZ/2 & \ZZ/3 & \ZZ/15\\
+S^4 & \ZZ & \ZZ/2 & \ZZ/2 & \ZZ \oplus \ZZ/12 & (\ZZ/2)^2 & (\ZZ/2)^2 & \ZZ/24 \oplus \ZZ/3 & \ZZ/15\\
+\text{stable} & \ZZ & \ZZ/2 & \ZZ/2 & \ZZ/24 & 0 & 0 & \ZZ/2 & \ZZ/240
+\end{array}
+\]
+There is no known pattern. The groups are finite except $\pi_n(S^n)$ and $\pi_{4m - 1}(S^{2m})$ (Theorem~\ref{homotopy-theory:theorem-serre-finiteness}); the stable groups $\pi_k^s$ form a graded ring under composition, whose structure is approached through the Adams spectral sequence. The image of the $J$-homomorphism, from the homotopy of orthogonal groups (computed by Bott periodicity \cite{bott-1959}), accounts for the orders $24$ and $240$, which are denominators of $\frac{B_{2m}}{4m}$ with Bernoulli numbers $B_{2m}$.
+
+\section{The Serre spectral sequence}\label{homotopy-theory:section-serre}
+
+\subsection{The theorem}\label{homotopy-theory:subsection-serre-theorem}
+
+\begin{theorem}[Serre, $1951$]\label{homotopy-theory:theorem-serre}
+Let $F \to E \xrightarrow{p} B$ be a Serre fibration with $B$ a simply connected CW complex and $F$ path-connected, and let $R$ be a commutative ring. There is a first-quadrant spectral sequence (Definition~\ref{homological-algebra:definition-spectral-sequence})
+\[
+E_2^{p,q} = H^p(B; H^q(F; R)) \Rightarrow H^{p + q}(E; R) .
+\]
+It is multiplicative: each $E_r$ is a bigraded algebra, $d_r$ is a derivation, $d_r(xy) = d_r(x)y + (-1)^{p + q}xd_r(y)$ for $x \in E_r^{p,q}$, the product on $E_2$ is the cup product of $H^*(B; H^*(F; R))$, and the product on $E_\infty$ is induced by the cup product of $H^*(E; R)$. The edge maps (Proposition~\ref{homological-algebra:proposition-edge-maps}) $H^n(B; R) = E_2^{n,0} \to H^n(E; R)$ and $H^n(E; R) \to E_2^{0,n} = H^n(F; R)$ are $p^*$ and the restriction to the fibre.
+\end{theorem}
+
+This is due to Serre \cite{serre-1951}; see \cite{mccleary-users-guide}. The spectral sequence comes from filtering the singular cochains of $E$ by the preimages $p^{-1}(B^{(k)})$ of the skeleta of $B$, as in Theorem~\ref{homological-algebra:theorem-double-complex}; the $E_1$ page is the cellular cochain complex of $B$ with coefficients in $H^*(F)$, which is constant because $B$ is simply connected. When $H^*(F; R)$ is a free $R$-module of finite type, $E_2 \cong H^*(B; R) \otimes_R H^*(F; R)$ by the universal coefficient theorem.
+
+\begin{corollary}[Gysin and Wang sequences]\label{homotopy-theory:corollary-gysin-wang}
+\begin{enumerate}
+\item If $F = S^k$, $k \geq 1$, there is an \emph{Euler class} $e \in H^{k + 1}(B; \ZZ)$ and a long exact sequence
+\[
+\cdots \to H^n(B) \xrightarrow{p^*} H^n(E) \to H^{n - k}(B) \xrightarrow{\cup e} H^{n + 1}(B) \to H^{n + 1}(E) \to \cdots .
+\]
+\item If $B = S^m$, $m \geq 2$, there is a long exact sequence $\cdots \to H^n(E) \to H^n(F) \xrightarrow{\theta} H^{n - m + 1}(F) \to H^{n + 1}(E) \to \cdots$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Here $E_2^{p,q} = H^p(B) \otimes H^q(S^k)$ is nonzero only for $q \in \{0, k\}$, and $E_2^{p,k} = H^p(B) \cdot u$ with $u$ a generator of $H^k(S^k)$. Proposition~\ref{homological-algebra:proposition-two-rows} gives the long exact sequence with the map $d_{k + 1} \colon E_2^{n - k, k} \to E_2^{n + 1,0}$. By multiplicativity, $d_{k + 1}(bu) = (-1)^{|b|}b\,d_{k + 1}(u)$, as $d_{k + 1}b = 0$ for $b$ in the bottom row; so with $e = d_{k + 1}(u)$ it is, up to sign, the cup product with $e$.
+(2) Here $E_2^{p,q}$ is nonzero only for $p \in \{0, m\}$, and the only differential is $d_m \colon E_m^{0,q} \to E_m^{m, q - m + 1}$. As in Proposition~\ref{homological-algebra:proposition-two-rows}, with the roles of rows and columns exchanged, $H^n(E)$ is an extension of $\ker(d_m \colon E_2^{0,n} \to E_2^{m, n - m + 1})$ by $\operatorname{coker}(d_m \colon E_2^{0,n - 1} \to E_2^{m, n - m})$, and splicing gives the sequence, with $\theta = d_m$ and $E_2^{m,q} = H^q(F)$.
+\end{proof}
+
+\subsection{Computations}\label{homotopy-theory:subsection-serre-computations}
+
+\begin{proposition}[Loop spaces of spheres]\label{homotopy-theory:proposition-loop-sphere}
+For $n \geq 2$, $H^q(\Omega S^n; \ZZ) \cong \ZZ$ if $q$ is a multiple of $n - 1$, and $0$ otherwise.
+\end{proposition}
+
+\begin{proof}
+Apply the Wang sequence to the path fibration $\Omega S^n \to PS^n \to S^n$ (Proposition~\ref{homotopy-theory:proposition-path-fibration}); $\Omega S^n$ is path-connected since $\pi_1(S^n) = 0$. As $PS^n$ is contractible, $H^j(PS^n) = 0$ for $j > 0$, so $\theta \colon H^q(\Omega S^n) \to H^{q - n + 1}(\Omega S^n)$ is an isomorphism for $q \geq 1$ (and $H^q = 0$ for $q < 0$). With $H^0(\Omega S^n) = \ZZ$, induction on $q$ gives the claim: $H^q \cong H^{q - (n - 1)}$, so $H^q \cong \ZZ$ for $q \in (n - 1)\ZZ_{\geq0}$ and $0$ otherwise.
+\end{proof}
+
+The multiplicative structure is richer: for $n$ odd, $H^*(\Omega S^n; \ZZ)$ is a \emph{divided power algebra}, with $x_{k(n - 1)}^{\phantom{k}}$ generating degree $k(n - 1)$ and $x_{n - 1}^k = k!\,x_{k(n - 1)}$, as one sees from the derivation property of $\theta$ \cite[Section 3.C]{hatcher-at}.
+
+\begin{proposition}[Unitary groups]\label{homotopy-theory:proposition-unitary}
+For $n \geq 1$, $H^*(\mathrm{U}(n); \ZZ)$ is an exterior algebra $\Lambda[x_1, x_3, \ldots, x_{2n - 1}]$ on generators of degrees $1, 3, \ldots, 2n - 1$, and the restriction $H^*(\mathrm{U}(n + 1)) \to H^*(\mathrm{U}(n))$ sends $x_{2k - 1}$ to $x_{2k - 1}$ for $k \leq n$.
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+$\mathrm{U}(1) = S^1$. The map $\mathrm{U}(n + 1) \to S^{2n + 1}$, $A \mapsto Ae_{n + 1}$, is a fibre bundle with fibre $\mathrm{U}(n)$ (embedded as the matrices fixing $e_{n + 1}$); the omitted verification is the local triviality, by choosing continuously, near a given unit vector $v$, a unitary matrix $A_v$ with $A_ve_{n + 1} = v$ (Gram--Schmidt applied to $v, e_1, \ldots, e_n$). By induction, $E_2 = H^*(S^{2n + 1}) \otimes \Lambda[x_1, \ldots, x_{2n - 1}]$, with the two columns $p = 0$ and $p = 2n + 1$. The only possible differential is $d_{2n + 1}$, which vanishes on the generators $x_{2k - 1} \in E^{0, 2k - 1}$, since $E^{2n + 1, 2k - 1 - 2n} = 0$ for $2k - 1 < 2n$; by multiplicativity it vanishes on everything, and $E_2 = E_\infty$. This is a free $\ZZ$-module, so $H^*(\mathrm{U}(n + 1))$ is free with the same ranks. The edge map to $E_\infty^{0,*} = H^*(\mathrm{U}(n))$ is surjective, so the $x_{2k - 1}$ lift; let $x_{2n + 1} = p^*$ of a generator of $H^{2n + 1}(S^{2n + 1})$. Odd-degree classes in a graded-commutative ring satisfy $2x^2 = 0$ (Theorem~\ref{singular-homology:theorem-graded-commutative}), hence $x^2 = 0$ in the torsion-free ring $H^*(\mathrm{U}(n + 1))$, and the induced map $\Lambda[x_1, \ldots, x_{2n + 1}] \to H^*(\mathrm{U}(n + 1))$ is an isomorphism on associated graded groups, hence an isomorphism.
+\end{proof}
+
+\begin{proposition}[Rational cohomology of Eilenberg--MacLane spaces]\label{homotopy-theory:proposition-rational-em}
+Let $K(\ZZ, n)$ be an Eilenberg--MacLane space, with $\pi_n = \ZZ$ and all other homotopy groups $0$. Then $H^*(K(\ZZ, n); \QQ)$ is the exterior algebra $\Lambda[y]$ if $n$ is odd and the polynomial algebra $\QQ[y]$ if $n$ is even, with $|y| = n$.
+\end{proposition}
+
+\begin{proof}
+For $n = 1$, $K(\ZZ, 1) = S^1$. Let $n \geq 2$, and use the fibration $K(\ZZ, n - 1) \simeq \Omega K(\ZZ, n) \to PK(\ZZ, n) \to K(\ZZ, n)$ (Proposition~\ref{homotopy-theory:proposition-path-fibration}); the base $B = K(\ZZ, n)$ is simply connected, the total space contractible, so $E_\infty^{p,q} = 0$ unless $p = q = 0$. By the Hurewicz and universal coefficient theorems $H^j(B; \QQ) = 0$ for $0 < j < n$ and $H^n(B; \QQ) = \QQ$; and $d_n \colon E_n^{0, n - 1} \to E_n^{n, 0}$ must be an isomorphism, so with $x$ the generator of the fibre, $y = d_n(x)$ generates $H^n(B; \QQ)$.
+
+\emph{$n$ even.} Then $n - 1$ is odd and by induction $H^*(F; \QQ) = \Lambda[x]$, so $E_2$ has the two rows $q = 0$ and $q = n - 1$, and by Proposition~\ref{homological-algebra:proposition-two-rows}, with $H^m(E) = 0$ for $m > 0$, the map $d_n \colon E_2^{m - n, n - 1} \to E_2^{m, 0}$ is an isomorphism for all $m \geq 1$. By multiplicativity $d_n(bx) = \pm b\,y$; so multiplication by $y$ is an isomorphism $H^{m - n}(B) \to H^m(B)$, and $H^*(B; \QQ) = \QQ[y]$.
+
+\emph{$n$ odd.} Then $H^*(F; \QQ) = \QQ[x]$ with $|x| = n - 1$ even, and $d_n(x^{k + 1}) = (k + 1)x^ky$ by the derivation property. Suppose $H^m(B; \QQ) \neq 0$ for some $m > n$, and let $m$ be the least such. Then the columns $0 < p < m$ of $E_2$ vanish except $p = n$, and the columns $0$ and $n$ are spanned by the $x^k$ and the $yx^k$, which lie in the rows $k(n - 1)$. On page $n$ (before it, no differential leaves these columns nontrivially, as the targets vanish), $d_n$ maps the column $0$ onto the column $n$; as $d_n \circ d_n = 0$, $d_n$ vanishes on the column $n$, and on page $n + 1$ the two columns are zero except at $(0, 0)$. A differential $d_r$ into $E_r^{m,0}$ starts at $E_r^{m - r, r - 1}$, so its source lies in the column $0$ (then $r = m > n$) or $n$ (then $r - 1 = k(n - 1)$ with $k \geq 1$, so $r = n$ or $r > n$); in each case the source is zero or $d_r$ vanishes on it. Nothing leaves $E_r^{m,0}$, as the targets lie below the axis. So $E_\infty^{m,0} = H^m(B; \QQ) \neq 0$, contradicting $E_\infty^{m,0} = 0$. Finally $y^2 = -y^2$ as $n$ is odd, so $y^2 = 0$, and $H^*(B; \QQ) = \Lambda[y]$.
+\end{proof}
+
+\begin{theorem}[Serre's finiteness theorem]\label{homotopy-theory:theorem-serre-finiteness}
+The group $\pi_k(S^n)$ is finite, except for $\pi_n(S^n) = \ZZ$ and, for $n$ even, $\pi_{2n - 1}(S^n)$, which is the direct sum of $\ZZ$ and a finite group.
+\end{theorem}
+
+This is \cite{serre-classes-1953}. The proof combines Proposition~\ref{homotopy-theory:proposition-rational-em} with the Serre spectral sequence for the fibration $S^n\langle n\rangle \to S^n \to K(\ZZ, n)$ and a version of the Hurewicz theorem modulo the class of finite groups: rationally, $S^n$ for $n$ odd looks like $K(\ZZ, n)$, and for $n$ even its rational homotopy has a second generator in degree $2n - 1$, detected by the Hopf invariant (for $n = 2$, by $\eta$; for $n = 4$, by the quaternionic Hopf map of Proposition~\ref{homotopy-theory:proposition-null-fibre}).
+
+\section{Obstruction theory}\label{homotopy-theory:section-obstruction}
+
+\begin{lemma}[Extending over a cell]\label{homotopy-theory:lemma-extend-cell}
+Let $X$ be obtained from $A$ by attaching an $n$-cell along $\varphi \colon S^{n - 1} \to A$. A map $f \colon A \to Y$ extends to $X$ if and only if $f \circ \varphi \colon S^{n - 1} \to Y$ is null-homotopic.
+\end{lemma}
+
+\begin{proof}
+An extension restricted to the cell gives a map $D^n \to Y$ extending $f \circ \varphi$, that is, a null-homotopy. Conversely, a map $g \colon D^n \to Y$ with $g|_{S^{n - 1}} = f \circ \varphi$ (a null-homotopy may be rewritten in this form, by the radial parametrisation of $D^n$) and $f$ glue to a map on the pushout $X = A \cup_\varphi D^n$.
+\end{proof}
+
+\begin{proposition}\label{homotopy-theory:proposition-extension}
+Let $(X, A)$ be a CW pair and $Y$ a path-connected space with $\pi_{k - 1}(Y) = 0$ for every $k$ such that $X \setminus A$ has a $k$-cell. Then every map $A \to Y$ extends to $X$. In particular, if $X$ has dimension $\leq n$ and $Y$ is $(n - 1)$-connected, every map $X \to Y$ is homotopic to a constant map.
+\end{proposition}
+
+\begin{proof}
+Extend over the skeleta $X^{(k)} \cup A$ by induction on $k$, using Lemma~\ref{homotopy-theory:lemma-extend-cell} for each $k$-cell: the composite $S^{k - 1} \to Y$ is null-homotopic since $\pi_{k - 1}(Y) = 0$ (for $k = 1$, since $Y$ is path-connected; base points are irrelevant for the vanishing). The union of the extensions is continuous by the weak topology. For the last claim, apply this to the pair $(X \times I, X \times \{0, 1\} \cup x_0 \times I)$, whose relative cells have dimension $\leq n + 1$, and the map that is $f$ on $X \times \{0\}$ and constant on the rest.
+\end{proof}
+
+When the groups $\pi_{k - 1}(Y)$ do not vanish, the obstructions to extending a map from the $(k - 1)$-skeleton to the $k$-skeleton form a cellular cochain $c(f) \in C^k(X; \pi_{k - 1}(Y))$, assigning to each $k$-cell the class of $f \circ \varphi$; it is a cocycle, and changing $f$ on the $(k - 1)$-cells changes it by a coboundary. This is \emph{obstruction theory}.
+
+\begin{theorem}[Hopf]\label{homotopy-theory:theorem-hopf-classification}
+Let $X$ be a CW complex of dimension $n \geq 1$. Then $[X, S^n] \to H^n(X; \ZZ)$, $f \mapsto f^*(u)$, with $u$ a generator of $H^n(S^n; \ZZ)$, is a bijection. In particular maps $M \to S^n$ from a closed connected oriented $n$-manifold are classified up to homotopy by their degree.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+By cellular approximation (Theorem~\ref{homotopy:theorem-cellular-approximation}) every map is homotopic to one sending $X^{(n - 1)}$ to the base point; such a map is a function from the $n$-cells to $\pi_n(S^n) = \ZZ$, a cellular cochain, and it is a cocycle, as $X$ has no $(n + 1)$-cells. Proposition~\ref{homotopy-theory:proposition-extension}, applied to $X \times I$ relative to $X \times \{0, 1\}$, together with the fact that $S^n$ is $(n - 1)$-connected, shows that two such maps are homotopic if and only if the cocycles differ by a coboundary; the omitted verification is that the difference of two cocycles is the obstruction to a homotopy, computed on the $(n + 1)$-cells $e \times I$. So $[X, S^n] \cong H^n(X; \ZZ)$ via cellular cohomology (Theorem~\ref{singular-homology:theorem-cellular-singular-cohomology}).
+\end{proof}
+
+The same argument with an Eilenberg--MacLane space $K(G, n)$ in place of $S^n$, for which all obstructions above degree $n$ vanish, gives the \emph{representability of cohomology}: for every CW complex $X$,
+\[
+[X, K(G, n)] \cong H^n(X; G), \qquad f \mapsto f^*(\iota),
+\]
+with $\iota \in H^n(K(G, n); G) = \operatorname{Hom}(H_n(K(G, n)), G) = \operatorname{Hom}(G, G)$ the identity \cite[Section 4.3]{hatcher-at}. For example $\CC\PP^\infty$ is a $K(\ZZ, 2)$, by Proposition~\ref{homotopy-theory:proposition-hopf}(2), as $S^\infty$ is contractible (Exercise~\ref{homotopy-theory:exercise-k-z-2}); so $H^2(X; \ZZ) = [X, \CC\PP^\infty]$, which is the classification of complex line bundles by their first Chern class (Chapter~\ref{characteristic-classes}).
+
+\section{Postnikov towers and classifying spaces}\label{homotopy-theory:section-postnikov}
+
+\begin{theorem}[Postnikov towers]\label{homotopy-theory:theorem-postnikov}
+Every connected CW complex $X$ has a \emph{Postnikov tower}: spaces $X_n$ with maps $X \to X_n$ inducing isomorphisms on $\pi_k$ for $k \leq n$, with $\pi_k(X_n) = 0$ for $k > n$, and fibrations $X_n \to X_{n - 1}$ with fibre $K(\pi_n(X), n)$, compatible with the maps from $X$. When $X$ is simply connected, $X_n \to X_{n - 1}$ is the homotopy fibre of a map $X_{n - 1} \to K(\pi_n(X), n + 1)$, whose class $k_n \in H^{n + 1}(X_{n - 1}; \pi_n(X))$ is the \emph{$k$-invariant}.
+\end{theorem}
+
+This is in \cite[Section 4.3]{hatcher-at}. $X_n$ is obtained by attaching cells of dimension $\geq n + 2$ to $X$ to kill the homotopy groups above $n$, using Lemma~\ref{homotopy-theory:lemma-extend-cell}. A simply connected space is thus built, up to weak equivalence, from Eilenberg--MacLane spaces and $k$-invariants; and two spaces with the same homotopy groups differ in their $k$-invariants, as $S^2$ and $S^3 \times \CC\PP^\infty$ in Counterexample~\ref{homotopy-theory:counterexample-hopf}. Dually, the \emph{Whitehead tower} kills the homotopy groups from below; for the orthogonal group its stages are $\mathrm{SO}(n)$, $\mathrm{Spin}(n)$, $\mathrm{String}(n)$.
+
+\begin{remark}[Classifying spaces]\label{homotopy-theory:remark-classifying}
+For a topological group $G$, Milnor constructed in $1956$ a space $EG$, the infinite join $G * G * \cdots$, which is contractible and has a free $G$-action; the quotient $BG = EG/G$ is the \emph{classifying space} \cite{milnor-universal-1956}. Then $\pi_k(BG) \cong \pi_{k - 1}(G)$ by the long exact sequence, and for paracompact $X$ the isomorphism classes of principal $G$-bundles over $X$ correspond to $[X, BG]$, by pulling back $EG \to BG$. For $G = \ZZ/2$, $\mathrm{U}(1)$ and $\mathrm{Sp}(1)$ one gets $B G = \RR\PP^\infty$, $\CC\PP^\infty$ and $\HH\PP^\infty$; $B\ZZ = S^1$; and $BG = K(G, 1)$ for discrete $G$. The cohomology of $B\mathrm{U}(n)$ and $B\mathrm{O}(n)$ is the ring of characteristic classes (Chapter~\ref{characteristic-classes}).
+\end{remark}
+
+\begin{remark}[Further directions]\label{homotopy-theory:remark-survey}
+\begin{enumerate}
+\item \emph{Spectra.} By Freudenthal's theorem the stable groups are computed by sequences of spaces $X_n$ with maps $\Sigma X_n \to X_{n + 1}$, the \emph{spectra}; the $K(G, n)$ form the Eilenberg--MacLane spectrum, and by Brown's representability theorem every generalised cohomology theory, such as $K$-theory (Chapter~\ref{k-theory}) or cobordism, is represented by a spectrum. The stable homotopy category is a triangulated category, in which $\pi_*^s$ is the ring of endomorphisms of the sphere spectrum.
+\item \emph{The Adams spectral sequence} computes $\pi_*^s$, completed at a prime $p$, from $\operatorname{Ext}$ over the Steenrod algebra. Adams used it to prove that maps $S^{2n - 1} \to S^n$ of Hopf invariant one exist only for $n = 2, 4, 8$ \cite{adams-1960}. Hill, Hopkins and Ravenel proved in $2009$ that the Kervaire invariant one elements exist at most in dimensions $2, 6, 14, 30, 62$ and $126$ \cite{hill-hopkins-ravenel-2016}.
+\item \emph{Rational homotopy theory.} Rationally, homotopy theory becomes algebra: Quillen \cite{quillen-rational-1969} and Sullivan \cite{sullivan-1977} showed that the rational homotopy type of a simply connected space is determined by a commutative differential graded algebra over $\QQ$, its \emph{minimal model}. Compact K\"ahler manifolds are \emph{formal}: their minimal model is that of their cohomology ring (Deligne, Griffiths, Morgan and Sullivan, $1975$).
+\end{enumerate}
+\end{remark}
+
+\noindent\textbf{Still planned in this chapter.} CW approximation and the proof of Whitehead's theorem; homotopy excision and the proof of Freudenthal's theorem; the construction of the Serre spectral sequence; transgression; Serre's theorem with proof and the computation $\pi_4(S^3) = \ZZ/2$ by the Serre spectral sequence; the cohomology of Stiefel and Grassmann manifolds; obstruction theory in general; Moore--Postnikov factorisations; Milnor's construction in detail; Brown representability; Bott periodicity.
+
+\section{Exercises}\label{homotopy-theory:section-exercises}
+
+\begin{exercise}[$\CC\PP^\infty$ and $\RR\PP^\infty$]\label{homotopy-theory:exercise-k-z-2}
+Let $S^\infty = \bigcup_nS^n$ with the weak topology. Show that $\pi_k(S^\infty) = 0$ for all $k$, and deduce that $\CC\PP^\infty$ is a $K(\ZZ, 2)$ and $\RR\PP^\infty$ a $K(\ZZ/2, 1)$.
+\end{exercise}
+
+\begin{solution}
+A map $S^k \to S^\infty$ has compact image, which lies in a finite skeleton, hence in some $S^N$ with $N > k$ (Theorem~\ref{homotopy:theorem-cw-properties}); as $\pi_k(S^N) = 0$ for $k < N$, it is null-homotopic. The maps $S^\infty \to \CC\PP^\infty$ and $S^\infty \to \RR\PP^\infty$ are fibre bundles with fibres $S^1$ and $S^0$, as in Proposition~\ref{homotopy-theory:proposition-hopf}; the long exact sequence gives $\pi_k(\CC\PP^\infty) \cong \pi_{k - 1}(S^1)$, which is $\ZZ$ for $k = 2$ and $0$ otherwise, and $\pi_k(\RR\PP^\infty) \cong \pi_{k - 1}(S^0)$, which gives $\pi_1 = \ZZ/2$ (as a set with two elements, and the covering $S^\infty \to \RR\PP^\infty$ is the universal covering with deck group $\ZZ/2$) and $\pi_k = 0$ for $k \geq 2$.
+\end{solution}
+
+\begin{exercise}\label{homotopy-theory:exercise-euler-fibration}
+Let $F \to E \to B$ be a fibration of finite CW complexes with $B$ simply connected. Show that $\chi(E) = \chi(B)\chi(F)$.
+\end{exercise}
+
+\begin{solution}
+Use the Serre spectral sequence with coefficients in a field $k$. As $H^*(F; k)$ is a finite-dimensional vector space, $E_2^{p,q} = H^p(B; k) \otimes H^q(F; k)$, so $\chi(E_2) = \chi(B)\chi(F)$, the Euler characteristics being computed with any field. By Proposition~\ref{homological-algebra:proposition-euler-characteristic}, $\chi(E_2) = \chi(E)$.
+\end{solution}
+
+\begin{exercise}\label{homotopy-theory:exercise-loop-s2}
+Show that $\Omega S^2$ and $S^1 \times \Omega S^3$ have isomorphic homotopy groups and isomorphic integral cohomology groups.
+\end{exercise}
+
+\begin{solution}
+By Proposition~\ref{homotopy-theory:proposition-path-fibration}, $\pi_k(\Omega S^2) \cong \pi_{k + 1}(S^2)$ and $\pi_k(\Omega S^3) \cong \pi_{k + 1}(S^3)$. So $\pi_1(\Omega S^2) \cong \pi_2(S^2) = \ZZ \cong \pi_1(S^1) \oplus \pi_2(S^3)$, and for $k \geq 2$, $\pi_k(\Omega S^2) \cong \pi_{k + 1}(S^2) \cong \pi_{k + 1}(S^3) \cong \pi_k(S^1 \times \Omega S^3)$ by Proposition~\ref{homotopy-theory:proposition-hopf}(2); both spaces have $\pi_0$ trivial. By Proposition~\ref{homotopy-theory:proposition-loop-sphere}, $H^q(\Omega S^2) = \ZZ$ for all $q \geq 0$, and $H^q(\Omega S^3)$ is $\ZZ$ for even $q$ and $0$ for odd $q$; by the K\"unneth formula (Theorem~\ref{singular-homology:theorem-kunneth}), $H^q(S^1 \times \Omega S^3) = H^q(\Omega S^3) \oplus H^{q - 1}(\Omega S^3) \cong \ZZ$ for all $q \geq 0$. (In fact the two spaces are homotopy equivalent; unlike Counterexample~\ref{homotopy-theory:counterexample-hopf}, nothing distinguishes them.)
+\end{solution}
+
+\begin{exercise}\label{homotopy-theory:exercise-maps-torus}
+Classify the maps from the torus $T^2$ to $S^2$ up to homotopy, and show that every map $S^2 \to T^2$ is null-homotopic.
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{homotopy-theory:theorem-hopf-classification}, $[T^2, S^2] \cong H^2(T^2; \ZZ) = \ZZ$, by the degree. Conversely, $T^2$ has the universal covering $\RR^2$, which is contractible, so $\pi_2(T^2) = 0$ (Proposition~\ref{homotopy:proposition-covering-higher}), and a map $S^2 \to T^2$ lifts to $\RR^2$ since $S^2$ is simply connected (Proposition~\ref{homotopy:proposition-lifting-criterion}); so it is null-homotopic. In particular every map $S^2 \to T^2$ has degree $0$, while maps $T^2 \to S^2$ of every degree exist.
+\end{solution}
+
+\begin{exercise}\label{homotopy-theory:exercise-gysin-projective}
+Use the Gysin sequence of the Hopf bundle $S^1 \to S^{2n + 1} \to \CC\PP^n$ to recompute $H^*(\CC\PP^n; \ZZ) = \ZZ[e]/(e^{n + 1})$.
+\end{exercise}
+
+\begin{solution}
+$\CC\PP^n$ is a CW complex with one cell in each even dimension up to $2n$ (Example~\ref{homotopy:example-projective-cells}), so it is simply connected and $H^m(\CC\PP^n) = 0$ for $m > 2n$. With $k = 1$, the Gysin sequence reads $H^m(S^{2n + 1}) \to H^{m - 1}(\CC\PP^n) \xrightarrow{\cup e} H^{m + 1}(\CC\PP^n) \to H^{m + 1}(S^{2n + 1})$. For $m = 0$ it gives $H^1(\CC\PP^n) \hookrightarrow H^1(S^{2n + 1}) = 0$; for $1 \leq m \leq 2n - 1$ the outer groups vanish and $\cup e \colon H^{m - 1} \to H^{m + 1}$ is an isomorphism. With $H^0 = \ZZ$ and $H^1 = 0$ we get $H^{2k} = \ZZ e^k$ for $k \leq n$ and $H^{\mathrm{odd}} = 0$; and $e^{n + 1} \in H^{2n + 2} = 0$.
+\end{solution}
