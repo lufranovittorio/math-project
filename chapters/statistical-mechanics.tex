@@ -1,23 +1,404 @@
 \chapter{Statistical Mechanics}\label{statistical-mechanics}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-The mathematics of systems with many particles: ensembles and entropy, Gibbs measures, the Ising model with its phase transition (the Peierls argument, the Lee--Yang theorem,
-Onsager's solution), percolation, and the bridge to thermodynamics.
+\section{Introduction}\label{statistical-mechanics:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{probability} (Probability), Chapter~\ref{martingales} (Martingales), Chapter~\ref{information-theory} (Information Theory),
-Chapter~\ref{graph-theory} (Graph Theory) and Chapter~\ref{classical-mechanics} (Classical Mechanics).
+A litre of air contains about $10^{22}$ molecules. Nobody can solve their equations of motion, and nobody wants to: what one observes are a few quantities, the pressure, the temperature, the energy, which are averages over enormous numbers of particles. Statistical mechanics, created by Maxwell, Boltzmann and Gibbs, replaces the exact state by a probability measure, and explains the laws of thermodynamics as laws of large numbers. Its most striking phenomenon is the \emph{phase transition}: water freezes at one
+temperature, iron loses its magnetism at another, and nothing in the local interactions of the molecules announces it. Mathematically, a phase transition is a non-analyticity of a limit, or the non-uniqueness of an infinite-volume measure, and to prove that it happens is hard.
 
-\noindent\textbf{Planned contents.}
+The chapter introduces the ensembles of Gibbs and their variational principle, solves the Ising model in one dimension and in the mean-field approximation, proves the existence of a phase transition in two dimensions by Peierls' argument, and then turns to two models of pure probability born in this context: percolation, and random walks seen as electrical networks. General references are \cite{friedli-velenik}, \cite{grimmett-percolation} and \cite{lyons-peres}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{probability} (Probability), Chapter~\ref{martingales} (Martingales), Chapter~\ref{information-theory} (Information Theory), Chapter~\ref{graph-theory} (Graph Theory) and Chapter~\ref{classical-mechanics} (Classical Mechanics).
+
+\begin{notation}\label{statistical-mechanics:notation-temperature}
+We measure temperature $T$ in units of energy, so that Boltzmann's constant is $1$, and write $\beta = \frac1T$ for the \emph{inverse temperature}. Logarithms are natural. For a finite set $\Omega$ and a function $f$ on it, $\langle f\rangle_p = \sum_\omega p(\omega)f(\omega)$ is the expectation with respect to the probability $p$.
+\end{notation}
+
+\section{Ensembles}\label{statistical-mechanics:section-ensembles}
+
+\subsection{From mechanics to probability}\label{statistical-mechanics:subsection-liouville}
+
+A classical system with the Hamiltonian $H(q, p)$ on $\RR^{2n}$ moves along the flow of the vector field $(\partial_pH, -\partial_qH)$, whose divergence is $0$. By Liouville's theorem (Theorem~\ref{ordinary-differential-equations:theorem-liouville}) the flow preserves the Lebesgue measure, and it preserves $H$. So every measure of the form $g(H)\,dq\,dp$ is invariant. Gibbs proposed to describe an isolated system with energy $E$ by the invariant measure concentrated on the surface $H = E$ (the \emph{microcanonical ensemble}), and a system in contact with a
+large reservoir at temperature $T$ by
+\[
+\frac1Ze^{-\beta H(q, p)}\,dq\,dp , \qquad Z = \int e^{-\beta H}\,dq\,dp
+\]
+(the \emph{canonical ensemble}). The justification of these choices, by ergodic theory or otherwise, is a difficult and largely open problem (Chapter~\ref{ergodic-theory}). Here is a model case in which the canonical ensemble is derived from the microcanonical one.
+
+\begin{proposition}[Einstein's solid]\label{statistical-mechanics:proposition-einstein-solid}
+Distribute $q$ indistinguishable quanta of energy among $N$ oscillators, all $\binom{q + N - 1}{N - 1}$ distributions being equally probable. Let $N, q \to \infty$ with $\frac qN \to a > 0$. Then the probability that the first oscillator has $k$ quanta tends to $(1 - x)x^k$, with $x = \frac a{1 + a}$.
+\end{proposition}
+
+\begin{proof}
+If the first oscillator has $k$ quanta, the remaining $q - k$ are distributed among $N - 1$ oscillators. So the probability is
+\[
+\frac{\binom{q - k + N - 2}{N - 2}}{\binom{q + N - 1}{N - 1}} = \frac{N - 1}{q + N - 1}\prod_{i=0}^{k-1}\frac{q - i}{q + N - 2 - i} ,
+\]
+and the first factor tends to $\frac1{1 + a} = 1 - x$, each of the $k$ others to $\frac a{1 + a} = x$.
+\end{proof}
+
+With $x = e^{-\beta\varepsilon}$, $\varepsilon$ the energy of a quantum, the limit is $\frac1Ze^{-\beta k\varepsilon}$: a small part of a large isolated system is described by the canonical ensemble, and the temperature is determined by the energy per particle.
+
+\subsection{The Gibbs measure and its variational principle}\label{statistical-mechanics:subsection-gibbs}
+
+\begin{definition}\label{statistical-mechanics:definition-gibbs}
+Let $\Omega$ be a finite set, the \emph{configurations}, and $H \colon \Omega \to \RR$ a function, the \emph{energy}. For $\beta \geq 0$ the \emph{Gibbs measure} is
+\[
+\mu_\beta(\omega) = \frac{e^{-\beta H(\omega)}}{Z(\beta)}, \qquad Z(\beta) = \sum_{\omega \in \Omega}e^{-\beta H(\omega)} .
+\]
+$Z$ is the \emph{partition function}, $F = -\frac1\beta\log Z$ the \emph{free energy}, and for a probability $p$ on $\Omega$, $S(p) = -\sum p(\omega)\log p(\omega)$ is its \emph{entropy} (Definition~\ref{information-theory:definition-entropy}).
+\end{definition}
+
+\begin{theorem}[Gibbs variational principle]\label{statistical-mechanics:theorem-variational}
+For every probability $p$ on $\Omega$ and $\beta > 0$,
+\[
+\langle H\rangle_p - TS(p) \geq F ,
+\]
+with equality if and only if $p = \mu_\beta$. Equivalently, among the probabilities with a given mean energy, the Gibbs measure with that mean has the largest entropy.
+\end{theorem}
+
+\begin{proof}
+$\langle H\rangle_p - TS(p) - F = T\sum_\omega p(\omega)\log\frac{p(\omega)}{\mu_\beta(\omega)}$, because $\log\mu_\beta = -\beta H - \log Z$. By the concavity of the logarithm (Jensen's inequality), $\sum p\log\frac{\mu_\beta}p \leq \log\sum_{p(\omega) > 0}\mu_\beta(\omega) \leq 0$, with equality only if $\frac{\mu_\beta}p$ is constant where $p > 0$ and $\mu_\beta$ vanishes elsewhere, that is $p = \mu_\beta$. For the second statement, if $\langle H\rangle_p = \langle H\rangle_{\mu_\beta}$, the inequality says $S(p) \leq S(\mu_\beta)$.
+\end{proof}
+
+At low temperature the energy dominates and the Gibbs measure prefers the configurations of lowest energy; at high temperature the entropy dominates and it is nearly uniform. A phase transition is a sudden change in the outcome of this competition.
+
+\begin{proposition}\label{statistical-mechanics:proposition-thermodynamics}
+$\frac{d}{d\beta}\log Z = -\langle H\rangle_{\mu_\beta}$ and $\frac{d^2}{d\beta^2}\log Z = \operatorname{Var}_{\mu_\beta}(H) \geq 0$. So $\log Z$ is convex in $\beta$, the mean energy decreases with $\beta$, that is increases with the temperature, and $S(\mu_\beta) = \beta(\langle H\rangle - F)$.
+\end{proposition}
+
+\begin{proof}
+Differentiate $Z = \sum e^{-\beta H}$: $\frac{Z^{\prime}}Z = -\langle H\rangle$, and $\frac{Z^{\prime\prime}}Z - \bigl(\frac{Z^{\prime}}Z\bigr)^2 = \langle H^2\rangle - \langle H\rangle^2$. The last formula is the case of equality in Theorem~\ref{statistical-mechanics:theorem-variational}.
+\end{proof}
+
+\begin{example}[The ideal gas]\label{statistical-mechanics:example-ideal-gas}
+For $N$ particles of mass $1$ without interaction in a box of volume $V$ in $\RR^3$, $H = \sum\frac12|p_i|^2$, and the canonical partition function (with the factor $\frac1{N!}$ of Remark~\ref{statistical-mechanics:remark-gibbs-paradox}) is
+\[
+Z = \frac1{N!}\int_{(V \times \RR^3)^N}e^{-\frac\beta2\sum|p_i|^2}\,dq\,dp = \frac{V^N}{N!}\Bigl(\frac{2\pi}\beta\Bigr)^{3N/2} .
+\]
+Then $\langle H\rangle = -\frac{\partial}{\partial\beta}\log Z = \frac32NT$: each of the $3N$ degrees of freedom carries the energy $\frac12T$ (\emph{equipartition}). The pressure, the derivative of $-F$ with respect to the volume, is $T\frac{\partial}{\partial V}\log Z = \frac{NT}V$: this is the law $pV = NT$ of Boyle, Mariotte and Gay-Lussac. The velocity of one particle has the density proportional to $e^{-\beta|v|^2/2}$, a Gaussian: this is Maxwell's distribution of $1860$.
+\end{example}
+
+\subsection{Entropy and counting}\label{statistical-mechanics:subsection-counting}
+
+Boltzmann's formula $S = \log W$, engraved on his tomb in Vienna, says that the entropy of a macroscopic state is the logarithm of the number of microscopic states that realise it. This agrees with Definition~\ref{statistical-mechanics:definition-gibbs}.
+
+\begin{proposition}\label{statistical-mechanics:proposition-boltzmann}
+Let $p_1, \ldots, p_r \geq 0$ with $\sum p_i = 1$, and let $W_N$ be the number of ways to put $N$ particles in $r$ cells so that cell $i$ receives $n_i$ particles, where $n_i$ are integers with $\frac{n_i}N \to p_i$. Then $\frac1N\log W_N \to -\sum_ip_i\log p_i$.
+\end{proposition}
+
+\begin{proof}
+$W_N = \frac{N!}{n_1! \cdots n_r!}$. By Stirling's formula (Corollary~\ref{special-functions:corollary-stirling-gamma}), $\log n! = n\log n - n + O(\log(n + 1))$ for $n \geq 0$. Since $\sum n_i = N$,
+$\log W_N = N\log N - \sum n_i\log n_i + O(r\log(N + 1)) = -\sum n_i\log\frac{n_i}N + O(r\log(N + 1))$, and dividing by $N$ gives the claim, as $x\log x$ is continuous on $[0, 1]$.
+\end{proof}
+
+\begin{remark}[The second law]\label{statistical-mechanics:remark-second-law}
+If a gas is released from one half of a box, it fills the box, and the entropy grows by $N\log2$. The reverse motion is allowed by the equations, which are reversible in time, but the set of states that lead back into one half has the relative volume $2^{-N}$. Boltzmann's $H$-theorem ($1872$) derives the growth of entropy from his kinetic equation, which already contains an assumption of statistical independence; Lanford proved in $1975$ that the equation describes a dilute gas for a short time. How irreversibility arises
+from reversible laws is still discussed. Poincar\'e's recurrence theorem (Theorem~\ref{ergodic-theory:theorem-poincare-recurrence}) says that the gas will return to one half, after a time much larger than the age of the universe.
+\end{remark}
+
+\begin{remark}[Gibbs' paradox]\label{statistical-mechanics:remark-gibbs-paradox}
+Without the factor $\frac1{N!}$ the entropy of the ideal gas would not be proportional to the amount of gas: two equal boxes of gas, joined, would have more entropy than the two together, by $2N\log2$, although nothing happens. Gibbs added the factor because permutations of identical particles do not give new states; in quantum mechanics this is a principle (Chapter~\ref{quantum-mechanics}).
+\end{remark}
+
+\section{The Ising model}\label{statistical-mechanics:section-ising}
+
+\subsection{Definition}\label{statistical-mechanics:subsection-ising-definition}
+
+In $1920$ Lenz proposed to his student Ising a model of a magnet. At each vertex of a graph sits a \emph{spin} that points up or down, neighbouring spins prefer to be parallel, and an external field prefers one direction.
+
+\begin{definition}\label{statistical-mechanics:definition-ising}
+Let $G = (\Lambda, E)$ be a finite graph, $J > 0$ and $h \in \RR$. The \emph{Ising model} on $G$ has the configurations $\sigma \in \{1, -1\}^\Lambda$ and the energy
+\[
+H(\sigma) = -J\sum_{\{i, j\} \in E}\sigma_i\sigma_j - h\sum_{i \in \Lambda}\sigma_i .
+\]
+Its Gibbs measure at inverse temperature $\beta$ is written $\langle\cdot\rangle_{\beta, h}$. The \emph{magnetisation} is $\frac1{|\Lambda|}\sum\sigma_i$, and the free energy per site is $f = -\frac1{\beta|\Lambda|}\log Z$.
+\end{definition}
+
+For a finite graph everything is a finite sum of exponentials, hence analytic in $\beta$ and $h$, and $\langle\sigma_i\rangle_{\beta, 0} = 0$ by the symmetry $\sigma \mapsto -\sigma$. Phase transitions can only appear in the limit of infinite graphs. Ising solved the model on a line in his thesis of $1924$, found no transition, and concluded wrongly that there is none in higher dimensions either.
+
+\subsection{One dimension}\label{statistical-mechanics:subsection-one-dimension}
+
+\begin{theorem}\label{statistical-mechanics:theorem-ising-one}
+On the cycle with $N$ vertices,
+\[
+Z_N = \lambda_+^N + \lambda_-^N, \qquad \lambda_\pm = e^{\beta J}\cosh\beta h \pm \sqrt{e^{2\beta J}\sinh^2\beta h + e^{-2\beta J}} .
+\]
+So the limit of the free energy per site is $f = -\frac1\beta\log\lambda_+$, a real analytic function of $(\beta, h)$, and the limit of the mean magnetisation is
+\[
+m(\beta, h) = \frac{\sinh\beta h}{\sqrt{\sinh^2\beta h + e^{-4\beta J}}} ,
+\]
+which tends to $0$ as $h \to 0$: there is no spontaneous magnetisation. On the path with $N$ vertices and $h = 0$, $\langle\sigma_i\sigma_{i+r}\rangle = (\tanh\beta J)^r$.
+\end{theorem}
+
+\begin{proof}
+Let $T$ be the symmetric $2 \times 2$ matrix indexed by $\{1, -1\}$ with $T(s, s^{\prime}) = e^{\beta Jss^{\prime} + \beta h(s + s^{\prime})/2}$. Then $Z_N = \sum_\sigma\prod_iT(\sigma_i, \sigma_{i+1}) = \operatorname{tr}T^N$ (Section~\ref{generating-functions:subsection-transfer-matrix}), and the eigenvalues of
+\[
+T = \begin{pmatrix}e^{\beta(J + h)} & e^{-\beta J}\\ e^{-\beta J} & e^{\beta(J - h)}\end{pmatrix}
+\]
+are the $\lambda_\pm$. As $\lambda_+ > |\lambda_-|$, $\frac1N\log Z_N \to \log\lambda_+$, which is analytic since the square root has a positive argument. The mean magnetisation is $\frac1{N\beta}\frac{\partial}{\partial h}\log Z_N$, and its limit $\frac1\beta\frac{\partial}{\partial h}\log\lambda_+$ is the formula given; the derivatives converge since $\frac1N\log Z_N - \log\lambda_+ = \frac1N\log(1 + (\lambda_-/\lambda_+)^N)$ and its derivative tend to $0$.
+
+On the path with $h = 0$, put $\tau_k = \sigma_k\sigma_{k+1}$ for $k = 1, \ldots, N - 1$. The map $\sigma \mapsto (\sigma_1, \tau)$ is a bijection, and the energy $-J\sum\tau_k$ depends only on $\tau$, so under the Gibbs measure the $\tau_k$ are independent, with $\langle\tau_k\rangle = \frac{e^{\beta J} - e^{-\beta J}}{e^{\beta J} + e^{-\beta J}} = \tanh\beta J$. And $\sigma_i\sigma_{i+r} = \tau_i\tau_{i+1}\cdots\tau_{i+r-1}$.
+\end{proof}
+
+The correlations decay exponentially, with the \emph{correlation length} $-1/\log\tanh\beta J$, finite at every temperature. In one dimension a single disagreement, which costs a bounded energy, can separate two large regions; the entropy of its position always wins.
+
+\subsection{The mean-field model}\label{statistical-mechanics:subsection-curie-weiss}
+
+In the \emph{Curie--Weiss model} each of $N$ spins interacts with all the others with the strength $\frac JN$:
+\[
+H_N(\sigma) = -\frac J{2N}\Bigl(\sum_i\sigma_i\Bigr)^2 - h\sum_i\sigma_i .
+\]
+Let $I(m) = \frac{1 + m}2\log\frac{1 + m}2 + \frac{1 - m}2\log\frac{1 - m}2$ for $m \in [-1, 1]$; then $-I(m)$ is the entropy of a spin with the mean $m$.
+
+\begin{theorem}\label{statistical-mechanics:theorem-curie-weiss}
 \begin{enumerate}
-\item From mechanics to statistics: Liouville's theorem, the microcanonical, canonical and grand canonical ensembles, the ideal gas, equipartition, entropy and the second law,
-the Boltzmann equation and the $H$-theorem (survey).
-\item Gibbs measures: finite-volume Gibbs states, the variational principle (free energy and entropy), the DLR conditions, infinite-volume limits, uniqueness and phase
-coexistence, Dobrushin's uniqueness criterion.
-\item The Ising model: the one-dimensional model by transfer matrices (no phase transition), the Peierls argument in dimension $2$, correlation inequalities (GKS, FKG), the
-Lee--Yang circle theorem, Onsager's formula for the free energy (statement), the Curie--Weiss mean-field model.
-\item Percolation: bond percolation on $\ZZ^d$, existence of a critical probability, $p_c(\ZZ^2) = 1/2$ (Harris and Kesten, with the Russo--Seymour--Welsh method sketched),
-uniqueness of the infinite cluster (Burton--Keane).
-\item Random walks and electrical networks: effective resistance, P\'olya's theorem via Rayleigh's monotonicity, random spanning trees.
-\item Survey: critical phenomena and universality, the renormalisation group, conformal invariance and SLE (Smirnov), quantum statistical mechanics and the Bose gas.
-\item Exercises with solutions.
+\item $\frac1N\log Z_N \to \max_{m \in [-1, 1]}\phi(m)$, where $\phi(m) = \frac{\beta J}2m^2 + \beta hm - I(m)$.
+\item The maximisers satisfy $m = \tanh(\beta(Jm + h))$, the \emph{mean-field equation}.
+\item For $h = 0$ and $\beta J \leq 1$ the only maximiser is $0$; for $\beta J > 1$ there are exactly two, $\pm m^*$ with $m^* > 0$.
+\item For $h > 0$ the maximiser $m_h$ is unique and positive, and $m_h \to m^*$ as $h \downarrow 0$ when $\beta J > 1$. So the model has spontaneous magnetisation below the \emph{critical temperature} $T_c = J$.
 \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Group the configurations by the number $k$ of up spins, with $m = \frac{2k - N}N$:
+\[
+Z_N = \sum_{k=0}^N\binom Nk e^{N(\frac{\beta J}2m^2 + \beta hm)} .
+\]
+With $p = \frac kN$, the binomial theorem gives $1 \geq \binom Nkp^k(1 - p)^{N-k}$, and this term is the largest of the $N + 1$ terms of $(p + 1 - p)^N$, so it is at least $\frac1{N+1}$. As $p^k(1 - p)^{N-k} = e^{NI(m)}$, we get $\frac{e^{-NI(m)}}{N + 1} \leq \binom Nk \leq e^{-NI(m)}$. So $\frac1N\log Z_N$ lies between $\max_k\phi(m_k) - \frac{\log(N + 1)}N$ and $\max_k\phi(m_k) + \frac{\log(N + 1)}N$, and as $\phi$ is continuous, the maximum over the grid tends to that over $[-1, 1]$.
+
+(2) $I^{\prime}(m) = \frac12\log\frac{1 + m}{1 - m} = \operatorname{artanh}m$ tends to $\pm\infty$ at $\pm1$, so the maximum is in the interior, where $\phi^{\prime}(m) = \beta Jm + \beta h - \operatorname{artanh}m = 0$.
+
+(3) For $h = 0$, $\phi$ is even. The function $g(m) = \tanh(\beta Jm)$ is concave on $[0, \infty)$ with $g^{\prime}(0) = \beta J$. If $\beta J \leq 1$, $g(m) < m$ for $m > 0$, and $0$ is the only solution. If $\beta J > 1$, there is exactly one positive solution $m^*$, by concavity; and $0$ is not a maximum, since $\phi^{\prime\prime}(0) = \beta J - 1 > 0$.
+
+(4) For $h > 0$ and $m > 0$, $\phi(m) > \phi(-m)$, so every maximiser $m_h$ is positive, and then it is a positive solution of $m = \tanh(\beta Jm + \beta h)$, of which there is only one, by the concavity of the right side on $[0, \infty)$ and its positive value at $0$. Every limit point of $m_h$ as $h \downarrow 0$ maximises $\phi$ for $h = 0$, by continuity, and is $\geq 0$; so it is $m^*$.
+\end{proof}
+
+Near $T_c$ one finds $m^* \sim \sqrt{3(T_c - T)/T_c}$, a \emph{critical exponent} $\frac12$ (Exercise~\ref{statistical-mechanics:exercise-critical-exponent}). Real magnets in three dimensions have the exponent about $0.326$: the mean-field theory gets the existence of the transition right, but not its details.
+
+\subsection{Two dimensions: Peierls' argument}\label{statistical-mechanics:subsection-peierls}
+
+Let $\Lambda_n = \{-n, \ldots, n\}^2 \subseteq \ZZ^2$, and fix the spins outside $\Lambda_n$ to be $+1$ (the \emph{plus boundary condition}): the energy is $-J\sum\sigma_i\sigma_j$ over the edges of $\ZZ^2$ with at least one end in $\Lambda_n$, and $h = 0$. Write $\langle\cdot\rangle_n^+$ for the Gibbs measure, and $\langle\cdot\rangle_n^-$ for the one with the minus boundary condition, its image under $\sigma \mapsto -\sigma$.
+
+\begin{theorem}[Peierls]\label{statistical-mechanics:theorem-peierls}
+If $\beta J \geq \log3$, then $\langle\sigma_0\rangle_n^+ \geq \frac56$ and $\langle\sigma_0\rangle_n^- \leq -\frac56$ for all $n$. So at low temperature the boundary condition, however far away, influences the spin at the origin: the two-dimensional Ising model has a phase transition.
+\end{theorem}
+
+\begin{proof}
+\emph{Contours.} Draw the dual lattice $(\ZZ + \frac12)^2$. Each edge of $\ZZ^2$ crosses exactly one edge of it. For a configuration $\sigma$, let $\Gamma(\sigma)$ be the set of dual edges crossing the edges $\{i, j\}$ with $\sigma_i \neq \sigma_j$. If $\sigma_0 = -1$, the connected component $C$ of the origin in the set of minus spins is finite, as all spins outside $\Lambda_n$ are plus. The dual edges crossing the edges from $C$ to its complement contain a closed path without self-intersections that surrounds the origin, the outer boundary of $C$ together with the holes it encloses. Call such a path a \emph{contour} around $0$; it lies in $\Gamma(\sigma)$.
+
+\emph{Energy.} Let $\gamma$ be a contour of length $\ell$, and $A_\gamma$ the set of $\sigma$ with $\gamma \subseteq \Gamma(\sigma)$. Flipping all spins in the region enclosed by $\gamma$ is an injective map $A_\gamma \to \{1, -1\}^{\Lambda_n}$, which changes the sign of $\sigma_i\sigma_j$ exactly on the $\ell$ edges crossing $\gamma$, from $-1$ to $1$. It lowers the energy by $2J\ell$. So
+\[
+\mu(A_\gamma) = \frac{\sum_{\sigma \in A_\gamma}e^{-\beta H(\sigma)}}Z \leq e^{-2\beta J\ell}\,\frac{\sum_{\sigma \in A_\gamma}e^{-\beta H(\text{flip}(\sigma))}}Z \leq e^{-2\beta J\ell} .
+\]
+
+\emph{Counting.} A contour of length $\ell$ around $0$ crosses the positive horizontal half axis at one of the first $\ell/2$ dual edges, and from there it is a path of length $\ell$ in which each step has at most $3$ choices after the first. So there are at most $\ell \cdot 3^\ell$ of them, and $\ell \geq 4$. Therefore, with $x = 3e^{-2\beta J} \leq \frac13$,
+\[
+\mu(\sigma_0 = -1) \leq \sum_{\ell \geq 4}\ell\,x^\ell = \frac{x^4(4 - 3x)}{(1 - x)^2} \leq \frac{3^{-4} \cdot 3}{4/9} = \frac1{12} ,
+\]
+and $\langle\sigma_0\rangle_n^+ = 1 - 2\mu(\sigma_0 = -1) \geq \frac56$.
+\end{proof}
+
+By the correlation inequalities of Griffiths, Kelly and Sherman, $\langle\sigma_0\rangle_n^+$ decreases with $n$, and its limit, the spontaneous magnetisation, is positive at low temperature and zero at high temperature. Onsager computed in $1944$ the free energy of the model on $\ZZ^2$ exactly \cite{onsager-1944}: the critical point is $\sinh(2\beta_cJ) = 1$, that is $\beta_cJ = \frac12\log(1 + \sqrt2)$, and the spontaneous magnetisation, announced by Onsager and proved by Yang in $1952$, is
+$(1 - \sinh^{-4}(2\beta J))^{1/8}$ for $\beta > \beta_c$, with the critical exponent $\frac18$. In three dimensions no exact solution is known.
+
+\begin{remark}[Lee and Yang]\label{statistical-mechanics:remark-lee-yang}
+For a finite graph $Z$ is a polynomial in $z = e^{-2\beta h}$, up to a factor, and has no real positive zeros. Lee and Yang proved in $1952$ that, for every ferromagnetic Ising model, all its zeros lie on the unit circle $|z| = 1$ \cite{lee-yang-1952}. In the limit of infinite volume the zeros may accumulate on the circle and pinch the real axis at $z = 1$, that is $h = 0$; this is the only place where a phase transition in $h$ can occur. The theorem has become a chapter of the theory of stable polynomials.
+\end{remark}
+
+\section{Percolation}\label{statistical-mechanics:section-percolation}
+
+\subsection{The critical probability}\label{statistical-mechanics:subsection-critical}
+
+Broadbent and Hammersley asked in $1957$ how a liquid penetrates a porous stone. Declare each edge of $\ZZ^d$ \emph{open} with probability $p$ and \emph{closed} otherwise, independently. The open edges form clusters, and the question is whether there is an infinite one.
+
+\begin{definition}\label{statistical-mechanics:definition-percolation}
+In \emph{bond percolation} on $\ZZ^d$ with parameter $p \in [0, 1]$, let $\theta(p)$ be the probability that the origin belongs to an infinite open cluster, and $p_c = \sup\{p : \theta(p) = 0\}$ the \emph{critical probability}.
+\end{definition}
+
+\begin{proposition}\label{statistical-mechanics:proposition-percolation-basic}
+\begin{enumerate}
+\item $\theta$ is nondecreasing.
+\item The probability that there is an infinite open cluster somewhere is $0$ if $\theta(p) = 0$ and $1$ if $\theta(p) > 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $(U_e)$ be independent and uniform on $[0, 1]$, and declare $e$ $p$-open if $U_e \leq p$. This realises percolation for all $p$ at once, and for $p \leq p^{\prime}$ every $p$-open edge is $p^{\prime}$-open. (2) The existence of an infinite cluster does not depend on finitely many edges, so it is a tail event for the independent $U_e$, enumerated in some order, and has probability $0$ or $1$ by Kolmogorov's law (Theorem~\ref{probability:theorem-zero-one}). Its probability is at least $\theta(p)$, and at most $\sum_{x \in \ZZ^d}\theta(p)$, by translation invariance.
+\end{proof}
+
+\begin{theorem}\label{statistical-mechanics:theorem-critical-nontrivial}
+For $d \geq 2$, $\frac1{2d - 1} \leq p_c(\ZZ^d) \leq \frac89$.
+\end{theorem}
+
+\begin{proof}
+\emph{Lower bound.} If the origin is in an infinite cluster, then for every $n$ there is an open self-avoiding path of length $n$ starting at $0$. There are at most $2d(2d - 1)^{n-1}$ such paths, each open with probability $p^n$, so $\theta(p) \leq 2d(2d - 1)^{n-1}p^n \to 0$ if $p(2d - 1) < 1$.
+
+\emph{Upper bound.} $\ZZ^2 \subseteq \ZZ^d$, so it suffices to treat $d = 2$. Declare a dual edge closed if the edge it crosses is closed, which happens with probability $1 - p$. If the cluster of $0$ is finite, its outer boundary gives, as in the proof of Theorem~\ref{statistical-mechanics:theorem-peierls}, a closed dual contour around $0$. With the count of that proof, $1 - \theta(p) \leq \sum_{\ell \geq 4}\ell\,(3(1 - p))^\ell \leq \frac1{12}$ if $3(1 - p) \leq \frac13$.
+\end{proof}
+
+\begin{remark}\label{statistical-mechanics:remark-kesten}
+On $\ZZ^2$ the square lattice is isomorphic to its dual, and the exchange of open and closed suggests $p_c = \frac12$. Harris proved in $1960$ that $\theta(\frac12) = 0$ \cite{harris-1960}, and Kesten in $1980$ that $p_c = \frac12$ \cite{kesten-1980}, with the method of Russo, Seymour and Welsh, which controls the probability of crossing rectangles. Burton and Keane showed in $1989$, with a beautiful argument on the number of ``trifurcations'', that for $p > p_c$ the infinite cluster is unique \cite{burton-keane-1989}. Whether $\theta(p_c) = 0$ on $\ZZ^3$ is a
+famous open problem; it is known for $d \geq 11$ by the lace expansion. Smirnov proved in $2001$ that critical site percolation on the triangular lattice is conformally invariant in the scaling limit \cite{smirnov-2001}.
+\end{remark}
+
+\subsection{Self-avoiding walks}\label{statistical-mechanics:subsection-saw}
+
+The counting in the proof above leads to a natural question: how many self-avoiding paths of length $n$ start at the origin? Let $c_n$ be their number.
+
+\begin{lemma}[Fekete]\label{statistical-mechanics:lemma-fekete}
+If $a_n \in \RR$ satisfy $a_{m+n} \leq a_m + a_n$, then $\frac{a_n}n \to \inf_n\frac{a_n}n \in [-\infty, \infty)$.
+\end{lemma}
+
+\begin{proof}
+Let $L = \inf\frac{a_n}n$ and $k$ with $\frac{a_k}k < M$ for a given $M > L$. Write $n = qk + r$ with $0 \leq r < k$; then $a_n \leq qa_k + a_r$ (with $a_0 = 0$ for this purpose), so $\frac{a_n}n \leq \frac{qk}n\frac{a_k}k + \frac{\max_{r < k}a_r}n$, whose upper limit is at most $\frac{a_k}k < M$.
+\end{proof}
+
+\begin{proposition}\label{statistical-mechanics:proposition-connective}
+The limit $\mu = \lim c_n^{1/n}$, the \emph{connective constant}, exists, and $d \leq \mu \leq 2d - 1$.
+\end{proposition}
+
+\begin{proof}
+A self-avoiding path of length $m + n$ is a path of length $m$ followed by a translate of one of length $n$, so $c_{m+n} \leq c_mc_n$, and Lemma~\ref{statistical-mechanics:lemma-fekete} applies to $\log c_n$. The paths that only go in the positive coordinate directions are self-avoiding, so $c_n \geq d^n$; and $c_n \leq 2d(2d - 1)^{n-1}$.
+\end{proof}
+
+For the hexagonal lattice Duminil-Copin and Smirnov proved in $2012$ that $\mu = \sqrt{2 + \sqrt2}$, as Nienhuis had predicted. For $\ZZ^2$, $\mu \approx 2.638$ is known only numerically.
+
+\section{Random walks and electrical networks}\label{statistical-mechanics:section-networks}
+
+\subsection{Harmonic functions and resistance}\label{statistical-mechanics:subsection-resistance}
+
+Let $G$ be a connected graph, finite or infinite with finite degrees, and $c(e) > 0$ a \emph{conductance} for each edge; $r(e) = \frac1{c(e)}$ is its \emph{resistance}, and $c(x) = \sum_{y \sim x}c(xy)$. The \emph{random walk} on the network is the Markov chain with $P(x, y) = \frac{c(xy)}{c(x)}$ for neighbours $x, y$ (Section~\ref{martingales:section-markov-chains}); with all conductances $1$, it is the simple random walk. A function $v$ is \emph{harmonic} at $x$ if $v(x) = \sum_yP(x, y)v(y)$.
+
+\begin{definition}\label{statistical-mechanics:definition-effective-resistance}
+Let $G$ be finite, and $a \neq z$ vertices. The \emph{voltage} is the function $v$ with $v(a) = 1$, $v(z) = 0$, harmonic elsewhere; the \emph{current} is $i(x, y) = c(xy)(v(x) - v(y))$, the total current $I = \sum_yi(a, y)$, and the \emph{effective resistance} $R(a \leftrightarrow z) = \frac1I$.
+\end{definition}
+
+\begin{proposition}\label{statistical-mechanics:proposition-voltage}
+The voltage exists, is unique, and $v(x) = P_x(\tau_a < \tau_z)$, where $\tau_b$ is the first time the walk is at $b$. The probability that the walk started at $a$ reaches $z$ before returning to $a$ is $\frac1{c(a)R(a \leftrightarrow z)}$.
+\end{proposition}
+
+\begin{proof}
+The function $x \mapsto P_x(\tau_a < \tau_z)$ has the boundary values and is harmonic elsewhere, by conditioning on the first step. If $u$ is the difference of two such functions, consider a vertex where $u$ is maximal; by harmonicity all neighbours have the same value, and by connectedness the maximum is attained at $a$ or $z$, where $u = 0$. So $u \leq 0$, and likewise $u \geq 0$. Conditioning on the first step,
+\[
+P_a(\tau_z < \tau_a^+) = \sum_yP(a, y)(1 - v(y)) = \frac1{c(a)}\sum_yc(ay)(v(a) - v(y)) = \frac I{c(a)} ,
+\]
+where $\tau_a^+$ is the first return time.
+\end{proof}
+
+\begin{theorem}[Thomson's principle]\label{statistical-mechanics:theorem-thomson}
+A \emph{unit flow} from $a$ to $z$ is an antisymmetric function $\theta$ on oriented edges with $\sum_y\theta(x, y) = 0$ for $x \neq a, z$ and $\sum_y\theta(a, y) = 1$. Its \emph{energy} is $\mathcal{E}(\theta) = \frac12\sum_{x, y}r(xy)\theta(x, y)^2$. Then
+\[
+R(a \leftrightarrow z) = \min\{\mathcal{E}(\theta) : \theta \text{ a unit flow from } a \text{ to } z\} ,
+\]
+and the minimum is attained exactly by $\frac iI$.
+\end{theorem}
+
+\begin{proof}
+For a function $u$ on vertices and an antisymmetric $\theta$, summation by parts gives
+\[
+\tfrac12\sum_{x, y}\bigl(u(x) - u(y)\bigr)\theta(x, y) = \sum_xu(x)\sum_y\theta(x, y) .
+\]
+Let $j = \frac iI$, a unit flow since $v$ is harmonic, and $\theta = j + \eta$ another one. Then $\eta$ has zero divergence everywhere, except possibly at $z$; but the total divergence is $0$ by the identity with $u = 1$, so also at $z$. Now $r(xy)j(x, y) = \frac{v(x) - v(y)}I$, so by the identity $\frac12\sum r\,j\eta = 0$ and $\mathcal{E}(\theta) = \mathcal{E}(j) + \mathcal{E}(\eta) \geq \mathcal{E}(j)$, with equality only if $\eta = 0$. Finally, by the identity with $u = v$, $\mathcal{E}(j) = \frac1{I^2}\sum_xv(x)\sum_yi(x, y) = \frac{v(a)I + v(z)(-I)}{I^2} = \frac1I$.
+\end{proof}
+
+\begin{corollary}[Rayleigh's monotonicity law]\label{statistical-mechanics:corollary-rayleigh}
+If the resistances of some edges are increased, the effective resistance between any two vertices does not decrease. Removing an edge (infinite resistance) or cutting a vertex into two increases it, gluing vertices (zero resistance) decreases it.
+\end{corollary}
+
+\begin{proof}
+For each flow the energy increases, so does the minimum. Gluing vertices enlarges the set of unit flows; cutting is the reverse.
+\end{proof}
+
+\subsection{Recurrence}\label{statistical-mechanics:subsection-recurrence}
+
+Let $G$ be infinite, $a$ a vertex, and $G_1 \subseteq G_2 \subseteq \cdots$ finite connected subgraphs containing $a$ with union $G$. Let $G_n^*$ be the network obtained from $G$ by gluing all vertices outside $G_n$ into one vertex $z_n$. By Rayleigh's law $R_n = R(a \leftrightarrow z_n)$ in $G_n^*$ is nondecreasing; its limit $R(a \leftrightarrow \infty)$ does not depend on the choice of the $G_n$, as any two exhaustions are interleaved.
+
+\begin{theorem}\label{statistical-mechanics:theorem-recurrence-resistance}
+The random walk on $G$ is recurrent if and only if $R(a \leftrightarrow \infty) = \infty$.
+\end{theorem}
+
+\begin{proof}
+Up to the time it leaves $G_n$, the walk on $G$ is the walk on $G_n^*$. By Proposition~\ref{statistical-mechanics:proposition-voltage} the probability that the walk from $a$ leaves $G_n$ before returning to $a$ is $\frac1{c(a)R_n}$. As $n \to \infty$ these events decrease to the event that it never returns, which has the probability $\frac1{c(a)R(a \leftrightarrow \infty)}$. The walk is recurrent if this is $0$ (Theorem~\ref{martingales:theorem-recurrence-criterion}).
+\end{proof}
+
+\begin{theorem}[Nash-Williams]\label{statistical-mechanics:theorem-nash-williams}
+Let $\Pi_1, \Pi_2, \ldots$ be disjoint finite sets of edges, each separating $a$ from infinity. Then $R(a \leftrightarrow \infty) \geq \sum_k\bigl(\sum_{e \in \Pi_k}c(e)\bigr)^{-1}$.
+\end{theorem}
+
+\begin{proof}
+Fix $K$, and $n$ so large that $\Pi_1, \ldots, \Pi_K$ lie in $G_n$. A unit flow $\theta$ from $a$ to $z_n$ in $G_n^*$ crosses each $\Pi_k$ with total amount at least $1$: $\sum_{e \in \Pi_k}|\theta(e)| \geq 1$, by summing the divergences over the vertices on the side of $a$. By the Cauchy--Schwarz inequality,
+\[
+1 \leq \Bigl(\sum_{e \in \Pi_k}|\theta(e)|\Bigr)^2 \leq \sum_{e \in \Pi_k}c(e)\sum_{e \in \Pi_k}r(e)\theta(e)^2 .
+\]
+Summing over $k \leq K$, as the $\Pi_k$ are disjoint, $\mathcal{E}(\theta) \geq \sum_{k \leq K}(\sum_{\Pi_k}c)^{-1}$. Take the minimum over $\theta$ (Theorem~\ref{statistical-mechanics:theorem-thomson}), and let $n$ and then $K \to \infty$.
+\end{proof}
+
+\begin{corollary}\label{statistical-mechanics:corollary-polya-two}
+The simple random walk on $\ZZ^2$ is recurrent.
+\end{corollary}
+
+\begin{proof}
+Let $\Pi_k$ be the set of the $4(2k + 1)$ edges joining the boundary of the square $\{|x|_\infty \leq k\}$ to the outside. Then $R(0 \leftrightarrow \infty) \geq \sum_{k \geq 0}\frac1{8k + 4} = \infty$.
+\end{proof}
+
+This is P\'olya's theorem for $d = 2$ (Theorem~\ref{martingales:theorem-polya}), now without any computation of return probabilities. And it is robust: by Rayleigh's law, the walk on every subgraph of $\ZZ^2$ is recurrent, which is not clear at all from the formulas. Conversely, a walk is transient if and only if there is a unit flow from $a$ to infinity with finite energy; on $\ZZ^3$ one can be constructed by letting the flow spread evenly in all directions \cite{lyons-peres}.
+
+\section{A survey: critical phenomena}\label{statistical-mechanics:section-survey}
+
+At a critical point, such as $\beta_c$ for the Ising model or $p_c$ for percolation, the correlation length becomes infinite, and the system looks the same at all scales: a picture of critical percolation shows clusters of all sizes. Physicists found that the critical exponents are the same for very different systems, a liquid at its critical point and a magnet for instance, and depend only on the dimension and on the symmetries: this \emph{universality} was explained by Wilson's renormalisation group ($1971$), in which a change
+of scale acts on the space of models, and critical points are its fixed points. In two dimensions, the scaling limits are expected to be conformally invariant. For percolation on the triangular lattice and for the Ising model on $\ZZ^2$ this has been proved by Smirnov, and the boundaries of the clusters converge to the \emph{Schramm--Loewner evolutions} $\mathrm{SLE}_6$ and $\mathrm{SLE}_3$, random curves described by the Loewner equation driven by a Brownian motion. The quantum counterpart of this chapter, with the Bose--Einstein
+condensation and the stability of matter, is still planned.
+
+\noindent\textbf{Still planned in this chapter.} Infinite-volume Gibbs measures and the conditions of Dobrushin, Lanford and Ruelle; Dobrushin's uniqueness criterion; the GKS and FKG inequalities with proofs; a proof of the Lee--Yang theorem; Onsager's solution; the Russo--Seymour--Welsh method and Kesten's theorem; Burton--Keane; uniform spanning trees and Kirchhoff's theorem; large deviations and the equivalence of ensembles; quantum statistical mechanics.
+
+\section{Exercises}\label{statistical-mechanics:section-exercises}
+
+\begin{exercise}[A two-level system]\label{statistical-mechanics:exercise-two-level}
+A system has two states with the energies $0$ and $\varepsilon > 0$. Compute the mean energy $U(T)$ and the heat capacity $C = \frac{dU}{dT}$, and show that $C$ has a maximum at a temperature of order $\varepsilon$, and tends to $0$ at low and high temperatures (the \emph{Schottky anomaly}).
+\end{exercise}
+
+\begin{solution}
+$Z = 1 + e^{-\beta\varepsilon}$, $U = \frac{\varepsilon}{e^{\beta\varepsilon} + 1}$, and $C = \frac{dU}{dT} = \beta^2\operatorname{Var}(H) = \frac{(\beta\varepsilon)^2e^{\beta\varepsilon}}{(e^{\beta\varepsilon} + 1)^2}$ by Proposition~\ref{statistical-mechanics:proposition-thermodynamics}. With $x = \beta\varepsilon$, $\frac{x^2e^x}{(e^x + 1)^2}$ tends to $0$ as $x \to 0$ and as $x \to \infty$, and is maximal where $\frac{d}{dx}$ vanishes, that is $x\tanh\frac x2 = 2$, $x \approx 2.40$, $T \approx 0.42\varepsilon$.
+\end{solution}
+
+\begin{exercise}\label{statistical-mechanics:exercise-critical-exponent}
+In the Curie--Weiss model with $J = 1$, show that $m^*(\beta)^2 \sim 3(\beta - 1)$ as $\beta \downarrow 1$.
+\end{exercise}
+
+\begin{solution}
+$m^* = \tanh(\beta m^*)$ and $m^* \to 0$, since every limit point solves $m = \tanh m$. With $\tanh y = y - \frac{y^3}3 + O(y^5)$: $m^* = \beta m^* - \frac{(\beta m^*)^3}3 + O(m^{*5})$, so $\beta - 1 = \frac{\beta^3m^{*2}}3 + O(m^{*4})$, and $m^{*2} \sim 3(\beta - 1)$.
+\end{solution}
+
+\begin{exercise}\label{statistical-mechanics:exercise-ising-free-boundary}
+Show that for the Ising model on the path with $N$ vertices and $h = 0$, $Z = 2(2\cosh\beta J)^{N-1}$, and that the free energy per site is the same as on the cycle.
+\end{exercise}
+
+\begin{solution}
+In the variables $(\sigma_1, \tau)$ of the proof of Theorem~\ref{statistical-mechanics:theorem-ising-one}, $Z = 2\prod_{k=1}^{N-1}\sum_{\tau_k = \pm1}e^{\beta J\tau_k}$. For $h = 0$, $\lambda_+ = e^{\beta J} + e^{-\beta J} = 2\cosh\beta J$, and $\frac1N\log Z \to \log(2\cosh\beta J)$ in both cases.
+\end{solution}
+
+\begin{exercise}[Percolation on a tree]\label{statistical-mechanics:exercise-tree}
+Let every vertex of a rooted tree have exactly $b \geq 2$ children, and keep each edge with probability $p$. Show that the root belongs to an infinite cluster with positive probability if and only if $p > \frac1b$.
+\end{exercise}
+
+\begin{solution}
+The open cluster of the root is a Galton--Watson tree (Definition~\ref{martingales:definition-branching}) with the binomial offspring distribution of mean $bp$. Let $q_n$ be the probability that it has no vertex at depth $n$; then $q_{n+1} = g(q_n)$ with $g(s) = (1 - p + ps)^b$ and $q_0 = 0$, and $q_n$ increases to the smallest fixed point $q$ of $g$ in $[0, 1]$, as $g$ is increasing. The function $g$ is convex with $g(1) = 1$ and $g^{\prime}(1) = bp$. If $bp \leq 1$, then $g(s) > s$ for $s < 1$ (strictly convex as $b \geq 2$, $p > 0$), so $q = 1$. If $bp > 1$, $g(s) < s$ just below $1$, and $g(0) > 0$, so there is a fixed point $q < 1$. The probability of an infinite cluster is $1 - q$.
+\end{solution}
+
+\begin{exercise}\label{statistical-mechanics:exercise-cube-resistance}
+The edges of a cube are resistors of $1$ ohm. Find the effective resistance between two opposite vertices, and between two adjacent ones.
+\end{exercise}
+
+\begin{solution}
+Opposite vertices $a$, $z$: by symmetry the three neighbours of $a$ have the same voltage, and so do the three neighbours of $z$, so they may be glued without changing the currents. The network becomes three resistors in parallel, then six, then three: $\frac13 + \frac16 + \frac13 = \frac56$. Adjacent vertices: by Foster's theorem, which says that the sum of the effective resistances over the edges of a connected graph with unit resistances is the number of vertices minus one \cite{lyons-peres}, and by symmetry, it is
+$\frac{8 - 1}{12} = \frac7{12}$.
+\end{solution}
+
+\begin{exercise}[Equipartition]\label{statistical-mechanics:exercise-equipartition}
+Let $H(x, y) = \frac a2x^2 + G(y)$ on $\RR \times \RR^m$, with $a > 0$ and $G$ such that $e^{-\beta G}$ is integrable. Show that in the canonical ensemble $\langle\frac a2x^2\rangle = \frac T2$, whatever $G$ and $a$ are. Deduce that a solid made of $N$ atoms, each bound to its place by a quadratic potential in three directions, has the heat capacity $3N$ at high temperature (the law of Dulong and Petit), and explain with Proposition~\ref{statistical-mechanics:proposition-einstein-solid} why it is smaller at low temperature.
+\end{exercise}
+
+\begin{solution}
+The density factorises, so $\langle\frac a2x^2\rangle = \frac{\int\frac a2x^2e^{-\beta ax^2/2}dx}{\int e^{-\beta ax^2/2}dx} = \frac1{2\beta}$, by the substitution $x = s/\sqrt{\beta a}$ and $\int s^2e^{-s^2/2}ds = \int e^{-s^2/2}ds$. Each atom has $3$ quadratic terms of kinetic and $3$ of potential energy, so $U = 3NT$ and $C = 3N$. For quantised oscillators of frequency $\varepsilon$ the mean energy is $\frac{\varepsilon}{e^{\beta\varepsilon} - 1}$ instead of $T$, which is $\approx T$ for $T \gg \varepsilon$, but exponentially small for $T \ll \varepsilon$: the quanta freeze. Einstein explained in this way in $1907$ the low heat capacity of diamond.
+\end{solution}
