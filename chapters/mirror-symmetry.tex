@@ -1,23 +1,339 @@
 \chapter{Mirror Symmetry}\label{mirror-symmetry}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-The duality, discovered in string theory, between the symplectic geometry of a Calabi--Yau manifold and the complex geometry of a mirror manifold: enumerative predictions, the
-Strominger--Yau--Zaslow picture of mirror pairs as dual special Lagrangian torus fibrations, and Kontsevich's homological mirror symmetry.
+\section{Introduction}\label{mirror-symmetry:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{calabi-yau} (Calabi--Yau Manifolds), Chapter~\ref{symplectic-geometry} (Symplectic Geometry), Chapter~\ref{intersection-theory} (Algebraic Cycles and Chow
-Groups), Chapter~\ref{vhs} (Variations of Hodge Structure) and Chapter~\ref{quantum-mechanics} (Quantum Mechanics).
+Mirror symmetry is a duality, discovered by physicists around $1990$, between two Calabi--Yau manifolds $X$ and $X^\vee$: the symplectic geometry of $X$ (its Kähler form, and the holomorphic curves in it) corresponds to the complex geometry of $X^\vee$ (its complex structure, and the periods of its holomorphic volume form). Its first and most spectacular consequence was the prediction by Candelas, de la Ossa, Green and Parkes \cite{candelas-1991} of the numbers of rational curves of every degree on the quintic threefold, a problem of enumerative geometry that seemed hopeless, from a computation of periods of a different manifold, solving a linear differential equation. The prediction was proved by Givental and by Lian, Liu and Yau in $1996$--$1997$. Two conjectural explanations followed: Kontsevich's \emph{homological mirror symmetry} ($1994$), an equivalence of categories, and the \emph{SYZ conjecture} ($1996$), which describes mirror manifolds as dual torus fibrations.
 
-\noindent\textbf{Planned contents.}
+The subject is still largely conjectural, and this chapter proves what can be proved with the tools of the book: the Hodge numbers and the period computations, the combinatorics of reflexive polytopes, the classical enumerative counts, and the calibration property of special Lagrangian submanifolds; the deep theorems are stated with references. General references are \cite{cox-katz}, \cite{hori-mirror} and \cite{gross-huybrechts-joyce}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{convex-analysis} (Convex Analysis), Chapter~\ref{homological-algebra} (Homological Algebra), Chapter~\ref{symplectic-geometry} (Symplectic Geometry), Chapter~\ref{currents} (Currents), Chapter~\ref{calabi-yau} (Calabi--Yau Manifolds), Chapter~\ref{curves} (Algebraic Curves), Chapter~\ref{intersection-theory} (Algebraic Cycles and Chow Groups), Chapter~\ref{vhs} (Variations of Hodge Structure) and Chapter~\ref{quantum-mechanics} (Quantum Mechanics).
+
+\section{Mirror pairs and Hodge numbers}\label{mirror-symmetry:section-hodge}
+
+\subsection{The Hodge diamond of a Calabi--Yau threefold}\label{mirror-symmetry:subsection-diamond}
+
+\begin{proposition}\label{mirror-symmetry:proposition-diamond}
+Let $X$ be a strict Calabi--Yau threefold (Definition~\ref{calabi-yau:definition-calabi-yau}). Then the Hodge numbers of $X$ are determined by $h^{1,1}$ and $h^{2,1}$: the Hodge diamond is
+\[
+\begin{array}{ccccccc}
+&&&1&&&\\
+&&0&&0&&\\
+&0&&h^{1,1}&&0&\\
+1&&h^{2,1}&&h^{2,1}&&1\\
+&0&&h^{1,1}&&0&\\
+&&0&&0&&\\
+&&&1&&&
+\end{array}
+\]
+and the Euler characteristic is $\chi(X) = 2(h^{1,1} - h^{2,1})$.
+\end{proposition}
+
+\begin{proof}
+By definition $h^{1,0} = h^{2,0} = 0$, and $h^{0,0} = h^{3,0} = 1$, as $K_X$ is trivial. Hodge symmetry $h^{p,q} = h^{q,p}$ and Serre duality $h^{p,q} = h^{3 - p, 3 - q}$ (Remark~\ref{kahler:remark-hodge-diamond}) give all the other entries: for instance $h^{3,1} = h^{0,2} = h^{2,0} = 0$ and $h^{1,2} = h^{2,1}$, $h^{2,2} = h^{1,1}$. The Betti numbers are $b_0 = b_6 = 1$, $b_1 = b_5 = 0$, $b_2 = b_4 = h^{1,1}$ and $b_3 = 2 + 2h^{2,1}$, so $\chi = 2 + 2h^{1,1} - 2 - 2h^{2,1}$.
+\end{proof}
+
+The two numbers have geometric meanings. $h^{1,1} = \dim H^1(X, \Omega^1)$ is the dimension of the space of classes of Kähler forms, which is open in $H^{1,1}(X, \RR)$; $h^{2,1} = \dim H^1(X, \Omega^2) = \dim H^1(X, T_X)$, since $\Omega^2_X \cong T_X \otimes K_X \cong T_X$, is the dimension of the space of first-order deformations of the complex structure (Chapter~\ref{deformations}), which are unobstructed by the Bogomolov--Tian--Todorov theorem. So $h^{1,1}$ counts the Kähler (symplectic) moduli and $h^{2,1}$ the complex moduli.
+
+\begin{example}\label{mirror-symmetry:example-quintic-count}
+For the quintic threefold, $h^{1,1} = 1$ and $h^{2,1} = 101$ (Proposition~\ref{calabi-yau:proposition-quintic}). The number $101$ can be seen by counting parameters: quintic polynomials in five variables form a space of dimension $\binom94 = 126$, and two of them define isomorphic hypersurfaces if they differ by an element of $\mathrm{GL}_5(\CC)$, of dimension $25$; so the quintics depend on $126 - 25 = 101$ parameters.
+\end{example}
+
+\begin{definition}\label{mirror-symmetry:definition-mirror-pair}
+Two strict Calabi--Yau threefolds $X$ and $X^\vee$ form a \emph{Hodge-theoretic mirror pair} if $h^{1,1}(X^\vee) = h^{2,1}(X)$ and $h^{2,1}(X^\vee) = h^{1,1}(X)$, that is, $h^{p,q}(X^\vee) = h^{3 - p, q}(X)$ for all $p$, $q$. Then $\chi(X^\vee) = -\chi(X)$.
+\end{definition}
+
+The Hodge diamond of the mirror is that of $X$ rotated by a quarter turn. The condition says nothing yet about the geometry; the content of mirror symmetry is a precise correspondence between the Kähler moduli of $X$ and the complex moduli of $X^\vee$ (the \emph{mirror map}), under which certain functions on the two moduli spaces agree (Section~\ref{mirror-symmetry:section-b-model}). The Euler characteristics of the Calabi--Yau threefolds known around $1990$ were indeed found to be roughly symmetric about $0$, which was the first evidence for the phenomenon.
+
+\begin{example}[The mirror quintic]\label{mirror-symmetry:example-mirror-quintic}
+Consider the \emph{Dwork pencil} of quintics $X_\psi = \{x_1^5 + \cdots + x_5^5 - 5\psi x_1x_2x_3x_4x_5 = 0\} \subseteq \PP^4$. The group $G = \{(\zeta_1, \ldots, \zeta_5) \in \mu_5^5 : \zeta_1\cdots\zeta_5 = 1\}/\mu_5 \cong (\ZZ/5)^3$, acting by multiplying the coordinates, preserves every $X_\psi$. The quotient $X_\psi/G$ is singular along curves; a crepant resolution $X^\vee_\psi$ of its singularities is a strict Calabi--Yau threefold with $h^{1,1} = 101$ and $h^{2,1} = 1$ (Greene and Plesser \cite{greene-plesser-1990}, see also \cite{cox-katz}): the mirror quintic. Its complex structure depends on the single parameter $\psi$, more precisely on $\psi^5$, as $\psi$ and $\zeta\psi$ give isomorphic quotients for $\zeta \in \mu_5$.
+\end{example}
+
+\subsection{Reflexive polytopes}\label{mirror-symmetry:subsection-reflexive}
+
+Batyrev found in $1994$ a combinatorial construction of mirror pairs, which produces most of the known examples \cite{batyrev-1994}. It uses the duality of convex polytopes.
+
+\begin{definition}\label{mirror-symmetry:definition-reflexive}
+Let $N \cong \ZZ^n$ be a lattice, $M = \operatorname{Hom}(N, \ZZ)$ the dual lattice, and $\langle \,, \rangle$ the pairing. A \emph{lattice polytope} in $N_\RR = N \otimes \RR$ is the convex hull of finitely many points of $N$. A lattice polytope $P$ with $0$ in its interior is \emph{reflexive} if its \emph{polar}
+\[
+P^\circ = \{m \in M_\RR : \langle m, x\rangle \geq -1 \text{ for all } x \in P\}
+\]
+is again a lattice polytope.
+\end{definition}
+
+\begin{proposition}\label{mirror-symmetry:proposition-reflexive}
+Let $P$ be reflexive. Then $P^\circ$ is reflexive, with $P^{\circ\circ} = P$; every facet of $P$ has the form $\{x \in P : \langle m, x\rangle = -1\}$ for a vertex $m$ of $P^\circ$; and $0$ is the only lattice point in the interior of $P$.
+\end{proposition}
+
+\begin{proof}
+By the bipolar theorem (Theorem~\ref{convex-analysis:theorem-bipolar}), applied to the closed convex set $P$ containing $0$, $P^{\circ\circ} = P$ (the sign convention $\geq -1$ instead of $\leq 1$ amounts to replacing $m$ by $-m$). Since $0$ is interior to $P$, $P^\circ$ is bounded, and it contains a neighbourhood of $0$ since $P$ is bounded; so $P^\circ$ is a lattice polytope with $0$ in its interior whose polar $P$ is a lattice polytope: it is reflexive. As $P = \{x : \langle m, x\rangle \geq -1 \text{ for the vertices } m \text{ of } P^\circ\}$, every facet of $P$ lies on one of the hyperplanes $\langle m, x\rangle = -1$. Finally let $x$ be an interior lattice point. Then $\langle m, x\rangle > -1$ for every vertex $m$ of $P^\circ$, and $\langle m, x\rangle$ is an integer, so $\langle m, x\rangle \geq 0$. Then $tx \in P$ for all $t \geq 0$; as $P$ is bounded, $x = 0$.
+\end{proof}
+
+\begin{example}\label{mirror-symmetry:example-reflexive}
 \begin{enumerate}
-\item The Hodge-theoretic mirror: mirror pairs of Calabi--Yau threefolds, $h^{1,1} \leftrightarrow h^{2,1}$; Batyrev's construction from reflexive polytopes (toric varieties, survey); the quintic and its
-mirror.
-\item The A-model: $J$-holomorphic curves, Gromov compactness (survey), Gromov--Witten invariants, quantum cohomology of $\mathbb{P}^n$, Kontsevich's formula for rational plane curves.
-\item The B-model: periods, the Picard--Fuchs equation of the mirror quintic, the mirror map, the Yukawa coupling; the Candelas--de la Ossa--Green--Parkes prediction ($2875$ lines, $609250$ conics) and
-Givental's and Lian--Liu--Yau's theorems (statement).
-\item SYZ: special Lagrangian submanifolds (calibrations, McLean's deformation theorem), special Lagrangian torus fibrations, the Strominger--Yau--Zaslow conjecture, T-duality of torus fibres,
-semi-flat mirrors, singular fibres and the Gross--Siebert programme (survey); elliptic curves and K3 surfaces as worked examples.
-\item Homological mirror symmetry: derived categories of coherent sheaves (Fourier--Mukai transforms, Bondal--Orlov), Fukaya categories (survey), Kontsevich's conjecture and the elliptic curve
-(Polishchuk--Zaslow).
-\item Topological quantum field theories (Atiyah's axioms) as the framework of the A- and B-models (survey).
-\item Exercises with solutions.
+\item The simplex $\Delta = \operatorname{conv}\{e_1, \ldots, e_n, -e_1 - \cdots - e_n\}$ is reflexive. Its polar is the simplex $\{m : m_i \geq -1, \ \sum m_i \leq 1\}$, with the vertices $-\sum_ie_i^* + (n + 1)e_j^*$ and $-\sum_ie_i^*$; it is the polytope of the monomials of degree $n + 1$ in $n + 1$ variables, after dividing by $x_1\cdots x_{n + 1}$, the Newton polytope of the general hypersurface of degree $n + 1$ in $\PP^n$.
+\item The square $[-1, 1]^2$ is reflexive, with polar $\operatorname{conv}\{\pm e_1^*, \pm e_2^*\}$.
+\item The segment $[-1, 2]$ in $\RR$ is a lattice polytope with $0$ in its interior, but its polar $[-1, \frac12]$ is not a lattice polytope: it is not reflexive.
 \end{enumerate}
+\end{example}
+
+Batyrev's construction: a reflexive polytope $P$ of dimension $4$ defines a toric variety $\PP_P$, whose anticanonical hypersurfaces are, after resolution, Calabi--Yau threefolds $X_P$; and the mirror of $X_P$ is $X_{P^\circ}$. For the simplex of Example~\ref{mirror-symmetry:example-reflexive}(1) with $n = 4$, $\PP_{\Delta^\circ} = \PP^4$ and $X$ is the quintic; $\PP_\Delta$ is the quotient $\PP^4/(\ZZ/5)^3$, and one recovers the mirror quintic of Example~\ref{mirror-symmetry:example-mirror-quintic}. Batyrev proved that $h^{1,1}(X_P) = h^{2,1}(X_{P^\circ})$, with explicit combinatorial formulas for both \cite{batyrev-1994}. Kreuzer and Skarke classified the reflexive polytopes of dimension $4$: there are $473\,800\,776$ of them up to $\mathrm{GL}_4(\ZZ)$ \cite{kreuzer-skarke-2000}, giving $30\,108$ distinct pairs $(h^{1,1}, h^{2,1})$.
+
+In dimension $2$, anticanonical curves in toric surfaces are elliptic curves, and mirror symmetry becomes a statement about polygons.
+
+\begin{theorem}[The number $12$]\label{mirror-symmetry:theorem-twelve}
+There are exactly $16$ reflexive polygons up to $\mathrm{GL}_2(\ZZ)$, and for every reflexive polygon $P$, the numbers of lattice points on the boundaries of $P$ and $P^\circ$ add up to $12$.
+\end{theorem}
+
+This is proved in \cite{poonen-rodriguez-villegas-2000}, with four different proofs, one of which uses the modular forms of Chapter~\ref{modular-forms}. For the square $[-1, 1]^2$ the boundary has $8$ lattice points and its polar has $4$; for the triangle $\operatorname{conv}\{(-1, -1), (2, -1), (-1, 2)\}$, the polar of the standard simplex of the plane, $9$ and $3$.
+
+\section{The A-model: counting curves}\label{mirror-symmetry:section-a-model}
+
+\subsection{Classical enumerative geometry}\label{mirror-symmetry:subsection-enumerative}
+
+Enumerative geometry asks for the number of curves of a given kind satisfying given conditions: lines through two points ($1$), conics through five points ($1$), lines on a cubic surface ($27$), lines on a quintic threefold ($2875$). The answers are computed in the cohomology of a parameter space.
+
+\begin{proposition}\label{mirror-symmetry:proposition-conics}
+Through $5$ points of $\PP^2$, no $4$ of them on a line, passes exactly one conic, and it is smooth if moreover no $3$ are on a line.
+\end{proposition}
+
+\begin{proof}
+Conics are the zero sets of nonzero quadratic forms in three variables, a vector space of dimension $6$, and passing through a point is a linear condition; so at least one conic passes through the $5$ points. Suppose two non-proportional forms $Q_1$, $Q_2$ vanish at them.
+
+\emph{Step 1: two conics without common component meet in at most $4$ points.} If $\{Q_1 = 0\}$ is irreducible, it is a smooth conic, parametrised by $\PP^1$ through quadratic forms (project from one of its points); substituting into $Q_2$ gives a binary form of degree $4$, which is nonzero unless the conic lies in $\{Q_2 = 0\}$, and has at most $4$ zeros. If $\{Q_1 = 0\}$ is a union of lines, each line not contained in $\{Q_2 = 0\}$ meets it in at most $2$ points, as $Q_2$ restricts to a nonzero binary quadratic form.
+
+\emph{Step 2.} So the two conics share a line $\ell$: $Q_1 = \ell m_1$ and $Q_2 = \ell m_2$ with linear forms $m_1$, $m_2$, which are not proportional. The points off $\ell$ lie on $\{m_1 = 0\} \cap \{m_2 = 0\}$, a single point, so $\ell$ contains at least $4$ of the points, a contradiction. So exactly one conic passes. If it were singular, it would be a pair of lines or a double line, and $3$ of the points would be collinear.
+\end{proof}
+
+\begin{proposition}[Twelve nodal cubics]\label{mirror-symmetry:proposition-twelve-cubics}
+Through $8$ general points of $\PP^2$ pass exactly $12$ rational (that is, nodal) cubic curves.
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+Plane cubics form a projective space of dimension $9$, and the cubics through $8$ general points form a pencil $\{\lambda F + \mu G\}$, whose members all pass through a ninth base point (two cubics meet in $9$ points). Blowing up the $9$ base points gives a surface $S$ with $\chi(S) = \chi(\PP^2) + 9 = 12$ and a map $\pi \colon S \to \PP^1$ whose fibres are the members of the pencil. A smooth cubic is a torus, of Euler characteristic $0$; a nodal cubic is a sphere with two points identified, of Euler characteristic $1$. Cutting $\PP^1$ into small discs around the singular values and their complement, on which $\pi$ is a fibre bundle, the additivity of $\chi$ gives $12 = \chi(S) = \chi(\PP^1) \cdot 0 + \sum_s\bigl(\chi(\pi^{-1}(s)) - 0\bigr)$, which is the number of singular fibres. The omitted verifications are that for general points all singular members are irreducible with a single node, and that a disc around a singular value retracts onto the singular fibre.
+\end{proof}
+
+\begin{proposition}[Lines on hypersurfaces]\label{mirror-symmetry:proposition-lines}
+A general cubic surface in $\PP^3$ contains exactly $27$ lines, and a general quintic threefold in $\PP^4$ contains exactly $2875$ lines.
+\end{proposition}
+
+\begin{proof}[Sketch of proof]
+Let $G = G(2, n + 1)$ be the Grassmannian of lines in $\PP^n$, of dimension $2(n - 1)$, with the tautological bundle $S$ of rank $2$. A form $F$ of degree $d$ restricts on each line $L$ to an element of $\mathrm{Sym}^dL^*$, which defines a section $s_F$ of $\mathrm{Sym}^dS^*$, a bundle of rank $d + 1$. The line lies on $\{F = 0\}$ if and only if $s_F(L) = 0$. When $d + 1 = 2(n - 1)$, that is, $(n, d) = (3, 3)$ or $(4, 5)$, for general $F$ the section vanishes transversally at finitely many points, and their number is the top Chern class $\int_Gc_{d + 1}(\mathrm{Sym}^dS^*)$, as the zero locus of a transversal section represents the top Chern class (Definition~\ref{intersection-theory:definition-chern-classes}). By the splitting principle, if $S^*$ has the Chern roots $\alpha$, $\beta$, then $\mathrm{Sym}^dS^*$ has the roots $i\alpha + (d - i)\beta$, and with $\sigma_1 = \alpha + \beta$ and $\sigma_{11} = \alpha\beta$,
+\[
+\begin{aligned}
+c_4(\mathrm{Sym}^3S^*) &= 9\alpha\beta(2\alpha + \beta)(\alpha + 2\beta) = 9\sigma_{11}(2\sigma_1^2 + \sigma_{11}),\\
+c_6(\mathrm{Sym}^5S^*) &= 25\alpha\beta(4\alpha + \beta)(\alpha + 4\beta)(3\alpha + 2\beta)(2\alpha + 3\beta)\\
+&= 25\sigma_{11}(4\sigma_1^2 + 9\sigma_{11})(6\sigma_1^2 + \sigma_{11}).
+\end{aligned}
+\]
+The Schubert calculus (Pieri's formula) gives on $G(2, 4)$ the numbers $\int\sigma_1^2\sigma_{11} = \int\sigma_{11}^2 = 1$, so $9(2 + 1) = 27$; and on $G(2, 5)$ the numbers $\int\sigma_1^4\sigma_{11} = 2$, $\int\sigma_1^2\sigma_{11}^2 = \int\sigma_{11}^3 = 1$, so $25(24 \cdot 2 + 58 + 9) = 2875$. The omitted verifications are the transversality for general $F$, and the Schubert calculus on Grassmannians \cite{eisenbud-harris-3264}.
+\end{proof}
+
+The $27$ lines on a cubic surface were found by Cayley and Salmon in $1849$ (Exercise~\ref{mirror-symmetry:exercise-27-lines} redoes the computation), and the number $2875$ by Schubert in $1886$. The number of conics on the general quintic, $609\,250$, was computed by Katz in $1986$. The count of twisted cubics by Ellingsrud and Str\o mme gave first a different number from the physicists' prediction, until an error in their computer program was found; the corrected number agreed with $317\,206\,375$. \emph{Clemens' conjecture}, that a general quintic contains finitely many rational curves of each degree, all smooth and rigid, is still open in general.
+
+\subsection{Gromov--Witten invariants and quantum cohomology}\label{mirror-symmetry:subsection-gromov-witten}
+
+Counting curves becomes a well-behaved problem when one counts \emph{maps} instead. For a compact symplectic manifold $(X, \omega)$ with a compatible almost complex structure $J$ (Definition~\ref{symplectic-geometry:definition-compatible}) and a class $\beta \in H_2(X, \ZZ)$, Gromov ($1985$) considered $J$-holomorphic maps $u \colon \Sigma \to X$ from Riemann surfaces, with $u_*[\Sigma] = \beta$, and proved that their moduli spaces have natural compactifications by allowing the domain to degenerate to nodal curves. Kontsevich's \emph{stable maps} make this precise. One obtains moduli spaces $\overline{M}_{0, k}(X, \beta)$ of expected real dimension $2(\dim_\CC X - 3 + k) + 2c_1(X) \cdot \beta$, with evaluation maps $\mathrm{ev}_i$ to $X$ at the $k$ marked points, and the \emph{genus-$0$ Gromov--Witten invariants}
+\[
+\langle \gamma_1, \ldots, \gamma_k\rangle_\beta = \int_{[\overline{M}_{0, k}(X, \beta)]^{\mathrm{vir}}}\mathrm{ev}_1^*\gamma_1 \cup \cdots \cup \mathrm{ev}_k^*\gamma_k, \qquad \gamma_i \in H^*(X, \QQ) ,
+\]
+integrals over a \emph{virtual fundamental class} of the expected dimension. They depend only on the deformation class of $\omega$, not on $J$; for $X = \PP^2$ and $\beta = d$ times the class of a line, $N_d = \langle \mathrm{pt}, \ldots, \mathrm{pt}\rangle_d$ with $3d - 1$ points is the number of rational curves of degree $d$ through $3d - 1$ general points. For a Calabi--Yau threefold the expected dimension with $k = 0$ is $0$, and the invariant $N_\beta = \langle\,\rangle_\beta \in \QQ$ is a virtual count of rational curves in the class $\beta$ (rational, because multiple covers of a curve contribute fractions).
+
+\begin{theorem}[Kontsevich's formula]\label{mirror-symmetry:theorem-kontsevich}
+The numbers $N_d$ of rational plane curves of degree $d$ through $3d - 1$ general points satisfy $N_1 = 1$ and, for $d \geq 2$,
+\[
+N_d = \sum_{d_1 + d_2 = d}N_{d_1}N_{d_2}\,d_1^2d_2\left(d_2\binom{3d - 4}{3d_1 - 2} - d_1\binom{3d - 4}{3d_1 - 1}\right) .
+\]
+\end{theorem}
+
+This is proved in \cite{kontsevich-manin-1994}. The proof shows that the Gromov--Witten invariants define an associative deformation of the cup product, the \emph{quantum product}; the recursion is the associativity of the quantum product of $\PP^2$, written out. It gives $N_2 = 1$ (Proposition~\ref{mirror-symmetry:proposition-conics}), $N_3 = 12$ (Proposition~\ref{mirror-symmetry:proposition-twelve-cubics}), $N_4 = 620$ (Exercise~\ref{mirror-symmetry:exercise-kontsevich}), $N_5 = 87\,304$ and $N_6 = 26\,312\,976$; before $1994$ only $N_4$ and $N_5$ had been computed, with great effort.
+
+\begin{example}[Quantum cohomology of $\PP^n$]\label{mirror-symmetry:example-quantum-projective}
+The quantum cohomology ring of $\PP^n$ is $\QQ[H, q]/(H^{n + 1} - q)$, where $H$ is the hyperplane class and $q$ records the degree of the curves \cite{cox-katz}. The quantum product $H * H^n = q$ comes from the invariant $\langle H, H^n, H^n\rangle_1 = 1$: $H^n$ is the class of a point, through two general points passes exactly one line, and it meets a general hyperplane once. The classical relation $H^{n + 1} = 0$ is deformed by the lines.
+\end{example}
+
+\section{The B-model: periods and the mirror prediction}\label{mirror-symmetry:section-b-model}
+
+\subsection{Periods of the mirror quintic}\label{mirror-symmetry:subsection-periods}
+
+On the mirror side one studies the variation of Hodge structure (Chapter~\ref{vhs}) of the family $X^\vee_\psi$, through the periods $\int_\gamma\Omega_\psi$ of a holomorphic volume form over $3$-cycles. As for the Legendre family of elliptic curves (Example~\ref{vhs:example-legendre}), these periods satisfy a linear differential equation, the \emph{Picard--Fuchs equation}, because $H^3$ is finite dimensional and the Gauss--Manin connection (Definition~\ref{vhs:definition-gauss-manin}) differentiates the class of $\Omega_\psi$.
+
+\begin{proposition}\label{mirror-symmetry:proposition-period}
+Let $f = x_1 + x_2 + x_3 + x_4 + \frac1{x_1x_2x_3x_4}$, a Laurent polynomial whose Newton polytope is the reflexive simplex $\Delta$ of Example~\ref{mirror-symmetry:example-reflexive}(1). For $|\lambda| < \frac15$,
+\[
+\varpi_0 = \frac1{(2\pi i)^4}\int_{|x_1| = \cdots = |x_4| = 1}\frac1{1 - \lambda f(x)}\,\frac{dx_1}{x_1} \wedge \cdots \wedge \frac{dx_4}{x_4} = \sum_{n \geq 0}\frac{(5n)!}{(n!)^5}z^n, \qquad z = \lambda^5 .
+\]
+The function $\varpi_0(z)$ satisfies the Picard--Fuchs equation, with $\theta = z\frac d{dz}$,
+\[
+\theta^4\varpi - 5z(5\theta + 1)(5\theta + 2)(5\theta + 3)(5\theta + 4)\varpi = 0 .
+\]
+\end{proposition}
+
+\begin{proof}
+On the torus $|x_i| = 1$, $|f| \leq 5$, so $\frac1{1 - \lambda f} = \sum_k\lambda^kf^k$ converges uniformly, and the integral is $\sum_k\lambda^k$ times the constant term of the Laurent polynomial $f^k$ (as $\frac1{2\pi i}\oint x^a\frac{dx}x = \delta_{a0}$). Expanding $f^k$ by the multinomial theorem, a monomial $x_1^{a_1}\cdots x_4^{a_4}(x_1\cdots x_4)^{-a_5}$ with $a_1 + \cdots + a_5 = k$ is constant if and only if $a_1 = \cdots = a_5$; so the constant term is $0$ unless $k = 5n$, when it is $\frac{(5n)!}{(n!)^5}$. For the equation, write $\varpi_0 = \sum c_nz^n$. Then $\theta^4\varpi_0 = \sum n^4c_nz^n$ and $5z\prod_{j = 1}^4(5\theta + j)\varpi_0 = \sum_n5\prod_j(5n + j)c_nz^{n + 1}$, and the equation says $(n + 1)^4c_{n + 1} = 5(5n + 1)(5n + 2)(5n + 3)(5n + 4)c_n$, which holds because $\frac{c_{n + 1}}{c_n} = \frac{(5n + 1)\cdots(5n + 5)}{(n + 1)^5}$ and $5n + 5 = 5(n + 1)$.
+\end{proof}
+
+The hypersurface $\{1 - \lambda f = 0\}$ in the torus $(\CC^*)^4$ is, after compactification, birational to the mirror quintic with $\lambda = \frac1{5\psi}$, so $z = (5\psi)^{-5}$ \cite{cox-katz}; the integral is then, up to a factor, the period of $\Omega$ over a $3$-torus, the residue of the $4$-torus in the integral. The Picard--Fuchs equation has singular points at $z = 0$, at $z = 5^{-5}$ (where $X^\vee_\psi$ acquires a node, the \emph{conifold point}) and at $z = \infty$. At $z = 0$ all four exponents are $0$: the local monodromy is maximally unipotent, a \emph{large complex structure limit}, which corresponds under mirror symmetry to the large volume limit of the quintic. The solutions near $0$ are $\varpi_0$, $\varpi_1 = \varpi_0\log z + g(z)$ and two more with $\log^2z$ and $\log^3z$, where by the Frobenius method $g(z) = \sum_{n \geq 1}\frac{(5n)!}{(n!)^5}5\bigl(H_{5n} - H_n\bigr)z^n$, with the harmonic numbers $H_m = 1 + \frac12 + \cdots + \frac1m$.
+
+\subsection{The mirror map and the prediction}\label{mirror-symmetry:subsection-prediction}
+
+The \emph{mirror map} is the coordinate $t = \frac1{2\pi i}\frac{\varpi_1}{\varpi_0}$ on the complex moduli space of the mirror quintic; under mirror symmetry it corresponds to the complexified Kähler parameter $t = B + i\omega$ of the quintic, $\omega$ being the volume of a line. Put $q = e^{2\pi it} = z\exp(g(z)/\varpi_0(z))$ and invert this to $z(q) = q - 770q^2 + \cdots$. The \emph{Yukawa coupling} of the mirror, computed from the Picard--Fuchs equation by Griffiths transversality, is $\frac5{(1 - 5^5z)z^3}$ in the coordinate $z$; written in the coordinate $t$ and normalised by the period $\varpi_0$, it becomes
+\[
+\begin{aligned}
+K(q) &= \frac5{(1 - 5^5z)\varpi_0(z)^2}\Bigl(\frac{q}{z}\frac{dz}{dq}\Bigr)^3\\
+&= 5 + 2875q + 4\,876\,875q^2 + 8\,564\,575\,000q^3 + \cdots .
+\end{aligned}
+\]
+
+\begin{theorem}[Givental, Lian--Liu--Yau]\label{mirror-symmetry:theorem-mirror-quintic}
+Write $K(q) = 5 + \sum_{d \geq 1}n_dd^3\frac{q^d}{1 - q^d}$. Then the genus-$0$ Gromov--Witten invariants of the quintic threefold are $N_d = \sum_{k \mid d}\frac{n_{d/k}}{k^3}$.
+\end{theorem}
+
+This was predicted in \cite{candelas-1991} and proved by Givental \cite{givental-1996} and by Lian, Liu and Yau \cite{lian-liu-yau-1997}. The \emph{Gopakumar--Vafa} or \emph{instanton numbers} $n_d$ are integers: $n_1 = 2875$, $n_2 = 609\,250$, $n_3 = 317\,206\,375$, $n_4 = 242\,467\,530\,000$, as one checks by expanding $K$. The term $\frac{n_d}{k^3}$ is the contribution of the $k$-fold covers of the $n_d$ rational curves of degree $d$ (Aspinwall and Morrison). When the curves are rigid and smooth, which is known for $d \leq 11$, $n_d$ is their actual number. The constant term $5 = \int_XH^3$ is the classical triple intersection.
+
+\section{Special Lagrangian geometry and SYZ}\label{mirror-symmetry:section-syz}
+
+\subsection{Special Lagrangian submanifolds}\label{mirror-symmetry:subsection-special-lagrangian}
+
+Let $\CC^n$ have the coordinates $z_j = x_j + iy_j$, the Euclidean metric, the symplectic form $\omega = \sum dx_j \wedge dy_j$ and the holomorphic volume form $\Omega = dz_1 \wedge \cdots \wedge dz_n$.
+
+\begin{theorem}[Harvey--Lawson]\label{mirror-symmetry:theorem-special-lagrangian-calibration}
+For every oriented real $n$-plane $V \subseteq \CC^n$ with an oriented orthonormal basis $e_1, \ldots, e_n$, $|\Omega(e_1, \ldots, e_n)| \leq 1$, with equality if and only if $V$ is Lagrangian. Consequently $\operatorname{Re}\Omega$ is a calibration, and an oriented $n$-dimensional submanifold $L$ is calibrated by it if and only if $L$ is Lagrangian and $\operatorname{Im}\Omega|_L = 0$ with $\operatorname{Re}\Omega|_L > 0$.
+\end{theorem}
+
+\begin{proof}
+$\Omega(e_1, \ldots, e_n) = \det A$, where $A$ is the complex $n \times n$ matrix with the columns $e_j \in \CC^n$. The Gram--Schmidt process, for the Hermitian inner product $h$, writes $A = QR$ with $Q$ unitary and $R$ upper triangular, $|R_{jj}| \leq |e_j| = 1$. So $|\det A| = \prod|R_{jj}| \leq 1$ (Hadamard's inequality), with equality if and only if the $e_j$ are $h$-orthogonal. The real part of $h$ is the Euclidean inner product and the imaginary part is $\pm\omega$; as the $e_j$ are already orthonormal, they are $h$-orthogonal if and only if $\omega(e_j, e_k) = 0$ for all $j$, $k$, that is, $V$ is Lagrangian. So $\operatorname{Re}\Omega(e_1, \ldots, e_n) \leq |\Omega(e_1, \ldots, e_n)| \leq 1$, with equality if and only if $V$ is Lagrangian and $\Omega(e_1, \ldots, e_n) = 1$; and $\operatorname{Re}\Omega$ is closed. This is Definition~\ref{currents:definition-calibration}.
+\end{proof}
+
+\begin{definition}\label{mirror-symmetry:definition-special-lagrangian}
+A submanifold calibrated by $\operatorname{Re}(e^{i\theta}\Omega)$ is \emph{special Lagrangian} of phase $\theta$. The same definition applies in a Calabi--Yau manifold with its Ricci-flat Kähler metric (Theorem~\ref{calabi-yau:theorem-yau}) and a holomorphic volume form normalised by $\frac{\omega^n}{n!} = (-1)^{n(n - 1)/2}\bigl(\frac i2\bigr)^n\Omega \wedge \bar\Omega$.
+\end{definition}
+
+By Theorem~\ref{currents:theorem-calibration}, compact special Lagrangian submanifolds minimise volume in their homology class. For instance $\RR^n \subseteq \CC^n$ is special Lagrangian of phase $0$, and so is $e^{i\theta}\RR^n$ when $e^{in\theta} = 1$. Many more examples are graphs:
+
+\begin{example}[Graphs]\label{mirror-symmetry:example-graphs}
+Let $f \colon U \to \RR$ be smooth on an open set of $\RR^n$. The graph $L = \{x + i\nabla f(x)\}$ is Lagrangian (Corollary~\ref{symplectic-geometry:corollary-lagrangian-graphs}). Its tangent vectors are the columns of $I + iD^2f$, so $\Omega|_L = \det(I + iD^2f)\,dx_1 \wedge \cdots \wedge dx_n$, and $L$ is special Lagrangian of phase $0$ if and only if $\operatorname{Im}\det(I + iD^2f) = 0$. If $D^2f$ has the eigenvalues $\lambda_j$, this says $\sum_j\arctan\lambda_j \in \pi\ZZ$. For $n = 2$, $\det(I + iD^2f) = 1 - \det D^2f + i\Delta f$: the graph is special Lagrangian if and only if $f$ is harmonic. For $n = 3$ the condition is the fully nonlinear \emph{special Lagrangian equation} $\Delta f = \det D^2f$.
+\end{example}
+
+\begin{theorem}[McLean]\label{mirror-symmetry:theorem-mclean}
+Let $L$ be a compact special Lagrangian submanifold of a Calabi--Yau manifold. Then the special Lagrangian deformations of $L$ form a smooth manifold of dimension $b_1(L)$, whose tangent space at $L$ is the space of harmonic $1$-forms on $L$.
+\end{theorem}
+
+This is \cite{mclean-1998}. The identification sends a normal vector field $v$ to the $1$-form $\iota_v\omega|_L$; it is closed because the deformation stays Lagrangian, and coclosed because it stays special.
+
+\subsection{The SYZ conjecture}\label{mirror-symmetry:subsection-syz}
+
+A special Lagrangian torus $T^n$ has $b_1 = n$, so it moves in an $n$-dimensional family, and one may hope that these deformations fill out the Calabi--Yau manifold, which has dimension $2n$. Strominger, Yau and Zaslow conjectured in $1996$, from the physics of D-branes \cite{strominger-yau-zaslow-1996}:
+
+\begin{conjecture}[SYZ]\label{mirror-symmetry:conjecture-syz}
+If $X$ and $X^\vee$ are mirror Calabi--Yau manifolds of dimension $n$ near a large complex structure limit, then there are special Lagrangian torus fibrations $X \to B$ and $X^\vee \to B$ over the same base, of real dimension $n$, with singular fibres, whose smooth fibres over the same point are dual tori.
+\end{conjecture}
+
+The model is the Liouville--Arnold theorem (Theorem~\ref{symplectic-geometry:theorem-liouville-arnold}): near a regular Lagrangian torus fibre, a symplectic manifold is $T^*B/\Lambda$ for a lattice bundle $\Lambda \subseteq T^*B$, with action-angle coordinates. The \emph{semi-flat mirror} of such a fibration is $TB/\Lambda^*$, which has a natural complex structure: in affine coordinates $x_j$ on $B$ given by the action variables, and the corresponding linear coordinates $y_j$ on the fibres of $TB$, the functions $\exp(2\pi i(y_j + ix_j))$ are well defined on $TB/\Lambda^*$ and serve as holomorphic coordinates. In this way the symplectic structure of $X$ becomes the complex structure of $X^\vee$. The difficulty is the singular fibres, which correct the semi-flat complex structure by contributions of holomorphic discs; the \emph{Gross--Siebert programme} carries out the reconstruction algebraically, from an integral affine manifold with singularities and toric degenerations \cite{gross-siebert-2011}.
+
+\begin{example}[Elliptic curves]\label{mirror-symmetry:example-elliptic-syz}
+Let $E = \RR^2/\ZZ^2$ with coordinates $(x, y)$, the complex structure in which $x + \tau y$ is holomorphic, $\tau = \tau_1 + i\tau_2$, and the Kähler form $A\,dx \wedge dy$, with the \emph{$B$-field} $b\,dx \wedge dy$; combine them into the complexified Kähler parameter $\rho = b + iA$. The projection $(x, y) \mapsto x$ is a fibration by special Lagrangian circles. Fibrewise T-duality, replacing each circle of length $\ell$ by a dual circle of length $1/\ell$ and the $B$-field by a connection on it, gives the elliptic curve $E^\vee$ with the parameters exchanged: $\tau(E^\vee) = \rho(E)$ and $\rho(E^\vee) = \tau(E)$ \cite{gross-huybrechts-joyce}. So the complex moduli of $E^\vee$, the upper half plane modulo $\mathrm{SL}_2(\ZZ)$ (Example~\ref{vhs:example-upper-half-plane}), correspond to the Kähler moduli of $E$.
+\end{example}
+
+\section{Homological mirror symmetry}\label{mirror-symmetry:section-hms}
+
+At the International Congress of $1994$, Kontsevich proposed that mirror symmetry is an equivalence of categories \cite{kontsevich-1995}. On the complex side, the category is the bounded derived category $D^b(X^\vee)$ of coherent sheaves on $X^\vee$ (Definition~\ref{homological-algebra:definition-derived-category}). On the symplectic side, it is the \emph{Fukaya category} $\mathcal{F}(X)$: its objects are Lagrangian submanifolds (with extra data: a flat unitary line bundle, a grading, a spin structure), its morphism spaces are the \emph{Lagrangian Floer cohomology groups}, generated by the intersection points of two transversal Lagrangians, and its compositions count holomorphic polygons with boundary on the Lagrangians.
+
+\begin{conjecture}[Kontsevich]\label{mirror-symmetry:conjecture-hms}
+For a mirror pair $X$, $X^\vee$ of Calabi--Yau manifolds, there is an equivalence of triangulated categories $D^b\mathcal{F}(X) \simeq D^b(X^\vee)$.
+\end{conjecture}
+
+The conjecture is proved for elliptic curves by Polishchuk and Zaslow \cite{polishchuk-zaslow-1998}, for abelian varieties in many cases, for the quartic surface by Seidel and for the quintic threefold and other Calabi--Yau hypersurfaces in projective space by Sheridan, and in many cases for Fano manifolds, whose mirrors are Landau--Ginzburg models such as the Laurent polynomial of Proposition~\ref{mirror-symmetry:proposition-period}. The following computation shows the first piece of evidence for an elliptic curve.
+
+\begin{proposition}\label{mirror-symmetry:proposition-torus-intersections}
+On the torus $T = \RR^2/\ZZ^2$, let $L_1$ and $L_2$ be the images of lines with the primitive integral directions $(p, q)$ and $(r, s)$, with $ps - qr \neq 0$. Then $L_1$ and $L_2$ are closed geodesics meeting transversally in exactly $|ps - qr|$ points.
+\end{proposition}
+
+\begin{proof}
+Write $L_1 = \{t(p, q)\}$ and $L_2 = \{c + u(r, s)\}$ modulo $\ZZ^2$, with $t, u \in \RR/\ZZ$ (the directions being primitive, these parametrise the closed curves injectively). The intersection points correspond to the pairs $(t, u) \in (\RR/\ZZ)^2$ with $t(p, q) - u(r, s) \equiv c$, that is, to the preimages of $c$ under the endomorphism of $T$ induced by the integer matrix $M$ with columns $(p, q)$ and $-(r, s)$. As $\det M \neq 0$, this endomorphism is surjective with kernel $M^{-1}\ZZ^2/\ZZ^2$, of order $|\det M| = |ps - qr|$ (the index of the sublattice $M\ZZ^2$ in $\ZZ^2$). The intersections are transversal since the directions are not parallel.
+\end{proof}
+
+On the mirror elliptic curve $E$, the line bundles of degree $d$ correspond to Lagrangians of slope $d$ (with the flat connection fixing the line bundle within its degree), and $\mathcal{O}_E$ corresponds to the horizontal circle. By Riemann--Roch on a curve of genus $1$ (Theorem~\ref{curves:theorem-riemann-roch}), a line bundle $\mathcal{L}$ of degree $d > 0$ has $\dim\operatorname{Hom}(\mathcal{O}_E, \mathcal{L}) = h^0(\mathcal{L}) = d$ and $\operatorname{Ext}^1(\mathcal{O}_E, \mathcal{L}) = H^1(\mathcal{L}) = 0$; on the other side, the horizontal circle and a circle of slope $d$ meet in $|d|$ points by Proposition~\ref{mirror-symmetry:proposition-torus-intersections}, all in the same degree. The product $\operatorname{Hom}(\mathcal{L}_1, \mathcal{L}_2) \otimes \operatorname{Hom}(\mathcal{L}_2, \mathcal{L}_3) \to \operatorname{Hom}(\mathcal{L}_1, \mathcal{L}_3)$ of sections corresponds to counting holomorphic triangles, and Polishchuk and Zaslow showed that both are given by theta functions.
+
+\begin{theorem}[Mukai; Bondal--Orlov]\label{mirror-symmetry:theorem-derived-equivalences}
+\begin{enumerate}
+\item For an abelian variety $A$ with dual $\hat A$, the Fourier--Mukai transform with the Poincar\'e bundle as kernel is an equivalence $D^b(A) \simeq D^b(\hat A)$ \cite{mukai-1981}.
+\item If $X$ is a smooth projective variety with ample or anti-ample canonical bundle, and $D^b(X) \simeq D^b(Y)$ for a smooth projective variety $Y$, then $X \cong Y$ \cite{bondal-orlov-2001}.
+\end{enumerate}
+\end{theorem}
+
+So derived categories determine varieties of general type and Fano varieties, but not Calabi--Yau varieties: an abelian surface is in general not isomorphic to its dual, and there are non-isomorphic, derived equivalent K3 surfaces and Calabi--Yau threefolds. This is consistent with mirror symmetry, since a Calabi--Yau manifold may have several mirrors, which must then be derived equivalent.
+
+\section{Topological field theories}\label{mirror-symmetry:section-tqft}
+
+The A- and B-models are \emph{topological quantum field theories}, in which the state spaces of quantum mechanics (Chapter~\ref{quantum-mechanics}) depend only on the topology. Atiyah's axioms ($1988$) make this precise: an $n$-dimensional TQFT is a symmetric monoidal functor from the category whose objects are closed oriented $(n - 1)$-manifolds and whose morphisms are diffeomorphism classes of $n$-dimensional cobordisms, with disjoint union, to the category of finite-dimensional vector spaces with the tensor product.
+
+\begin{definition}\label{mirror-symmetry:definition-frobenius}
+A \emph{commutative Frobenius algebra} over a field $k$ is a finite-dimensional commutative associative unital $k$-algebra $A$, with product written $ab$, and a linear form $\varepsilon \colon A \to k$ (the \emph{trace}) such that the pairing $\langle a, b\rangle = \varepsilon(ab)$ is nondegenerate.
+\end{definition}
+
+\begin{example}\label{mirror-symmetry:example-frobenius}
+\begin{enumerate}
+\item The cohomology $H^{\mathrm{even}}(X, \CC)$ of a compact oriented manifold, with the cup product and $\varepsilon(a) = \int_Xa$, is a commutative Frobenius algebra by Poincar\'e duality.
+\item The quantum cohomology $\CC[H]/(H^{n + 1} - q)$ of $\PP^n$, for $q \neq 0$, with $\varepsilon(H^j) = \delta_{jn}$, is a Frobenius algebra, and it is semisimple: it is $\CC^{n + 1}$, by the Chinese remainder theorem, since $H^{n + 1} - q$ has $n + 1$ distinct roots. The classical ring, $q = 0$, is not semisimple.
+\item The Jacobian ring $\CC[x_1, \ldots, x_n]/(\partial_1W, \ldots, \partial_nW)$ of a polynomial $W$ with isolated critical points, with the residue pairing, is a Frobenius algebra: it is the state space of the B-model of the Landau--Ginzburg model $W$.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}\label{mirror-symmetry:theorem-frobenius-tqft}
+Two-dimensional TQFTs are equivalent to commutative Frobenius algebras: $A = Z(S^1)$, the product is the value on the pair of pants, the unit the value on the disc with outgoing boundary, and the trace the value on the disc with incoming boundary.
+\end{theorem}
+
+This is proved in \cite{kock-frobenius}, using a presentation of the category of $2$-dimensional cobordisms by generators and relations; the relations are the axioms of a Frobenius algebra. Mirror symmetry for $\PP^n$ in this language says that the quantum cohomology of $\PP^n$ (the A-model) is isomorphic, as a Frobenius algebra, to the Jacobian ring of the Laurent polynomial $W = x_1 + \cdots + x_n + \frac1{x_1\cdots x_n}$ (the B-model), with $q$ as a parameter: Exercise~\ref{mirror-symmetry:exercise-p1-mirror} checks it for $\PP^1$.
+
+\noindent\textbf{Still planned in this chapter.} Toric varieties and Batyrev's construction in detail; the proof of the number $12$; stable maps, Gromov compactness and the virtual class (survey with references); the WDVV equations and the proof of Kontsevich's formula; quantum cohomology of Grassmannians; the derivation of the Yukawa coupling and of the Frobenius solutions; Givental's $J$-function and the mirror theorem for toric complete intersections; calibrated geometry in $G_2$-manifolds; the semi-flat mirror in detail; Fourier--Mukai transforms; $A_\infty$-categories and Floer theory (survey); the elliptic curve case of homological mirror symmetry; the Gromov--Witten theory of higher genus and the BCOV holomorphic anomaly.
+
+\section{Exercises}\label{mirror-symmetry:section-exercises}
+
+\begin{exercise}[The $27$ lines]\label{mirror-symmetry:exercise-27-lines}
+Verify the identity $c_4(\mathrm{Sym}^3S^*) = 9\sigma_{11}(2\sigma_1^2 + \sigma_{11})$ of Proposition~\ref{mirror-symmetry:proposition-lines}, and deduce $27$ from $\int\sigma_1^2\sigma_{11} = \int\sigma_{11}^2 = 1$ on $G(2, 4)$.
+\end{exercise}
+
+\begin{solution}
+The Chern roots of $\mathrm{Sym}^3S^*$ are $3\alpha$, $2\alpha + \beta$, $\alpha + 2\beta$, $3\beta$, whose product is $9\alpha\beta(2\alpha^2 + 5\alpha\beta + 2\beta^2)$. Since $\alpha^2 + \beta^2 = \sigma_1^2 - 2\sigma_{11}$, $2\alpha^2 + 5\alpha\beta + 2\beta^2 = 2\sigma_1^2 + \sigma_{11}$. So $\int c_4 = 9(2\int\sigma_1^2\sigma_{11} + \int\sigma_{11}^2) = 9 \cdot 3 = 27$.
+\end{solution}
+
+\begin{exercise}\label{mirror-symmetry:exercise-complete-intersection}
+Let $X \subseteq \PP^5$ be a smooth complete intersection of two cubics, a strict Calabi--Yau threefold with $h^{1,1} = 1$ (by the Lefschetz hyperplane theorem, Theorem~\ref{kodaira:theorem-lefschetz-hyperplane}). Compute $\chi(X)$ and $h^{2,1}(X)$.
+\end{exercise}
+
+\begin{solution}
+The normal bundle is $\mathcal{O}(3)^{\oplus2}$, so $c(T_X) = (1 + H)^6(1 + 3H)^{-2}$. Expanding, the coefficient of $H^3$ is $\binom63 - 6 \cdot \binom62 + 27 \cdot 6 - 108 = 20 - 90 + 162 - 108 = -16$, using $(1 + 3H)^{-2} = 1 - 6H + 27H^2 - 108H^3 + \cdots$. As $\int_XH^3 = 3 \cdot 3 = 9$, Corollary~\ref{intersection-theory:corollary-gauss-bonnet-complex} gives $\chi(X) = -144$, and Proposition~\ref{mirror-symmetry:proposition-diamond} gives $2(1 - h^{2,1}) = -144$, so $h^{2,1} = 73$.
+\end{solution}
+
+\begin{exercise}\label{mirror-symmetry:exercise-kontsevich}
+Use Theorem~\ref{mirror-symmetry:theorem-kontsevich} to compute $N_2$, $N_3$ and $N_4$.
+\end{exercise}
+
+\begin{solution}
+For $d = 2$, only $d_1 = d_2 = 1$: $N_2 = 1 \cdot 1 \cdot (1 \cdot \binom21 - 1 \cdot \binom22) = 2 - 1 = 1$. For $d = 3$: $(d_1, d_2) = (1, 2)$ gives $2(2\binom51 - \binom52) = 2(10 - 10) = 0$, and $(2, 1)$ gives $4(\binom54 - 2\binom55) = 4(5 - 2) = 12$; so $N_3 = 12$. For $d = 4$: $(1, 3)$ gives $12 \cdot 3(3\binom81 - \binom82) = 36(24 - 28) = -144$; $(2, 2)$ gives $8(2\binom84 - 2\binom85) = 8(140 - 112) = 224$; $(3, 1)$ gives $12 \cdot 9(\binom87 - 3\binom88) = 108 \cdot 5 = 540$. So $N_4 = -144 + 224 + 540 = 620$.
+\end{solution}
+
+\begin{exercise}[Mirror symmetry for $\PP^1$]\label{mirror-symmetry:exercise-p1-mirror}
+Let $W = x + \frac qx$ on $\CC^*$. Show that the Jacobian ring $\CC[x, x^{-1}]/(\partial_xW)$, with $x$ corresponding to $H$, is isomorphic to the quantum cohomology $\CC[H]/(H^2 - q)$ of $\PP^1$, and that the critical values of $W$ are $\pm2\sqrt q$.
+\end{exercise}
+
+\begin{solution}
+$x\partial_xW = x - \frac qx$, and $x$ is a unit in $\CC[x, x^{-1}]$, so the Jacobian ring is $\CC[x, x^{-1}]/(x^2 - q)$. For $q \neq 0$, $x$ is invertible modulo $x^2 - q$ (with inverse $x/q$), so this is $\CC[x]/(x^2 - q)$, which is the quantum cohomology ring with $H \mapsto x$. The critical points are $x = \pm\sqrt q$, with the values $W = \pm2\sqrt q$; their squares $4q$ are the eigenvalues of quantum multiplication by $c_1(\PP^1) = 2H$, as $(2H)^2 = 4q$. This is an instance of a general conjecture of Dubrovin.
+\end{solution}
+
+\begin{exercise}[The number $12$]\label{mirror-symmetry:exercise-twelve}
+Check Theorem~\ref{mirror-symmetry:theorem-twelve} for the hexagon $P = \operatorname{conv}\{\pm(1, 0), \pm(0, 1), \pm(1, 1)\}$: show that $P$ is reflexive and determine $P^\circ$.
+\end{exercise}
+
+\begin{solution}
+$P^\circ$ is cut out by $\langle m, v\rangle \geq -1$ for the six vertices $v$, that is, $|m_1| \leq 1$, $|m_2| \leq 1$ and $|m_1 + m_2| \leq 1$. This is the hexagon with the vertices $\pm(1, 0)$, $\pm(0, 1)$, $\pm(1, -1)$, again a lattice polygon, so $P$ is reflexive. Both hexagons have $6$ boundary lattice points (their vertices) and $6 + 6 = 12$.
+\end{solution}
+
+\begin{exercise}\label{mirror-symmetry:exercise-harmonic-slag}
+Verify directly that the graph of $\nabla f$ for the harmonic function $f = \frac12(x_1^2 - x_2^2)$ on $\RR^2$ is the plane spanned by $(1 + i, 0)$ and $(0, 1 - i)$ in $\CC^2$, and that it is special Lagrangian of phase $0$.
+\end{exercise}
+
+\begin{solution}
+$\nabla f = (x_1, -x_2)$, so the graph is $\{(x_1(1 + i), x_2(1 - i))\}$, spanned by $u = (1 + i, 0)$ and $v = (0, 1 - i)$. These are orthogonal, of length $\sqrt2$, and $\omega(u, v) = 0$. Then $\Omega(u, v) = (1 + i)(1 - i) = 2 = |u||v|$, so $\Omega(u/|u|, v/|v|) = 1$: the plane is calibrated by $\operatorname{Re}\Omega$, in accordance with Example~\ref{mirror-symmetry:example-graphs}, as $\Delta f = 0$.
+\end{solution}
