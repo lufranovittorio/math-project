@@ -1,28 +1,492 @@
 \chapter{Differential Topology}\label{differential-topology}
-\chapterstatus{planned}
+\chapterstatus{draft}
 
-The global topology of smooth manifolds: transversality and intersection numbers, the Whitney embedding and immersion theorems, vector fields and the Poincar\'e--Hopf theorem,
-Morse theory and handle decompositions, the classification of surfaces, cobordism, and a survey of the $h$-cobordism theorem and exotic spheres.
+\section{Introduction}\label{differential-topology:section-introduction}
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{singular-homology} (Singular Homology), Chapter~\ref{poincare-duality} (Poincar\'e Duality), Chapter~\ref{smooth-manifolds}
-(Smooth Manifolds), Chapter~\ref{vector-bundles} (Vector Bundles), Chapter~\ref{differential-forms} (Differential Forms) and Chapter~\ref{de-rham} (de Rham Cohomology).
+Differential topology studies the global properties of smooth manifolds that are invariant under diffeomorphism. Its basic tool is \emph{genericity}: by Sard's theorem a smooth map can be perturbed so that it meets a given submanifold transversally, and transverse intersections are again manifolds, whose points can be counted with signs. This gives intersection numbers, degrees, the Lefschetz fixed point theorem and the Poincar\'e--Hopf theorem. Its second tool is \emph{Morse theory}: a generic function on a manifold has only nondegenerate critical points, and the way its sublevel sets change at these points reconstructs the manifold from cells, or handles. The chapter ends with surveys of embeddings, cobordism and exotic spheres.
 
-\noindent\textbf{Planned contents.}
+General references are \cite{guillemin-pollack}, \cite{milnor-differential-viewpoint}, \cite{milnor-morse} and \cite{hirsch-differential-topology}.
+
+\noindent\textbf{Prerequisites.} Chapter~\ref{linear-algebra} (Linear Algebra), Chapter~\ref{measure-theory} (Measure Theory), Chapter~\ref{singular-homology} (Singular Homology), Chapter~\ref{poincare-duality} (Poincar\'e Duality), Chapter~\ref{smooth-manifolds} (Smooth Manifolds), Chapter~\ref{vector-bundles} (Vector Bundles), Chapter~\ref{differential-forms} (Differential Forms) and Chapter~\ref{de-rham} (de Rham Cohomology).
+
+\section{Transversality}\label{differential-topology:section-transversality}
+
+\subsection{Transverse maps}\label{differential-topology:subsection-transverse-maps}
+
+\begin{definition}\label{differential-topology:definition-transverse}
+Let $f \colon X \to Y$ be a smooth map and $Z \subseteq Y$ an embedded submanifold. Then $f$ is \emph{transverse} to $Z$, written $f \pitchfork Z$, if
+\[
+\operatorname{im}(d_xf) + T_yZ = T_yY \qquad \text{for every } x \in X \text{ with } y = f(x) \in Z .
+\]
+Two submanifolds $X, Z \subseteq Y$ are transverse if the inclusion of $X$ is transverse to $Z$, that is, $T_yX + T_yZ = T_yY$ at every $y \in X \cap Z$.
+\end{definition}
+
+The condition is empty at points outside $f^{-1}(Z)$; so if $f(X) \cap Z = \emptyset$, then $f \pitchfork Z$. If $Z$ is a point $\{y\}$, transversality says that $y$ is a regular value of $f$. If $\dim X + \dim Z < \dim Y$, transversality forces $f(X) \cap Z = \emptyset$, since the sum of the two subspaces has dimension at most $\dim X + \dim Z$.
+
+\begin{example}\label{differential-topology:example-transverse}
 \begin{enumerate}
-\item Transversality: transverse maps and preimages, the parametric transversality theorem, Thom's transversality theorem, stability of transverse intersections.
-\item Intersection theory: mod $2$ and oriented intersection numbers, degree revisited, the Lefschetz fixed point theorem for smooth maps, linking numbers.
-\item Vector fields: index of an isolated zero, the Poincar\'e--Hopf theorem, the Euler characteristic as the self-intersection of the diagonal, the hairy ball theorem revisited.
-\item Embeddings and immersions: the strong Whitney embedding theorem in dimension $2n$ (Whitney trick, sketch), the Whitney immersion theorem, the Smale--Hirsch theorem and
-the eversion of the sphere (survey), tubular neighbourhoods and collars.
-\item Isometric embeddings: the Nash--Kuiper theorem (every short embedding of a Riemannian manifold into $\RR^N$, $N \geq n + 1$, is approximated by $C^1$ isometric
-embeddings; convex integration, sketch, and the $C^1$ flat torus in $\RR^3$), and Nash's embedding theorem (every Riemannian manifold has a smooth isometric embedding in
-some $\RR^N$; statement with references, the Nash--Moser idea and G\"unther's simplification).
-\item Morse theory: nondegenerate critical points, the Morse lemma, existence of Morse functions, attaching handles at critical points, CW structures, the Morse inequalities, Reeb's
-theorem.
-\item Handle decompositions and surgery: handle slides and cancellation, the classification of compact surfaces via Morse functions, Heegaard splittings of three-manifolds.
-\item Cobordism: unoriented and oriented cobordism, Pontryagin--Thom construction, framed cobordism and stable homotopy groups of spheres, Thom's computation of $\mathfrak{N}_*$
-(survey), Hirzebruch's signature theorem (statement).
-\item The $h$-cobordism theorem and the generalised Poincar\'e conjecture in dimension $\geq 5$ (Smale, survey), Milnor's exotic $7$-spheres, the Kervaire--Milnor group of homotopy
-spheres (survey).
-\item Exercises with solutions.
+\item In $\RR^2$ the $x$-axis and the parabola $y = x^2 - 1$ are transverse: they meet at $(\pm1, 0)$ with tangent lines of slopes $0$ and $\pm2$. The $x$-axis and $y = x^2$ are not: they meet at the origin with the same tangent line. A small perturbation $y = x^2 - \epsilon$ makes them transverse (two points) and $y = x^2 + \epsilon$ makes them disjoint, hence transverse as well: tangency is not stable.
+\item Two curves in $\RR^3$ are transverse only if they are disjoint, as $1 + 1 < 3$. A curve and a surface in $\RR^3$ are transverse when the curve is not tangent to the surface at any common point.
+\item Two linear subspaces $V$, $W$ of $\RR^n$ are transverse if and only if $V + W = \RR^n$, and then $\dim(V \cap W) = \dim V + \dim W - n$.
 \end{enumerate}
+\end{example}
+
+\begin{theorem}\label{differential-topology:theorem-preimage}
+If $f \colon X \to Y$ is transverse to the submanifold $Z$, then $f^{-1}(Z)$ is an embedded submanifold of $X$ with $\operatorname{codim}_Xf^{-1}(Z) = \operatorname{codim}_YZ$, and $T_x(f^{-1}(Z)) = (d_xf)^{-1}(T_{f(x)}Z)$.
+\end{theorem}
+
+\begin{proof}
+Let $x \in f^{-1}(Z)$, $y = f(x)$ and $k = \operatorname{codim}_YZ$. By the local form of the inclusion of $Z$ (Proposition~\ref{smooth-manifolds:proposition-local-forms}) there is a chart $\varphi$ of $Y$ on a neighbourhood $V$ of $y$ in which $Z \cap V$ is $\varphi(V) \cap (\RR^{\dim Z} \times \{0\})$; the last $k$ coordinates of $\varphi$ form a submersion $g \colon V \to \RR^k$ with $Z \cap V = g^{-1}(0)$ and $\ker d_yg = T_yZ$. On the open set $f^{-1}(V)$, $f^{-1}(Z) = (g \circ f)^{-1}(0)$. The differential $d_x(g \circ f) = d_yg \circ d_xf$ is surjective: $d_yg$ is surjective, it kills $T_yZ$, and $\operatorname{im}d_xf + T_yZ = T_yY$, so $d_yg(\operatorname{im}d_xf) = d_yg(T_yY) = \RR^k$. So $0$ is a regular value of $g \circ f$ near $x$, and by the regular value theorem (Theorem~\ref{smooth-manifolds:theorem-regular-value}) $f^{-1}(Z)$ is near $x$ a submanifold of codimension $k$ with tangent space $\ker(d_yg \circ d_xf) = (d_xf)^{-1}(T_yZ)$.
+\end{proof}
+
+\begin{corollary}\label{differential-topology:corollary-transverse-intersection}
+If $X$ and $Z$ are transverse submanifolds of $Y$, then $X \cap Z$ is a submanifold of codimension $\operatorname{codim}X + \operatorname{codim}Z$, with $T_y(X \cap Z) = T_yX \cap T_yZ$.
+\end{corollary}
+
+\begin{counterexample}\label{differential-topology:counterexample-not-transverse}
+Without transversality the preimage need not be a manifold: for $f \colon \RR^2 \to \RR$, $f(x, y) = x^2 - y^2$, and $Z = \{0\}$, the preimage is the union of two crossing lines. Here $f$ fails to be transverse to $\{0\}$ exactly at the origin.
+\end{counterexample}
+
+\subsection{Genericity}\label{differential-topology:subsection-genericity}
+
+\begin{theorem}[Parametric transversality]\label{differential-topology:theorem-parametric}
+Let $F \colon X \times S \to Y$ be a smooth map of manifolds without boundary, and $Z \subseteq Y$ a submanifold with $F \pitchfork Z$. For $s \in S$ put $f_s = F(\cdot, s)$. Then $f_s \pitchfork Z$ for all $s$ outside a set of measure zero in $S$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{differential-topology:theorem-preimage}, $W = F^{-1}(Z)$ is a submanifold of $X \times S$. Let $\pi \colon W \to S$ be the projection. By Sard's theorem (Theorem~\ref{smooth-manifolds:theorem-sard}), almost every $s \in S$ is a regular value of $\pi$; we show that then $f_s \pitchfork Z$.
+
+Let $f_s(x) = y \in Z$ and $w \in T_yY$. As $F \pitchfork Z$, $w = d_{(x, s)}F(a, b) + z$ with $a \in T_xX$, $b \in T_sS$ and $z \in T_yZ$. As $s$ is a regular value of $\pi$ and $T_{(x, s)}W = (dF)^{-1}(T_yZ)$, there is $(a^{\prime}, b) \in T_{(x, s)}W$, that is, with $dF(a^{\prime}, b) \in T_yZ$. Then
+\[
+w = dF(a - a^{\prime}, 0) + \bigl(dF(a^{\prime}, b) + z\bigr) = d_xf_s(a - a^{\prime}) + z^{\prime}, \qquad z^{\prime} \in T_yZ ,
+\]
+so $\operatorname{im}d_xf_s + T_yZ = T_yY$.
+\end{proof}
+
+\begin{corollary}\label{differential-topology:corollary-translate}
+Let $f \colon X \to \RR^N$ be smooth and $Z \subseteq \RR^N$ a submanifold. For almost every $s \in \RR^N$ the translate $f + s$ is transverse to $Z$. In particular two submanifolds of $\RR^N$ can be made transverse by translating one of them by an arbitrarily small vector.
+\end{corollary}
+
+\begin{proof}
+$F(x, s) = f(x) + s$ is a submersion, as its differential in the $s$ direction is the identity, so $F \pitchfork Z$; apply Theorem~\ref{differential-topology:theorem-parametric}.
+\end{proof}
+
+To perturb maps into an arbitrary manifold $Y$, one embeds $Y$ in $\RR^N$ and projects back to $Y$, which needs tubular neighbourhoods.
+
+\section{Tubular neighbourhoods}\label{differential-topology:section-tubular}
+
+\begin{definition}\label{differential-topology:definition-normal-bundle}
+For a submanifold $Y \subseteq \RR^N$ of dimension $n$, the \emph{normal bundle} is $\nu(Y) = \{(y, v) \in Y \times \RR^N : v \perp T_yY\}$. For $\epsilon > 0$ put $\nu^\epsilon(Y) = \{(y, v) \in \nu(Y) : |v| < \epsilon\}$ and $Y^\epsilon = \{z \in \RR^N : d(z, Y) < \epsilon\}$.
+\end{definition}
+
+$\nu(Y)$ is a vector bundle of rank $N - n$ over $Y$, hence a manifold of dimension $N$: near $y_0$, $Y = g^{-1}(0)$ for a submersion $g = (g_1, \ldots, g_{N - n})$, the normal space $(T_yY)^\perp$ has the basis $\nabla g_1(y), \ldots, \nabla g_{N - n}(y)$, and $(y, t) \mapsto (y, \sum_it_i\nabla g_i(y))$ is a local trivialisation.
+
+\begin{theorem}[$\epsilon$-neighbourhood theorem]\label{differential-topology:theorem-tubular}
+Let $Y \subseteq \RR^N$ be a compact submanifold. For $\epsilon > 0$ small enough, the map $h(y, v) = y + v$ is a diffeomorphism $\nu^\epsilon(Y) \to Y^\epsilon$, each $z \in Y^\epsilon$ has a unique closest point $\pi(z) \in Y$, and $\pi \colon Y^\epsilon \to Y$ is a submersion retracting $Y^\epsilon$ onto $Y$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: local diffeomorphism.} At $(y, 0)$ the differential of $h$ maps $T_yY \oplus (T_yY)^\perp$, the tangent space of $\nu(Y)$ along the zero section, isomorphically onto $\RR^N$ by $(a, b) \mapsto a + b$. By the inverse function theorem $h$ is a local diffeomorphism on a neighbourhood of the zero section, which by compactness contains $\nu^{\epsilon_0}(Y)$ for some $\epsilon_0$.
+
+\emph{Step 2: injectivity.} Suppose that for every $k$ there are $(y_k, v_k) \neq (y_k^{\prime}, v_k^{\prime})$ in $\nu^{1/k}(Y)$ with $y_k + v_k = y_k^{\prime} + v_k^{\prime}$. By compactness, after passing to a subsequence, $y_k \to y$ and $y_k^{\prime} \to y^{\prime}$; since $|v_k|, |v_k^{\prime}| \to 0$, $y = y^{\prime}$. Both points then lie, for large $k$, in a neighbourhood of $(y, 0)$ on which $h$ is injective by Step 1: a contradiction. So $h$ is injective on $\nu^\epsilon(Y)$ for some $\epsilon \leq \epsilon_0$, and is a diffeomorphism onto its image, which is open.
+
+\emph{Step 3: the image is $Y^\epsilon$.} Clearly $h(\nu^\epsilon(Y)) \subseteq Y^\epsilon$. Conversely, for $z \in Y^\epsilon$ the continuous function $y \mapsto |z - y|^2$ on the compact $Y$ has a minimum at some $y$, with $|z - y| < \epsilon$; its derivative $-2\langle z - y, a\rangle$ vanishes for $a \in T_yY$, so $z - y \perp T_yY$ and $z = h(y, z - y)$. By injectivity this $y$ is unique, and $\pi = \mathrm{pr}_1 \circ h^{-1}$ is a smooth retraction, a submersion because $\mathrm{pr}_1 \colon \nu(Y) \to Y$ is.
+\end{proof}
+
+For a non-compact $Y$ the same proof works with a positive smooth function $\epsilon(y)$ in place of the constant. Abstractly, every submanifold $Y$ of a manifold $M$ has a \emph{tubular neighbourhood}, an open set diffeomorphic to the normal bundle $TM|_Y/TY$ by a diffeomorphism which is the identity on the zero section; and every compact manifold with boundary $X$ has a \emph{collar}, an open embedding $\partial X \times [0, 1) \to X$ extending $x \mapsto (x, 0)$, obtained by flowing along an inward-pointing vector field built with a partition of unity \cite{hirsch-differential-topology}.
+
+\begin{theorem}[Transversality theorem]\label{differential-topology:theorem-transversality-homotopy}
+Let $f \colon X \to Y$ be a smooth map with $Y$ compact, and $Z \subseteq Y$ a submanifold. There are maps $g$ arbitrarily close to $f$ and homotopic to $f$ with $g \pitchfork Z$.
+\end{theorem}
+
+\begin{proof}
+Embed $Y \subseteq \RR^N$ (Theorem~\ref{smooth-manifolds:theorem-whitney}), and choose $\epsilon$ and $\pi \colon Y^\epsilon \to Y$ as in Theorem~\ref{differential-topology:theorem-tubular}. Let $B$ be the open unit ball of $\RR^N$ and $F \colon X \times B \to Y$, $F(x, s) = \pi(f(x) + \epsilon s)$. For fixed $x$, $s \mapsto f(x) + \epsilon s$ is a diffeomorphism onto an open neighbourhood of $f(x)$ and $\pi$ is a submersion, so $F$ is a submersion, hence $F \pitchfork Z$. By Theorem~\ref{differential-topology:theorem-parametric}, $f_s = F(\cdot, s)$ is transverse to $Z$ for almost all $s$, and $f_s$ is homotopic to $f_0 = f$ through $f_{ts}$; for $|s|$ small it is uniformly close to $f$.
+\end{proof}
+
+The same argument, using a function equal to $0$ near a closed set where $f$ is already transverse, proves the \emph{extension theorem}: if $f$ is transverse to $Z$ on a closed set $C$ (for instance on $\partial X$), then $g$ can be chosen equal to $f$ near $C$ \cite{guillemin-pollack}. Transversality is also \emph{stable}: if $X$ is compact and $f \pitchfork Z$ with $Z$ closed, every map close enough to $f$ in the $C^1$ topology is transverse to $Z$. In the opposite direction, \emph{Thom's transversality theorem} extends genericity to the jets of maps, and gives for instance that a generic smooth map $\RR^2 \to \RR^2$ has only folds and cusps as singularities (Whitney).
+
+\section{Intersection theory}\label{differential-topology:section-intersection}
+
+\subsection{Intersection numbers modulo two}\label{differential-topology:subsection-mod-two}
+
+We need two facts on manifolds with boundary (Definition~\ref{differential-forms:definition-manifold-with-boundary}). First, the preimage theorem holds for a map $f \colon X \to Y$ from a manifold with boundary to a manifold without boundary when both $f$ and $f|_{\partial X}$ are transverse to $Z$: then $f^{-1}(Z)$ is a manifold with boundary $\partial f^{-1}(Z) = f^{-1}(Z) \cap \partial X$ \cite{guillemin-pollack}. Second:
+
+\begin{theorem}[Classification of one-manifolds]\label{differential-topology:theorem-one-manifolds}
+Every compact connected one-dimensional manifold with boundary is diffeomorphic to the circle or to $[0, 1]$. In particular a compact one-manifold has an even number of boundary points.
+\end{theorem}
+
+See \cite[Appendix]{milnor-differential-viewpoint}; the proof parametrises the manifold by arc length.
+
+\begin{definition}\label{differential-topology:definition-mod-two-intersection}
+Let $X$ be compact without boundary, $Z \subseteq Y$ a closed submanifold, and $\dim X + \dim Z = \dim Y$. For $f \colon X \to Y$ transverse to $Z$, $f^{-1}(Z)$ is a compact $0$-dimensional manifold, a finite set, and $I_2(f, Z) = |f^{-1}(Z)| \bmod 2$. For an arbitrary $f$ put $I_2(f, Z) = I_2(g, Z)$ for any $g$ homotopic to $f$ and transverse to $Z$.
+\end{definition}
+
+\begin{theorem}\label{differential-topology:theorem-mod-two-invariance}
+If $f_0, f_1 \colon X \to Y$ are homotopic and both transverse to $Z$, then $I_2(f_0, Z) = I_2(f_1, Z)$. Hence $I_2(f, Z)$ is well defined (when $Y$ is compact) and depends only on the homotopy class of $f$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+Let $F \colon X \times [0, 1] \to Y$ be a homotopy. Since $F$ is transverse to $Z$ on the boundary $X \times \{0, 1\}$, by the extension theorem we may assume $F \pitchfork Z$ without changing $f_0$ and $f_1$ (the omitted verification). Then $F^{-1}(Z)$ is a compact one-manifold with boundary $f_0^{-1}(Z) \times \{0\} \sqcup f_1^{-1}(Z) \times \{1\}$, so $|f_0^{-1}(Z)| + |f_1^{-1}(Z)|$ is even by Theorem~\ref{differential-topology:theorem-one-manifolds}. A transverse $g$ homotopic to $f$ exists by Theorem~\ref{differential-topology:theorem-transversality-homotopy}.
+\end{proof}
+
+\begin{example}\label{differential-topology:example-torus-curves}
+On the torus $T^2 = \RR^2/\ZZ^2$ let $a(t) = (t, 0)$ and $b(t) = (0, t)$. Then $a$ and $b$ meet transversally in one point, so $I_2(a, b) = 1$. A constant map $c$ at a point not on $b$ has $I_2(c, b) = 0$: so $a$ is not null-homotopic. Moreover $I_2(b, b) = 0$, since $b$ is homotopic to the disjoint curve $t \mapsto (\frac12, t)$; so $a$ is not homotopic to $b$.
+\end{example}
+
+\begin{definition}\label{differential-topology:definition-mod-two-degree}
+For $f \colon X \to Y$ with $X$ compact, $Y$ connected and $\dim X = \dim Y$, the \emph{mod $2$ degree} is $\deg_2f = I_2(f, \{y\})$, the parity of $|f^{-1}(y)|$ for a regular value $y$.
+\end{definition}
+
+It does not depend on $y$: for two regular values $y$, $y^{\prime}$, choose a diffeomorphism $h$ of $Y$ isotopic to the identity with $h(y) = y^{\prime}$ (the homogeneity lemma \cite{milnor-differential-viewpoint}); then $|f^{-1}(y^{\prime})| = |(h^{-1}f)^{-1}(y)| \equiv |f^{-1}(y)|$ by Theorem~\ref{differential-topology:theorem-mod-two-invariance}. The identity of a compact manifold of positive dimension has mod $2$ degree $1$, and a constant map has $0$ (choose $y$ not in the image). So \emph{a compact connected manifold of positive dimension is not contractible}.
+
+\subsection{Oriented intersection numbers}\label{differential-topology:subsection-oriented}
+
+Now let $X$, $Y$, $Z$ be oriented, with $X$ compact, $Z$ closed and $\dim X + \dim Z = \dim Y$. If $f \pitchfork Z$ and $f(x) = y \in Z$, then $d_xf$ is injective and $T_yY = d_xf(T_xX) \oplus T_yZ$. The \emph{orientation number} of $x$ is $+1$ if an oriented basis of $T_xX$, mapped by $d_xf$, followed by an oriented basis of $T_yZ$, is an oriented basis of $T_yY$, and $-1$ otherwise.
+
+\begin{definition}\label{differential-topology:definition-intersection-number}
+The \emph{intersection number} $I(f, Z)$ is the sum of the orientation numbers over $f^{-1}(Z)$, for $f \pitchfork Z$; for general $f$ it is $I(g, Z)$ for a transverse $g$ homotopic to $f$. For submanifolds, $I(X, Z)$ is the intersection number of the inclusion of $X$.
+\end{definition}
+
+As in Theorem~\ref{differential-topology:theorem-mod-two-invariance}, $I(f, Z)$ is well defined and homotopy invariant: an oriented compact one-manifold is a union of circles and arcs, and the two ends of an oriented arc carry opposite boundary orientations \cite{guillemin-pollack}. Reducing modulo $2$ gives $I_2$.
+
+\begin{proposition}\label{differential-topology:proposition-intersection-properties}
+\begin{enumerate}
+\item If $Z = \{y\}$ is a point, $I(f, \{y\}) = \deg f$ (Definition~\ref{de-rham:definition-degree}).
+\item For compact oriented submanifolds $X$, $Z$ of $Y$ of complementary dimensions, $I(Z, X) = (-1)^{\dim X\dim Z}I(X, Z)$. In particular, if $\dim Y = 2k$ with $k$ odd, then $I(X, X) = 0$ for every compact oriented $X \subseteq Y$ of dimension $k$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) At a regular value $y$, the orientation number of $x \in f^{-1}(y)$ is the sign of $\det d_xf$ (the oriented basis of the point $\{y\}$ is empty), and the sum of these signs is $\deg f$ by Theorem~\ref{de-rham:theorem-degree-local}. (2) Make $X$ and $Z$ transverse. At an intersection point, if $(a_1, \ldots, a_p)$ and $(c_1, \ldots, c_q)$ are oriented bases of $T_yX$ and $T_yZ$, moving each $c_j$ past the $p$ vectors $a_i$ changes the orientation by $(-1)^p$, so $(c, a)$ and $(a, c)$ differ by $(-1)^{pq}$. For $X = Z$ of odd dimension $k$, $I(X, X) = -I(X, X)$.
+\end{proof}
+
+\begin{example}\label{differential-topology:example-linking-degree}
+For disjoint oriented closed curves $K_1, K_2 \subseteq \RR^3$, the \emph{Gauss map} $\Phi \colon K_1 \times K_2 \to S^2$, $\Phi(x, y) = \frac{x - y}{|x - y|}$, has a degree, which is the linking number of Chapter~\ref{low-dimensional-topology}: for the direction $u$ pointing towards the viewer, $\Phi^{-1}(u)$ consists of the pairs $(x, y)$ with $x$ directly above $y$ in the diagram, the crossings where $K_1$ passes over $K_2$, counted with their signs (for suitable orientation conventions). Gauss computed it as the integral $\frac1{4\pi}\oint\oint\frac{(x - y) \cdot (dx \times dy)}{|x - y|^3}$, the pullback of the normalised area form of $S^2$.
+\end{example}
+
+\subsection{The Lefschetz fixed point theorem}\label{differential-topology:subsection-lefschetz}
+
+\begin{definition}\label{differential-topology:definition-lefschetz-number}
+Let $X$ be compact oriented without boundary and $f \colon X \to X$ smooth. The \emph{Lefschetz number} is $L(f) = I(\Delta, \Gamma_f)$, the intersection number in $X \times X$ of the diagonal $\Delta$ with the graph $\Gamma_f = \{(x, f(x))\}$, both oriented as images of $X$. A fixed point $x$ is a \emph{Lefschetz fixed point} if $1$ is not an eigenvalue of $d_xf$; $f$ is a \emph{Lefschetz map} if all its fixed points are.
+\end{definition}
+
+\begin{theorem}[Lefschetz]\label{differential-topology:theorem-lefschetz}
+\begin{enumerate}
+\item $L(f)$ depends only on the homotopy class of $f$, and if $L(f) \neq 0$, then $f$ has a fixed point.
+\item If $f$ is a Lefschetz map, its fixed points are isolated, hence finite, and $L(f) = \sum_{f(x) = x}\operatorname{sign}\det(d_xf - I)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) A homotopy $f_t$ gives a homotopy $x \mapsto (x, f_t(x))$ of the maps parametrising the graphs, so $L(f)$ is homotopy invariant. If $f$ has no fixed point, $\Gamma_f \cap \Delta = \emptyset$, the inclusion of $\Gamma_f$ is trivially transverse to $\Delta$, and $L(f) = 0$.
+
+(2) At a fixed point $x$, with $A = d_xf$, the tangent spaces are $T\Delta = \{(v, v)\}$ and $T\Gamma_f = \{(v, Av)\}$. Choose an oriented basis $e_1, \ldots, e_n$ of $T_xX$. The vectors $(e_i, e_i)$ followed by $(e_i, Ae_i)$ form, in the oriented basis $(e_i, 0), (0, e_i)$ of $T_{(x, x)}(X \times X)$, the matrix $\bigl(\begin{smallmatrix}I & I\\ I & A\end{smallmatrix}\bigr)$, whose determinant is $\det(A - I)$ (subtract the first block column from the second). So $\Delta$ and $\Gamma_f$ are transverse at $(x, x)$ exactly when $\det(A - I) \neq 0$, the intersection point is then isolated, and its orientation number is the sign of $\det(A - I)$.
+\end{proof}
+
+\begin{theorem}[Lefschetz--Hopf trace formula]\label{differential-topology:theorem-trace-formula}
+For every smooth $f \colon X \to X$ of a compact oriented manifold,
+\[
+L(f) = \sum_k(-1)^k\operatorname{tr}\bigl(f^* \colon H^k_{\mathrm{dR}}(X) \to H^k_{\mathrm{dR}}(X)\bigr) .
+\]
+In particular $I(\Delta, \Delta) = L(\mathrm{id}) = \chi(X)$.
+\end{theorem}
+
+This is proved in \cite{bott-tu} and \cite{guillemin-pollack}, by computing the Poincar\'e dual of the diagonal in terms of a basis of $H^*_{\mathrm{dR}}(X)$ and its dual basis under the pairing of Poincar\'e duality.
+
+\begin{example}\label{differential-topology:example-lefschetz}
+\begin{enumerate}
+\item For $f \colon S^n \to S^n$, $L(f) = 1 + (-1)^n\deg f$. So a map of $S^{2k}$ without fixed points has degree $-1$, like the antipodal map; and every map $S^n \to S^n$ homotopic to the identity has a fixed point when $n$ is even.
+\item A map homotopic to the identity of a compact oriented manifold with $\chi(X) \neq 0$ has a fixed point. On the torus, translations have no fixed points, in accordance with $\chi(T^n) = 0$.
+\end{enumerate}
+\end{example}
+
+\section{Morse theory}\label{differential-topology:section-morse}
+
+\subsection{Nondegenerate critical points}\label{differential-topology:subsection-nondegenerate}
+
+\begin{definition}\label{differential-topology:definition-morse}
+Let $f \colon M \to \RR$ be smooth. A critical point $p$ ($d_pf = 0$) is \emph{nondegenerate} if the \emph{Hessian} $\bigl(\frac{\partial^2f}{\partial x_i\partial x_j}(p)\bigr)$ in a chart is invertible; its \emph{index} is the number of negative eigenvalues of the Hessian. A \emph{Morse function} is a smooth function all of whose critical points are nondegenerate.
+\end{definition}
+
+At a critical point, the Hessian defines a symmetric bilinear form on $T_pM$, independent of the chart: under a change of coordinates $x = \phi(u)$ with $\phi(0) = p$, the chain rule gives $\frac{\partial^2(f \circ \phi)}{\partial u_k\partial u_l} = \sum_{i,j}\frac{\partial^2f}{\partial x_i\partial x_j}\frac{\partial x_i}{\partial u_k}\frac{\partial x_j}{\partial u_l}$ plus terms containing $\frac{\partial f}{\partial x_i}(p) = 0$. So nondegeneracy and the index (Sylvester's law of inertia, Theorem~\ref{linear-algebra:theorem-sylvester}) are well defined.
+
+\begin{lemma}[Morse lemma]\label{differential-topology:lemma-morse}
+Let $p$ be a nondegenerate critical point of index $\lambda$ of $f \colon M \to \RR$. There is a chart $(u_1, \ldots, u_n)$ centred at $p$ in which
+\[
+f = f(p) - u_1^2 - \cdots - u_\lambda^2 + u_{\lambda + 1}^2 + \cdots + u_n^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: a quadratic expression.} In a chart centred at $p$ with $f(p) = 0$, Hadamard's lemma (Lemma~\ref{smooth-manifolds:lemma-hadamard}) gives $f(x) = \sum_jx_jg_j(x)$ with $g_j(0) = \frac{\partial f}{\partial x_j}(0) = 0$, and applying it again to each $g_j$, $f(x) = \sum_{i,j}x_ix_jh_{ij}(x)$ with smooth $h_{ij}$; replacing $h_{ij}$ by $\frac12(h_{ij} + h_{ji})$ we may assume $h_{ij} = h_{ji}$. Differentiating twice at $0$ gives $h_{ij}(0) = \frac12\frac{\partial^2f}{\partial x_i\partial x_j}(0)$, an invertible matrix.
+
+\emph{Step 2: induction.} Suppose that in coordinates $u_1, \ldots, u_n$ near $0$,
+\[
+f = \pm u_1^2 \pm \cdots \pm u_{r - 1}^2 + \sum_{i,j \geq r}u_iu_jH_{ij}(u), \qquad H_{ij} = H_{ji},
+\]
+with $(H_{ij}(0))_{i,j \geq r}$ invertible (true for $r = 1$ by Step 1). After a linear change of $u_r, \ldots, u_n$ we may assume $H_{rr}(0) \neq 0$ (an invertible symmetric matrix has a nonzero diagonal entry in a suitable basis). Let $g = \sqrt{|H_{rr}|}$, smooth and positive near $0$, and put
+\[
+v_r = g(u)\Bigl(u_r + \sum_{i > r}u_i\frac{H_{ir}(u)}{H_{rr}(u)}\Bigr), \qquad v_i = u_i \ (i \neq r) .
+\]
+The Jacobian of $u \mapsto v$ at $0$ is triangular with diagonal entries $1$ and $g(0) \neq 0$, so $v$ is a chart near $0$ by the inverse function theorem. Expanding,
+\[
+\pm v_r^2 = H_{rr}u_r^2 + 2\sum_{i > r}u_iu_rH_{ir} + \frac{\bigl(\sum_{i > r}u_iH_{ir}\bigr)^2}{H_{rr}} ,
+\]
+with the sign of $H_{rr}(0)$, so $f = \pm v_1^2 \pm \cdots \pm v_r^2 + \sum_{i,j > r}v_iv_jH^{\prime}_{ij}(v)$ for symmetric smooth $H^{\prime}_{ij}$, and the matrix $(H^{\prime}_{ij}(0))$ is invertible, as the Hessian at $0$ is invertible.
+
+\emph{Step 3: the signs.} After $n$ steps $f = \sum_i\pm v_i^2$, whose Hessian at $0$ is diagonal with entries $\pm2$; by Sylvester's law of inertia exactly $\lambda$ signs are negative. Reorder the coordinates.
+\end{proof}
+
+\begin{corollary}\label{differential-topology:corollary-isolated}
+Nondegenerate critical points are isolated. A Morse function on a compact manifold has finitely many critical points.
+\end{corollary}
+
+\begin{proof}
+In the coordinates of Lemma~\ref{differential-topology:lemma-morse}, $df = \sum\pm2u_i\,du_i$ vanishes only at $u = 0$. A set of isolated points in a compact space is finite.
+\end{proof}
+
+\begin{example}\label{differential-topology:example-morse}
+\begin{enumerate}
+\item The height function on $S^n \subseteq \RR^{n + 1}$, $f(x) = x_{n + 1}$, has two critical points, the poles, of index $0$ (the south pole, a minimum) and $n$ (the north pole, a maximum).
+\item On the torus standing on its rim, obtained by rotating the circle $(x - 2)^2 + z^2 = 1$ about the $z$-axis and then turning it so that the axis is horizontal, the height has four critical points: a minimum, two saddles of index $1$ and a maximum.
+\item On $\RR\PP^n$, $f([x]) = \sum_{j=0}^nj\,x_j^2/\sum x_j^2$ is a Morse function with one critical point of each index $0, 1, \ldots, n$, the coordinate points (the proof is that of Proposition~\ref{differential-topology:proposition-cpn-morse}).
+\item The \emph{monkey saddle} $f(x, y) = x^3 - 3xy^2$ has a degenerate critical point at the origin, and $f(x, y) = x^2$ on $\RR^2$ has a whole line of degenerate critical points.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{differential-topology:proposition-cpn-morse}
+The function $f([z_0 : \cdots : z_n]) = \sum_jj|z_j|^2/\sum_j|z_j|^2$ on $\CC\PP^n$ is a Morse function whose critical points are the coordinate points $e_k$, with index $2k$.
+\end{proposition}
+
+\begin{proof}
+On the chart $z_k = 1$, with coordinates $w_j = z_j$ ($j \neq k$), $f = N/D$ with $N = k + \sum_{j \neq k}j|w_j|^2$ and $D = 1 + \sum_{j \neq k}|w_j|^2$. Then $\frac{\partial f}{\partial\bar{w}_j} = \frac{w_j(jD - N)}{D^2} = \frac{w_j(j - f)}{D}$, and since $f$ is real, $p$ is critical if and only if $w_j(j - f) = 0$ for all $j \neq k$. If some $w_j \neq 0$, then $f = j$; but $f = N/D$ is a weighted average of the values $k$ and $\{j : w_j \neq 0\}$, with positive weight on $k \neq j$, and if two distinct $j$, $j^{\prime}$ had $w_j, w_{j^{\prime}} \neq 0$ we would need $f = j = j^{\prime}$; so $f \neq j$ in all cases. Hence the only critical point in the chart is $w = 0$, that is, $e_k$. Near it, $f = k + \sum_{j \neq k}(j - k)|w_j|^2 + O(|w|^4)$, a nondegenerate quadratic form in the $2n$ real coordinates, negative exactly on the $2k$ real directions of $w_0, \ldots, w_{k - 1}$.
+\end{proof}
+
+\subsection{Existence of Morse functions}\label{differential-topology:subsection-existence}
+
+\begin{lemma}\label{differential-topology:lemma-morse-open}
+Let $U \subseteq \RR^n$ be open and $f \colon U \to \RR$ smooth. For almost every $a \in \RR^n$, the function $f_a(x) = f(x) + a \cdot x$ is a Morse function.
+\end{lemma}
+
+\begin{proof}
+Let $g = -\nabla f \colon U \to \RR^n$. A point $x$ is critical for $f_a$ if and only if $g(x) = a$, and the Hessian of $f_a$ at $x$ is that of $f$, which is $-d_xg$. If $a$ is a regular value of $g$, then $d_xg$ is invertible at every such $x$, so every critical point of $f_a$ is nondegenerate. By Sard's theorem, almost every $a$ is a regular value.
+\end{proof}
+
+\begin{theorem}\label{differential-topology:theorem-morse-exist}
+Let $M \subseteq \RR^N$ be a submanifold and $f \colon M \to \RR$ smooth. For almost every $a \in \RR^N$, $f + a \cdot x$ restricted to $M$ is a Morse function. In particular every manifold carries Morse functions, and on a compact manifold they can be chosen arbitrarily close to any given function.
+\end{theorem}
+
+\begin{proof}
+Every $p \in M$ has a neighbourhood $U$ on which some $n$ of the coordinates, say $x_{i_1}, \ldots, x_{i_n}$ with index set $I$, form a chart, namely those for which the projection $T_pM \to \RR^I$ is an isomorphism; countably many such $U$ cover $M$. Fix one, and write $a = (b, c)$ with $b \in \RR^{I^c}$ and $c \in \RR^I$. Then $f + a \cdot x = (f + b \cdot x_{I^c}) + c \cdot x_I$ on $U$, and for each fixed $b$, Lemma~\ref{differential-topology:lemma-morse-open} applied in the chart $x_I$ shows that the set of $c$ for which this is not Morse on $U$ has measure zero. By Fubini's theorem (Theorem~\ref{measure-theory:theorem-fubini}) the set of bad $a$ for $U$ has measure zero in $\RR^N$, and a countable union of such sets has measure zero. Every manifold embeds in some $\RR^N$ (Theorem~\ref{smooth-manifolds:theorem-whitney-general}); on a compact $M$, $|a \cdot x|$ is uniformly small for small $a$.
+\end{proof}
+
+\subsection{Sublevel sets}\label{differential-topology:subsection-sublevel}
+
+For $f \colon M \to \RR$ write $M^a = f^{-1}((-\infty, a])$. To use gradients we choose a Riemannian metric on $M$, a smoothly varying inner product on the tangent spaces; one exists by gluing the Euclidean inner products of charts with a partition of unity (Theorem~\ref{smooth-manifolds:theorem-partitions-of-unity}), since a convex combination of inner products is an inner product. The gradient $\nabla f$ is the vector field with $\langle\nabla f, v\rangle = df(v)$.
+
+\begin{theorem}\label{differential-topology:theorem-regular-interval}
+Let $f \colon M \to \RR$ be smooth, $a < b$, and suppose $f^{-1}([a, b])$ is compact and contains no critical point of $f$. Then $M^a$ is diffeomorphic to $M^b$, and $M^a$ is a deformation retract of $M^b$.
+\end{theorem}
+
+\begin{proof}
+Let $\rho \colon M \to \RR$ be a smooth function with compact support equal to $1/|\nabla f|^2$ on $f^{-1}([a, b])$ (a bump function times the positive function $1/|\nabla f|^2$ defined near this compact set, Corollary~\ref{smooth-manifolds:corollary-partition-applications}). The vector field $X = \rho\nabla f$ has compact support, so its flow $\varphi_t$ is defined for all $t$ (Theorem~\ref{smooth-manifolds:theorem-flow}). For $q$ with $\varphi_t(q) \in f^{-1}([a, b])$,
+\[
+\frac{d}{dt}f(\varphi_t(q)) = df(X) = \rho|\nabla f|^2 = 1 .
+\]
+So $f(\varphi_t(q)) = f(q) + t$ as long as the curve stays in $f^{-1}([a, b])$, and $\varphi_{b - a}$ is a diffeomorphism of $M$ carrying $M^a$ onto $M^b$. The maps $r_s \colon M^b \to M^b$, $r_s(q) = q$ for $f(q) \leq a$ and $r_s(q) = \varphi_{s(a - f(q))}(q)$ for $a \leq f(q) \leq b$, are continuous (the two formulas agree at $f(q) = a$), $r_0 = \mathrm{id}$, and $r_1$ is a retraction onto $M^a$ fixing $M^a$.
+\end{proof}
+
+\begin{theorem}[Attaching cells]\label{differential-topology:theorem-attaching}
+Let $p$ be a nondegenerate critical point of index $\lambda$ with $f(p) = c$, and suppose that for some $\epsilon > 0$ the set $f^{-1}([c - \epsilon, c + \epsilon])$ is compact and contains no other critical point. Then $M^{c + \epsilon}$ is homotopy equivalent to $M^{c - \epsilon}$ with a $\lambda$-cell attached; more precisely, $M^{c + \epsilon}$ is diffeomorphic to $M^{c - \epsilon}$ with a $\lambda$-handle $D^\lambda \times D^{n - \lambda}$ attached along $S^{\lambda - 1} \times D^{n - \lambda}$.
+\end{theorem}
+
+This is \cite[Theorem 3.2]{milnor-morse}. In the coordinates of the Morse lemma, the cell is the disc $\{u_{\lambda + 1} = \cdots = u_n = 0, \ \sum_{i \leq \lambda}u_i^2 \leq \epsilon\}$ hanging down from the critical point, the \emph{descending disc}, and the proof modifies $f$ near $p$ to push the sublevel set across the critical level. For example, in the standing torus, passing the minimum creates a disc, passing each saddle attaches a band, and passing the maximum caps off with a disc.
+
+\begin{corollary}\label{differential-topology:corollary-cw}
+A compact manifold with a Morse function having $c_\lambda$ critical points of index $\lambda$ is homotopy equivalent to a CW complex with $c_\lambda$ cells of dimension $\lambda$.
+\end{corollary}
+
+\begin{proof}[Sketch of proof]
+Perturb $f$ so that its critical values are distinct (by adding small bump functions near the critical points), and apply Theorems~\ref{differential-topology:theorem-regular-interval} and~\ref{differential-topology:theorem-attaching} between consecutive critical values. The omitted verification is that a space homotopy equivalent to a CW complex, with a cell attached, is homotopy equivalent to a CW complex with one more cell of that dimension \cite[Theorem 3.5]{milnor-morse}.
+\end{proof}
+
+\begin{theorem}[Morse inequalities]\label{differential-topology:theorem-morse-inequalities}
+Let $M$ be compact with a Morse function, $c_\lambda$ the number of critical points of index $\lambda$, and $b_\lambda = \dim H_\lambda(M; F)$ the Betti numbers over a field $F$. Then for every $k$
+\[
+\sum_{\lambda = 0}^k(-1)^{k - \lambda}c_\lambda \geq \sum_{\lambda = 0}^k(-1)^{k - \lambda}b_\lambda ,
+\]
+in particular $c_\lambda \geq b_\lambda$, and $\sum_\lambda(-1)^\lambda c_\lambda = \chi(M)$.
+\end{theorem}
+
+\begin{proof}
+By Corollary~\ref{differential-topology:corollary-cw} and Theorem~\ref{singular-homology:theorem-cellular}, $H_*(M; F)$ is the homology of a chain complex $C_\lambda$ of vector spaces of dimensions $c_\lambda$, with differentials $d_\lambda \colon C_\lambda \to C_{\lambda - 1}$. Let $r_\lambda = \operatorname{rank}d_\lambda$, so $r_0 = 0$. By rank--nullity, $c_\lambda = \dim\ker d_\lambda + r_\lambda$ and $b_\lambda = \dim\ker d_\lambda - r_{\lambda + 1}$, so $c_\lambda - b_\lambda = r_\lambda + r_{\lambda + 1}$. Then
+\[
+\sum_{\lambda = 0}^k(-1)^{k - \lambda}(c_\lambda - b_\lambda) = \sum_{\lambda = 0}^k(-1)^{k - \lambda}(r_\lambda + r_{\lambda + 1}) = r_{k + 1} + (-1)^kr_0 = r_{k + 1} \geq 0 ,
+\]
+the sum telescoping. Adding the inequalities for $k$ and $k - 1$ gives $c_k \geq b_k$, and for $k > \dim M$ the left side is $0$ ($r_{k + 1} = 0$), so the alternating sums agree; the alternating sum of the $b_\lambda$ over $F = \QQ$ is $\chi(M)$ (Proposition~\ref{singular-homology:proposition-euler-characteristic}).
+\end{proof}
+
+\begin{example}\label{differential-topology:example-cpn-cells}
+By Proposition~\ref{differential-topology:proposition-cpn-morse}, $\CC\PP^n$ has a Morse function with one critical point in each even index $0, 2, \ldots, 2n$. The cellular chain complex has no two cells in adjacent dimensions, so all differentials vanish: $H_{2k}(\CC\PP^n; \ZZ) = \ZZ$ for $0 \leq k \leq n$ and the odd homology vanishes. Such a Morse function, with $c_\lambda = b_\lambda$, is called \emph{perfect}. A function on $S^1 \times S^2$ with $c_\lambda = b_\lambda = (1, 1, 1, 1)$ is also perfect, while on a homology sphere that is not a sphere every Morse function has more than two critical points, by the next theorem.
+\end{example}
+
+\begin{theorem}[Reeb]\label{differential-topology:theorem-reeb}
+If a compact manifold $M$ without boundary has a Morse function with exactly two critical points, then $M$ is homeomorphic to a sphere.
+\end{theorem}
+
+\begin{proof}
+The two critical points are the minimum $p$ and the maximum $q$, with values $0$ and $1$ say, of indices $0$ and $n$. By the Morse lemma, for small $\epsilon$, $M^\epsilon$ is a closed disc around $p$, and $\{f \geq 1 - \epsilon\}$ is a closed disc around $q$. By Theorem~\ref{differential-topology:theorem-regular-interval}, $M^{1 - \epsilon}$ is diffeomorphic to $M^\epsilon$, a disc. So $M$ is the union of two closed $n$-discs $D_1$, $D_2$ glued along their boundaries by a diffeomorphism $h \colon \partial D_1 \to \partial D_2$. Identify $D_1$ and $D_2$ with the unit disc and extend $h$ by coning, $H(tx) = th(x)$ for $x \in S^{n - 1}$, $t \in [0, 1]$: a homeomorphism of discs. Then the identity of $D_1$ and $H^{-1}$ on $D_2$ give a homeomorphism from $M$ onto the union of two discs glued by the identity, which is $S^n$.
+\end{proof}
+
+The cone extension is only a homeomorphism, not a diffeomorphism at the centre; Milnor's exotic $7$-spheres (Section~\ref{differential-topology:section-exotic}) are manifolds with Morse functions having two critical points that are not diffeomorphic to $S^7$.
+
+\subsection{Handles and Heegaard splittings}\label{differential-topology:subsection-handles}
+
+By Theorem~\ref{differential-topology:theorem-attaching} a Morse function gives a \emph{handle decomposition}: $M$ is built from a disc by successively attaching handles of indices $\lambda$. One can rearrange the function so that $f(p) = \lambda$ at every critical point of index $\lambda$ (a \emph{self-indexing} Morse function; Smale), so that handles of lower index are attached first. Two handles of indices $\lambda$ and $\lambda + 1$ whose attaching and belt spheres meet transversally in a single point cancel, and handles can be slid over one another; these moves are the core of the proof of the $h$-cobordism theorem.
+
+For a closed orientable $3$-manifold with a self-indexing Morse function, $M^{3/2}$ is a union of $0$- and $1$-handles, a handlebody, and so is its complement, the sublevel set of $3 - f$: this is a \emph{Heegaard splitting} (Chapter~\ref{low-dimensional-topology}). For surfaces, a Morse function with $c_0 = c_2 = 1$ (always possible on a connected surface by cancelling handles) and $c_1$ saddles gives a disc with bands attached and a disc capping off, and the classification of surfaces can be proved by analysing how the bands are attached \cite{hirsch-differential-topology}.
+
+\section{Vector fields}\label{differential-topology:section-vector-fields}
+
+\begin{definition}\label{differential-topology:definition-index}
+Let $v$ be a vector field on an open set $U \subseteq \RR^n$ with an isolated zero at $p$. The \emph{index} $\operatorname{ind}_p(v)$ is the degree of the map $S^{n - 1} \to S^{n - 1}$, $x \mapsto v(p + \epsilon x)/|v(p + \epsilon x)|$, for $\epsilon$ small enough that $p$ is the only zero in the closed $\epsilon$-ball. For a vector field on a manifold, the index at an isolated zero is defined in a chart.
+\end{definition}
+
+The degree does not depend on $\epsilon$, by homotopy invariance (Proposition~\ref{de-rham:proposition-degree-properties}); that it does not depend on the chart follows from the fact that a diffeomorphism of $\RR^n$ fixing $p$ is isotopic near $p$ to its differential, and that $GL_n^+(\RR)$ is connected \cite{milnor-differential-viewpoint}.
+
+\begin{proposition}\label{differential-topology:proposition-index-nondegenerate}
+If $v(p) = 0$ and $A = d_pv$ is invertible, then $p$ is an isolated zero and $\operatorname{ind}_p(v) = \operatorname{sign}\det A$.
+\end{proposition}
+
+\begin{proof}
+With $p = 0$, $v(x) = Ax + r(x)$ with $|r(x)| \leq \frac12|A^{-1}|^{-1}|x|$ for small $|x|$, by differentiability. Since $|Ax| \geq |A^{-1}|^{-1}|x|$, the vector fields $Ax + tr(x)$, $t \in [0, 1]$, have no zero on a small sphere other than at $x = 0$. So $\operatorname{ind}_0(v)$ equals the degree of $x \mapsto Ax/|Ax|$ on $S^{n - 1}$. If $\det A > 0$, a path in $GL_n^+(\RR)$ from $A$ to $I$ shows this degree is $1$; if $\det A < 0$, a path to a reflection gives the degree $-1$ of the reflection (Proposition~\ref{de-rham:proposition-degree-properties}).
+\end{proof}
+
+\begin{example}\label{differential-topology:example-indices}
+On $\RR^2 = \CC$: the source $v(z) = z$ and the sink $v(z) = -z$ have index $1$; the saddle $v(x, y) = (x, -y)$ has index $-1$; $v(z) = z^k$ has index $k$, and $v(z) = \bar{z}^k$ has index $-k$, by Example~\ref{de-rham:example-degrees}. The gradient of a function at a nondegenerate critical point of index $\lambda$ has index $(-1)^\lambda$, as its differential is the Hessian, with $\lambda$ negative eigenvalues.
+\end{example}
+
+\begin{theorem}[Poincar\'e--Hopf]\label{differential-topology:theorem-poincare-hopf}
+Let $M$ be a compact manifold without boundary and $v$ a vector field on $M$ with isolated zeros. Then $\sum_p\operatorname{ind}_p(v) = \chi(M)$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+\emph{Step 1: the sum does not depend on $v$.} Embed $M$ in $\RR^N$ and let $N_\epsilon$ be the closed $\epsilon$-neighbourhood, a compact manifold with boundary (Theorem~\ref{differential-topology:theorem-tubular}). Extending $v$ to $w(z) = (z - \pi(z)) + v(\pi(z))$ on $N_\epsilon$, the zeros of $w$ are those of $v$, with the same indices (at a zero, $w$ is the sum of $v$ along $M$ and the identity in the normal directions), and $w$ points outward on $\partial N_\epsilon$. By a degree argument (the omitted verification, \cite[Chapter 6]{milnor-differential-viewpoint}), the sum of the indices of a vector field pointing outward on the boundary of a compact domain in $\RR^N$ equals the degree of the Gauss map $\partial N_\epsilon \to S^{N - 1}$, which does not involve $v$.
+
+\emph{Step 2: a good vector field.} By Theorem~\ref{differential-topology:theorem-morse-exist}, $M$ has a Morse function $f$. Its gradient has zeros exactly at the critical points, with index $(-1)^\lambda$ at a point of index $\lambda$ (Example~\ref{differential-topology:example-indices} and Proposition~\ref{differential-topology:proposition-index-nondegenerate}). So the sum of the indices is $\sum_\lambda(-1)^\lambda c_\lambda = \chi(M)$ by Theorem~\ref{differential-topology:theorem-morse-inequalities}.
+\end{proof}
+
+\begin{corollary}\label{differential-topology:corollary-nonvanishing}
+A compact manifold $M$ without boundary has a nowhere vanishing vector field if and only if $\chi(M) = 0$. In particular $S^n$ has one if and only if $n$ is odd (the hairy ball theorem), and the only closed surfaces carrying one are the torus and the Klein bottle.
+\end{corollary}
+
+\begin{proof}
+If $v$ vanishes nowhere, the sum of indices is empty, so $\chi(M) = 0$. Conversely, if $\chi(M) = 0$, start with a vector field with finitely many zeros, the gradient of a Morse function, move all its zeros into one coordinate ball (by an isotopy carrying the finitely many points there), and replace $v$ there by a field with one zero, of index $\chi(M) = 0$. A map $S^{n - 1} \to S^{n - 1}$ of degree $0$ on the boundary of the ball extends to the ball without zeros, by Hopf's degree theorem \cite[Chapter 7]{milnor-differential-viewpoint}; this is the omitted step. For $S^{2k - 1} \subseteq \CC^k$, $v(z) = iz$ vanishes nowhere. A closed surface has $\chi = 0$ exactly for the torus and the Klein bottle (Chapter~\ref{low-dimensional-topology}).
+\end{proof}
+
+\section{Embeddings and immersions}\label{differential-topology:section-embeddings}
+
+By Theorem~\ref{smooth-manifolds:theorem-whitney-general}, every $n$-manifold embeds in $\RR^{2n}$; Whitney also showed in $1944$ that it immerses in $\RR^{2n - 1}$ for $n > 1$. The embedding in $\RR^{2n}$ starts from a generic map, which by transversality has only isolated double points, and removes them in pairs by the \emph{Whitney trick}: two double points of opposite signs are joined by two arcs bounding an embedded disc, along which one sheet is pushed off the other. The trick needs the disc to be embedded and disjoint from the rest, which works in dimension $\geq 5$ and fails in dimension $4$; this failure is the source of the special behaviour of $4$-manifolds. $\RR\PP^{2^k}$ does not embed in $\RR^{2^{k + 1} - 1}$, so $2n$ is optimal for infinitely many $n$, as one shows with Stiefel--Whitney classes (Chapter~\ref{characteristic-classes}).
+
+\begin{theorem}[Smale--Hirsch]\label{differential-topology:theorem-smale-hirsch}
+For $\dim M < \dim N$, the space of immersions $M \to N$ is weakly homotopy equivalent to the space of fibrewise injective bundle maps $TM \to TN$. In particular regular homotopy classes of immersions $S^2 \to \RR^3$ correspond to $\pi_2(V_2(\RR^3)) = \pi_2(\mathrm{SO}(3)) = 0$: the standard sphere and the sphere turned inside out are regularly homotopic, so the sphere can be \emph{everted} through immersions.
+\end{theorem}
+
+This is due to Smale \cite{smale-1959} for spheres and Hirsch \cite{hirsch-1959} in general. Explicit eversions were later drawn by Morin, Phillips and Thurston. The Smale--Hirsch theorem was the first instance of the \emph{$h$-principle}, systematised by Gromov: for many geometric problems, formal solutions (here bundle maps) can be deformed into genuine ones.
+
+\begin{theorem}[Nash, Kuiper]\label{differential-topology:theorem-nash-kuiper}
+Let $(M, g)$ be a compact Riemannian $n$-manifold.
+\begin{enumerate}
+\item If $f \colon M \to \RR^N$, $N \geq n + 1$, is a \emph{short} embedding ($f^*\langle\,,\rangle < g$), then $f$ can be approximated uniformly by $C^1$ isometric embeddings.
+\item $(M, g)$ has a smooth isometric embedding in some $\RR^N$.
+\end{enumerate}
+\end{theorem}
+
+Part (1) is due to Nash for $N \geq n + 2$ \cite{nash-1954} and Kuiper for $N \geq n + 1$ \cite{kuiper-1955}; the proof adds successive corrugations in all directions, with decreasing amplitudes and increasing frequencies, and the limit is $C^1$ but not $C^2$. It gives a $C^1$ isometric embedding of the flat torus $\RR^2/\ZZ^2$ in $\RR^3$, impossible in class $C^2$, since a compact surface in $\RR^3$ has a point of positive Gauss curvature; it was visualised in $2012$ \cite{borrelli-2012}. Part (2) is Nash's embedding theorem \cite{nash-1956}, whose proof required a new implicit function theorem with loss of derivatives (the Nash--Moser technique); G\"unther later found a proof by a contraction argument.
+
+\section{Cobordism and the Pontryagin--Thom construction}\label{differential-topology:section-cobordism}
+
+\begin{theorem}[Hopf degree theorem]\label{differential-topology:theorem-hopf-degree}
+Let $M$ be a compact connected oriented $n$-manifold without boundary. Two smooth maps $M \to S^n$ are homotopic if and only if they have the same degree. If $M$ is a compact connected oriented manifold with boundary and $f \colon \partial M \to S^{n - 1}$, $n = \dim M$, has degree $0$, then $f$ extends to $M$.
+\end{theorem}
+
+This is \cite[Chapter 7]{milnor-differential-viewpoint}. Milnor's proof uses \emph{framed cobordism}. A \emph{framing} of a submanifold $V^{m - k} \subseteq M^m$ is a trivialisation of its normal bundle. Given $f \colon M \to S^k$ and a regular value $y$ with an oriented basis of $T_yS^k$, the preimage $V = f^{-1}(y)$ is a framed submanifold of codimension $k$, its \emph{Pontryagin manifold}. Two framed submanifolds are \emph{framed cobordant} if they are the two ends of a framed submanifold of $M \times [0, 1]$.
+
+\begin{theorem}[Pontryagin]\label{differential-topology:theorem-pontryagin}
+For a compact manifold $M$ without boundary, $f \mapsto f^{-1}(y)$ gives a bijection between homotopy classes of maps $M \to S^k$ and framed cobordism classes of framed codimension-$k$ submanifolds of $M$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+A homotopy, made transverse to $y$, gives a framed cobordism by Theorem~\ref{differential-topology:theorem-preimage}, and changing the regular value gives a framed cobordant manifold; this shows that the map is well defined. Conversely, a framed submanifold $V$ has a tubular neighbourhood $V \times \RR^k$ by its framing; the \emph{collapse map} sends $(v, x)$ to $x \in \RR^k \subseteq S^k = \RR^k \cup \{\infty\}$ and the rest of $M$ to $\infty$. This map has $V$ as Pontryagin manifold, and the same construction applied to cobordisms gives homotopies. The omitted verifications are that these constructions are inverse to each other \cite[Chapter 7]{milnor-differential-viewpoint}.
+\end{proof}
+
+For $M = S^{n + k}$ this identifies $\pi_{n + k}(S^k)$ with framed $n$-manifolds in $S^{n + k}$ up to framed cobordism. For $n = 0$ a framed $0$-manifold is a set of signed points, counted by the degree: this is the Hopf theorem for spheres. For $n = 1$ and $k \geq 3$ one gets $\pi_{k + 1}(S^k) = \ZZ/2$, the framings of a circle up to cobordism being $\pi_1(\mathrm{SO}(k)) = \ZZ/2$; for large $k$ the groups $\pi_{n + k}(S^k)$ are the \emph{stable homotopy groups of spheres}, and they are the cobordism groups of \emph{stably framed} $n$-manifolds. Thom generalised the construction to arbitrary normal bundles, which led to the computation of the cobordism rings (Chapter~\ref{k-theory}).
+
+\section{Exotic spheres}\label{differential-topology:section-exotic}
+
+\begin{theorem}[Smale, $1961$]\label{differential-topology:theorem-h-cobordism}
+Let $W$ be a compact simply connected manifold of dimension $\geq 6$ with $\partial W = M_0 \sqcup M_1$, $M_0$ and $M_1$ simply connected, such that both inclusions $M_i \to W$ are homotopy equivalences (an \emph{$h$-cobordism}). Then $W \cong M_0 \times [0, 1]$; in particular $M_0 \cong M_1$. Consequently, every homotopy $n$-sphere with $n \geq 5$ is homeomorphic to $S^n$ (the generalised Poincar\'e conjecture).
+\end{theorem}
+
+This is \cite{smale-1961}, \cite{smale-1962}; see \cite{milnor-h-cobordism}. The proof takes a Morse function on $W$ and cancels all its critical points in pairs, using the Whitney trick, which needs dimension $\geq 5$ for the middle level. The Poincar\'e conjecture was proved in dimension $4$ by Freedman (topologically) and in dimension $3$ by Perelman.
+
+\begin{theorem}[Milnor, Kervaire--Milnor]\label{differential-topology:theorem-exotic-spheres}
+There are smooth manifolds homeomorphic but not diffeomorphic to $S^7$; up to orientation-preserving diffeomorphism, there are exactly $28$ smooth structures on $S^7$. The oriented diffeomorphism classes of homotopy $n$-spheres form a finite abelian group $\Theta_n$ under connected sum for $n \neq 4$, with
+\[
+\begin{aligned} &\Theta_1 = \cdots = \Theta_6 = 0, \quad \Theta_7 = \ZZ/28, \quad \Theta_8 = \ZZ/2, \\ &\Theta_9 = (\ZZ/2)^3, \quad \Theta_{10} = \ZZ/6, \quad \Theta_{11} = \ZZ/992 . \end{aligned}
+\]
+\end{theorem}
+
+Milnor's first examples \cite{milnor-1956} are $S^3$-bundles over $S^4$; he constructed a Morse function with two critical points on them, so they are topological spheres by Theorem~\ref{differential-topology:theorem-reeb}, and showed that they are not diffeomorphic to $S^7$ with an invariant built from the signature and the Pontryagin class of a bounding $8$-manifold. The group structure and its computation in terms of the stable homotopy groups of spheres are due to Kervaire and Milnor \cite{kervaire-milnor-1963}. In dimension $4$ nothing is known: whether $S^4$ has an exotic smooth structure is open.
+
+\noindent\textbf{Still planned in this chapter.} Full proofs of the extension theorem, of the classification of one-manifolds and of the trace formula; the Whitney immersion theorem with proof; tubular neighbourhoods and collars in general; Theorem~\ref{differential-topology:theorem-attaching} with proof; handle cancellation; Morse homology; the classification of surfaces via Morse functions in full; Thom's transversality theorem for jets and stable maps; the Pontryagin--Thom construction in full; Hirzebruch's signature theorem (statement).
+
+\section{Exercises}\label{differential-topology:section-exercises}
+
+\begin{exercise}\label{differential-topology:exercise-spheres-transverse}
+For which radii $r > 0$ are the sphere $S^2$ and the sphere of radius $r$ centred at $(1, 0, 0)$ transverse in $\RR^3$? Describe their intersection.
+\end{exercise}
+
+\begin{solution}
+At a common point $y$ the tangent planes are the orthogonal complements of $y$ and of $y - (1, 0, 0)$; the spheres are transverse at $y$ unless these normals are parallel, that is, unless $y$ lies on the $x$-axis. Common points on the $x$-axis are $y = (\pm1, 0, 0)$ with $|y - (1, 0, 0)| = r$, so $r = 2$ (the point $(-1, 0, 0)$) or $r = 0$. So for $r \neq 2$ the spheres are transverse: for $0 < r < 2$ they meet in a circle (Corollary~\ref{differential-topology:corollary-transverse-intersection}), the points with $|y| = 1$ and $1 - 2y_1 + 1 = r^2$, that is $y_1 = 1 - r^2/2$; for $r > 2$ they are disjoint; for $r = 2$ they are tangent at $(-1, 0, 0)$.
+\end{solution}
+
+\begin{exercise}\label{differential-topology:exercise-torus-morse}
+Let $T \subseteq \RR^3$ be the torus obtained by rotating the circle $(x - 2)^2 + y^2 = 1$ in the $xy$-plane about the $y$-axis, and let $f$ be the coordinate $x$ restricted to $T$. Find the critical points of $f$, their indices, and check that $\sum(-1)^\lambda c_\lambda = \chi(T) = 0$.
+\end{exercise}
+
+\begin{solution}
+Parametrise $T$ by $(\theta, \phi) \mapsto ((2 + \cos\phi)\cos\theta, \sin\phi, (2 + \cos\phi)\sin\theta)$. Then $f = (2 + \cos\phi)\cos\theta$ with $\partial_\theta f = -(2 + \cos\phi)\sin\theta$ and $\partial_\phi f = -\sin\phi\cos\theta$. Critical points: $\sin\theta = 0$ and $\sin\phi = 0$, so $\theta, \phi \in \{0, \pi\}$: four points with values $3$, $1$, $-1$, $-3$. The Hessian is diagonal with entries $-(2 + \cos\phi)\cos\theta$ and $-\cos\phi\cos\theta$. At $(0, 0)$: $(-3, -1)$, index $2$, the maximum $3$. At $(0, \pi)$: $(-1, 1)$, index $1$, value $1$. At $(\pi, \pi)$: $(1, -1)$, index $1$, value $-1$. At $(\pi, 0)$: $(3, 1)$, index $0$, the minimum $-3$. So $c = (1, 2, 1)$ and $1 - 2 + 1 = 0$; this Morse function is perfect, as $b(T^2) = (1, 2, 1)$.
+\end{solution}
+
+\begin{exercise}\label{differential-topology:exercise-monkey-saddle}
+Show that the gradient of the monkey saddle $f(x, y) = x^3 - 3xy^2$ has index $-2$ at the origin. Construct a vector field on $S^2$ with exactly one zero.
+\end{exercise}
+
+\begin{solution}
+$f = \operatorname{Re}(z^3)$, and $\nabla f = (3x^2 - 3y^2, -6xy) = 3\overline{z^2}$ as a complex number; by Example~\ref{differential-topology:example-indices} its index is $-2$. On $S^2 = \CC \cup \{\infty\}$, the vector field $v(z) = 1$ (the constant translation field) extends to $\infty$: in the coordinate $w = 1/z$, $\dot{w} = -\dot{z}/z^2 = -w^2$, which vanishes only at $w = 0$, with index $2$ by Example~\ref{differential-topology:example-indices}. So $v$ has a single zero, of index $2 = \chi(S^2)$.
+\end{solution}
+
+\begin{exercise}\label{differential-topology:exercise-lefschetz-sphere}
+Using Theorem~\ref{differential-topology:theorem-trace-formula}, show that $L(f) = 1 + (-1)^n\deg f$ for $f \colon S^n \to S^n$, and verify Theorem~\ref{differential-topology:theorem-lefschetz} for a rotation of $S^2$ by an angle $\theta \in (0, 2\pi)$ about an axis.
+\end{exercise}
+
+\begin{solution}
+$H^0_{\mathrm{dR}}(S^n) = \RR$ with $f^* = 1$, and $H^n_{\mathrm{dR}}(S^n) = \RR$, on which $f^*$ is multiplication by $\deg f$ (Definition~\ref{de-rham:definition-degree}); so $L(f) = 1 + (-1)^n\deg f$. A rotation is homotopic to the identity, so $L = 2$. It fixes the two poles; at each, in a chart, $d f$ is the rotation by $\theta$ (at the south pole by $-\theta$ in the orientation of the chart), and $\det(R_{\pm\theta} - I) = (\cos\theta - 1)^2 + \sin^2\theta = 2 - 2\cos\theta > 0$. So both fixed points contribute $+1$, and the sum is $2$.
+\end{solution}
+
+\begin{exercise}\label{differential-topology:exercise-even-sphere-maps}
+Show that if $n$ is even and $f \colon S^n \to S^n$ is any continuous map, then there is $x$ with $f(x) = x$ or $f(x) = -x$.
+\end{exercise}
+
+\begin{solution}
+We may assume $f$ smooth: a continuous map without such points stays without them after a small uniform approximation by a smooth map (Theorem~\ref{real-analysis:theorem-stone-weierstrass} followed by normalisation), as the conditions are open. If $f$ has no fixed point, $L(f) = 0$, so $\deg f = -1$ by Exercise~\ref{differential-topology:exercise-lefschetz-sphere}. If $-f$ has no fixed point, $\deg(-f) = -1$; but $\deg(-f) = \deg(a)\deg f = (-1)^{n + 1}\deg f = -\deg f$ by Proposition~\ref{de-rham:proposition-degree-properties} and Example~\ref{de-rham:example-degrees}. Both together give $\deg f = -1$ and $\deg f = 1$, a contradiction.
+\end{solution}
+
+\begin{exercise}\label{differential-topology:exercise-morse-rp2}
+Using a Morse function, compute $H_*(\RR\PP^2; \ZZ/2)$ and show that every Morse function on $\RR\PP^2$ has at least three critical points.
+\end{exercise}
+
+\begin{solution}
+The function $f([x]) = (x_1^2 + 2x_2^2)/|x|^2$ of Example~\ref{differential-topology:example-morse} has one critical point of each index $0, 1, 2$, so $\RR\PP^2$ is homotopy equivalent to a CW complex with one cell in each dimension $0, 1, 2$, and $\chi(\RR\PP^2) = 1$. With $\ZZ/2$ coefficients, $c_\lambda \geq b_\lambda$ and $\sum(-1)^\lambda b_\lambda = 1$; since $H_0 = \ZZ/2$ and $H_1(\RR\PP^2; \ZZ/2) = \ZZ/2$ (from $\pi_1 = \ZZ/2$, Chapter~\ref{homotopy}), the alternating sum forces $b_2 = 1$. So $b = (1, 1, 1)$, and every Morse function has $c_\lambda \geq 1$ for $\lambda = 0, 1, 2$.
+\end{solution}
