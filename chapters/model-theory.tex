@@ -412,6 +412,201 @@ $I_k$: the back property. The forth property also shows inductively that all $I_
 Lemma~\ref{model-theory:lemma-hintikka} for finiteness.
 \end{proof}
 
+\section{Quantifier elimination}\label{model-theory:section-quantifier-elimination}
+
+Quantifier-free formulas are easy to understand: their truth at a tuple depends only on the substructure the tuple generates (the remark after
+Definition~\ref{model-theory:definition-elementary}). A theory in which every formula is equivalent to a quantifier-free one is therefore well understood: its models, its
+definable sets and its completions can be read off from the atomic formulas. This is the method by which most complete theories of classical structures are analysed.
+
+\begin{definition}\label{model-theory:definition-quantifier-elimination}
+Let $T$ be an $\mathcal{L}$-theory. Formulas $\varphi(\bar{x})$ and $\psi(\bar{x})$ are \emph{equivalent modulo $T$} if $T \models \forall\bar{x}\,(\varphi \leftrightarrow \psi)$.
+The theory $T$ has \emph{quantifier elimination} (QE) if every formula $\varphi(x_1, \ldots, x_n)$ with $n \geq 1$ is equivalent modulo $T$ to a quantifier-free formula
+$\psi(x_1, \ldots, x_n)$.
+\end{definition}
+
+A sentence $\sigma$ is equivalent modulo $T$ to $\sigma \wedge x_1 = x_1$, a formula in one free variable; so if $T$ has QE, every sentence is equivalent to a quantifier-free
+formula $\psi(x_1)$. A first-order \emph{literal} is an atomic formula or the negation of one. A quantifier-free formula is obtained from a propositional formula by substituting
+atomic formulas for the propositional variables, and its truth value in a structure under an assignment is computed from the truth values of these atomic formulas by the truth
+tables. So Corollary~\ref{logic:corollary-normal-forms} applies: every quantifier-free formula is equivalent (in every structure) to a disjunction of conjunctions of literals, with
+the same free variables.
+
+\begin{lemma}\label{model-theory:lemma-qe-criterion}
+A theory $T$ has quantifier elimination if and only if every formula $\exists y\,\theta(\bar{x}, y)$, with $\theta$ a conjunction of literals and $\bar{x}$ nonempty, is
+equivalent modulo $T$ to a quantifier-free formula $\psi(\bar{x})$.
+\end{lemma}
+
+\begin{proof}
+The condition is necessary. Conversely, we show by induction on $\varphi(\bar{x})$, $\bar{x}$ nonempty, that $\varphi$ is equivalent to a quantifier-free formula with the same free
+variables. Atomic formulas are quantifier-free, and the induction passes through $\neg$ and $\to$. For $\varphi = \forall y\,\chi$, the formula $\varphi$ is equivalent to
+$\neg\exists y\,\neg\chi$ (Remark~\ref{logic:remark-exists}), and by induction $\neg\chi$ is equivalent to a quantifier-free $\chi^{\prime}(\bar{x}, y)$ (if $y$ is not free in
+$\chi$, then $\varphi$ is equivalent to $\chi$ and the induction hypothesis applies directly; if $\bar{x}$ is empty in $\chi$, add the conjunct $y = y$). Write $\chi^{\prime}$ as a
+disjunction $\bigvee_j\theta_j$ of conjunctions of literals. Then $\exists y\,\chi^{\prime}$ is equivalent to $\bigvee_j\exists y\,\theta_j$, and each $\exists y\,\theta_j$ is
+equivalent to a quantifier-free formula by hypothesis.
+\end{proof}
+
+\begin{theorem}\label{model-theory:theorem-dlo-qe}
+$T_{\mathrm{DLO}}$ has quantifier elimination.
+\end{theorem}
+
+\begin{proof}
+Let $\theta(x_1, \ldots, x_n, y)$ be a conjunction of literals. \emph{Removing negations.} In a linear order, $\neg(u < v)$ is equivalent to $v < u \vee u = v$ and
+$\neg(u = v)$ to $u < v \vee v < u$. Replacing the negated literals and distributing, $\theta$ becomes a disjunction of conjunctions of atomic formulas, and $\exists y$
+distributes over the disjunction; so we may assume that $\theta$ is a conjunction of atomic formulas, each of the form $u < v$ or $u = v$ with $u$, $v$ among the variables.
+\emph{Trivial cases.} If $y < y$ occurs, $\theta$ is unsatisfiable and $\exists y\,\theta$ is equivalent to $x_1 < x_1$. Conjuncts $y = y$ can be dropped. If some conjunct is
+$y = x_i$ or $x_i = y$, then $\exists y\,\theta$ is equivalent to $\theta[x_i/y]$, which is quantifier-free. \emph{The main case.} Otherwise
+\[
+\theta = \theta_0(\bar{x}) \wedge \bigwedge_{i \in I}x_i < y \wedge \bigwedge_{j \in J}y < x_j,
+\]
+where $\theta_0$ collects the conjuncts not involving $y$. In a dense linear order without endpoints, there is $y$ above all $x_i$, $i \in I$, and below all $x_j$, $j \in J$, if
+and only if $x_i < x_j$ for all $i \in I$ and $j \in J$: if $I$ or $J$ is empty use that there are no endpoints, and otherwise density between $\max_Ix_i$ and $\min_Jx_j$. So
+$\exists y\,\theta$ is equivalent modulo $T_{\mathrm{DLO}}$ to $\theta_0 \wedge \bigwedge_{i \in I, j \in J}x_i < x_j$ (to $\theta_0$ alone if $I$ or $J$ is empty, and to
+$x_1 = x_1$ if moreover $\theta_0$ is empty). Lemma~\ref{model-theory:lemma-qe-criterion} concludes.
+\end{proof}
+
+\begin{corollary}\label{model-theory:corollary-qe-consequences}
+Let $T$ be a theory with quantifier elimination.
+\begin{enumerate}
+\item $T$ is \emph{model complete}: if $\mathcal{A} \subseteq \mathcal{B}$ are models of $T$, then $\mathcal{A} \preceq \mathcal{B}$.
+\item If the language has no constant symbols and every quantifier-free formula $\psi(x_1)$ in one variable is equivalent modulo $T$ to $x_1 = x_1$ or to $\neg(x_1 = x_1)$, and
+$T$ is satisfiable, then $T$ is complete.
+\item For $T = T_{\mathrm{DLO}}$ and a model $\mathcal{M}$: every subset of $\mathcal{M}$ defined by a formula $\varphi(x, \bar{b})$ with parameters $\bar{b}$ from
+$\mathcal{M}$ is a finite union of points and open intervals with endpoints in $\mathcal{M} \cup \{\pm\infty\}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) A formula $\varphi(\bar{x})$ is equivalent modulo $T$ to a quantifier-free $\psi$, and $\psi$ has the same truth value at a tuple of $\mathcal{A}$ in $\mathcal{A}$ and in
+$\mathcal{B}$; since both are models of $T$, so does $\varphi$. (2) A sentence $\sigma$ is equivalent to a quantifier-free $\psi(x_1)$, hence to $x_1 = x_1$ or its negation, so
+$\sigma$ holds in all models of $T$ or in none. (3) $\varphi(x, \bar{y})$ is equivalent to a quantifier-free formula, which is a Boolean combination of atomic formulas
+$x < b_i$, $b_i < x$, $x = b_i$ and formulas not involving $x$, which are constant. Each atomic formula defines a point or an open half-line, and the finite Boolean combinations of
+these are finite unions of points and open intervals.
+\end{proof}
+
+For $T_{\mathrm{DLO}}$, the only atomic formulas in $x_1$ alone are $x_1 < x_1$ and $x_1 = x_1$, so (2) gives a second proof of Corollary~\ref{model-theory:corollary-dlo-complete},
+and (3) says that $T_{\mathrm{DLO}}$ is \emph{o-minimal}: every definable subset of a model in one variable is a finite union of points and intervals, the sets already definable
+from the order alone. A theory may be complete without quantifier elimination: the theory of $(\ZZ, <)$ is complete, like the theory of any structure, but
+$\exists y\,(x < y \wedge y < z)$ is not equivalent modulo it to a quantifier-free formula (Exercise~\ref{model-theory:exercise-z-no-qe}).
+
+\begin{remark}\label{model-theory:remark-qe-examples}
+\emph{The classical theorems of quantifier elimination.} They are proved by the same method, with algebra in place of order combinatorics \cite[Chapter 3]{marker-model-theory}.
+\begin{enumerate}
+\item \emph{Algebraically closed fields} (Tarski, Chevalley), in the language of rings. A quantifier-free formula in $\bar{x}$ is a Boolean combination of polynomial equations
+$f(\bar{x}) = 0$, so the definable subsets of $K^n$ are the \emph{constructible} sets, finite Boolean combinations of algebraic sets; QE says that the projection of a
+constructible set is constructible, which is \emph{Chevalley's theorem}. Each $\mathrm{ACF}_p$ is complete, and the \emph{Lefschetz principle} follows: a sentence of the
+language of rings holds in $\CC$ if and only if it holds in algebraically closed fields of characteristic $p$ for all sufficiently large $p$. A celebrated application is the
+\emph{Ax--Grothendieck theorem}: an injective polynomial map $\CC^n \to \CC^n$ is surjective (because this holds trivially for the finite fields $\FF_{p^k}$, hence for their
+union $\bar{\FF}_p$, hence in characteristic $0$). These are developed in Chapter~\ref{fields}.
+\item \emph{Real closed fields} (Tarski--Seidenberg), in the language of ordered rings. The definable sets are the \emph{semialgebraic} sets, Boolean combinations of polynomial
+inequalities, and their projections are semialgebraic. The theory is complete and decidable, so the elementary geometry of the plane is decidable, as Tarski showed, and
+Artin's solution of Hilbert's seventeenth problem (a polynomial nonnegative on $\RR^n$ is a sum of squares of rational functions) has a model-theoretic proof
+\cite{marker-model-theory}.
+\item \emph{Presburger arithmetic}, the theory of $(\ZZ, +, <, 0, 1)$, has QE after adding the predicates ``$x$ is divisible by $n$'', and is therefore decidable; by contrast,
+the theory of $(\NN, +, \cdot)$ is undecidable by the incompleteness theorem.
+\end{enumerate}
+The structure $(\RR, +, \cdot, <)$ is o-minimal, by Tarski--Seidenberg, and so is its expansion by the exponential function (Wilkie): \emph{o-minimal structures} give a
+``tame topology'' in which definable sets have finite triangulations and functions are piecewise smooth, with applications in Diophantine geometry (Pila--Wilkie counting) and
+Hodge theory (Chapter~\ref{vhs}).
+\end{remark}
+
+\section{Types and saturation}\label{model-theory:section-types}
+
+A type describes the properties that an element, or a tuple, \emph{could} have. Types organise the realisation phenomena seen so far: the non-standard numbers of
+Example~\ref{logic:example-nonstandard-arithmetic} realise a type omitted in $\NN$, and the hyperreals realise many types omitted in $\RR$.
+
+\begin{definition}\label{model-theory:definition-type}
+Let $\mathcal{M}$ be an $\mathcal{L}$-structure and $A \subseteq \mathcal{M}$. Let $\mathcal{L}_A$ be $\mathcal{L}$ with a new constant symbol $c_a$ for each $a \in A$, $\mathcal{M}_A$
+the expansion of $\mathcal{M}$ interpreting $c_a$ as $a$, and $\Th_A(\mathcal{M}) = \Th(\mathcal{M}_A)$. An \emph{$n$-type over $A$} is a set $p(x_1, \ldots, x_n)$ of
+$\mathcal{L}_A$-formulas in the free variables $x_1, \ldots, x_n$ such that $p \cup \Th_A(\mathcal{M})$ is satisfiable (in a model of the language with $x_i$ read as new
+constants). It is \emph{complete} if for every such formula $\varphi$, either $\varphi \in p$ or $\neg\varphi \in p$. A tuple $\bar{b} \in \mathcal{M}^n$ \emph{realises} $p$ if
+$\mathcal{M}_A \models \varphi[\bar{b}]$ for every $\varphi \in p$; if no tuple of $\mathcal{M}$ does, $\mathcal{M}$ \emph{omits} $p$. The \emph{type} of $\bar{b}$ over $A$ is
+$\mathrm{tp}(\bar{b}/A) = \{\varphi : \mathcal{M}_A \models \varphi[\bar{b}]\}$, a complete type, and $S_n^{\mathcal{M}}(A)$ denotes the set of complete $n$-types over $A$.
+\end{definition}
+
+By compactness (Theorem~\ref{model-theory:theorem-compactness}), a set $p$ of formulas is a type over $A$ if and only if every finite subset of $p$ is realised in $\mathcal{M}$:
+a finite subset $\{\varphi_1, \ldots, \varphi_k\}$ is satisfiable together with $\Th_A(\mathcal{M})$ exactly when the sentence $\exists\bar{x}\,(\varphi_1 \wedge \cdots \wedge \varphi_k)$
+belongs to $\Th_A(\mathcal{M})$.
+
+\begin{example}\label{model-theory:example-types}
+\begin{enumerate}
+\item In $\mathcal{N} = (\NN, 0, S, +, \cdot)$, the set $p(x) = \{\underline{n} < x : n \in \NN\}$, where $\underline{n} = S^n(0)$ and $u < v$ abbreviates
+$\exists z\,(u + S(z) = v)$, is a $1$-type over $\emptyset$: each finite subset is realised by a large number. It is omitted in $\mathcal{N}$ and realised in every
+non-standard model.
+\item In $(\RR, <)$, the type $\{\underline{q} < x : q \in \QQ\}$ over $A = \QQ$ (with $\underline{q} = c_q$) is omitted; the type $\{x < c_q : q > 0\} \cup \{c_q < x : q < 0\} \cup \{\neg(x = c_0)\}$ over
+$\QQ$ is also omitted: it would be realised by a nonzero infinitesimal. Both are realised in the hyperreals.
+\item \emph{The complete $1$-types over a model $\mathcal{M}$ of $T_{\mathrm{DLO}}$.} By Theorem~\ref{model-theory:theorem-dlo-qe}, a complete type $p(x)$ over $\mathcal{M}$ is
+determined by its atomic formulas $x < c_a$, $x = c_a$, that is, by the \emph{cut} $\{a \in \mathcal{M} : (c_a < x) \in p\}$ and by whether $x = c_a \in p$ for some $a$. The
+realised types are the $\mathrm{tp}(a/\mathcal{M})$. The non-realised ones correspond to the downward closed subsets $L \subseteq \mathcal{M}$: such an $L$ gives the type saying
+that $x$ lies above $L$, below its complement, and differs from every $c_a$; it is consistent by density, and never realised in $\mathcal{M}$, since an element of
+$\mathcal{M}$ lies in $L$ or in its complement. For $\mathcal{M} = \QQ$ they are $L = \emptyset$ ($x = -\infty$), $L = \QQ$
+($x = +\infty$), the irrational cuts ($x$ an irrational number), and for each $q \in \QQ$ the cuts $\{a < q\}$ and $\{a \leq q\}$ ($x$ infinitesimally below or above $q$). So
+$|S_1^{\QQ}(\QQ)| = 2^{\aleph_0}$, while $\QQ$ is countable.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{model-theory:proposition-types-realised}
+Let $\mathcal{M}$ be an $\mathcal{L}$-structure, $A \subseteq \mathcal{M}$ and $p$ an $n$-type over $A$. There is an elementary extension $\mathcal{M} \preceq \mathcal{N}$ in which
+$p$ is realised.
+\end{proposition}
+
+\begin{proof}
+Let $\Gamma = \Th_{\mathcal{M}}(\mathcal{M}) \cup p(\bar{d})$, in $\mathcal{L}_{\mathcal{M}}$ with new constants $d_1, \ldots, d_n$, where $p(\bar{d})$ replaces $x_i$ by $d_i$. A
+finite subset of $\Gamma$ involves finitely many formulas $\varphi_1, \ldots, \varphi_k$ of $p$, which are realised by some $\bar{b} \in \mathcal{M}$, and $\mathcal{M}_{\mathcal{M}}$
+with $d_i$ interpreted as $b_i$ satisfies it. By compactness $\Gamma$ has a model $\mathcal{N}^{\prime}$. The map $h(a) = c_a^{\mathcal{N}^{\prime}}$ is an elementary embedding
+$\mathcal{M} \to \mathcal{N}^{\prime}|_{\mathcal{L}}$: for $\varphi(\bar{x})$ and $\bar{a} \in \mathcal{M}$, $\mathcal{M} \models \varphi[\bar{a}]$ if and only if
+$\varphi(c_{\bar{a}}) \in \Th_{\mathcal{M}}(\mathcal{M})$, if and only if $\mathcal{N}^{\prime} \models \varphi[h(\bar{a})]$ (it is injective since $c_a \neq c_b$ lies in the theory
+for $a \neq b$). Replacing $\mathcal{N}^{\prime}$ by an isomorphic copy containing $\mathcal{M}$ (rename the elements $h(a)$ as $a$ and the others by new elements), we obtain
+$\mathcal{M} \preceq \mathcal{N}$, and $(d_1^{\mathcal{N}^{\prime}}, \ldots, d_n^{\mathcal{N}^{\prime}})$ realises $p$.
+\end{proof}
+
+\begin{definition}\label{model-theory:definition-saturated}
+Let $\kappa$ be an infinite cardinal. An $\mathcal{L}$-structure $\mathcal{M}$ is \emph{$\kappa$-saturated} if for every $A \subseteq \mathcal{M}$ with $|A| < \kappa$, every complete
+$1$-type over $A$ is realised in $\mathcal{M}$. It is \emph{saturated} if it is $|\mathcal{M}|$-saturated.
+\end{definition}
+
+\begin{example}\label{model-theory:example-saturated}
+$(\QQ, <)$ is saturated: for finite $A$, a complete $1$-type over $A$ is determined by the position of $x$ relative to the finitely many elements of $A$
+(Theorem~\ref{model-theory:theorem-dlo-qe}), and every such position is realised in $\QQ$ by density and the absence of endpoints. $(\RR, <)$ is not $\aleph_1$-saturated: the type
+$\{c_q < x : q \in \QQ\}$ over the countable set $\QQ$ is omitted. The hyperreals are $\aleph_1$-saturated for types of the form $\{x \in B_k\}$ with $B_k$ internal
+(Theorem~\ref{model-theory:theorem-countable-saturation}).
+\end{example}
+
+Saturated models are as rich as possible, and back-and-forth arguments generalise Cantor's theorem: \emph{two saturated models of the same complete theory and the same
+cardinality are isomorphic} \cite[Theorem 4.3.20]{marker-model-theory}. Conversely, the poorest models are the ones that realise only the types they must. A type
+$p(\bar{x})$ of a complete theory $T$ is \emph{isolated} if there is a formula $\varphi(\bar{x})$ consistent with $T$ such that $T \models \forall\bar{x}\,(\varphi \to \psi)$ for every
+$\psi \in p$; isolated types are realised in every model, since $T \models \exists\bar{x}\,\varphi$.
+
+\begin{theorem}[Omitting types]\label{model-theory:theorem-omitting-types}
+Let $\mathcal{L}$ be countable, $T$ a satisfiable $\mathcal{L}$-theory, and $p(\bar{x})$ a type over $\emptyset$ (a set of $\mathcal{L}$-formulas consistent with $T$) that is not
+isolated. Then $T$ has a countable model omitting $p$.
+\end{theorem}
+
+This is \cite[Theorem 4.2.3]{marker-model-theory}: the proof is the Henkin construction of the completeness theorem (Theorem~\ref{logic:theorem-model-existence}), interleaving,
+for each tuple of Henkin constants $\bar{c}$, a step that adds $\neg\psi(\bar{c})$ for some $\psi \in p$, which is possible because $p$ is not isolated.
+
+\begin{theorem}[Ryll-Nardzewski, Engeler, Svenonius]\label{model-theory:theorem-ryll-nardzewski}
+Let $T$ be a complete theory in a countable language with infinite models. Then $T$ is $\aleph_0$-categorical if and only if $S_n(T)$, the set of complete $n$-types of $T$
+over $\emptyset$, is finite for every $n$.
+\end{theorem}
+
+See \cite[Theorem 4.4.1]{marker-model-theory}. One direction is clear from the omitting types theorem: if $S_n(T)$ is infinite, some complete type is not isolated (the
+isolated types would otherwise be finitely many and cover everything, by compactness), so there is a countable model omitting it, and a countable model realising it
+(Proposition~\ref{model-theory:proposition-types-realised} and Theorem~\ref{model-theory:theorem-downward-lowenheim-skolem}), and the two are not isomorphic. For
+$T_{\mathrm{DLO}}$, a complete $n$-type is an ordering pattern of $x_1, \ldots, x_n$, of which there are finitely many: Theorem~\ref{model-theory:theorem-cantor} again.
+
+\begin{remark}\label{model-theory:remark-classification}
+\emph{Counting models.} For a complete theory $T$ in a countable language, let $I(T, \kappa)$ be the number of its models of cardinality $\kappa$, up to isomorphism.
+\begin{enumerate}
+\item $I(T, \aleph_0) \neq 2$ (Vaught's never-two theorem) \cite[Theorem 4.4.6]{marker-model-theory}; $I(T, \aleph_0)$ can be any other number $n \geq 1$, $\aleph_0$ or
+$2^{\aleph_0}$. \emph{Vaught's conjecture}, that it is at most $\aleph_0$ or exactly $2^{\aleph_0}$, is open.
+\item \emph{Morley's categoricity theorem} \cite{morley-1965}: if $T$ is $\kappa$-categorical for one uncountable $\kappa$, then it is $\kappa$-categorical for every uncountable
+$\kappa$. Algebraically closed fields of fixed characteristic, vector spaces over a fixed countable field, and $(\ZZ, S)$ are examples; $T_{\mathrm{DLO}}$ is
+$\aleph_0$-categorical but not uncountably categorical (Counterexample~\ref{model-theory:counterexample-dlo-continuum}).
+\item Shelah's \emph{classification theory} explains which functions $\kappa \mapsto I(T, \kappa)$ can occur, through dividing lines (stable, superstable, $\omega$-stable,
+NIP theories) that have become the basis of geometric model theory and its applications to algebra and number theory, such as Hrushovski's proof of the function field
+Mordell--Lang conjecture \cite{marker-model-theory}.
+\end{enumerate}
+\end{remark}
+
 \section{Lindstr\"om's theorem}\label{model-theory:section-lindstrom}
 
 First-order logic is one of many possible logics: one can allow infinite conjunctions, quantifiers such as ``there are uncountably many'', or quantification
@@ -773,6 +968,44 @@ Theorem~\ref{model-theory:theorem-transfer} each satisfies exactly the $\mathcal
 \end{remark}
 
 \section{Exercises}\label{model-theory:section-exercises}
+
+\begin{exercise}\label{model-theory:exercise-infinite-sets-qe}
+Let $T_\infty$ be the theory, in the language with no symbols besides equality, with the sentences
+$\exists x_1\cdots\exists x_n\bigwedge_{i<j}\neg(x_i = x_j)$ for $n \geq 2$ (``there are at least $n$ elements''). Show that $T_\infty$ has quantifier elimination and is complete,
+and describe the subsets of a model definable with parameters.
+\end{exercise}
+
+\begin{solution}
+By Lemma~\ref{model-theory:lemma-qe-criterion}, consider $\exists y\,\theta$ with $\theta$ a conjunction of literals $u = v$, $\neg(u = v)$. If $y = y$ occurs, drop it; if
+$\neg(y = y)$ occurs, $\exists y\,\theta$ is equivalent to $\neg(x_1 = x_1)$; if $y = x_i$ or $x_i = y$ occurs, substitute $x_i$ for $y$. Otherwise
+$\theta = \theta_0(\bar{x}) \wedge \bigwedge_{i \in I}\neg(y = x_i)$, and since every model is infinite, a $y$ different from the finitely many $x_i$ exists: $\exists y\,\theta$ is
+equivalent to $\theta_0$ (or to $x_1 = x_1$ if $\theta_0$ is empty). The only atomic formula in $x_1$ alone is $x_1 = x_1$, so $T_\infty$ is complete by
+Corollary~\ref{model-theory:corollary-qe-consequences}(2). A set defined by $\varphi(x, \bar{b})$ is a Boolean combination of the sets $\{b_i\}$: it is finite or cofinite.
+(Alternatively, $T_\infty$ is $\kappa$-categorical for every infinite $\kappa$, since models are just sets, and the Łoś--Vaught test applies.)
+\end{solution}
+
+\begin{exercise}\label{model-theory:exercise-z-no-qe}
+Show that the formula $\exists y\,(x < y \wedge y < z)$ is not equivalent, modulo the theory of $(\ZZ, <)$, to a quantifier-free formula $\psi(x, z)$ in the language of orders.
+\end{exercise}
+
+\begin{solution}
+The atomic formulas in $x$, $z$ are $x < z$, $z < x$, $x = z$, $x < x$, $z < z$, $x = x$, $z = z$, and the pairs $(0, 1)$ and $(0, 2)$ give each of them the same truth value. So
+every quantifier-free $\psi(x, z)$ has the same truth value at $(0, 1)$ and $(0, 2)$, while $\exists y\,(x < y \wedge y < z)$ is false at $(0, 1)$ and true at $(0, 2)$. (The theory of
+$(\ZZ, <)$ does have quantifier elimination once a symbol for the successor function is added.)
+\end{solution}
+
+\begin{exercise}\label{model-theory:exercise-types-n-z}
+Let $T = \Th(\ZZ, <)$. Show that $T$ has infinitely many complete $2$-types over $\emptyset$, and construct a countable model of $T$ not isomorphic to $(\ZZ, <)$.
+\end{exercise}
+
+\begin{solution}
+Let $\delta_k(x_1, x_2)$ say that $x_1 < x_2$ and there are exactly $k$ elements $y$ with $x_1 < y < x_2$ (a first-order formula, written with $k + 1$ existential quantifiers). The
+$\delta_k$ are pairwise inconsistent, and $\delta_k$ holds at $(0, k + 1)$, so the types $\mathrm{tp}(0, k + 1)$, $k \in \NN$, are distinct. The set
+$p(x_1, x_2) = \{x_1 < x_2\} \cup \{\neg\delta_k : k \in \NN\}$ is a $2$-type over $\emptyset$ (finite subsets are realised by pairs far apart), so by
+Proposition~\ref{model-theory:proposition-types-realised} it is realised in an elementary extension of $(\ZZ, <)$, and by Theorem~\ref{model-theory:theorem-downward-lowenheim-skolem}
+(applied to the set of the two realising elements) in a countable model $\mathcal{M}$ of $T$. In $\mathcal{M}$ two elements have infinitely many elements between them, which never
+happens in $\ZZ$; so $\mathcal{M} \not\cong (\ZZ, <)$, in accordance with Theorem~\ref{model-theory:theorem-ryll-nardzewski}.
+\end{solution}
 
 \begin{exercise}\label{model-theory:exercise-infinitesimals}
 Show that on an infinite set $I$ there is an ultrafilter containing all complements of finite sets, and that such an ultrafilter is not principal. For such an
