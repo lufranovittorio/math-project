@@ -1079,6 +1079,52 @@ decidable, so would be the set of theorems of $Q$. But $Q$ is consistent, having
 Theorem~\ref{computability-and-complexity:theorem-rosser}.
 \end{proof}
 
+\subsection{Self-reference and Tarski's theorem}\label{computability-and-complexity:subsection-tarski}
+
+G\"odel's sentence ``I am not provable'' is an instance of a general construction: arithmetic can talk about its own formulas, and every property expressible by a formula has
+a sentence that ``says of itself'' that it has the property. The semantic version, with truth in $\mathcal{N}$, needs only the definability results proved above.
+
+\begin{lemma}[Diagonal lemma, semantic form]\label{computability-and-complexity:lemma-diagonal}
+For every formula $\psi(y)$ of $\mathcal{L}_A$ with one free variable $y$ there is a sentence $\gamma$ such that $\mathcal{N} \models \gamma$ if and only if
+$\mathcal{N} \models \psi[\ulcorner\gamma\urcorner]$.
+\end{lemma}
+
+\begin{proof}
+\emph{The diagonal function.} Fix a variable $x$, and let $d(n) = \ulcorner\varphi[\underline{n}/x]\urcorner$ if $n = \ulcorner\varphi\urcorner$ is the code of a formula $\varphi$, and
+$d(n) = 0$ otherwise. By Proposition~\ref{computability-and-complexity:proposition-godel-numbering}, $d$ is primitive recursive (substitution is a primitive recursive operation on
+codes), so by Theorem~\ref{computability-and-complexity:theorem-ce-sigma-one} its graph is defined in $\mathcal{N}$ by a $\Sigma_1$ formula $\delta(x, y)$, where, renaming bound variables
+(Lemma~\ref{logic:lemma-alphabetic-variants}), the substitutions below are legitimate. \emph{The fixed point.} Let
+\[
+\theta(x) = \exists y\,\bigl(\delta(x, y) \wedge \psi(y)\bigr), \qquad \gamma = \theta[\underline{\ulcorner\theta\urcorner}/x].
+\]
+By definition of $d$, $d(\ulcorner\theta\urcorner) = \ulcorner\gamma\urcorner$. By the substitution lemma (Lemma~\ref{logic:lemma-substitution}), $\mathcal{N} \models \gamma$ if and only
+if there is $m$ with $\mathcal{N} \models \delta[\ulcorner\theta\urcorner, m]$ and $\mathcal{N} \models \psi[m]$, that is, with $m = d(\ulcorner\theta\urcorner) = \ulcorner\gamma\urcorner$ and
+$\mathcal{N} \models \psi[\ulcorner\gamma\urcorner]$.
+\end{proof}
+
+\begin{theorem}[Tarski's undefinability theorem]\label{computability-and-complexity:theorem-tarski}
+There is no formula $\tau(y)$ of $\mathcal{L}_A$ such that for every sentence $\sigma$, $\mathcal{N} \models \sigma$ if and only if $\mathcal{N} \models \tau[\ulcorner\sigma\urcorner]$.
+Arithmetic truth is not arithmetically definable.
+\end{theorem}
+
+\begin{proof}
+Given $\tau$, apply Lemma~\ref{computability-and-complexity:lemma-diagonal} to $\psi = \neg\tau$: the sentence $\gamma$ satisfies $\mathcal{N} \models \gamma$ if and only if
+$\mathcal{N} \models \neg\tau[\ulcorner\gamma\urcorner]$, if and only if $\mathcal{N} \not\models \gamma$, if $\tau$ defined truth. This is a contradiction.
+\end{proof}
+
+This is the precise form of the \emph{liar paradox} (``this sentence is false''): it is not a paradox but a proof that the truth predicate is not expressible. It strengthens
+Theorem~\ref{computability-and-complexity:theorem-truth-not-ce}: the true sentences are not only not $\Sigma_1$, they are not definable by any formula, of any quantifier complexity. Every c.e. set is
+definable (Theorem~\ref{computability-and-complexity:theorem-ce-sigma-one}), so the set of theorems of a computably axiomatized theory is definable, and Tarski's theorem gives a
+third proof that such a theory, if sound, cannot prove all truths.
+
+The syntactic version of the lemma is stronger: for every $\psi(y)$ there is $\gamma$ with $Q \vdash \gamma \leftrightarrow \psi(\underline{\ulcorner\gamma\urcorner})$
+\cite[Chapter 24]{smith-godel}; its proof uses that $Q$ proves the formula $\delta$ to define a function (a refinement of
+Theorem~\ref{computability-and-complexity:theorem-sigma-one-completeness}). Applied to a $\Sigma_1$ formula $\mathrm{Prov}_T(y)$ defining the theorems of $T$, it gives G\"odel's
+sentence. With the derivability conditions mentioned in Remark~\ref{computability-and-complexity:remark-second-incompleteness}, it also gives \emph{L\"ob's theorem}: if
+$T \supseteq \mathrm{PA}$ is computably axiomatized and $T \vdash \mathrm{Prov}_T(\underline{\ulcorner\sigma\urcorner}) \to \sigma$, then $T \vdash \sigma$ \cite[Chapter 37]{smith-godel}.
+The second incompleteness theorem is the case $\sigma = (0 = S(0))$: a theory proving its own consistency, $\neg\mathrm{Prov}_T(\underline{\ulcorner 0 = S(0)\urcorner})$, proves
+$0 = S(0)$.
+
 \begin{remark}\label{computability-and-complexity:remark-second-incompleteness}
 \begin{enumerate}
 \item By the completeness theorem the valid sentences form a c.e. set; Church's corollary says that its complement is not c.e. This is the negative answer to Hilbert's
@@ -1521,6 +1567,99 @@ superpolynomial lower bound on the circuit size of a single problem in $\mathrm{
 circuits, no explicit function in $\mathrm{NP}$ is known to need circuits of size more than a small constant times $n$ \cite{arora-barak}.
 \end{remark}
 
+\section{Kolmogorov complexity}\label{computability-and-complexity:section-kolmogorov}
+
+The string $0101\cdots01$ of length $1000$ has a short description (``$01$ repeated $500$ times''), while a string produced by fair coin tosses has, with high probability, no
+description much shorter than itself. Kolmogorov complexity makes this precise and gives a definition of an individual random object.
+
+\begin{notation}\label{computability-and-complexity:notation-strings}
+We identify $\NN$ with the set $\{0, 1\}^*$ of binary strings, listing strings by length and then lexicographically: $0 \leftrightarrow$ the empty string $\epsilon$, $1 \leftrightarrow 0$,
+$2 \leftrightarrow 1$, $3 \leftrightarrow 00$, and so on; $n$ corresponds to the binary expansion of $n + 1$ with its leading $1$ removed. Partial recursive functions are thus
+also functions on strings. $\ell(w)$ is the length of $w$; there are $2^k$ strings of length $k$, and $2^k - 1$ of length less than $k$. For a string $w = w_1 \cdots w_k$, let
+$\hat{w} = w_1w_1w_2w_2 \cdots w_kw_k01$, a self-delimiting code of length $2k + 2$: from $\hat{w}v$ one recovers $w$ and $v$, by reading pairs until the pair $01$.
+\end{notation}
+
+\begin{definition}\label{computability-and-complexity:definition-kolmogorov}
+The \emph{complexity} of a string $x$ with respect to a partial recursive function $\varphi$ is $C_\varphi(x) = \min\{\ell(p) : \varphi(p) = x\}$, or $\infty$ if $x$ is not a value of
+$\varphi$; the string $p$ is a \emph{description} or \emph{program} for $x$.
+\end{definition}
+
+\begin{theorem}[Invariance theorem]\label{computability-and-complexity:theorem-invariance}
+There is a partial recursive function $u$ such that for every partial recursive $\varphi$ there is a constant $c_\varphi$ with $C_u(x) \leq C_\varphi(x) + c_\varphi$ for all $x$. If $u$
+and $u^{\prime}$ both have this property, then $|C_u(x) - C_{u^{\prime}}(x)| \leq c$ for some constant $c$ and all $x$.
+\end{theorem}
+
+\begin{proof}
+Define $u(\hat{e}p) \simeq \varphi_e(p)$, where $e$ is read as a string, and $u$ undefined on strings not of this form. Decoding $\hat{e}p$ is computable, so $u$ is partial
+recursive (Corollary~\ref{computability-and-complexity:corollary-equivalence}). If $\varphi = \varphi_e$ and $\varphi(p) = x$, then $u(\hat{e}p) = x$, so
+$C_u(x) \leq \ell(p) + 2\ell(e) + 2$; take $c_\varphi = 2\ell(e) + 2$. The second statement follows by applying the first to $u$ and $u^{\prime}$ in both orders.
+\end{proof}
+
+We fix such a $u$ and write $C(x) = C_u(x)$, the \emph{Kolmogorov complexity} of $x$; by the theorem it is well defined up to an additive constant, which is the precision of all
+statements below.
+
+\begin{proposition}\label{computability-and-complexity:proposition-kolmogorov-basic}
+\begin{enumerate}
+\item There is $c$ with $C(x) \leq \ell(x) + c$ for all $x$.
+\item For every $n$ and $k$, fewer than $2^{n-k}$ strings of length $n$ have $C(x) < n - k$. In particular some string of every length $n$ is \emph{incompressible}: $C(x) \geq n$.
+\item If $f$ is a recursive function, there is $c$ with $C(f(x)) \leq C(x) + c$ for all $x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) is the invariance theorem for the identity function. (2) The strings $x$ with $C(x) < n - k$ are values of $u$ at programs of length less than $n - k$, of which there are
+$2^{n-k} - 1$. (3) Apply the invariance theorem to $\varphi = f \circ u$: if $u(p) = x$ then $\varphi(p) = f(x)$, so $C_\varphi(f(x)) \leq C(x)$.
+\end{proof}
+
+So a fraction at least $1 - 2^{-k}$ of the strings of length $n$ cannot be compressed by $k$ bits: most strings are random in this sense, although, as the next theorem shows, no
+particular long string can be proved to be.
+
+\begin{theorem}\label{computability-and-complexity:theorem-kolmogorov-uncomputable}
+The function $C$ is not computable. More precisely, no unbounded partial recursive function $g$ satisfies $g(x) \leq C(x)$ for all $x$ in its domain.
+\end{theorem}
+
+\begin{proof}
+Suppose such a $g$ exists, with domain $D$ (a c.e. set) on which $g$ is unbounded. Let $f(m)$ be the first $x$ found, in a simultaneous enumeration of $D$ and the values of $g$, with
+$g(x) \geq m$; $f$ is recursive. Then $m \leq g(f(m)) \leq C(f(m)) \leq C(m) + c \leq \ell(m) + c^{\prime}$ by Proposition~\ref{computability-and-complexity:proposition-kolmogorov-basic},
+for all $m$; but $\ell(m) \leq \log_2(m + 1)$, so this fails for large $m$. If $C$ were computable, $g = C$ would be such a function, since $C$ is unbounded by (2) of the proposition.
+\end{proof}
+
+The proof formalises the \emph{Berry paradox}: ``the smallest number not definable in fewer than twenty words'' is defined in fewer than twenty words. Combined with
+proof search it gives a striking form of incompleteness.
+
+\begin{theorem}[Chaitin]\label{computability-and-complexity:theorem-chaitin}
+Let $T$ be a consistent computably axiomatized theory in $\mathcal{L}_A$ whose theorems are true in $\mathcal{N}$, and let $\kappa(x, y)$ be a formula defining in $\mathcal{N}$ the
+relation $C(x) > y$. There is $L$ such that $T \vdash \kappa(\underline{x}, \underline{n})$ for no $x$ and no $n \geq L$, although $\kappa(\underline{x}, \underline{n})$ is true for all
+but finitely many $x$.
+\end{theorem}
+
+\begin{proof}
+Let $D = \{(x, n) : T \vdash \kappa(\underline{x}, \underline{n})\}$, a c.e. set (Proposition~\ref{computability-and-complexity:proposition-godel-numbering}(2), (3)); since the
+theorems of $T$ are true, $n < C(x)$ for every $(x, n) \in D$. Suppose the second coordinates of the elements of $D$ were unbounded. Then $f(m) =$ the first coordinate of the first
+pair $(x, n)$ with $n \geq m$ in an enumeration of $D$ is a recursive function, and $m \leq n < C(f(m)) \leq C(m) + c \leq \ell(m) + c^{\prime}$ by
+Proposition~\ref{computability-and-complexity:proposition-kolmogorov-basic}, which fails for large $m$. So some $L$ bounds the second coordinates. The last claim holds because only
+finitely many $x$ have $C(x) \leq L$.
+\end{proof}
+
+The relation $C(x) > y$ is definable, since it is co-c.e. (its complement $C(x) \leq y$ says that some program of length at most $y$ outputs $x$) and the complement of a c.e.
+relation is defined by the negation of a $\Sigma_1$ formula. The constant $L$ depends on $T$, and is roughly the length of a description of $T$ and $u$: a theory cannot prove that
+a string is more complex than the theory itself.
+
+\begin{example}\label{computability-and-complexity:example-primes-kolmogorov}
+\emph{Infinitely many primes, by counting descriptions.} Suppose $p_1, \ldots, p_k$ were all the primes. Every $m \geq 1$ is $p_1^{e_1} \cdots p_k^{e_k}$ with $e_i \leq \log_2m$, so
+$m$ is computed, by a fixed program, from the string $\hat{e}_1 \cdots \hat{e}_k$ of length at most $2k(\log_2(\log_2m + 2) + 1)$. For $m$ an incompressible string of length $n$, so
+$\log_2m \leq n + 1$, this gives $n \leq C(m) \leq 2k\log_2(n + 3) + 2k + c$, which is false for large $n$. The argument gives an explicit lower bound for the number of primes up to $x$, and refined
+encodings give bounds close to the prime number theorem \cite{li-vitanyi}.
+\end{example}
+
+\begin{remark}\label{computability-and-complexity:remark-algorithmic-randomness}
+\emph{Prefix complexity and randomness.} Restricting to \emph{prefix-free} machines (no program is a prefix of another) gives the prefix complexity $K(x)$, for which the Kraft
+inequality $\sum_p2^{-\ell(p)} \leq 1$ holds over halting programs. An infinite binary sequence is \emph{Martin-L\"of random} if it passes all effective statistical tests,
+equivalently (Schnorr, Levin) if $K(x_1 \cdots x_n) \geq n - c$ for all $n$. Almost every sequence for the coin-tossing measure is random, and \emph{Chaitin's constant}
+$\Omega = \sum_{u(p)\downarrow}2^{-\ell(p)}$, the halting probability of a universal prefix-free machine, is random and c.e.; knowing its first $n$ bits decides the halting problem for
+programs of length at most $n$ \cite{li-vitanyi}.
+\end{remark}
+
 \section{The lambda calculus}\label{computability-and-complexity:section-lambda}
 
 The $\lambda$-calculus, introduced by Church around 1930, describes computation by substitution alone. It is the third classical model of computation and the core of functional
@@ -1579,6 +1718,20 @@ mathematics have been formally verified.
 \end{remark}
 
 \section{Exercises}\label{computability-and-complexity:section-exercises}
+
+\begin{exercise}\label{computability-and-complexity:exercise-kolmogorov}
+Show that there is a constant $c$ such that for all strings $x$ and all $n$: $C(xx) \leq C(x) + c$; $C(0^n) \leq \ell(n) + c$, where $0^n$ is the string of $n$ zeros and $n$ is read as a
+string; and $C(xy) \leq 2\ell(x) + \ell(y) + c$. Deduce that a string of length $n$ with complexity at least $n$ contains no block of more than $4\log_2(n + 1) + c^{\prime}$ consecutive zeros, for a
+suitable constant $c^{\prime}$ and all large $n$.
+\end{exercise}
+
+\begin{solution}
+The maps $x \mapsto xx$ and $n \mapsto 0^n$ are recursive, so Proposition~\ref{computability-and-complexity:proposition-kolmogorov-basic}(3) and (1) give the first two bounds. For
+the third, the partial recursive function $\hat{x}y \mapsto xy$ has $C_\varphi(xy) \leq 2\ell(x) + 2 + \ell(y)$; apply the invariance theorem. If $x = u0^kv$ with $\ell(x) = n$, then $x$ is
+computed from $\hat{u}$, $\hat{k}$ and $v$, so $C(x) \leq 2\ell(u) + 2\ell(k) + \ell(v) + c$; to avoid the factor $2$ on $u$, describe $x$ instead by $\hat{i}\hat{k}w$, where $i = \ell(u)$ is the
+position of the block and $w = uv$, giving $C(x) \leq 2\ell(i) + 2\ell(k) + (n - k) + c \leq n - k + 4\log_2(n + 1) + c$. If $C(x) \geq n$, then $k \leq 4\log_2(n + 1) + c$. (With
+more careful self-delimiting codes the bound improves to $\log_2n + O(\log\log n)$.)
+\end{solution}
 
 \begin{exercise}\label{computability-and-complexity:exercise-sqrt}
 Show that $x \mapsto \lfloor\sqrt{x}\rfloor$ and the function $\pi(x)$ counting the primes $\leq x$ are primitive recursive.
