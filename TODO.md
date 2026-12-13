@@ -728,6 +728,18 @@ spectral-sequences 300 (then everything below about 800 lines).
   Cartan-Dieudonne now cite linear-algebra); discrete-geometry: Wallace-Bolyai-Gerwien with proof; general-topology:
   Hausdorff distance and Blaschke selection; homotopy: covering space actions (merged from topological-manifolds),
   Klein bottle; singular-homology: local degree, cellular boundary of RP^n proved. Next in book order: poincare-duality.
+- [x] 2026-12-13: recheck continued (drafts in book order). probability: conditional probability, Bayes, Simpson,
+  tail sums, Slutsky; random-matrices: Hoffman-Wielandt, full proof of Stieltjes continuity; statistics: delta method,
+  Pearson's chi-squared theorem; information-theory: full achievability proof of channel coding; additive-number-theory:
+  Plunnecke-Ruzsa via Petridis, Meshulam's cap-set bound (bib ellenberg-gijswijt-2017); cryptography: Rabin, Shamir
+  secret sharing; algebraic-number-theory: Stickelberger, Minkowski's |d_K| bound, Hermite's theorem; local-fields: Hensel
+  factorisation, full proof of extension of valuations; partial-differential-equations: full proof of Poisson's formula;
+  ergodic-theory: weak mixing; holomorphic-dynamics: Boettcher's theorem and the Green function; convex-analysis:
+  Krein-Milman; nonlinear-analysis: Kakutani; game-theory: Debreu-Glicksberg-Fan (its Brouwer lemma merged into
+  nonlinear-analysis, tag 07EO alias); curves-and-surfaces: Banach indicatrix, Cauchy-Crofton, Barbier;
+  differential-topology: extension theorem, classification of one-manifolds, full mod 2 invariance. Reviewed without
+  changes: martingales, ordinary-differential-equations, diophantine-equations, transcendental-numbers, sobolev-spaces,
+  calculus-of-variations, numerical-analysis. Next in book order: k-theory, currents, spin-geometry, deformations, ...
 - [x] 2026-12-13: recheck continued. poincare-duality: degree of maps of closed oriented manifolds (manifold definition now
   cites topological-manifolds); homotopy-theory: Eilenberg-MacLane spaces with proofs, representability, pi_4(S^3) = Z/2
   via the Serre spectral sequence (cohomology-operations' K(G,n) section merged here); cohomology-operations: stable
