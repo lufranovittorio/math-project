@@ -25,7 +25,41 @@ If $A$, $B$ are Hermitian $n \times n$ matrices with $\operatorname{rank}(A - B)
 Let $W = \ker(A - B)$, of dimension at least $n - r$. In Theorem~\ref{linear-algebra:theorem-courant-fischer} for $\lambda_{k+r}(A)$, a space $V$ of dimension $k + r$ meets $W$ in a space of dimension at least $k$, on which $A$ and $B$ agree; so $\lambda_{k+r}(A) \leq \lambda_k(B)$, and symmetrically $\lambda_{k+r}(B) \leq \lambda_k(A)$. Hence the number of eigenvalues of $A$ in $(x, \infty)$ and that of $B$ differ by at most $r$, for every $x$.
 \end{proof}
 
-The two inequalities say that the empirical spectral distribution is insensitive to perturbations that are small in norm or of small rank compared with $n$. For instance the diagonal of a Wigner matrix, or a deterministic rank-one shift of all entries by a constant, does not affect the limiting spectral distribution, even though a rank-one shift of size $\sqrt n$ can create a single eigenvalue far outside the bulk.
+Weyl's inequality controls each eigenvalue by the operator norm. Often a bound in the Hilbert--Schmidt norm is enough, and that norm is much easier to compute for a matrix with random entries: $E\|A\|_{\mathrm{HS}}^2 = \sum_{i,j}E|a_{ij}|^2$.
+
+\begin{lemma}\label{random-matrices:lemma-trace-inequality}
+Let $A$, $B$ be Hermitian $n \times n$ matrices. Then $\operatorname{tr}(AB) \leq \sum_i\lambda_i(A)\lambda_i(B)$.
+\end{lemma}
+
+\begin{proof}
+\emph{Reduction.} Diagonalise $A = V\operatorname{diag}(a)V^*$ and $B = U\operatorname{diag}(b)U^*$ with $V$, $U$ unitary, $a_i = \lambda_i(A)$ and $b_i = \lambda_i(B)$ in decreasing order. With $W = V^*U$, $\operatorname{tr}(AB) = \operatorname{tr}(\operatorname{diag}(a)W\operatorname{diag}(b)W^*) = \sum_{i,j}a_ib_js_{ij}$, where $s_{ij} = |w_{ij}|^2$. The matrix $(s_{ij})$ is \emph{doubly stochastic}: its entries are nonnegative and its rows and columns sum to $1$, since the rows and columns of $W$ are unit vectors.
+
+\emph{Abel summation.} Put $a_{n+1} = 0$ and $d_k = a_k - a_{k+1}$, so $a_i = \sum_{k \geq i}d_k$ and $d_k \geq 0$ for $k < n$. Then $\sum_{i,j}a_ib_js_{ij} = \sum_kd_k\sum_jb_jt_j^{(k)}$ with $t_j^{(k)} = \sum_{i \leq k}s_{ij}$, numbers in $[0, 1]$ with $\sum_jt_j^{(k)} = k$.
+
+\emph{The extreme case.} For such numbers $t_j$, since $b$ is decreasing,
+\[
+\sum_jb_jt_j - \sum_{j \leq k}b_j = \sum_{j \leq k}b_j(t_j - 1) + \sum_{j > k}b_jt_j \leq b_k\sum_{j \leq k}(t_j - 1) + b_k\sum_{j > k}t_j = 0 .
+\]
+For $k = n$ all $t_j^{(n)} = 1$ and there is equality, whatever the sign of $d_n$. Hence $\sum_{i,j}a_ib_js_{ij} \leq \sum_kd_k\sum_{j \leq k}b_j = \sum_ja_jb_j$, the last step by reversing the Abel summation.
+\end{proof}
+
+\begin{proposition}[Hoffman--Wielandt inequality]\label{random-matrices:proposition-hoffman-wielandt}
+For Hermitian $n \times n$ matrices $A$, $B$,
+\[
+\sum_{i=1}^n\bigl(\lambda_i(A) - \lambda_i(B)\bigr)^2 \leq \|A - B\|_{\mathrm{HS}}^2 .
+\]
+Consequently, for every $L$-Lipschitz function $f \colon \RR \to \RR$, $\bigl|\int f\,d\mu_A - \int f\,d\mu_B\bigr| \leq L\bigl(\frac1n\|A - B\|_{\mathrm{HS}}^2\bigr)^{1/2}$.
+\end{proposition}
+
+\begin{proof}
+$\|A - B\|_{\mathrm{HS}}^2 = \operatorname{tr}A^2 + \operatorname{tr}B^2 - 2\operatorname{tr}(AB)$, while $\sum_i(\lambda_i(A) - \lambda_i(B))^2 = \operatorname{tr}A^2 + \operatorname{tr}B^2 - 2\sum_i\lambda_i(A)\lambda_i(B)$; compare with Lemma~\ref{random-matrices:lemma-trace-inequality}. For the second claim,
+$|\int f\,d\mu_A - \int f\,d\mu_B| \leq \frac1n\sum_i|f(\lambda_i(A)) - f(\lambda_i(B))| \leq \frac Ln\sum_i|\lambda_i(A) - \lambda_i(B)|$, and the Cauchy--Schwarz inequality bounds $\frac1n\sum_i|\lambda_i(A) - \lambda_i(B)|$ by $(\frac1n\sum_i(\lambda_i(A) - \lambda_i(B))^2)^{1/2}$.
+\end{proof}
+
+The inequality is sharp: for commuting $A$ and $B$, diagonal in the same basis with eigenvalues in the same order, it is an equality. It is used to \emph{truncate}. If $\tilde{W}_n$ replaces the entries $w_{ij}$ of a Wigner matrix with i.i.d.\ entries by $w_{ij}\mathbf{1}_{\{|w_{ij}| \leq C\}}$, then $E\frac1n\|(W_n - \tilde{W}_n)/\sqrt n\|_{\mathrm{HS}}^2 = \frac{1}{n^2}\sum_{i,j}E[w_{ij}^2; |w_{ij}| > C] \leq E[w^2; |w| > C]$, which is small for large $C$;
+by the proposition, the integrals of Lipschitz functions against the two empirical spectral distributions are then close, and it suffices to prove the semicircle law for bounded entries.
+
+These inequalities say that the empirical spectral distribution is insensitive to perturbations that are small in norm or of small rank compared with $n$. For instance the diagonal of a Wigner matrix, or a deterministic rank-one shift of all entries by a constant, does not affect the limiting spectral distribution, even though a rank-one shift of size $\sqrt n$ can create a single eigenvalue far outside the bulk.
 
 \section{Gaussian ensembles}\label{random-matrices:section-gaussian}
 
@@ -129,7 +163,22 @@ For $|z| > 2$, expanding $\frac{1}{x - z} = -\sum_{k \geq 0}x^kz^{-k-1}$ uniform
 Probability measures $\mu_n$ converge narrowly to a probability measure $\mu$ if and only if $s_{\mu_n}(z) \to s_\mu(z)$ for every $z \in \mathbb{C}^+$. For random measures, convergence in probability of $s_{\mu_n}(z)$ to $s_\mu(z)$ for every $z$ gives narrow convergence in probability.
 \end{theorem}
 
-The direct implication holds because $x \mapsto 1/(x - z)$ is bounded and continuous; the converse uses Proposition~\ref{random-matrices:proposition-inversion} and the tightness that follows from $\operatorname{Im}(iy\,s_{\mu_n}(iy)) \to 1$ as $y \to \infty$ uniformly in $n$ \cite{anderson-guionnet-zeitouni}.
+\begin{proof}
+\emph{Direct implication.} The real and imaginary parts of $x \mapsto 1/(x - z)$ are bounded and continuous on $\RR$.
+
+\emph{A dense family.} Let $\hat{\RR} = \RR \cup \{\infty\}$ be the one-point compactification, homeomorphic to a circle, and let $\mathcal{A} \subseteq C(\hat{\RR}, \CC)$ be the span of the constants and of the functions $r_z(x) = 1/(x - z)$, $z \in \CC \setminus \RR$, extended by $r_z(\infty) = 0$. Its closure $\bar{\mathcal{A}}$ is a
+subalgebra: for $z \neq w$, $r_zr_w = (r_z - r_w)/(z - w) \in \mathcal{A}$, and $r_z^2$ is the uniform limit of $r_zr_w$ as $w \to z$, since $|r_zr_w - r_z^2| = |w - z||r_w||r_z|^2 \leq |w - z|/(|\operatorname{Im}w||\operatorname{Im}z|^2)$. It contains the constants, it is closed under conjugation as
+$\overline{r_z} = r_{\bar{z}}$, and it separates points because $r_i$ is injective on $\hat{\RR}$. By the Stone--Weierstrass theorem (Theorem~\ref{real-analysis:theorem-stone-weierstrass}), $\bar{\mathcal{A}} = C(\hat{\RR}, \CC)$.
+
+\emph{Functions with a limit at infinity.} Note that $s_\nu(\bar{z}) = \overline{s_\nu(z)}$, so the hypothesis gives $\int r_z\,d\mu_n \to \int r_z\,d\mu$ for all $z \in \CC \setminus \RR$, hence $\int h\,d\mu_n \to \int h\,d\mu$ for all $h \in \mathcal{A}$. For $g \in C(\hat{\RR}, \CC)$ and $\epsilon > 0$, pick $h \in \mathcal{A}$ with
+$\|g - h\|_\infty < \epsilon$; as all measures have mass $1$, $\limsup_n|\int g\,d\mu_n - \int g\,d\mu| \leq 2\epsilon$.
+
+\emph{Tightness and bounded continuous functions.} Given $\epsilon > 0$, choose $R$ with $\mu(\{|x| > R\}) < \epsilon$, and $g \in C(\hat{\RR})$ with $0 \leq g \leq 1$, $g = 0$ on $[-R, R]$ and $g = 1$ outside $[-R - 1, R + 1]$ and at $\infty$. Then $\limsup_n\mu_n(\{|x| > R + 1\}) \leq \lim_n\int g\,d\mu_n = \int g\,d\mu < \epsilon$. For $f$ bounded and
+continuous, let $\chi \in C(\hat{\RR})$ with $0 \leq \chi \leq 1$, $\chi = 1$ on $[-R - 1, R + 1]$ and $\chi = 0$ outside $[-R - 2, R + 2]$; then $f\chi \in C(\hat{\RR})$ (with value $0$ at $\infty$) and $|f(1 - \chi)| \leq \|f\|_\infty g$. So $\limsup_n|\int f\,d\mu_n - \int f\,d\mu| \leq 0 + 2\|f\|_\infty\epsilon$.
+
+\emph{Random measures.} If $s_{\mu_n}(z) \to s_\mu(z)$ in probability for each $z$, then for $h \in \mathcal{A}$, a finite combination of the $r_z$, $\int h\,d\mu_n \to \int h\,d\mu$ in probability, and the two approximation steps above, which only use finitely many such $h$ for a given $f$ and $\epsilon$, give
+$\int f\,d\mu_n \to \int f\,d\mu$ in probability for each bounded continuous $f$.
+\end{proof}
 
 \subsection{The semicircle law from the resolvent}\label{random-matrices:subsection-resolvent}
 
@@ -192,7 +241,7 @@ where $q$ solves the Painlev\'e II equation $q^{\prime\prime} = xq + 2q^3$ with 
 
 \emph{Free probability.} Voiculescu's theory of free independence explains the semicircle law as a central limit theorem: the semicircle is the limit of normalised sums of free random variables, and the spectrum of the sum of two large independent randomly rotated matrices is the free convolution of their spectra \cite{voiculescu-dykema-nica}.
 
-\noindent\textbf{Still planned in this chapter.} A full proof of Theorem~\ref{random-matrices:theorem-semicircle-resolvent} with the variance bounds; the Hoffman--Wielandt inequality; Weyl's integration formula with proof and the Selberg integral; the asymptotics of the Hermite kernel (Plancherel--Rotach) and the sine kernel; Fredholm determinants and gap probabilities; the Marchenko--Pastur law with proof; large deviations for the largest eigenvalue and the Coulomb gas; Dyson Brownian motion; free probability (R-transform, free convolution); the circular law in the Gaussian (Ginibre) case.
+\noindent\textbf{Still planned in this chapter.} A full proof of Theorem~\ref{random-matrices:theorem-semicircle-resolvent} with the variance bounds; Weyl's integration formula with proof and the Selberg integral; the asymptotics of the Hermite kernel (Plancherel--Rotach) and the sine kernel; Fredholm determinants and gap probabilities; the Marchenko--Pastur law with proof; large deviations for the largest eigenvalue and the Coulomb gas; Dyson Brownian motion; free probability (R-transform, free convolution); the circular law in the Gaussian (Ginibre) case.
 
 \section{Exercises}\label{random-matrices:section-exercises}
 
@@ -234,4 +283,13 @@ Show that for $c = 1$ the Marchenko--Pastur density is $\frac{1}{2\pi}\sqrt{\fra
 
 \begin{solution}
 With $c = 1$, $a = 0$ and $b = 4$, the density is $\frac{\sqrt{(4 - x)x}}{2\pi x} = \frac{1}{2\pi}\sqrt{\frac{4 - x}{x}}$. If $Y$ has law $\sigma$, then for $0 < x \leq 4$, $P(Y^2 \leq x) = \int_{-\sqrt x}^{\sqrt x}\frac{1}{2\pi}\sqrt{4 - y^2}\,dy$, whose derivative is $2\cdot\frac{1}{2\pi}\sqrt{4 - x}\cdot\frac{1}{2\sqrt x} = \frac{1}{2\pi}\sqrt{\frac{4 - x}{x}}$. (The squares of the singular values of a square matrix with independent entries are the eigenvalues of $XX^{\mathsf{T}}$, and the singular values of $X/\sqrt n$ follow the quarter-circle law.)
+\end{solution}
+
+\begin{exercise}\label{random-matrices:exercise-hoffman-wielandt}
+Show that Lemma~\ref{random-matrices:lemma-trace-inequality} gives, dually, $\operatorname{tr}(AB) \geq \sum_i\lambda_i(A)\lambda_{n+1-i}(B)$, and deduce that the eigenvalues of $A + B$ satisfy $\sum_i\lambda_i(A + B)^2 \leq \sum_i(\lambda_i(A) + \lambda_i(B))^2$. When is there equality?
+\end{exercise}
+
+\begin{solution}
+Apply the lemma to $A$ and $-B$: $\lambda_i(-B) = -\lambda_{n+1-i}(B)$, so $-\operatorname{tr}(AB) \leq -\sum_i\lambda_i(A)\lambda_{n+1-i}(B)$. For the second claim, $\sum_i\lambda_i(A + B)^2 = \operatorname{tr}(A + B)^2 = \operatorname{tr}A^2 + 2\operatorname{tr}AB + \operatorname{tr}B^2 \leq \sum_i\lambda_i(A)^2 + 2\sum_i\lambda_i(A)\lambda_i(B) + \sum_i\lambda_i(B)^2$.
+Equality holds iff $\operatorname{tr}(AB) = \sum_i\lambda_i(A)\lambda_i(B)$, for example when $A$ and $B$ are diagonal in a common orthonormal basis with their eigenvalues in the same order.
 \end{solution}
