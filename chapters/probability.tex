@@ -379,6 +379,33 @@ Convergence in distribution does not imply convergence in probability: if $X \si
 may fail at discontinuities of $F$: $X_n = \frac1n \Rightarrow 0$, but $F_{X_n}(0) = 0 \not\to 1 = F_0(0)$.
 \end{counterexample}
 
+Convergence in distribution is stable under continuous maps and under perturbations that tend to $0$ in probability. These two facts are used constantly in statistics, where estimators are built from sample means by continuous operations. Convergence in distribution of random vectors in $\RR^d$ is defined in the same way, with bounded continuous $h \colon \RR^d \to \RR$.
+
+\begin{theorem}[Continuous mapping theorem and Slutsky's lemma]\label{probability:theorem-slutsky}
+\begin{enumerate}
+\item If $X_n \Rightarrow X$ in $\RR^d$ and $g \colon \RR^d \to \RR^k$ is continuous, then $g(X_n) \Rightarrow g(X)$.
+\item Let $X_n$, $Y_n$ be real random variables on the same space, with $X_n \Rightarrow X$ and $Y_n \to c$ in probability for a constant $c$. Then $X_n + Y_n \Rightarrow X + c$, $Y_nX_n \Rightarrow cX$, and, if $c \neq 0$, $X_n/Y_n \Rightarrow X/c$ (with $X_n/Y_n$ defined arbitrarily where $Y_n = 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For $h$ bounded and continuous on $\RR^k$, $h \circ g$ is bounded and continuous on $\RR^d$.
+
+(2) \emph{Small perturbations.} First, if $X_n \Rightarrow X$ and $Z_n - X_n \to 0$ in probability, then $Z_n \Rightarrow X$. Indeed, for $x \in \RR$ and $\delta > 0$, $P(Z_n \leq x) \leq P(X_n \leq x + \delta) + P(|Z_n - X_n| > \delta)$, so if $x \pm \delta$ are continuity points of $F_X$, then
+$\limsup_nP(Z_n \leq x) \leq F_X(x + \delta)$ by Proposition~\ref{probability:proposition-convergence-distribution}(2); likewise $\liminf_nP(Z_n \leq x) \geq F_X(x - \delta)$. Letting $\delta \to 0$ through such values (all but countably many), $P(Z_n \leq x) \to F_X(x)$ at continuity points of $F_X$, and
+Proposition~\ref{probability:proposition-convergence-distribution}(2) concludes.
+
+\emph{Tightness.} Given $\epsilon > 0$, choose $M$ with $\pm M$ continuity points of $F_X$ and $P(|X| \geq M) < \epsilon$; then $P(|X_n| > M) \leq 1 - F_{X_n}(M) + F_{X_n}(-M) < 2\epsilon$ for large $n$.
+
+\emph{Sums and products.} $X_n + c \Rightarrow X + c$ and $cX_n \Rightarrow cX$ by (1), and $(X_n + Y_n) - (X_n + c) = Y_n - c \to 0$ in probability. For the product, $Y_nX_n - cX_n = (Y_n - c)X_n$ and
+$P(|Y_n - c||X_n| > \eta) \leq P(|X_n| > M) + P(|Y_n - c| > \eta/M)$, which is less than $3\epsilon$ for large $n$. \emph{Quotients.} If $c \neq 0$, then $1/Y_n \to 1/c$ in probability: on the event $|Y_n - c| < \min(\eta, |c|/2)$, $|1/Y_n - 1/c| = |Y_n - c|/|Y_nc| \leq 2\eta/c^2$. Apply the product rule to $X_n \cdot (1/Y_n)$.
+\end{proof}
+
+\begin{counterexample}\label{probability:counterexample-slutsky}
+The hypothesis that $Y_n$ converges to a \emph{constant} cannot be weakened to convergence in distribution. If $Z \sim N(0, 1)$, $X_n = Z$ and $Y_n = -Z$, then $X_n \Rightarrow Z$ and $Y_n \Rightarrow Z$ (as $-Z \overset{d}{=} Z$), but $X_n + Y_n = 0$, while $Z + Z^{\prime} \sim N(0, 2)$ for an independent copy $Z^{\prime}$:
+convergence in distribution of each coordinate says nothing about the joint law.
+\end{counterexample}
+
 \begin{proposition}\label{probability:proposition-characteristic-function-moments}
 $\varphi_X$ is uniformly continuous, $\varphi_X(0) = 1$, $|\varphi_X| \leq 1$, $\varphi_{aX+b}(t) = e^{itb}\varphi_X(at)$, $\varphi_{-X} = \overline{\varphi_X}$, and $\varphi_{X+Y} = \varphi_X\varphi_Y$ for independent $X$, $Y$. If $E|X|^k < \infty$, then
 $\varphi_X$ is $k$ times continuously differentiable with $\varphi_X^{(j)}(0) = i^jE[X^j]$ for $j \leq k$; in particular, if $E[X] = 0$ and $E[X^2] = \sigma^2$, then $\varphi_X(t) = 1 - \frac{\sigma^2t^2}{2} + o(t^2)$ as $t \to 0$.
@@ -729,4 +756,12 @@ independent.
 \begin{solution}
 By Bayes' formula, $P(\text{urn }1 \mid W_1) = \frac{\frac34 \cdot \frac12}{\frac34 \cdot \frac12 + \frac14 \cdot \frac12} = \frac34$. Given the urn the draws are independent, so by the law of total probability for $P(\cdot \mid W_1)$,
 $P(W_2 \mid W_1) = \frac34 \cdot \frac34 + \frac14 \cdot \frac14 = \frac58$. But $P(W_2) = \frac12$: the first draw carries information about the urn, so $W_1$ and $W_2$ are dependent, although they are \emph{conditionally independent} given the urn.
+\end{solution}
+
+\begin{exercise}\label{probability:exercise-slutsky-t}
+Let $X_1, X_2, \ldots$ be i.i.d.\ with mean $m$ and variance $\sigma^2 \in (0, \infty)$, and $S_n^2 = \frac{1}{n - 1}\sum_{i \leq n}(X_i - \bar X_n)^2$. Show that $\sqrt n(\bar X_n - m)/S_n \Rightarrow N(0, 1)$, whatever the law of the $X_i$.
+\end{exercise}
+
+\begin{solution}
+$\frac1n\sum X_i^2 \to \sigma^2 + m^2$ and $\bar X_n \to m$ almost surely by the strong law (Theorem~\ref{probability:theorem-strong-law}), so $S_n^2 = \frac{n}{n - 1}(\frac1n\sum X_i^2 - \bar X_n^2) \to \sigma^2$ almost surely, hence in probability, and $S_n \to \sigma$. By the central limit theorem $\sqrt n(\bar X_n - m) \Rightarrow N(0, \sigma^2)$, and Slutsky's lemma (Theorem~\ref{probability:theorem-slutsky}(2)) gives the quotient $\Rightarrow N(0, \sigma^2)/\sigma = N(0, 1)$.
 \end{solution}

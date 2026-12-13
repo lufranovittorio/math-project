@@ -308,11 +308,31 @@ Taylor expansion of $\ell_n^{\prime}$ at $\theta_0$: $0 = \ell_n^{\prime}(\hat\t
 \]
 The numerator is a normalised sum of i.i.d.\ scores with mean $0$ and variance $I_1(\theta_0)$, so it converges in distribution to $N(0, I_1(\theta_0))$ by the central limit theorem (Corollary~\ref{probability:corollary-clt}). In the
 denominator, $-n^{-1}\ell_n^{\prime\prime}(\theta_0) \to I_1(\theta_0)$ almost surely by the strong law, and the last term tends to $0$ in probability, as $|n^{-1}\ell^{\prime\prime\prime}_n| \leq n^{-1}\sum M(X_i)$ is bounded in probability. The
-conclusion follows from Slutsky's lemma ($X_n \Rightarrow X$ and $Y_n \to c$ in probability imply $X_n/Y_n \Rightarrow X/c$ for $c \neq 0$), whose proof we omit.
+conclusion follows from Slutsky's lemma (Theorem~\ref{probability:theorem-slutsky}(2)).
 \end{proof}
 
 So the MLE asymptotically attains the Cram\'er--Rao bound $\frac{1}{nI_1(\theta)}$: it is \emph{asymptotically efficient}. H\'ajek and Le Cam made this precise: no regular estimator does better asymptotically, by the
 \emph{convolution} and \emph{local asymptotic minimax theorems} \cite{van-der-vaart}.
+
+Asymptotic normality passes from an estimator to smooth functions of it, by a first-order Taylor expansion.
+
+\begin{proposition}[Delta method]\label{statistics:proposition-delta-method}
+Let $T_n$ be real statistics with $\sqrt n(T_n - \theta) \Rightarrow N(0, \sigma^2)$, and let $g$ be differentiable at $\theta$. Then $\sqrt n(g(T_n) - g(\theta)) \Rightarrow N(0, g^{\prime}(\theta)^2\sigma^2)$.
+\end{proposition}
+
+\begin{proof}
+\emph{Linearisation.} Define $r(t) = \frac{g(t) - g(\theta)}{t - \theta} - g^{\prime}(\theta)$ for $t \neq \theta$ and $r(\theta) = 0$; $r$ is continuous at $\theta$, and $g(T_n) - g(\theta) = (g^{\prime}(\theta) + r(T_n))(T_n - \theta)$. \emph{Consistency.} $T_n - \theta = n^{-1/2} \cdot \sqrt n(T_n - \theta) \to 0$ in probability by
+Theorem~\ref{probability:theorem-slutsky}(2) and Proposition~\ref{probability:proposition-convergence-distribution}(3), so $r(T_n) \to 0$ in probability. \emph{Slutsky.} $\sqrt n(g(T_n) - g(\theta)) = (g^{\prime}(\theta) + r(T_n))\sqrt n(T_n - \theta) \Rightarrow g^{\prime}(\theta)Z$ with $Z \sim N(0, \sigma^2)$, by
+Theorem~\ref{probability:theorem-slutsky}(2).
+\end{proof}
+
+\begin{example}\label{statistics:example-delta-method}
+\begin{enumerate}
+\item \emph{Odds.} For Bernoulli($p$) samples, $\sqrt n(\bar X - p) \Rightarrow N(0, p(1 - p))$, and the log-odds $g(p) = \log\frac{p}{1 - p}$ has $g^{\prime}(p) = \frac{1}{p(1 - p)}$, so $\sqrt n(g(\bar X) - g(p)) \Rightarrow N(0, \frac{1}{p(1 - p)})$.
+\item \emph{Variance stabilisation.} For Poisson($\lambda$) samples, $\sqrt n(\bar X - \lambda) \Rightarrow N(0, \lambda)$, and $g(\lambda) = 2\sqrt\lambda$ gives $\sqrt n(2\sqrt{\bar X} - 2\sqrt\lambda) \Rightarrow N(0, 1)$, whatever $\lambda$: hence the approximate confidence interval $[\sqrt{\bar X} \pm \frac{z_{\alpha/2}}{2\sqrt n}]$ for $\sqrt\lambda$.
+\item \emph{A degenerate case.} If $g^{\prime}(\theta) = 0$ the limit is $0$, and the right scaling is different: for $g(p) = p(1 - p)$ at $p = \frac12$, $\frac14 - \bar X(1 - \bar X) = (\bar X - \frac12)^2$, so $n(\frac14 - g(\bar X)) \Rightarrow \frac14\chi^2_1$ by Theorem~\ref{probability:theorem-slutsky}(1).
+\end{enumerate}
+\end{example}
 
 \begin{counterexample}\label{statistics:counterexample-mle}
 \begin{enumerate}
@@ -353,13 +373,30 @@ For $N(m, 1)$ samples and $H_0 : m = 0$ against $H_1 : m = m_1 > 0$, the likelih
 quantile of $N(0, 1)$. It does not depend on $m_1$, so it is UMP for $H_0 : m = 0$ against $H_1 : m > 0$ (one-sided). There is no UMP test against $m \neq 0$: the best test against $m_1 > 0$ is poor against $m_1 < 0$.
 \end{example}
 
+\begin{theorem}[Pearson's $\chi^2$ theorem]\label{statistics:theorem-pearson}
+Let $X_1, \ldots, X_n$ be i.i.d.\ with values in $\{1, \ldots, m\}$ and $P(X_i = j) = p_j > 0$, and let $O_j = \#\{i : X_i = j\}$ be the observed counts and $E_j = np_j$ the expected ones. Then
+\[
+Q_n = \sum_{j=1}^m\frac{(O_j - E_j)^2}{E_j} \Rightarrow \chi^2_{m-1} .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{A central limit theorem.} Let $Y_i \in \RR^m$ have coordinates $(\mathbf{1}_{\{X_i = j\}} - p_j)/\sqrt{p_j}$. The $Y_i$ are i.i.d.\ with mean $0$ and covariance $E[Y_{i,j}Y_{i,k}] = (\delta_{jk}p_j - p_jp_k)/\sqrt{p_jp_k} = \delta_{jk} - \sqrt{p_jp_k}$, that is $\Sigma = I - uu^{\mathsf{T}}$ with the unit vector
+$u = (\sqrt{p_1}, \ldots, \sqrt{p_m})$; $\Sigma$ is the orthogonal projection onto $u^\perp$. By the multivariate central limit theorem (Remark~\ref{probability:remark-clt}), $V_n = n^{-1/2}\sum_iY_i \Rightarrow V$, a centred Gaussian vector with covariance $\Sigma$.
+
+\emph{Identification of the limit.} If $W$ has i.i.d.\ $N(0, 1)$ coordinates, then $\Sigma W$ has characteristic function $E[e^{i\langle t, \Sigma W\rangle}] = e^{-|\Sigma t|^2/2} = e^{-\langle t, \Sigma t\rangle/2}$, so $V \overset{d}{=} \Sigma W$, and $|\Sigma W|^2 \sim \chi^2_{m-1}$ by Lemma~\ref{statistics:lemma-orthogonal-invariance} with $\dim u^\perp = m - 1$.
+
+\emph{Conclusion.} The $j$-th coordinate of $V_n$ is $(O_j - np_j)/\sqrt{np_j}$, so $Q_n = |V_n|^2 \Rightarrow |V|^2 \sim \chi^2_{m-1}$ by Theorem~\ref{probability:theorem-slutsky}(1).
+\end{proof}
+
+The \emph{$\chi^2$ goodness-of-fit test} rejects the hypothesis that the cell probabilities are $p_1, \ldots, p_m$ when $Q_n$ exceeds the $1 - \alpha$ quantile of $\chi^2_{m-1}$; it has asymptotic level $\alpha$. One degree of freedom is lost because the counts satisfy the linear constraint $\sum_jO_j = n$; when $r$ parameters of the $p_j$ are estimated by maximum likelihood, $r$ further degrees are lost, $Q_n \Rightarrow \chi^2_{m-1-r}$ \cite{van-der-vaart}. The rule of thumb $E_j \geq 5$ keeps the approximation reasonable.
+
 \begin{remark}\label{statistics:remark-tests}
 \begin{enumerate}
 \item \emph{$p$-values.} For a family of tests rejecting when $T(X) > c$, the $p$-value of the observation is $\sup_{\theta \in \Theta_0}P_\theta(T \geq T(x))$, the smallest level at which the data lead to rejection. Under a simple null with
 continuous $T$ it is uniform on $[0, 1]$. It is not the probability that $H_0$ is true.
 \item \emph{Duality.} If $\phi_{\theta_0}$ are level $\alpha$ tests of $H_0 : \theta = \theta_0$, then $C(x) = \{\theta_0 : \phi_{\theta_0}(x) = 0\}$ is a confidence set of level $1 - \alpha$, and conversely.
-\item \emph{Likelihood ratio tests and Wilks' theorem.} For nested regular models with $\dim\Theta - \dim\Theta_0 = r$, $2\log\frac{\sup_\Theta p_\theta(X)}{\sup_{\Theta_0}p_\theta(X)} \Rightarrow \chi^2_r$ under $H_0$; Pearson's $\chi^2$ goodness-of-fit test
-$\sum\frac{(O_j - E_j)^2}{E_j} \Rightarrow \chi^2_{m-1}$ for $m$ cells is the main example \cite{van-der-vaart}.
+\item \emph{Likelihood ratio tests and Wilks' theorem.} For nested regular models with $\dim\Theta - \dim\Theta_0 = r$, $2\log\frac{\sup_\Theta p_\theta(X)}{\sup_{\Theta_0}p_\theta(X)} \Rightarrow \chi^2_r$ under $H_0$; Pearson's $\chi^2$ statistic (Theorem~\ref{statistics:theorem-pearson}) is asymptotically equivalent to the likelihood ratio statistic of the multinomial model \cite{van-der-vaart}.
 \item \emph{Multiple testing.} Testing $N$ true hypotheses at level $\alpha$ each produces about $\alpha N$ false rejections. Bonferroni's correction (level $\alpha/N$ each) controls the probability of any false rejection by the union
 bound; the Benjamini--Hochberg procedure controls the expected proportion of false rejections among rejections.
 \end{enumerate}
@@ -644,4 +681,22 @@ With the uniform prior on $\theta$ and $n$ Bernoulli trials all successes, show 
 
 \begin{solution}
 The posterior is $\mathrm{Beta}(n + 1, 1)$, with density $(n + 1)\theta^n$ (Example~\ref{statistics:example-conjugate}(1)). So $P(\theta > \frac12 \mid X) = \int_{1/2}^1(n + 1)\theta^nd\theta = 1 - 2^{-(n+1)}$.
+\end{solution}
+
+\begin{exercise}\label{statistics:exercise-pearson-die}
+A die is rolled $60$ times, and the faces $1, \ldots, 6$ appear $5, 8, 9, 8, 10, 20$ times. Test at level $5\%$ whether the die is fair, given that the $0.95$ quantile of $\chi^2_5$ is $11.07$. What does the test say for $m = 2$ cells, compared with the test based on the normal approximation of the binomial?
+\end{exercise}
+
+\begin{solution}
+Here $E_j = 10$ and $Q = \frac{25 + 4 + 1 + 4 + 0 + 100}{10} = 13.4 > 11.07$: fairness is rejected at level $5\%$ (Theorem~\ref{statistics:theorem-pearson}). For $m = 2$, with $O_1 + O_2 = n$ and $p_2 = 1 - p_1$, $(O_2 - np_2)^2 = (O_1 - np_1)^2$, so
+$Q = (O_1 - np_1)^2(\frac{1}{np_1} + \frac{1}{np_2}) = \frac{(O_1 - np_1)^2}{np_1(1 - p_1)}$, the square of the standardised binomial count: the $\chi^2_1$ test is the two-sided normal test.
+\end{solution}
+
+\begin{exercise}\label{statistics:exercise-delta-exponential}
+For i.i.d.\ $\mathrm{Exp}(\lambda)$ samples, find the asymptotic law of $\sqrt n(1/\bar X - \lambda)$, and compare its variance with the Cram\'er--Rao bound.
+\end{exercise}
+
+\begin{solution}
+$\sqrt n(\bar X - \frac1\lambda) \Rightarrow N(0, \frac{1}{\lambda^2})$ by the central limit theorem, and $g(t) = 1/t$ has $g^{\prime}(\frac1\lambda) = -\lambda^2$, so by Proposition~\ref{statistics:proposition-delta-method}, $\sqrt n(1/\bar X - \lambda) \Rightarrow N(0, \lambda^4 \cdot \frac{1}{\lambda^2}) = N(0, \lambda^2)$. The Fisher information of one observation is
+$I_1(\lambda) = E[(\frac1\lambda - X)^2] = \frac{1}{\lambda^2}$, so the asymptotic variance $\lambda^2 = I_1(\lambda)^{-1}$ attains the bound; indeed $1/\bar X$ is the MLE.
 \end{solution}
