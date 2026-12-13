@@ -267,13 +267,40 @@ nR \leq \log M = H(V) &= H(V \mid Y^n) + I(V; Y^n)\\
 Dividing by $\log M \geq nR$ gives the bound.
 \end{proof}
 
-\begin{proof}[Sketch of proof of (1)]
-\emph{Random coding.} Fix an input law $p$ achieving $C$ and choose the $M$ codewords independently, each with i.i.d.\ coordinates of law $p$. \emph{Joint typicality decoding.} Decode $y^n$ as the unique message whose
-codeword is jointly typical with $y^n$, that is, $(x^n, y^n)$ is typical for the joint law $p(x)W(y \mid x)$ in the sense of Theorem~\ref{information-theory:theorem-aep} (and its marginals are typical). \emph{Error analysis.} By the
-AEP the transmitted codeword is jointly typical with the output with probability tending to $1$; a different, independent codeword is jointly typical with the output with probability at most $2^{-n(I(X; Y) - 3\varepsilon)}$, by
-counting typical pairs. So the average error over the random choice of the code is at most $\varepsilon + M2^{-n(C - 3\varepsilon)}$, which tends to $0$ when $R < C - 3\varepsilon$, and some code does at least as well as the average.
-The omitted verification is the joint typicality lemma \cite{cover-thomas}. Discarding the worse half of the codewords even gives small \emph{maximal} error probability.
+The proof of achievability chooses the code \emph{at random} and decodes by \emph{joint typicality}. Fix a law $p_{XY}$ on $\mathcal{X} \times \mathcal{Y}$ with marginals $p_X$, $p_Y$, and $\varepsilon > 0$. The set $A_\varepsilon^{(n)}(XY)$ of \emph{jointly typical} pairs
+consists of the $(x^n, y^n) \in \mathcal{X}^n \times \mathcal{Y}^n$ such that $x^n$, $y^n$ and $(x^n, y^n)$ (a sequence in the alphabet $\mathcal{X} \times \mathcal{Y}$) lie in the typical sets of Theorem~\ref{information-theory:theorem-aep} for $p_X$, $p_Y$ and $p_{XY}$ respectively.
+
+\begin{lemma}[Joint typicality]\label{information-theory:lemma-joint-typicality}
+Let $(X_i, Y_i)$ be i.i.d.\ with law $p_{XY}$, and let $\tilde{X}^n$, $\tilde{Y}^n$ be independent, with i.i.d.\ coordinates of laws $p_X$ and $p_Y$. Then
+\begin{enumerate}
+\item $P\bigl((X^n, Y^n) \in A_\varepsilon^{(n)}(XY)\bigr) \to 1$ as $n \to \infty$;
+\item $P\bigl((\tilde{X}^n, \tilde{Y}^n) \in A_\varepsilon^{(n)}(XY)\bigr) \leq 2^{-n(I(X; Y) - 3\varepsilon)}$ for all $n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $X^n$, $Y^n$ and $(X^n, Y^n)$ are i.i.d.\ sequences of laws $p_X$, $p_Y$, $p_{XY}$, so each is typical with probability tending to $1$ by Theorem~\ref{information-theory:theorem-aep}; the complement of the intersection has probability at most the sum of the three complements.
+
+(2) On $A_\varepsilon^{(n)}(XY)$, $P(\tilde{X}^n = x^n)P(\tilde{Y}^n = y^n) \leq 2^{-n(H(X) - \varepsilon)}2^{-n(H(Y) - \varepsilon)}$, and $|A_\varepsilon^{(n)}(XY)| \leq 2^{n(H(X, Y) + \varepsilon)}$ by Theorem~\ref{information-theory:theorem-aep} for $p_{XY}$. Multiplying, the probability is at most
+$2^{-n(H(X) + H(Y) - H(X, Y) - 3\varepsilon)} = 2^{-n(I(X; Y) - 3\varepsilon)}$ (Proposition~\ref{information-theory:proposition-entropy-rules}).
 \end{proof}
+
+\begin{proof}[Proof of (1)]
+\emph{The random code.} We may assume $0 \leq R < C$. Fix an input law $p$ with $I(X; Y) = C$, where $p_{XY}(x, y) = p(x)W(y \mid x)$, choose $\varepsilon > 0$ with $3\varepsilon < C - R$, and let $M = \lceil 2^{nR}\rceil \leq 2^{nR + 1}$. Choose a random codebook: codewords
+$X^n(1), \ldots, X^n(M)$, independent, each with i.i.d.\ coordinates of law $p$. Let the message $V$ be uniform and independent of the codebook, and let $Y^n$ be the output of the channel on input $X^n(V)$. The decoder outputs the unique $v^{\prime}$ with
+$(X^n(v^{\prime}), Y^n) \in A_\varepsilon^{(n)}(XY)$, and $1$ if there is no such or more than one.
+
+\emph{Error analysis.} By the symmetry of the construction in the messages, the error probability averaged over the codebook is the same for each value of $V$, so we may condition on $V = 1$. An error implies one of the events $E_1 = \{(X^n(1), Y^n) \notin A_\varepsilon^{(n)}(XY)\}$ and
+$E_{v^{\prime}} = \{(X^n(v^{\prime}), Y^n) \in A_\varepsilon^{(n)}(XY)\}$ for some $v^{\prime} \neq 1$. Given $V = 1$, the pairs $(X_i(1), Y_i)$ are i.i.d.\ of law $p_{XY}$, so $P(E_1) \to 0$ by Lemma~\ref{information-theory:lemma-joint-typicality}(1). For $v^{\prime} \neq 1$, $X^n(v^{\prime})$ is independent of
+$(X^n(1), Y^n)$, and $Y^n$ has i.i.d.\ coordinates of law $p_Y$; so $P(E_{v^{\prime}}) \leq 2^{-n(C - 3\varepsilon)}$ by Lemma~\ref{information-theory:lemma-joint-typicality}(2). Hence the average over codebooks of $P_e^{(n)}$ is at most
+\[
+P(E_1) + (M - 1)2^{-n(C - 3\varepsilon)} \leq P(E_1) + 2 \cdot 2^{-n(C - R - 3\varepsilon)} \to 0 .
+\]
+
+\emph{Derandomisation.} An average of numbers is at least their minimum, so for each $n$ some codebook has $P_e^{(n)}$ at most this average.
+\end{proof}
+
+A code with small \emph{average} error also yields one with small \emph{maximal} error, at essentially the same rate: if the average over $M$ messages of the error probabilities $\lambda_v$ is $P_e$, at most half of the $\lambda_v$ exceed $2P_e$ (Markov's inequality), and keeping the better half of the codewords gives $\lceil M/2\rceil$ messages, rate $R - \frac1n$, and maximal error at most $2P_e$ with the same decoder, whose error probability for each kept message is unchanged.
 
 The theorem is an existence statement, and for half a century the codes it promises were out of reach. Turbo codes (1993), low-density parity-check codes and polar codes (Ar\i kan, 2009) now operate close to capacity, in
 mobile phones and satellite links.
@@ -478,4 +505,13 @@ $I(X; Y) = h(Y) - h(Y \mid X)$ with $h(Y \mid X) = h(\sqrt{1 - \rho^2}Z)$.
 \begin{solution}
 Given $X$, $Y$ is $N(\rho X, 1 - \rho^2)$, so $h(Y \mid X) = \frac12\ln(2\pi e(1 - \rho^2))$, while $Y \sim N(0, 1)$ has $h(Y) = \frac12\ln(2\pi e)$ (Example~\ref{information-theory:example-differential-entropy}). The difference is
 $-\frac12\ln(1 - \rho^2)$, which is $0$ iff $\rho = 0$ and tends to $\infty$ as $|\rho| \to 1$.
+\end{solution}
+
+\begin{exercise}\label{information-theory:exercise-erasure-capacity}
+Compute the capacity of the binary erasure channel of Example~\ref{information-theory:example-capacity}(2): with $P(X = 1) = q$, show that $H(Y) = h(\alpha) + (1 - \alpha)h(q)$ and $H(Y \mid X) = h(\alpha)$, and conclude $C = 1 - \alpha$.
+\end{exercise}
+
+\begin{solution}
+$Y$ is ``?'' with probability $\alpha$, $1$ with probability $(1 - \alpha)q$ and $0$ with probability $(1 - \alpha)(1 - q)$. Let $E = \mathbf{1}_{\{Y = ?\}}$, a function of $Y$, so $H(E \mid Y) = 0$ (Proposition~\ref{information-theory:proposition-entropy-rules}(5)). The chain rule in both orders gives $H(Y) = H(Y, E) = H(E) + H(Y \mid E) = h(\alpha) + (1 - \alpha)h(q)$, since given $E = 1$ the value of $Y$ is determined.
+Given $X = x$, $Y$ takes two values with probabilities $1 - \alpha$ and $\alpha$, so $H(Y \mid X) = h(\alpha)$. Hence $I(X; Y) = (1 - \alpha)h(q) \leq 1 - \alpha$, with equality for $q = \frac12$.
 \end{solution}
