@@ -8,12 +8,14 @@ algebraic closures, separability, the fundamental theorem of Galois theory, fini
 fields, cyclotomic fields and solvability by radicals. We give Artin's algebraic proof
 of the fundamental theorem of algebra, and we study transcendence bases, which show
 that $\CC$ has an enormous group of automorphisms. These automorphisms reappear in the
-theory of absolute Hodge classes (Chapter~\ref{absolute-hodge}).
+theory of absolute Hodge classes (Chapter~\ref{absolute-hodge}). The last section applies model theory to fields: quantifier elimination for algebraically closed fields, the
+Lefschetz principle, the Ax--Grothendieck theorem, Chevalley's theorem on constructible sets, a model-theoretic proof of the weak Nullstellensatz, and real closed fields.
 
 References are \cite{lang-algebra}, \cite{artin-galois} and \cite{stewart-galois}.
 
 \noindent\textbf{Prerequisites.} Chapter~\ref{number-systems} (Number Systems),
-Chapter~\ref{groups} (Groups) and Chapter~\ref{rings} (Rings and Modules).
+Chapter~\ref{groups} (Groups), Chapter~\ref{rings} (Rings and Modules), and for the last section
+Chapter~\ref{model-theory} (Model Theory).
 
 \section{Field extensions}\label{fields:section-extensions}
 
@@ -812,6 +814,216 @@ topology; see \cite[Chapter VI, \S 14]{lang-algebra}. Topological groups are int
 Chapter~\ref{general-topology}.
 \end{remark}
 
+\section{Model theory of fields}\label{fields:section-model-theory}
+
+The methods of Chapter~\ref{model-theory} apply to fields with striking results: algebraically closed fields of a fixed characteristic all satisfy the same first-order
+sentences, a sentence true over $\CC$ is true over $\bar{\FF}_p$ for almost all $p$ and conversely, and the existential statements of algebra over an algebraically closed field can
+be checked in any extension field. We work in the language of rings (Example~\ref{logic:example-languages}), with symbols $0, 1, +, -, \cdot$. For $n \in \NN$, $\underline{n}$
+denotes the term $1 + \cdots + 1$ with $n$ summands, and $x^k$ the product of $k$ copies of $x$.
+
+\subsection{Algebraically closed fields}\label{fields:subsection-acf}
+
+\begin{definition}\label{fields:definition-acf}
+The theory $\mathrm{ACF}$ consists of the axioms of fields together with, for every $n \geq 1$, the sentence
+\[
+\forall a_0 \cdots \forall a_{n-1}\,\exists x\,(x^n + a_{n-1}x^{n-1} + \cdots + a_1x + a_0 = 0).
+\]
+Its models are the algebraically closed fields. For a prime $p$, $\mathrm{ACF}_p$ is $\mathrm{ACF} \cup \{\underline{p} = 0\}$, and $\mathrm{ACF}_0$ is
+$\mathrm{ACF} \cup \{\neg(\underline{p} = 0) : p \text{ prime}\}$; their models are the algebraically closed fields of characteristic $p$ and $0$.
+\end{definition}
+
+Examples are $\CC$ (Theorem~\ref{fields:theorem-fta}), the field $\bar{\QQ}$ of algebraic numbers, and $\bar{\FF}_p$, an algebraic closure of $\FF_p$
+(Theorem~\ref{fields:theorem-algebraic-closure}), which is the union of the finite fields $\FF_{p^n}$ inside it (Theorem~\ref{fields:theorem-finite-fields}).
+
+\begin{lemma}\label{fields:lemma-acf-infinite}
+Every algebraically closed field is infinite.
+\end{lemma}
+
+\begin{proof}
+If $K$ is a finite field, the polynomial $1 + \prod_{a \in K}(x - a)$ takes the value $1$ at every $a \in K$, so it has no root in $K$.
+\end{proof}
+
+\begin{theorem}[Tarski, Chevalley]\label{fields:theorem-acf-qe}
+$\mathrm{ACF}$ has quantifier elimination.
+\end{theorem}
+
+\begin{proof}
+We verify the test of Proposition~\ref{model-theory:proposition-qe-test}. Let $M$ and $N$ be algebraically closed fields with a common substructure $A$: a subring of both, hence an
+integral domain. \emph{Matching algebraic closures.} Let $K \subseteq M$ be the set of elements of $M$ algebraic over the fraction field $F$ of $A$ inside $M$. It is a subfield
+(Proposition~\ref{fields:proposition-algebraic-closure-in-extension}(2)), and it is algebraically closed: a root in $M$ of a polynomial over $K$ is algebraic over $K$, hence over $F$
+(Proposition~\ref{fields:proposition-algebraic-closure-in-extension}(3)), hence lies in $K$. So $K$ is an algebraic closure of $F$. The inclusion $A \to N$ is injective, so it extends to a homomorphism $F \to N$ (Proposition~\ref{rings:proposition-fraction-field}),
+and since $K/F$ is algebraic and $N$ is algebraically closed, further to a field homomorphism $\sigma \colon K \to N$ that is the identity on $A$
+(Theorem~\ref{fields:theorem-algebraic-closure}).
+
+\emph{The formula.} An atomic formula $t_1 = t_2$ of the language of rings is equivalent in every commutative ring to $p = 0$ for a polynomial $p \in \ZZ[\bar{x}, y]$. So for a conjunction of
+literals $\theta(\bar{x}, y)$ and a tuple $\bar{a}$ of $A$, the formula $\theta(\bar{a}, y)$ says $f_1(y) = \cdots = f_k(y) = 0$ and $g_1(y) \neq 0, \ldots, g_l(y) \neq 0$, for polynomials
+$f_i, g_j \in A[y]$. Let $b \in M$ satisfy it. \emph{Case 1: some $f_i$ is a nonzero polynomial.} Then $b$ is a root of $f_i$, so $b \in K$, and $\sigma(b) \in N$ satisfies the same equations
+and inequations, because $\sigma$ is an injective ring homomorphism fixing the coefficients. \emph{Case 2: all $f_i$ are zero.} Each $g_j$ is a nonzero polynomial, since $g_j(b) \neq 0$, so it has
+finitely many roots in $N$ (Corollary~\ref{rings:corollary-roots}). As $N$ is infinite (Lemma~\ref{fields:lemma-acf-infinite}), some $c \in N$ is a root of no $g_j$, and it satisfies
+$\theta(\bar{a}, c)$. In both cases $N \models \exists y\,\theta(\bar{a}, y)$.
+\end{proof}
+
+\begin{corollary}\label{fields:corollary-acf-complete}
+\begin{enumerate}
+\item For $p$ prime or $p = 0$, the theory $\mathrm{ACF}_p$ is complete: two algebraically closed fields of the same characteristic satisfy the same sentences.
+\item (Model completeness) If $K \subseteq L$ are algebraically closed fields, then $K \preceq L$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) A sentence $\sigma$ is equivalent modulo $\mathrm{ACF}$ to a quantifier-free formula $\psi(x_1)$. In a model $K$ of $\mathrm{ACF}_p$, $\sigma$ holds if and only if $\psi(0)$ holds, and
+the truth of $\psi(0)$ depends only on the substructure generated by $0$, the image of $\ZZ$ in $K$, which is $\ZZ/p\ZZ$ or (for $p = 0$) isomorphic to $\ZZ$. (2) is
+Corollary~\ref{model-theory:corollary-qe-consequences}(1).
+\end{proof}
+
+\begin{remark}\label{fields:remark-acf-categorical}
+A second proof of (1), due to Vaught, uses categoricity. An algebraically closed field $K$ with prime field $P$ and transcendence basis $B$ is an algebraic closure of $P(B)$, and
+$|P(B)| = \max(\aleph_0, |B|)$; since every element of $K$ is one of the finitely many roots of one of the $\max(\aleph_0, |B|)$ polynomials over $P(B)$, $|K| = \max(\aleph_0, |B|)$. So for
+uncountable $\kappa$, models of $\mathrm{ACF}_p$ of cardinality $\kappa$ have transcendence degree $\kappa$ and are isomorphic by Theorem~\ref{fields:theorem-algebraically-closed-isomorphism}, and
+the Łoś--Vaught test (Theorem~\ref{model-theory:theorem-los-vaught}) applies. $\mathrm{ACF}_p$ is not $\aleph_0$-categorical: $\bar{\QQ}$, $\overline{\QQ(t)}$, $\overline{\QQ(t_1, t_2)}, \ldots$ are
+countable and pairwise non-isomorphic, with transcendence degrees $0, 1, 2, \ldots, \aleph_0$.
+\end{remark}
+
+\begin{corollary}[Lefschetz principle]\label{fields:corollary-lefschetz}
+For a sentence $\sigma$ of the language of rings the following are equivalent.
+\begin{enumerate}
+\item $\CC \models \sigma$.
+\item $\sigma$ holds in every algebraically closed field of characteristic $0$.
+\item There is $N$ such that $\sigma$ holds in every algebraically closed field of characteristic $p > N$.
+\item $\sigma$ holds in $\bar{\FF}_p$ for infinitely many primes $p$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) $\Leftrightarrow$ (2) by Corollary~\ref{fields:corollary-acf-complete}(1). (2) $\Rightarrow$ (3): $\mathrm{ACF} \cup \{\neg(\underline{p} = 0) : p \text{ prime}\} \cup \{\neg\sigma\}$ has no model, so by
+compactness (Theorem~\ref{model-theory:theorem-compactness}) a finite part of it has none; enlarging the part, $\mathrm{ACF} \cup \{\neg(\underline{p} = 0) : p \leq N\} \cup \{\neg\sigma\}$ has no model
+for some $N$, and an algebraically closed field of characteristic $q > N$ satisfies $\sigma$ (this is the argument of Exercise~\ref{logic:exercise-characteristic-zero}). (3) $\Rightarrow$ (4) is clear.
+(4) $\Rightarrow$ (2): otherwise $\neg\sigma$ holds in some, hence by completeness in every, algebraically closed field of characteristic $0$; by (2) $\Rightarrow$ (3) for $\neg\sigma$, it holds in
+$\bar{\FF}_p$ for all large $p$, contradicting (4).
+\end{proof}
+
+The principle transfers statements from finite fields, where counting arguments are available, to $\CC$. The most famous instance is the following theorem, for which no comparably
+simple purely algebraic or analytic proof is known.
+
+\begin{theorem}[Ax--Grothendieck]\label{fields:theorem-ax-grothendieck}
+Let $K$ be an algebraically closed field and $f = (f_1, \ldots, f_n) \colon K^n \to K^n$ a map given by polynomials $f_i \in K[x_1, \ldots, x_n]$. If $f$ is injective, then $f$ is surjective.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: $K = \bar{\FF}_p$.} Let $c \in \bar{\FF}_p^n$, and let $k$ be the subfield of $\bar{\FF}_p$ generated over $\FF_p$ by the coefficients of the $f_i$ and the coordinates of $c$. It is a finite
+extension of $\FF_p$ (Proposition~\ref{fields:proposition-algebraic-closure-in-extension}(2)), hence a finite field. The map $f$ sends $k^n$ into $k^n$ and is injective, and $k^n$ is finite, so
+$f$ maps $k^n$ onto $k^n$; in particular $c$ is in the image.
+
+\emph{Step 2: a sentence.} Fix $n$ and a degree bound $d$, and let $\bar{a}$ be variables for the coefficients of $n$ polynomials of degree at most $d$ in $n$ variables, with $F_{\bar{a}}(\bar{x})$ the
+corresponding $n$-tuple of terms. The sentence
+\[
+\sigma_{n,d} \colon \quad \forall\bar{a}\,\bigl(\forall\bar{x}\,\forall\bar{y}\,(F_{\bar{a}}(\bar{x}) = F_{\bar{a}}(\bar{y}) \to \bar{x} = \bar{y}) \to \forall\bar{z}\,\exists\bar{x}\,F_{\bar{a}}(\bar{x}) = \bar{z}\bigr)
+\]
+(with $=$ between tuples meaning the conjunction of coordinatewise equations) says that every injective polynomial map of degree at most $d$ is surjective. By Step 1 it holds in $\bar{\FF}_p$
+for every $p$, hence in every algebraically closed field of positive characteristic (Corollary~\ref{fields:corollary-acf-complete}(1)), and by Corollary~\ref{fields:corollary-lefschetz}
+((4) $\Rightarrow$ (2)) in every algebraically closed field of characteristic $0$. Every polynomial map has some degree bound $d$.
+\end{proof}
+
+\begin{counterexample}\label{fields:counterexample-ax-grothendieck}
+Algebraic closedness is needed: $x \mapsto x^3$ is injective on $\QQ$ (it is strictly increasing) but $2$ is not a cube of a rational number. The converse of the theorem is false:
+$z \mapsto z^2$ is a surjective polynomial map $\CC \to \CC$ that is not injective.
+\end{counterexample}
+
+\begin{definition}\label{fields:definition-constructible}
+Let $K$ be a field. For $f \in K[x_1, \ldots, x_n]$, let $V(f) = \{x \in K^n : f(x) = 0\}$. A subset of $K^n$ is \emph{constructible} if it is a finite Boolean combination (unions, intersections,
+complements) of sets $V(f)$. A subset $X \subseteq K^n$ is \emph{definable} if $X = \{x \in K^n : K \models \varphi(x, \bar{b})\}$ for a formula $\varphi(\bar{x}, \bar{y})$ and a tuple $\bar{b}$ of
+elements of $K$ (the \emph{parameters}).
+\end{definition}
+
+\begin{corollary}[Chevalley's theorem]\label{fields:corollary-chevalley}
+Let $K$ be algebraically closed. The definable subsets of $K^n$ are exactly the constructible sets, and the image of a constructible set under a polynomial map $K^n \to K^m$ is constructible.
+In particular, the projection $K^{n+1} \to K^n$ of a constructible set is constructible.
+\end{corollary}
+
+\begin{proof}
+A constructible set is defined by a quantifier-free formula whose parameters are the coefficients of the polynomials involved. Conversely, by Theorem~\ref{fields:theorem-acf-qe},
+$\varphi(\bar{x}, \bar{y})$ is equivalent modulo $\mathrm{ACF}$ to a Boolean combination of formulas $p(\bar{x}, \bar{y}) = 0$, $p \in \ZZ[\bar{x}, \bar{y}]$, and substituting $\bar{b}$ gives a Boolean
+combination of sets $V(f)$ with $f = p(\bar{x}, \bar{b}) \in K[\bar{x}]$. If $C$ is defined by $\varphi(\bar{x}, \bar{b})$ and $F$ is a polynomial map, then $F(C)$ is defined by
+$\exists\bar{x}\,(\varphi(\bar{x}, \bar{b}) \wedge F(\bar{x}) = \bar{z})$, with the coefficients of $F$ as further parameters; so it is definable, hence constructible.
+\end{proof}
+
+\begin{example}\label{fields:example-chevalley}
+The image of $K^2 \to K^2$, $(x, y) \mapsto (x, xy)$, is $\{(u, v) : u \neq 0\} \cup \{(0, 0)\}$, a constructible set. It is not of the form $V(f_1) \cap \cdots \cap V(f_k)$: a polynomial $f(u, v)$
+vanishing on it vanishes on $\{u \neq 0\}$, so for each $u_0 \neq 0$ the polynomial $f(u_0, v)$ has infinitely many roots and is zero, and then each coefficient of $f$ as a polynomial in $v$ is
+a polynomial in $u$ with infinitely many roots, hence zero; so $f = 0$. Thus images of algebraic sets need not be algebraic sets, and constructible sets are the right class. In one variable,
+every constructible subset of $K$ is finite or cofinite (Exercise~\ref{fields:exercise-strongly-minimal}).
+\end{example}
+
+\begin{corollary}\label{fields:corollary-existential-transfer}
+Let $K \subseteq L$ be fields with $K$ algebraically closed, and let $f_1, \ldots, f_k, g \in K[x_1, \ldots, x_n]$. If the system $f_1 = \cdots = f_k = 0$, $g \neq 0$ has a solution in $L^n$, it has a
+solution in $K^n$.
+\end{corollary}
+
+\begin{proof}
+Let $\bar{L}$ be an algebraic closure of $L$; then $K \subseteq \bar{L}$ are algebraically closed, so $K \preceq \bar{L}$ (Corollary~\ref{fields:corollary-acf-complete}(2)). The formula
+$\exists\bar{x}\,(f_1(\bar{x}) = 0 \wedge \cdots \wedge f_k(\bar{x}) = 0 \wedge \neg(g(\bar{x}) = 0))$, with the coefficients as parameters from $K$, holds in $\bar{L}$, hence in $K$.
+\end{proof}
+
+\begin{corollary}[Weak Nullstellensatz]\label{fields:corollary-weak-nullstellensatz}
+Let $K$ be algebraically closed and $f_1, \ldots, f_k \in K[x_1, \ldots, x_n]$. If the ideal $I = (f_1, \ldots, f_k)$ is not the whole ring, then the $f_i$ have a common zero in $K^n$.
+\end{corollary}
+
+\begin{proof}
+Let $\mathfrak{m} \supseteq I$ be a maximal ideal (Theorem~\ref{rings:theorem-maximal-ideals-exist}). Then $L = K[x_1, \ldots, x_n]/\mathfrak{m}$ is a field
+(Proposition~\ref{rings:proposition-prime-maximal-quotients}) containing $K$ (a ring homomorphism from a field is injective), and the classes $\bar{x}_i$ of the variables form a common zero
+of the $f_i$ in $L^n$, since $f_i(\bar{x}_1, \ldots, \bar{x}_n)$ is the class of $f_i \in \mathfrak{m}$. Corollary~\ref{fields:corollary-existential-transfer} with $g = 1$ gives a common zero in $K^n$.
+\end{proof}
+
+The usual proof of the Nullstellensatz, by Noether normalisation, and its strong form are in Chapter~\ref{commutative-algebra}; the argument above shows how model theory turns
+``a solution somewhere'' into ``a solution here''.
+
+\subsection{Real closed fields}\label{fields:subsection-real-closed}
+
+The real numbers are characterised among ordered fields by completeness, which is not first-order. The first-order algebraic properties of $\RR$ used in the proof of the fundamental
+theorem of algebra are the following.
+
+\begin{definition}\label{fields:definition-real-closed}
+An ordered field $R$ (Definition~\ref{number-systems:definition-ordered-field}) is \emph{real closed} if every positive element of $R$ is a square in $R$ and every polynomial of odd
+degree in $R[x]$ has a root in $R$.
+\end{definition}
+
+$\RR$ is real closed (Lemma~\ref{fields:lemma-odd-degree}), and so is the countable field of real algebraic numbers (Exercise~\ref{fields:exercise-real-algebraic}). An ordered field has
+characteristic $0$, since $\underline{n} = 1 + \cdots + 1 > 0$ for $n \geq 1$.
+
+\begin{theorem}[Artin--Schreier]\label{fields:theorem-real-closed}
+Let $R$ be real closed. Then $C = R(i) = R[x]/(x^2 + 1)$ is an algebraically closed field. Consequently the irreducible polynomials in $R[x]$ have degree $1$ or $2$, and $R$ has exactly one
+ordering making it an ordered field: $a \geq 0$ if and only if $a$ is a square.
+\end{theorem}
+
+\begin{proof}
+$x^2 + 1$ is irreducible since $-1 < 0$ is not a square (squares are non-negative, Lemma~\ref{number-systems:lemma-ordered-field}), so $C$ is a field of degree $2$ over $R$. \emph{Square
+roots in $C$.} Every non-negative $c \in R$ has a unique non-negative square root $\sqrt{c}$. For $z = a + bi$ put $|z| = \sqrt{a^2 + b^2}$; the formula and the verification of
+Proposition~\ref{number-systems:proposition-complex-square-roots} use only the ordered field operations and square roots of non-negative elements, so they give a square root of $z$ in $C$.
+\emph{The Galois argument.} The proof of Theorem~\ref{fields:theorem-fta} applies verbatim with $R$ and $C$ in place of $\RR$ and $\CC$: it used only that odd-degree polynomials over $\RR$ have
+roots (now an axiom), that elements of $\CC$ have square roots (just shown), and that the characteristic is $0$. So $C$ is algebraically closed, and the irreducible polynomials over $R$
+are described as in Corollary~\ref{fields:corollary-real-irreducibles}, with the same proof. For the ordering: in any ordering of $R$ squares are $\geq 0$, and the elements that are $\geq 0$
+in the given ordering are squares; since both orderings are total, they coincide.
+\end{proof}
+
+\begin{proposition}\label{fields:proposition-real-closed-ivt}
+Let $R$ be real closed, $f \in R[x]$ and $a < b$ in $R$ with $f(a) < 0 < f(b)$ or $f(a) > 0 > f(b)$. Then $f$ has a root $r$ with $a < r < b$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{fields:theorem-real-closed}, $f = c\prod_i(x - r_i)\prod_jq_j$ with $c \in R$, $r_i \in R$, and $q_j = x^2 + \beta_jx + \gamma_j$ monic irreducible. Then
+$q_j = (x + \beta_j/2)^2 + (\gamma_j - \beta_j^2/4)$ and $\gamma_j - \beta_j^2/4 > 0$, since otherwise $\beta_j^2/4 - \gamma_j$ would be a square $s^2$ and $-\beta_j/2 \pm s$ would be roots of $q_j$;
+so $q_j(t) > 0$ for all $t \in R$. Hence the sign of $f(t)$ is that of $c\prod_i(t - r_i)$. No $r_i$ equals $a$ or $b$, since $f(a), f(b) \neq 0$. If no $r_i$ lay in $(a, b)$, each $t - r_i$ would
+have the same sign at $t = a$ and $t = b$, and so would $f$; a contradiction.
+\end{proof}
+
+\begin{remark}\label{fields:remark-tarski-seidenberg}
+Every ordered field has a \emph{real closure}, a real closed algebraic extension inducing its order, unique up to unique isomorphism (Artin--Schreier), and conversely a field $K$ whose
+algebraic closure is a finite extension $\bar{K} \neq K$ is real closed (for a suitable ordering) with $\bar{K} = K(i)$ \cite{lang-algebra}. The theory $\mathrm{RCF}$ of real closed fields,
+in the language of ordered rings, has quantifier elimination (Tarski--Seidenberg), so it is complete and decidable: the real algebraic numbers and $\RR$ satisfy the same first-order sentences,
+and the projection of a \emph{semialgebraic} set (a Boolean combination of sets $\{f > 0\}$ and $\{f = 0\}$) is semialgebraic. Artin's solution of Hilbert's seventeenth problem, that a
+polynomial taking non-negative values on $\RR^n$ is a sum of squares of rational functions, can be proved with this transfer \cite[Section 3.3]{marker-model-theory}.
+\end{remark}
+
 \section{Exercises}\label{fields:section-exercises}
 
 \begin{exercise}\label{fields:exercise-splitting-x3-2}
@@ -846,3 +1058,37 @@ Show that $k(t)^G = k(t + 1/t)$.
 \begin{exercise}\label{fields:exercise-ahlfors-countable-algebraic}
 Show that $\bar{\QQ}$ is countable and that $\operatorname{trdeg}_{\bar{\QQ}} \CC = 2^{\aleph_0}$.
 \end{exercise}
+
+\begin{exercise}\label{fields:exercise-strongly-minimal}
+Let $K$ be algebraically closed. Show that every definable subset of $K$ (with parameters) is finite or cofinite. Deduce that $\RR$ is not a definable subset of $\CC$ in the language of
+rings, even with parameters, and that the ordering of $\RR$ cannot be recovered from the field $\CC$ by a formula.
+\end{exercise}
+
+\begin{solution}
+By Corollary~\ref{fields:corollary-chevalley} a definable subset of $K$ is a Boolean combination of sets $V(f)$, $f \in K[x]$, and $V(f)$ is $K$ (for $f = 0$) or finite
+(Corollary~\ref{rings:corollary-roots}). Finite and cofinite sets are closed under unions, intersections and complements. $\RR$ is infinite with infinite complement in $\CC$, so it is
+not definable. If a formula $\varphi(x, y, \bar{b})$ defined $\{(x, y) \in \RR^2 : x < y\} \subseteq \CC^2$, then
+$\varphi(0, x, \bar{b}) \vee \varphi(x, 0, \bar{b}) \vee x = 0$ would define $\RR$, which is impossible.
+\end{solution}
+
+\begin{exercise}\label{fields:exercise-real-algebraic}
+Show that the field $R_{\mathrm{alg}} = \RR \cap \bar{\QQ}$ of real algebraic numbers, with the order of $\RR$, is real closed and countable, so that it is not isomorphic to $\RR$.
+\end{exercise}
+
+\begin{solution}
+It is a subfield of $\RR$ (Proposition~\ref{fields:proposition-algebraic-closure-in-extension}(2)), hence an ordered field. If $a > 0$ is algebraic, $\sqrt{a}$ is a root of $x^2 - a$, so it is
+algebraic over $\QQ(a)$, hence over $\QQ$ (Proposition~\ref{fields:proposition-algebraic-closure-in-extension}(3)), and real. If $f \in R_{\mathrm{alg}}[x]$ has odd degree, it has a real root
+$r$ (Lemma~\ref{fields:lemma-odd-degree}), algebraic over the field generated by the coefficients, hence over $\QQ$; so $r \in R_{\mathrm{alg}}$. There are countably many polynomials over $\QQ$,
+each with finitely many roots, so $R_{\mathrm{alg}}$ is countable, while $\RR$ is not (Proposition~\ref{number-systems:proposition-reals-cardinality}).
+\end{solution}
+
+\begin{exercise}\label{fields:exercise-injective-not-surjective}
+Let $K$ be algebraically closed and $f \colon K^n \to K^n$ an injective polynomial map. Show that for $n = 1$ and $\operatorname{char}K = 0$, $f$ is a polynomial of degree $1$. Show that this fails in characteristic $p > 0$.
+\end{exercise}
+
+\begin{solution}
+$f$ is nonconstant, since it is injective and $K$ is infinite; let $d = \deg f$ and $\lambda$ its leading coefficient. For every $c \in K$, the polynomial $f - c$ splits into linear factors,
+and its roots are the preimages of $c$, so it has exactly one root $r_c$ and $f - c = \lambda(x - r_c)^d$. Suppose $d \geq 2$. The derivative $f^{\prime} = d\lambda(x - r_c)^{d - 1}$ does not depend on
+$c$, and $d\lambda \neq 0$ in characteristic $0$, so $r_c$ is its only root, the same for all $c$: $r_c = r$. Then $c = f(r)$ for every $c \in K$, which is absurd. So $d = 1$. In characteristic
+$p$, the Frobenius $x \mapsto x^p$ is injective (Theorem~\ref{fields:theorem-finite-fields} and its proof: $x^p = y^p$ gives $(x - y)^p = 0$), of degree $p$.
+\end{solution}

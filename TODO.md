@@ -703,8 +703,14 @@ spectral-sequences 300 (then everything below about 800 lines).
   model-theory: quantifier elimination (DLO, model completeness, o-minimality, survey of ACF/RCF/Presburger), types,
   saturation, omitting types, Ryll-Nardzewski, Morley; categories: comma categories, reflective subcategories, Freyd's
   adjoint functor theorem, monads (Eilenberg-Moore, Kleisli, Beck), density of representables, Kan extensions, ends,
-  monoidal and cartesian closed categories, topoi (survey). Still owed: the model theory of fields (ACF QE with proof,
-  Lefschetz principle, Ax-Grothendieck, real closed fields) in `fields`, as announced in model-theory.
+  monoidal and cartesian closed categories, topoi (survey).
+- [x] 2026-12-13: recheck continued. computability: Tarski's undefinability, Kolmogorov complexity, Chaitin; forcing:
+  countably closed forcing, forcing CH (Konig merged into sets); proof-theory: prenex form, resolution, modal logic
+  (K/T/S4/S5, correspondence, GL and Solovay); groups: Inn/Out, characteristic subgroups, Aut of cyclic groups, Cayley,
+  core; rings: Euclidean quadratic rings, Dedekind-Hasse, Z[(1+sqrt(-19))/2]; order-and-lattices: uniqueness of
+  Dedekind-MacNeille, subdirect representation; model-theory: semantic QE test; fields: new section on the model theory
+  of fields (ACF QE, completeness, Lefschetz, Ax-Grothendieck, Chevalley, weak Nullstellensatz, real closed fields,
+  Artin-Schreier). Next in book order: linear algebra and the following algebra chapters.
 - [x] 2026-12-12: chapter list reread for gaps (no Frenet frame, Schauder, persistent homology, GUE anywhere); four new chapters
   written directly as drafts: curves-and-surfaces (before smooth-manifolds), nonlinear-analysis (after sobolev-spaces),
   applied-topology (after geometric-group-theory; also the first simplicial complexes and simplicial homology of the book),
