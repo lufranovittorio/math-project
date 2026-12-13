@@ -371,9 +371,37 @@ A back arc $(u, v)$ with the tree path from $v$ to $u$ is a cycle. Conversely, i
 $C$ is a descendant of $v$, and $(u, v)$ is a back arc. Without back arcs, every arc $(u, v)$ has $f(v) < f(u)$ by Proposition~\ref{algorithms:proposition-dfs}(3).
 \end{proof}
 
-Topological sorting schedules tasks with precedence constraints. Two depth-first searches also find the \emph{strongly connected components} of a digraph (the classes of the relation ``$u$ and
-$v$ are reachable from each other'') in $O(n + m)$ time: run one search, then a second one on the reversed digraph, taking the roots in order of decreasing finishing time; the trees of the
-second search are the components (Kosaraju--Sharir; \cite[Section 20.5]{cormen-clrs}).
+Topological sorting schedules tasks with precedence constraints. Two depth-first searches also find the \emph{strongly connected components} of a digraph $G$, the classes of the equivalence
+relation ``$u$ and $v$ are reachable from each other''. For a set $C$ of vertices write $f(C) = \max_{u \in C}f(u)$.
+
+\begin{lemma}\label{algorithms:lemma-scc-finishing}
+Let $C \neq C^{\prime}$ be strongly connected components of $G$ and suppose some arc goes from $C$ to $C^{\prime}$. Then after any depth-first search of $G$, $f(C) > f(C^{\prime})$.
+\end{lemma}
+
+\begin{proof}
+Let $x$ be the first discovered vertex of $C \cup C^{\prime}$. If $x \in C$, every vertex of $C \cup C^{\prime}$ is reachable from $x$ through vertices unvisited at time $d(x)$, so by the white path theorem
+(Proposition~\ref{algorithms:proposition-dfs}(2)) all are descendants of $x$, and $f(x) > f(y)$ for $y \in C^{\prime}$ by the parenthesis theorem. If $x \in C^{\prime}$, all of $C^{\prime}$ consists of descendants of $x$, so
+$f(C^{\prime}) = f(x)$; no vertex of $C$ is reachable from $x$ (it would lie in the same component), so no vertex of $C$ is a descendant of $x$, and since they are discovered after $d(x)$ the parenthesis theorem shows that they
+are discovered after $f(x)$. Hence $f(C) > f(x) = f(C^{\prime})$.
+\end{proof}
+
+\begin{theorem}[Kosaraju--Sharir]\label{algorithms:theorem-scc}
+Run a depth-first search on $G$, then a depth-first search on the reversed digraph $G^{\mathrm{rev}}$ (all arcs reversed) in which the roots are taken in order of decreasing finishing time of the first search. The trees
+of the second search are exactly the strongly connected components of $G$. The algorithm runs in $O(n + m)$ time.
+\end{theorem}
+
+\begin{proof}
+$G$ and $G^{\mathrm{rev}}$ have the same strongly connected components. We show by induction that each tree of the second search is a component. Suppose the trees found so far are components, and the next root $r$ has the
+largest finishing time among the unvisited vertices; let $C$ be its component, so that $f(C) = f(r)$ and $C$ is entirely unvisited. By the white path theorem in $G^{\mathrm{rev}}$, the tree of $r$ contains $C$. Any other vertex
+of the tree is reached from $C$ in $G^{\mathrm{rev}}$ through unvisited vertices, so there would be an arc of $G^{\mathrm{rev}}$ from $C$ to an unvisited component $C^{\prime} \neq C$, i.e. an arc of $G$ from $C^{\prime}$ to $C$; by
+Lemma~\ref{algorithms:lemma-scc-finishing}, $f(C^{\prime}) > f(C) = f(r)$, contradicting the choice of $r$. Both searches take $O(n + m)$, and sorting by finishing time is free: record the vertices as they finish.
+\end{proof}
+
+\begin{example}\label{algorithms:example-scc}
+Contracting each strongly connected component to a point gives the \emph{condensation} of $G$, which has no directed cycles; the second search lists the components in a topological order of the condensation.
+In the digraph with arcs $1 \to 2 \to 3 \to 1$, $3 \to 4 \to 5 \to 4$, the components are $\{1, 2, 3\}$ and $\{4, 5\}$, and every arc between them goes from the first to the second, as
+Lemma~\ref{algorithms:lemma-scc-finishing} predicts: a search started at $1$ finishes $1$ last.
+\end{example}
 
 \subsection{Shortest paths with negative weights}\label{algorithms:subsection-bellman-ford}
 
@@ -742,6 +770,86 @@ Christofides and Serdyukov improved the factor to $\frac32$ by adding a minimum-
 PCP theorem \cite{alms-1998}: for some $\varepsilon > 0$, approximating maximum $3$-SAT within $1 + \varepsilon$ is NP-hard, and many inapproximability results follow by reduction. Without a
 metric, no constant-factor approximation of the travelling salesman problem exists unless $\mathrm{P} = \mathrm{NP}$ (Exercise~\ref{algorithms:exercise-tsp-inapproximable}).
 
+\begin{theorem}[Knapsack approximation scheme]\label{algorithms:theorem-knapsack-fptas}
+Let $w_1, \ldots, w_n$, $v_1, \ldots, v_n$ be positive integers (weights and values), $W$ a capacity with $w_i \leq W$ for all $i$, and $0 < \varepsilon < 1$. One can find in $O(n^3/\varepsilon)$ arithmetic operations a set
+$S$ of items with $\sum_{i \in S}w_i \leq W$ and $\sum_{i \in S}v_i \geq (1 - \varepsilon)\mathrm{OPT}$, where $\mathrm{OPT}$ is the largest value of such a set.
+\end{theorem}
+
+\begin{proof}
+\emph{Exact algorithm in the values.} For $0 \leq i \leq n$ and an integer $p \geq 0$ let $A(i, p)$ be the least weight of a set of items among $1, \ldots, i$ of total value exactly $p$ ($\infty$ if there is none). Then
+$A(0, 0) = 0$, $A(0, p) = \infty$ for $p > 0$, and $A(i, p) = \min(A(i - 1, p), A(i - 1, p - v_i) + w_i)$, the second term only if $v_i \leq p$. The optimum is the largest $p$ with $A(n, p) \leq W$, and the table has
+$O(n \cdot nV)$ entries with $V = \max_iv_i$, since $p \leq nV$. \emph{Rounding.} Let $K = \varepsilon V/n$ and $v_i^{\prime} = \lfloor v_i/K\rfloor \leq n/\varepsilon$. Solve the problem exactly for the values $v_i^{\prime}$, in
+$O(n^2 \cdot n/\varepsilon)$ steps, obtaining $S$. For an optimal set $S^*$ for the original values,
+\[\begin{aligned}
+\sum_{i \in S}v_i &\geq K\sum_{i \in S}v_i^{\prime} \geq K\sum_{i \in S^*}v_i^{\prime} \geq \sum_{i \in S^*}(v_i - K) \\
+&\geq \mathrm{OPT} - nK = \mathrm{OPT} - \varepsilon V \geq (1 - \varepsilon)\mathrm{OPT},
+\end{aligned}\]
+using $Kv_i^{\prime} > v_i - K$ and $\mathrm{OPT} \geq V$, as every single item fits.
+\end{proof}
+
+Such a family of algorithms, polynomial in $n$ and $1/\varepsilon$, is a \emph{fully polynomial-time approximation scheme}. The knapsack problem is NP-hard but admits one: its hardness comes only from large numbers.
+
+\section{Online algorithms}\label{algorithms:section-online}
+
+An \emph{online algorithm} must answer each request of a sequence $\sigma = \sigma_1\sigma_2\cdots$ before seeing the next one, while the \emph{offline} optimum $\mathrm{OPT}(\sigma)$ knows the whole sequence in advance.
+
+\begin{definition}\label{algorithms:definition-competitive}
+An online algorithm $\mathrm{ALG}$ for a minimisation problem is \emph{$c$-competitive} if there is a constant $b$ with $\mathrm{ALG}(\sigma) \leq c\,\mathrm{OPT}(\sigma) + b$ for every request sequence $\sigma$. The least such $c$ is its
+\emph{competitive ratio}.
+\end{definition}
+
+\begin{proposition}[Ski rental]\label{algorithms:proposition-ski-rental}
+Renting skis costs $1$ per day and buying costs an integer $B \geq 1$; the number of skiing days is revealed only when the season ends. The strategy ``rent for $B - 1$ days, then buy'' has cost at most $(2 - \frac1B)\mathrm{OPT}$,
+and no deterministic strategy does better in the worst case.
+\end{proposition}
+
+\begin{proof}
+If the season has $t < B$ days, the strategy pays $t = \mathrm{OPT}$. If $t \geq B$, it pays $(B - 1) + B$ while $\mathrm{OPT} = B$. Conversely, a deterministic strategy is described by the day $j$ on which it buys (or by never
+buying, which is not competitive at all, as the season may be arbitrarily long). Let the season end on day $j$. The strategy pays $(j - 1) + B$, while $\mathrm{OPT} = \min(j, B)$. If $j \leq B$ the ratio is
+$1 + (B - 1)/j \geq 2 - \frac1B$; if $j > B$ it is $(j - 1 + B)/B \geq 2$.
+\end{proof}
+
+\emph{Paging.} A fast memory (the \emph{cache}) holds $k$ pages; a request for a page not in the cache is a \emph{fault}, and the page must be brought in, evicting another one if the cache is full. The cost is the number of
+faults. The algorithm LRU (\emph{least recently used}) evicts the page whose last request is the oldest.
+
+\begin{theorem}[Sleator--Tarjan]\label{algorithms:theorem-lru}
+LRU is $k$-competitive for paging with a cache of size $k$, and no deterministic online paging algorithm has competitive ratio less than $k$.
+\end{theorem}
+
+\begin{proof}
+\emph{Phases.} Split $\sigma$ into phases: each phase is a maximal segment, starting where the previous one ends, in which at most $k$ distinct pages are requested. \emph{LRU faults at most $k$ times per phase.} Once a page $p$
+has been requested in a phase, LRU evicts it only after $k$ other distinct pages have been requested since the last request of $p$, which does not happen within the phase. So each of the $\leq k$ distinct pages of the phase
+causes at most one fault in it. \emph{The optimum faults once per phase.} Let $p$ be the first page of phase $i$, not the last phase. Just after this request, $p$ is in every algorithm's cache. The rest of phase $i$ and the first
+request of phase $i + 1$ involve $k$ distinct pages other than $p$ (the $k - 1$ others of phase $i$ and a new one), and only $k - 1$ of them fit in the cache besides $p$; so every algorithm, in particular the optimal one, faults
+during this stretch. The stretches for different $i$ are disjoint. With $m$ phases, $\mathrm{LRU}(\sigma) \leq km \leq k\,\mathrm{OPT}(\sigma) + k$.
+
+\emph{Lower bound.} Use $k + 1$ pages, and let the adversary always request the page missing from the online algorithm's cache, so that it faults on all $n$ requests. Offline, evict on each fault the cached page whose next
+request is furthest in the future. After such a fault, the $k - 1$ other cached pages are all requested before the evicted one, and the request just served is in the cache; so the next fault comes at least $k$ requests later.
+Hence $\mathrm{OPT} \leq \lceil n/k\rceil$, and the ratio $n/\lceil n/k\rceil$ tends to $k$.
+\end{proof}
+
+The lower bound uses the adversary's knowledge of the algorithm: it always requests the page that was just evicted. Randomised algorithms, whose choices the adversary cannot predict, can do better.
+
+\section{Streaming algorithms}\label{algorithms:section-streaming}
+
+A \emph{streaming algorithm} reads a long sequence $a_1, \ldots, a_n$ once, in order, using memory much smaller than $n$. Exact answers are then usually impossible, and one asks for guaranteed approximations.
+
+\begin{theorem}[Misra--Gries]\label{algorithms:theorem-misra-gries}
+Let $k \geq 2$. Keep at most $k - 1$ pairs (item, counter). On reading $a$: if $a$ has a counter, increment it; otherwise, if fewer than $k - 1$ counters exist, create one for $a$ with value $1$; otherwise decrement all
+$k - 1$ counters and delete those that reach $0$. At the end let $\hat f(x)$ be the counter of $x$ ($0$ if none). Then for every item $x$, with $f(x)$ its number of occurrences,
+\[
+f(x) - \frac{n}{k} \leq \hat f(x) \leq f(x).
+\]
+In particular every item occurring more than $n/k$ times keeps a counter.
+\end{theorem}
+
+\begin{proof}
+A counter of $x$ grows only when $x$ is read, so $\hat f(x) \leq f(x)$. An occurrence of $x$ fails to be counted, or a unit of its count is lost, only in a decrement step, and each decrement step removes $1$ from each of $k - 1$
+counters while discarding the item just read: it destroys $k$ units of the total $n$, so there are at most $n/k$ decrement steps. Each lowers $\hat f(x)$ by at most $1$ relative to $f(x)$.
+\end{proof}
+
+For $k = 2$ this is the Boyer--Moore majority vote: one counter finds the majority element of a sequence, if there is one (Exercise~\ref{algorithms:exercise-majority}). 
+
 \section{Exercises}\label{algorithms:section-exercises}
 
 \begin{exercise}\label{algorithms:exercise-quicksort-recurrence}
@@ -816,4 +924,25 @@ connected graph are the bases of its graphic matroid.
 A set is independent if and only if it is contained in a basis (extend it greedily). If two bases had sizes $|A| < |B|$, the exchange property would give $b \in B \setminus A$ with $A + b$
 independent, contradicting maximality of $A$. In a connected graph the maximal forests are the spanning trees: a forest with several components can be enlarged by an edge of the graph joining two of
 them, which exists by connectivity, and a spanning tree cannot be enlarged without creating a cycle.
+\end{solution}
+
+\begin{exercise}\label{algorithms:exercise-majority}
+Show that the Misra--Gries algorithm with $k = 2$ (a single counter) returns the majority element of a sequence of length $n$ whenever some element occurs more than $n/2$ times, and give an example where no element is a
+majority and the returned candidate occurs only once.
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{algorithms:theorem-misra-gries} with $k = 2$, an element $x$ with $f(x) > n/2$ has $\hat f(x) \geq f(x) - n/2 > 0$, so it holds the only counter. For $a, b, c$ the counter goes to $a$, is decremented to $0$ by $b$
+and deleted, and $c$ then gets the counter: the candidate $c$ occurs once. So a second pass is needed to check whether the candidate is really a majority.
+\end{solution}
+
+\begin{exercise}\label{algorithms:exercise-knapsack-greedy}
+Order the items by decreasing $v_i/w_i$ and take them greedily while they fit. Show that this can be arbitrarily bad, but that the better of the greedy solution and the most valuable single item is at least
+$\frac12\mathrm{OPT}$.
+\end{exercise}
+
+\begin{solution}
+With items $(w, v) = (1, 2)$ and $(W, W)$, greedy takes the first item (ratio $2$) and then the second no longer fits: value $2$ against $\mathrm{OPT} = W$. For the second claim, let items $1, \ldots, j$ be taken greedily and
+item $j + 1$ the first that does not fit. The fractional optimum, which takes $1, \ldots, j$ and a fraction of $j + 1$, is at least $\mathrm{OPT}$, since filling the capacity with the best ratios maximises the value when fractions
+are allowed. So $\mathrm{OPT} \leq \sum_{i \leq j}v_i + v_{j+1}$, and the larger of the two terms is $\geq \frac12\mathrm{OPT}$.
 \end{solution}
