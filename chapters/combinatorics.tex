@@ -1296,6 +1296,94 @@ $\binom{n}{k} > \binom{n - 1}{k - 1}$ for $k < n$. For instance all $3$ two-elem
 many families other than the stars: choose one set from each of the $\frac12\binom{2k}{k} = \binom{2k-1}{k-1}$ complementary pairs.
 \end{counterexample}
 
+\subsection{Bollob\'as's theorem on pairs of sets}\label{combinatorics:subsection-bollobas}
+
+The permutation argument behind the LYM inequality proves a stronger and more flexible statement, about pairs of sets instead of single sets.
+
+\begin{theorem}[Bollob\'as]\label{combinatorics:theorem-bollobas}
+Let $A_1, \ldots, A_m$ and $B_1, \ldots, B_m$ be finite sets such that $A_i \cap B_i = \emptyset$ for all $i$ and $A_i \cap B_j \neq \emptyset$ for all $i \neq j$. Then
+\[
+\sum_{i=1}^m\frac{1}{\binom{|A_i| + |B_i|}{|A_i|}} \leq 1 .
+\]
+In particular, if $|A_i| = a$ and $|B_i| = b$ for all $i$, then $m \leq \binom{a+b}{a}$.
+\end{theorem}
+
+\begin{proof}
+Let $X$ be the union of all the sets, $N = |X|$, and order $X$ by one of the $N!$ linear orders, all equally likely. Let $E_i$ be the set of orders in which every element of $A_i$ comes before every element of $B_i$.
+\emph{Size of $E_i$.} The relative order of the $a_i + b_i$ elements of $A_i \cup B_i$ ($a_i = |A_i|$, $b_i = |B_i|$) takes each of its $(a_i + b_i)!$ values for the same number of orders of $X$, and $a_i!\,b_i!$ of these values put
+$A_i$ first; so $|E_i| = N!/\binom{a_i + b_i}{a_i}$. \emph{The $E_i$ are disjoint.} Suppose an order lies in $E_i$ and $E_j$ with $i \neq j$, and say the last element of $A_i$ comes no later than the last element of $A_j$. Take
+$y \in A_i \cap B_j$. As $y \in A_i$, it comes no later than the last element of $A_i$, hence no later than the last element of $A_j$; as $y \in B_j$, it comes after every element of $A_j$. This is a contradiction. Hence
+$\sum_i|E_i| \leq N!$, which is the claim.
+\end{proof}
+
+\begin{corollary}\label{combinatorics:corollary-bollobas-lym}
+The Bollobás inequality implies the LYM inequality (Theorem~\ref{combinatorics:theorem-lym}).
+\end{corollary}
+
+\begin{proof}
+Given an antichain $\{A_1, \ldots, A_m\}$ of subsets of $[n]$, put $B_i = [n] \setminus A_i$. Then $A_i \cap B_i = \emptyset$, and $A_i \cap B_j = A_i \setminus A_j \neq \emptyset$ for $i \neq j$ because $A_i \not\subseteq A_j$. Since
+$|A_i| + |B_i| = n$, Theorem~\ref{combinatorics:theorem-bollobas} gives $\sum_i1/\binom{n}{|A_i|} \leq 1$.
+\end{proof}
+
+\begin{example}\label{combinatorics:example-bollobas}
+The bound $m \leq \binom{a+b}{a}$ is attained: take all $a$-element subsets $A_i$ of an $(a + b)$-element set and $B_i$ their complements. A typical application concerns
+\emph{vertex covers}: sets of vertices of a graph meeting every edge. Let $\tau(G)$ be the least size of a vertex cover, and call $G$ \emph{$\tau$-critical} if deleting any edge lowers $\tau$. If $G$ is $\tau$-critical with
+$\tau(G) = t$ and edges $e_1, \ldots, e_m$, let $A_i = e_i$ (two vertices) and $B_i$ a vertex cover of $G - e_i$ of size $t - 1$. Then $B_i$ misses $e_i$ (otherwise it would cover $G$) and meets every $e_j$, $j \neq i$; so
+$m \leq \binom{t+1}{2}$, with equality for the complete graph on $t + 1$ vertices (Exercise~\ref{combinatorics:exercise-critical-graphs}). The assumption $A_i \cap B_j \neq \emptyset$ for \emph{all} $i \neq j$ can be weakened
+to $i < j$ (the ``skew'' version): the bound $m \leq \binom{a+b}{a}$ for sets of fixed sizes still holds, but the permutation proof no longer works and one uses exterior algebra (Lovász, Frankl).
+\end{example}
+
+\subsection{Shattering and the Sauer--Shelah lemma}\label{combinatorics:subsection-shattering}
+
+\begin{definition}\label{combinatorics:definition-shattering}
+Let $\mathcal{F}$ be a family of subsets of a set $X$. A finite set $S \subseteq X$ is \emph{shattered} by $\mathcal{F}$ if every subset of $S$ is of the form $A \cap S$ with $A \in \mathcal{F}$, that is, if the
+\emph{trace} $\mathcal{F}|_S = \{A \cap S : A \in \mathcal{F}\}$ is the whole power set of $S$. The \emph{Vapnik--Chervonenkis dimension} $\mathrm{VC}(\mathcal{F})$ is the largest size of a shattered set, or $\infty$ if there
+are arbitrarily large ones. We write $\mathrm{sh}(\mathcal{F})$ for the family of shattered sets; it is closed under taking subsets and contains $\emptyset$ when $\mathcal{F} \neq \emptyset$.
+\end{definition}
+
+\begin{example}\label{combinatorics:example-shattering}
+\begin{enumerate}
+\item The family of all subsets of $[n]$ of size $\leq d$ shatters exactly the sets of size $\leq d$, so its VC dimension is $d$.
+\item The family of intervals $\{i, i + 1, \ldots, j\}$ of $[n]$, together with $\emptyset$, shatters every set of size $\leq 2$ but no set $\{x < y < z\}$, whose subset $\{x, z\}$ is not a trace. So its VC dimension is $2$.
+\item A family with a single member shatters only $\emptyset$.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}[Pajor]\label{combinatorics:theorem-pajor}
+A family $\mathcal{F}$ of subsets of a finite set $X$ shatters at least $|\mathcal{F}|$ sets: $|\mathcal{F}| \leq |\mathrm{sh}(\mathcal{F})|$.
+\end{theorem}
+
+\begin{proof}
+By induction on $|X|$. If $X = \emptyset$, then $\mathcal{F} \subseteq \{\emptyset\}$, and if $\mathcal{F} = \{\emptyset\}$ it shatters $\emptyset$. Let $x \in X$, $Y = X \setminus \{x\}$, and define two families of subsets of $Y$:
+\[
+\mathcal{F}_1 = \{A \setminus \{x\} : A \in \mathcal{F}\}, \qquad \mathcal{F}_2 = \{B \subseteq Y : B \in \mathcal{F} \text{ and } B \cup \{x\} \in \mathcal{F}\}.
+\]
+\emph{Counting.} The map $A \mapsto A \setminus \{x\}$ from $\mathcal{F}$ onto $\mathcal{F}_1$ is two-to-one over $\mathcal{F}_2$ and one-to-one elsewhere, so $|\mathcal{F}| = |\mathcal{F}_1| + |\mathcal{F}_2|$. \emph{Shattered sets.} A set
+$S \subseteq Y$ shattered by $\mathcal{F}_1$ is shattered by $\mathcal{F}$, since $A \cap S = (A \setminus \{x\}) \cap S$. If $S \subseteq Y$ is shattered by $\mathcal{F}_2$, then $S \cup \{x\}$ is shattered by $\mathcal{F}$: for
+$C \subseteq S$ choose $B \in \mathcal{F}_2$ with $B \cap S = C$; then $B$ and $B \cup \{x\}$ lie in $\mathcal{F}$ and have traces $C$ and $C \cup \{x\}$. The sets of the first kind do not contain $x$ and those of the second kind
+do, so $|\mathrm{sh}(\mathcal{F})| \geq |\mathrm{sh}(\mathcal{F}_1)| + |\mathrm{sh}(\mathcal{F}_2)| \geq |\mathcal{F}_1| + |\mathcal{F}_2| = |\mathcal{F}|$, by induction.
+\end{proof}
+
+\begin{corollary}[Sauer--Shelah lemma]\label{combinatorics:corollary-sauer-shelah}
+If a family $\mathcal{F}$ of subsets of an $n$-element set has VC dimension at most $d$, then
+\[
+|\mathcal{F}| \leq \binom{n}{0} + \binom{n}{1} + \cdots + \binom{n}{d},
+\]
+and this is attained by the family of all subsets of size $\leq d$. Consequently, for a family $\mathcal{F}$ of subsets of an infinite set, the maximal size $\pi_{\mathcal{F}}(n)$ of a trace $\mathcal{F}|_S$ on an $n$-element set $S$ is either
+$2^n$ for all $n$ or at most $\sum_{i \leq d}\binom ni \leq (n + 1)^d$, a polynomial in $n$.
+\end{corollary}
+
+\begin{proof}
+The shattered sets have size $\leq d$, so Theorem~\ref{combinatorics:theorem-pajor} gives the bound; Example~\ref{combinatorics:example-shattering}(1) shows that it is attained. For the second statement, if
+$\mathrm{VC}(\mathcal{F}) = d < \infty$, apply the first to the trace on $S$, whose shattered sets are shattered by $\mathcal{F}$; and $\binom ni \leq n^i$ gives $\sum_{i \leq d}\binom ni \leq \sum_{i \leq d}\binom{d}{i}n^i = (n + 1)^d$.
+\end{proof}
+
+\begin{remark}\label{combinatorics:remark-sauer-shelah}
+The lemma was found independently around 1971--72 by Sauer, by Shelah (in model theory, where it controls the number of types over finite sets of formulas without the ``independence property'') and by Vapnik and
+Chervonenkis (in probability, where it is the key to uniform laws of large numbers and to statistical learning theory, Chapter~\ref{statistics}). The dichotomy ``all of $2^n$ or polynomial'' is the striking point: there is
+nothing in between.
+\end{remark}
+
 \section{Stirling numbers and permutations}\label{combinatorics:section-stirling}
 
 Binomial coefficients count subsets. The next most important families of numbers count the ways to cut a set into pieces: into unordered blocks (Stirling numbers of the second kind), into cycles
@@ -1945,4 +2033,23 @@ numbers. Compute it for $n \leq 6$.
 Adding $1$ to each of the $3$ parts of a partition of $n$ into at most $3$ parts (padded with zeros to length $3$) gives a partition of $n + 3$ into exactly $3$ parts, bijectively. By conjugation (Proposition~\ref{combinatorics:proposition-conjugate}), partitions of $n$
 into at most $3$ parts correspond to partitions with all parts at most $3$, which are determined by the numbers $a, b, c$ of parts equal to $1$, $2$ and $3$, with $a + 2b + 3c = n$. For $n = 0, \ldots, 6$ the numbers are $1, 1, 2, 3, 4, 5, 7$ (for $n = 6$:
 $6$, $5 + 1$, $4 + 2$, $4 + 1 + 1$, $3 + 3$, $3 + 2 + 1$, $2 + 2 + 2$).
+\end{solution}
+
+\begin{exercise}\label{combinatorics:exercise-intervals-sauer}
+Show that the family of intervals of $[n]$ together with $\emptyset$ (Example~\ref{combinatorics:example-shattering}(2)) attains the Sauer--Shelah bound for $d = 2$.
+\end{exercise}
+
+\begin{solution}
+An interval is determined by its endpoints $i \leq j$, so there are $n + \binom n2$ nonempty intervals ($i = j$ or $i < j$), and with $\emptyset$ the family has $1 + n + \binom n2 = \binom n0 + \binom n1 + \binom n2$ members, the bound
+of Corollary~\ref{combinatorics:corollary-sauer-shelah} for $d = 2$.
+\end{solution}
+
+\begin{exercise}\label{combinatorics:exercise-critical-graphs}
+A \emph{vertex cover} of a graph is a set of vertices meeting every edge, and $\tau(G)$ is the least size of one. Show that the complete graph $K_{t+1}$ on $t + 1$ vertices has $\tau = t$, that deleting any edge lowers
+$\tau$, and that it has $\binom{t+1}{2}$ edges, so that the bound of Example~\ref{combinatorics:example-bollobas} is attained.
+\end{exercise}
+
+\begin{solution}
+The vertices outside a vertex cover span no edge, and any two vertices of $K_{t+1}$ are joined, so at most one vertex lies outside a cover: $\tau(K_{t+1}) = t$. After deleting the edge $uv$, the $t - 1$ vertices other than
+$u$ and $v$ form a cover, since every remaining edge has an endpoint different from $u$ and $v$. The number of edges is the number of pairs of vertices, $\binom{t+1}{2}$.
 \end{solution}
