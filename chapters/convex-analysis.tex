@@ -132,7 +132,25 @@ of $F$. An extreme point of $F$ is extreme in $C$: if $e = (1 - t)y + tz$ with $
 is interior, a line through $x$ meets $C$ in a segment whose endpoints are boundary points, and $x$ is a convex combination of them.
 \end{proof}
 
-In infinite dimensions, the \emph{Krein--Milman theorem} says that a compact convex subset of a locally convex space is the closed convex hull of its extreme points \cite[Chapter 3]{rudin-fa}; it is the basis of Choquet
+In infinite dimensions convex hulls of extreme points need not be closed, and the induction on the dimension is not available; it is replaced by Zorn's lemma and the separation theorem. A nonempty subset $F$ of a convex set $K$ is an \emph{extreme subset} if whenever a point of $F$ is $(1 - t)y + tz$ with $y, z \in K$ and $0 < t < 1$, both $y$ and $z$ lie in $F$; a point $e$ is extreme exactly when $\{e\}$ is an extreme subset, and an extreme subset of an extreme subset of $K$ is an extreme subset of $K$.
+
+\begin{theorem}[Krein--Milman]\label{convex-analysis:theorem-krein-milman}
+Let $K$ be a nonempty compact convex subset of a real or complex normed space $X$. Then $K$ has extreme points, and $K$ is the closure of the convex hull of its extreme points.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: faces cut out by functionals.} If $F \subseteq K$ is a compact extreme subset and $\Lambda \in X^*$, then $F_\Lambda = \{x \in F : \operatorname{Re}\Lambda(x) = \max_F\operatorname{Re}\Lambda\}$ is a compact extreme subset of $K$: it is nonempty and closed in $F$, and if $x = (1 - t)y + tz \in F_\Lambda$ with $y, z \in K$, $0 < t < 1$, then $y, z \in F$, and
+$\operatorname{Re}\Lambda(y), \operatorname{Re}\Lambda(z) \leq \operatorname{Re}\Lambda(x)$ with a convex combination equal to $\operatorname{Re}\Lambda(x)$, so both are equal to it.
+
+\emph{Step 2: extreme points exist.} Let $\mathcal{P}$ be the set of compact extreme subsets of $K$, ordered by reverse inclusion; $K \in \mathcal{P}$. For a chain in $\mathcal{P}$ the intersection is nonempty (compact sets with the finite intersection property) and is again a compact extreme subset; so by Zorn's lemma (Theorem~\ref{sets:theorem-choice-equivalents})
+there is a minimal $M \in \mathcal{P}$. If $M$ contained two points $x \neq y$, the separation theorem (Theorem~\ref{functional-analysis:theorem-separation}(2), with the compact set $\{x\}$ and the closed set $\{y\}$) would give $\Lambda \in X^*$ with $\operatorname{Re}\Lambda(x) \neq \operatorname{Re}\Lambda(y)$, and then $M_\Lambda \subsetneq M$ by Step 1, contradicting minimality.
+So $M = \{e\}$, and $e$ is an extreme point. The same argument applies to every $F \in \mathcal{P}$ in place of $K$ and gives an extreme point of $F$, which is an extreme point of $K$.
+
+\emph{Step 3: the closed convex hull.} Let $C$ be the closure of the convex hull of the set $E$ of extreme points; $C \subseteq K$ is closed, hence compact, and convex. If $x_0 \in K \setminus C$, Theorem~\ref{functional-analysis:theorem-separation}(2) gives $\Lambda \in X^*$ with $\max_C\operatorname{Re}\Lambda < \operatorname{Re}\Lambda(x_0) \leq \max_K\operatorname{Re}\Lambda$. The face $K_\Lambda$ of Step 1
+is disjoint from $C$, and by Step 2 it contains an extreme point of $K$, which lies in $E \subseteq C$: a contradiction.
+\end{proof}
+
+The theorem extends, with the same proof, to compact convex subsets of locally convex spaces, in particular to weak-$*$ compact sets such as the closed unit ball of a dual space \cite[Chapter 3]{rudin-fa}. This version has striking consequences: the closed unit ball of $c_0$ has no extreme points, so $c_0$ is not isometric to a dual space. It is the basis of Choquet
 theory, which represents points of $C$ as barycentres of measures on $\operatorname{ext}C$.
 
 \begin{theorem}[Birkhoff--von Neumann]\label{convex-analysis:theorem-birkhoff}
@@ -489,7 +507,7 @@ which avoids letting $\rho \to \infty$ \cite{nocedal-wright-2006}.
 \end{enumerate}
 \end{remark}
 
-\noindent\textbf{Still planned in this chapter.} Krein--Milman with proof; the Shapley--Folkman lemma; Fenchel duality and the minimax theorem for convex-concave functions; conic and semidefinite programming
+\noindent\textbf{Still planned in this chapter.} the Shapley--Folkman lemma; Fenchel duality and the minimax theorem for convex-concave functions; conic and semidefinite programming
 (with the Goemans--Williamson max-cut relaxation); the ellipsoid method with proof; interior point methods; network flows and transportation problems; the accelerated gradient method with proof; stochastic
 gradient descent; proximal methods and $\ell^1$ regularisation.
 
@@ -538,4 +556,12 @@ Show that a $\mu$-strongly convex differentiable function on $\RR^n$ has a uniqu
 \begin{solution}
 From $f(y) \geq f(0) + \langle\nabla f(0), y\rangle + \frac\mu2\|y\|^2$, $f$ is coercive, so it attains a minimum on a large closed ball, which is a global minimum; uniqueness: two minimisers $x \neq x^{\prime}$ would give
 $f(x^{\prime}) \geq f(x) + \frac\mu2\|x^{\prime} - x\|^2 > f(x)$, as $\nabla f(x) = 0$. For the inequality, minimise the right side of the strong convexity inequality over $y$: $f(x^*) \geq \min_y\bigl(f(x) + \langle\nabla f(x), y - x\rangle + \frac\mu2\|y - x\|^2\bigr) = f(x) - \frac{1}{2\mu}\|\nabla f(x)\|^2$.
+\end{solution}
+
+\begin{exercise}\label{convex-analysis:exercise-hilbert-cube}
+Let $Q = \{x \in \ell^2 : |x_n| \leq \frac1n \text{ for all } n\}$ (real sequences). Show that $Q$ is compact and convex, and that its extreme points are the sequences with $|x_n| = \frac1n$ for all $n$. Check Theorem~\ref{convex-analysis:theorem-krein-milman} directly for $Q$.
+\end{exercise}
+
+\begin{solution}
+$Q$ is convex and closed (coordinatewise conditions). It is totally bounded: given $\varepsilon > 0$, choose $N$ with $\sum_{n > N}n^{-2} < \varepsilon^2$; the projection to the first $N$ coordinates has compact image, covered by finitely many $\varepsilon$-balls, and the tails have norm less than $\varepsilon$. As $\ell^2$ is complete, $Q$ is compact. If $|x_m| < \frac1m$ for some $m$, then $x \pm \delta e_m \in Q$ for small $\delta > 0$, and $x$ is their midpoint: not extreme. If $|x_n| = \frac1n$ for all $n$ and $x = (1 - t)y + tz$ with $y, z \in Q$, $0 < t < 1$, then in each coordinate $x_n$ is an endpoint of $[-\frac1n, \frac1n]$, so $y_n = z_n = x_n$; hence $x$ is extreme. Finally, every $x \in Q$ is a limit of convex combinations of extreme points: the truncation $(x_1, \ldots, x_N, \frac{1}{N+1}, \frac{1}{N+2}, \ldots)$ is a convex combination of the $2^N$ extreme points with signs free in the first $N$ coordinates and $+$ afterwards (each coordinate $x_n \in [-\frac1n, \frac1n]$ is a convex combination of $\pm\frac1n$), and it tends to $x$ in $\ell^2$.
 \end{solution}
