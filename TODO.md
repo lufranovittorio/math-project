@@ -711,6 +711,16 @@ spectral-sequences 300 (then everything below about 800 lines).
   Dedekind-MacNeille, subdirect representation; model-theory: semantic QE test; fields: new section on the model theory
   of fields (ACF QE, completeness, Lefschetz, Ax-Grothendieck, Chevalley, weak Nullstellensatz, real closed fields,
   Artin-Schreier). Next in book order: linear algebra and the following algebra chapters.
+- [x] 2026-12-13: recheck continued. number-theory: Gauss sums and Gauss's proof of reciprocity, Chevalley-Warning, cubic
+  residue character (Z[sqrt(-5)] and Z[sqrt(-3)] merged into rings); linear-algebra: Schur, normal operators, orthogonal
+  normal form, Euler's rotation theorem, Courant-Fischer, Weyl, interlacing, Sylvester (moved from random-matrices);
+  multilinear-algebra: Kronecker products, traces of exterior/symmetric powers, polarisation; representation-theory:
+  Frobenius-Schur indicator; noncommutative-rings: Jacobson density, Burnside's theorem; commutative-algebra: going
+  down with proof, valuation rings, integral closure via valuations; homological-algebra: global dimension, Koszul
+  complex, Hilbert syzygy; finite-groups: finite nilpotent groups, Fitting subgroup, Hall's theorems, wreath products;
+  combinatorics: Bollobas, Pajor, Sauer-Shelah (statistics now cites it); generating-functions: D-finite series.
+  Gap noted: analytic combinatorics (singularity analysis, saddle point, Hardy-Ramanujan) deserves its own chapter after
+  complex-analysis. Next in book order: graph-theory.
 - [x] 2026-12-12: chapter list reread for gaps (no Frenet frame, Schauder, persistent homology, GUE anywhere); four new chapters
   written directly as drafts: curves-and-surfaces (before smooth-manifolds), nonlinear-analysis (after sobolev-spaces),
   applied-topology (after geometric-group-theory; also the first simplicial complexes and simplicial homology of the book),
