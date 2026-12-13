@@ -69,9 +69,78 @@ $np$, variance $np(1 - p)$.
 \end{enumerate}
 \end{example}
 
+\begin{proposition}\label{probability:proposition-tail-sum}
+Let $X \geq 0$ be a random variable. Then $E[X] = \int_0^\infty P(X > t)\,dt$, and if $X$ takes values in $\{0, 1, 2, \ldots\}$, then $E[X] = \sum_{n \geq 1}P(X \geq n)$.
+\end{proposition}
+
+\begin{proof}
+$X(\omega) = \int_0^\infty\mathbf{1}_{\{X(\omega) > t\}}\,dt$, and Tonelli's theorem (Theorem~\ref{measure-theory:theorem-fubini}) exchanges $E$ and $\int dt$. For integer values, $P(X > t) = P(X \geq n)$ for $t \in [n - 1, n)$.
+\end{proof}
+
+For example, a geometric variable has $E[X] = \sum_{n \geq 1}(1 - p)^{n-1} = 1/p$. For random variables with values in $\{0, 1, 2, \ldots\}$, the \emph{probability generating function} $G_X(s) = E[s^X] = \sum_nP(X = n)s^n$, $|s| \leq 1$, determines the law (its Taylor
+coefficients), satisfies $G_{X+Y} = G_XG_Y$ for independent $X$, $Y$, and gives $E[X] = \lim_{s \uparrow 1}G_X^{\prime}(s)$ and $E[X(X - 1)] = \lim_{s \uparrow 1}G_X^{\prime\prime}(s)$ by monotone convergence, the derivatives being power series with nonnegative coefficients. For instance $G(s) = e^{\lambda(s - 1)}$ for $\mathrm{Poi}(\lambda)$, which shows at once that sums of independent
+Poisson variables are Poisson. Generating functions are the subject of Chapter~\ref{generating-functions}; the extinction probability of a branching process is the smallest fixed point of $G$ (Chapter~\ref{martingales}).
+
 \begin{counterexample}\label{probability:counterexample-law-not-variable}
 The law does not determine the random variable: on $[0, 1]$ with Lebesgue measure, $X(\omega) = \omega$ and $Y(\omega) = 1 - \omega$ are both uniform, $X \overset{d}{=} Y$, but $X \neq Y$ almost everywhere. Statements about
 laws (convergence in distribution, the central limit theorem) are therefore weaker than statements about the variables themselves (almost sure convergence, the strong law).
+\end{counterexample}
+
+\section{Conditional probability}\label{probability:section-conditional}
+
+Learning that an event $B$ has occurred changes the probabilities of other events: only the outcomes in $B$ remain possible, and their relative weights are unchanged. This is the content of the following definition; conditioning on $\sigma$-algebras, needed when
+$P(B) = 0$, is the conditional expectation of Chapter~\ref{martingales}.
+
+\begin{definition}\label{probability:definition-conditional}
+Let $B$ be an event with $P(B) > 0$. The \emph{conditional probability} of $A$ given $B$ is $P(A \mid B) = P(A \cap B)/P(B)$. A countable family of disjoint events $B_1, B_2, \ldots$ with $\bigcup_iB_i = \Omega$ is a \emph{partition} of $\Omega$.
+\end{definition}
+
+The map $A \mapsto P(A \mid B)$ is a probability measure on $(\Omega, \mathcal{F})$, concentrated on $B$: countable additivity is inherited from $P$, and $P(\Omega \mid B) = 1$. Expectations with respect to it are written $E[X \mid B] = E[X; B]/P(B)$.
+
+\begin{proposition}\label{probability:proposition-bayes}
+\begin{enumerate}
+\item (Multiplication rule) If $P(A_1 \cap \cdots \cap A_{n-1}) > 0$, then $P(A_1 \cap \cdots \cap A_n) = P(A_1)P(A_2 \mid A_1)\cdots P(A_n \mid A_1 \cap \cdots \cap A_{n-1})$.
+\item (Law of total probability) If $(B_i)$ is a partition with $P(B_i) > 0$ for all $i$, then $P(A) = \sum_iP(A \mid B_i)P(B_i)$, and $E[X] = \sum_iE[X \mid B_i]P(B_i)$ for integrable $X$.
+\item (Bayes' formula) Under the hypotheses of (2), if $P(A) > 0$, then
+\[
+P(B_j \mid A) = \frac{P(A \mid B_j)P(B_j)}{\sum_iP(A \mid B_i)P(B_i)} .
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The product telescopes: each factor $P(A_k \mid A_1 \cap \cdots \cap A_{k-1})$ is $P(A_1 \cap \cdots \cap A_k)/P(A_1 \cap \cdots \cap A_{k-1})$. (2) $A$ is the disjoint union of the $A \cap B_i$, so $P(A) = \sum_iP(A \cap B_i)$ by countable additivity; likewise
+$E[X] = \sum_iE[X\mathbf{1}_{B_i}]$ by dominated convergence. (3) $P(B_j \mid A) = P(A \cap B_j)/P(A)$; write the numerator by the definition and the denominator by (2).
+\end{proof}
+
+In Bayes' formula $P(B_j)$ is the \emph{prior} probability of the hypothesis $B_j$, and $P(B_j \mid A)$ its \emph{posterior} probability after observing $A$; Bayesian statistics is built on it (Chapter~\ref{statistics}).
+
+\begin{example}\label{probability:example-bayes}
+\begin{enumerate}
+\item \emph{A medical test.} A disease affects $1\%$ of a population. A test detects it in $99\%$ of the ill and gives a false positive in $5\%$ of the healthy. For a random person with a positive test,
+\[
+P(\text{ill} \mid +) = \frac{0.99 \cdot 0.01}{0.99 \cdot 0.01 + 0.05 \cdot 0.99} = \frac{0.0099}{0.0594} = \frac16 .
+\]
+Five positives in six are false: the rare event (being ill) has to overcome a small prior. Neglecting the prior is the \emph{base rate fallacy}.
+\item \emph{The Monty Hall problem.} A car is behind one of three doors, uniformly at random. The player chooses door $1$; the host, who knows where the car is, opens a door other than door $1$ with no car behind it, choosing at random when two such doors exist. Suppose he opens
+door $3$. With $C$ the door of the car, $P(\text{host opens }3) = \frac13 \cdot \frac12 + \frac13 \cdot 1 + \frac13 \cdot 0 = \frac12$, so $P(C = 2 \mid \text{host opens }3) = \frac{1 \cdot \frac13}{\frac12} = \frac23$ and $P(C = 1 \mid \text{host opens }3) = \frac{\frac12 \cdot \frac13}{\frac12} = \frac13$:
+switching doubles the chance of winning. The answer depends on the host's rule: if he opens one of the other doors at random and happens to show a goat, both remaining doors have probability $\frac12$.
+\item \emph{Gambler's ruin by first-step analysis.} A gambler with $k$ euros bets $1$ euro on fair coin tosses until reaching $0$ or $N$. Conditioning on the first toss, the probability $p_k$ of reaching $N$ satisfies $p_k = \frac12p_{k+1} + \frac12p_{k-1}$ for $0 < k < N$, with $p_0 = 0$, $p_N = 1$.
+So $p_k$ is linear in $k$ and $p_k = k/N$. The game ends almost surely: in each block of $N$ consecutive tosses, $N$ wins in a row would end it, so the probability of lasting more than $mN$ tosses is at most $(1 - 2^{-N})^m \to 0$.
+\end{enumerate}
+\end{example}
+
+\begin{counterexample}[Simpson's paradox]\label{probability:counterexample-simpson}
+Conditional inequalities do not survive aggregation: $P(A \mid B \cap C) > P(A \mid B^c \cap C)$ and $P(A \mid B \cap C^c) > P(A \mid B^c \cap C^c)$ do not imply $P(A \mid B) > P(A \mid B^c)$. Suppose a treatment $B$ is tried on $350$ patients and a treatment $B^c$ on $350$ others,
+with success rates
+\[
+\begin{array}{l|c|c|c}
+ & \text{mild cases } (C) & \text{severe cases } (C^c) & \text{all}\\ \hline
+\text{treatment } B & 81/87 \approx 93\% & 192/263 \approx 73\% & 273/350 = 78\%\\
+\text{treatment } B^c & 234/270 \approx 87\% & 55/80 \approx 69\% & 289/350 \approx 83\%
+\end{array}
+\]
+Treatment $B$ is better for mild and for severe cases, but worse overall, because it was mostly given to severe cases. By the law of total probability, $P(A \mid B) = P(A \mid B \cap C)P(C \mid B) + P(A \mid B \cap C^c)P(C^c \mid B)$ is an average whose weights depend on $B$.
 \end{counterexample}
 
 \section{Independence}\label{probability:section-independence}
@@ -642,4 +711,22 @@ Deduce from the central limit theorem that $e^{-n}\sum_{k=0}^n\frac{n^k}{k!} \to
 \begin{solution}
 The sum is $P(S_n \leq n)$ for $S_n \sim \mathrm{Poi}(n)$, a sum of $n$ independent $\mathrm{Poi}(1)$ variables with mean and variance $1$ (Example~\ref{probability:example-sums}). By Corollary~\ref{probability:corollary-clt},
 $P(\frac{S_n - n}{\sqrt n} \leq 0) \to \Phi(0) = \frac12$.
+\end{solution}
+
+\begin{exercise}\label{probability:exercise-two-children}
+A family has two children, each a boy or a girl with probability $\frac12$, independently. Given that at least one is a boy, what is the probability that both are boys? Given that the elder is a boy?
+\end{exercise}
+
+\begin{solution}
+With $\Omega = \{BB, BG, GB, GG\}$ uniform: $P(BB \mid \text{at least one }B) = \frac{1/4}{3/4} = \frac13$, while $P(BB \mid \text{elder }B) = \frac{1/4}{1/2} = \frac12$. The two pieces of information are different events, and conditioning on them gives different answers.
+\end{solution}
+
+\begin{exercise}\label{probability:exercise-urn-bayes}
+An urn is chosen at random among two: urn $1$ has $3$ white and $1$ black ball, urn $2$ has $1$ white and $3$ black. A ball is drawn and is white; it is put back and a second ball is drawn from the same urn. Find the probability that the second ball is white, and explain why the two draws are not
+independent.
+\end{exercise}
+
+\begin{solution}
+By Bayes' formula, $P(\text{urn }1 \mid W_1) = \frac{\frac34 \cdot \frac12}{\frac34 \cdot \frac12 + \frac14 \cdot \frac12} = \frac34$. Given the urn the draws are independent, so by the law of total probability for $P(\cdot \mid W_1)$,
+$P(W_2 \mid W_1) = \frac34 \cdot \frac34 + \frac14 \cdot \frac14 = \frac58$. But $P(W_2) = \frac12$: the first draw carries information about the urn, so $W_1$ and $W_2$ are dependent, although they are \emph{conditionally independent} given the urn.
 \end{solution}
