@@ -721,6 +721,13 @@ spectral-sequences 300 (then everything below about 800 lines).
   combinatorics: Bollobas, Pajor, Sauer-Shelah (statistics now cites it); generating-functions: D-finite series.
   Gap noted: analytic combinatorics (singularity analysis, saddle point, Hardy-Ramanujan) deserves its own chapter after
   complex-analysis. Next in book order: graph-theory.
+- [x] 2026-12-13: recheck continued. graph-theory: Whitney, tournaments, Kovari-Sos-Turan, list colouring;
+  algebraic-combinatorics: branching rule, Young's lattice, Singer difference sets; algorithms: Kosaraju-Sharir, knapsack
+  FPTAS, online algorithms (ski rental, LRU), Misra-Gries; computational-algebra: factoring over finite fields;
+  classical-geometry: directed angles, inscribed angle theorem, Simson, Miquel, Fermat point (Euler rotation and
+  Cartan-Dieudonne now cite linear-algebra); discrete-geometry: Wallace-Bolyai-Gerwien with proof; general-topology:
+  Hausdorff distance and Blaschke selection; homotopy: covering space actions (merged from topological-manifolds),
+  Klein bottle; singular-homology: local degree, cellular boundary of RP^n proved. Next in book order: poincare-duality.
 - [x] 2026-12-12: chapter list reread for gaps (no Frenet frame, Schauder, persistent homology, GUE anywhere); four new chapters
   written directly as drafts: curves-and-surfaces (before smooth-manifolds), nonlinear-analysis (after sobolev-spaces),
   applied-topology (after geometric-group-theory; also the first simplicial complexes and simplicial homology of the book),
