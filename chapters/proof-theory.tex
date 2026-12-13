@@ -317,6 +317,28 @@ A formula is a \emph{tautology} if it is true under every truth assignment to it
 $R(\vec{t})$ (Definition~\ref{logic:definition-first-order-tautology}). For instance $\neg P(x) \vee P(f(x)) \vee \neg P(f(x)) \vee P(f(f(x)))$ is a tautology, since it contains
 $P(f(x))$ and $\neg P(f(x))$, although neither of its two halves is.
 
+A formula is \emph{prenex} if it has the form $Q_1x_1 \cdots Q_kx_k\,\varphi$ with each $Q_i \in \{\forall, \exists\}$ and $\varphi$ quantifier-free. Two formulas are \emph{equivalent} if they
+have the same truth value in every structure under every assignment.
+
+\begin{proposition}[Prenex normal form]\label{proof-theory:proposition-prenex}
+Every formula is equivalent to a prenex formula with the same free variables.
+\end{proposition}
+
+\begin{proof}
+By induction on the formula. Literals are prenex, and if $A$ is equivalent to a prenex $A^{\prime}$, then $\forall x\,A$ and $\exists x\,A$ are equivalent to the prenex formulas
+$\forall x\,A^{\prime}$, $\exists x\,A^{\prime}$. For $A \wedge B$ and $A \vee B$, let $A^{\prime}$, $B^{\prime}$ be prenex equivalents. Renaming bound variables, which gives equivalent formulas, we may
+assume that the variables bound in $A^{\prime}$ do not occur in $B^{\prime}$ and conversely. Then the equivalences, valid because structures are nonempty and $x$ is not free in $C$,
+\[
+(Qx\,D) \circ C \equiv Qx\,(D \circ C), \qquad C \circ (Qx\,D) \equiv Qx\,(C \circ D),
+\]
+for $Q \in \{\forall, \exists\}$ and $\circ \in \{\wedge, \vee\}$,
+move the quantifiers of $A^{\prime}$ and then those of $B^{\prime}$ to the front, one at a time.
+\end{proof}
+
+The order of the quantifiers produced is not unique: $\forall x\,P(x) \wedge \exists y\,Q(y)$ is equivalent to both $\forall x\,\exists y\,(P(x) \wedge Q(y))$ and
+$\exists y\,\forall x\,(P(x) \wedge Q(y))$. Nonemptiness of structures is needed: for a true sentence $C$, the formulas $(\exists x\,P(x)) \vee C$ and $\exists x\,(P(x) \vee C)$ would differ in an empty
+structure, where only the first holds.
+
 \begin{theorem}[Herbrand]\label{proof-theory:theorem-herbrand}
 Let $\varphi(x_1, \ldots, x_n)$ be a quantifier-free formula. The sentence $\exists x_1 \cdots \exists x_n\,\varphi$ is valid if and only if there are finitely many tuples of
 terms $\vec{t}_1, \ldots, \vec{t}_k$ such that the disjunction $\varphi(\vec{t}_1) \vee \cdots \vee \varphi(\vec{t}_k)$ is a tautology.
@@ -354,6 +376,44 @@ so its validity is witnessed by a tautological disjunction of instances of the H
 instances. Searching for such instances systematically, guided by \emph{unification} of terms, is Robinson's \emph{resolution method}, the basis of automated theorem provers and
 of the logic programming language Prolog.
 \end{remark}
+
+\subsection{Propositional resolution}\label{proof-theory:subsection-resolution}
+
+Resolution is the proof system behind most automated reasoning. It works by refutation: to prove $\varphi$, it derives a contradiction from $\neg\varphi$ written in conjunctive normal form
+(Corollary~\ref{logic:corollary-normal-forms}).
+
+\begin{definition}\label{proof-theory:definition-resolution}
+A \emph{clause} is a finite set of propositional literals ($p$ or $\neg p$), read as their disjunction; the empty clause $\square$ is unsatisfiable. A set of clauses is read as their
+conjunction. If $C \cup \{p\}$ and $D \cup \{\neg p\}$ are clauses, the clause $C \cup D$ is a \emph{resolvent} of them, on the variable $p$. A \emph{resolution refutation} of a set $S$
+of clauses is a finite sequence of clauses ending with $\square$, each of which belongs to $S$ or is a resolvent of two earlier ones.
+\end{definition}
+
+\begin{theorem}[Robinson]\label{proof-theory:theorem-resolution}
+A finite set $S$ of clauses is unsatisfiable if and only if it has a resolution refutation.
+\end{theorem}
+
+\begin{proof}
+\emph{Soundness.} A truth assignment satisfying $C \cup \{p\}$ and $D \cup \{\neg p\}$ satisfies $C \cup D$: if $p$ is true it satisfies some literal of $D$, otherwise some literal of $C$.
+So every clause of a refutation is satisfied by every assignment satisfying $S$, and as $\square$ is satisfied by none, $S$ is unsatisfiable. \emph{Completeness}, by induction on the
+number of variables occurring in $S$ (the \emph{Davis--Putnam} procedure). If no variable occurs, $S \subseteq \{\square\}$, and unsatisfiable means $\square \in S$. Otherwise pick a
+variable $p$, and let $R$ consist of the clauses of $S$ containing neither $p$ nor $\neg p$, together with all resolvents on $p$ of a clause of $S$ containing $p$ and one containing
+$\neg p$, omitting resolvents that contain a pair $q$, $\neg q$ (these are satisfied by every assignment). The variable $p$ does not occur in $R$. \emph{Claim: if $R$ is satisfiable, so
+is $S$.} Let $v$ satisfy $R$. If $v$ satisfies $C$ for every clause $C \cup \{p\}$ of $S$ (with $p \notin C$), set $v(p) = 0$: the clauses containing $p$ are satisfied through $C$, and those
+containing $\neg p$ through $\neg p$. Otherwise some $C_0 \cup \{p\} \in S$ has $C_0$ false under $v$; for every $D \cup \{\neg p\} \in S$ the resolvent $C_0 \cup D$ is satisfied (it lies in
+$R$, or contains complementary literals), so $D$ is; set $v(p) = 1$. The other clauses lie in $R$. So if $S$ is unsatisfiable, so is $R$, and by induction $R$ has a refutation;
+prefixing derivations of the resolvents in $R$ from $S$ gives a refutation of $S$.
+\end{proof}
+
+\begin{example}\label{proof-theory:example-resolution}
+The set $\{\{p, q\}, \{\neg p, q\}, \{p, \neg q\}, \{\neg p, \neg q\}\}$ is unsatisfiable: resolving the first two on $p$ gives $\{q\}$, the last two give $\{\neg q\}$, and these resolve to
+$\square$. To prove the tautology $((p \to q) \wedge (q \to r)) \to (p \to r)$, refute its negation, whose conjunctive normal form is $\{\neg p, q\}, \{\neg q, r\}, \{p\}, \{\neg r\}$:
+resolve $\{p\}$ with $\{\neg p, q\}$ to $\{q\}$, then with $\{\neg q, r\}$ to $\{r\}$, then with $\{\neg r\}$ to $\square$.
+\end{example}
+
+Resolution is complete, but not efficient in general: the \emph{pigeonhole clauses}, saying that $n + 1$ pigeons sit in $n$ holes with no two in the same hole, are unsatisfiable,
+and every resolution refutation of them has length exponential in $n$ \cite{haken-1985}. For \emph{Horn clauses}, with at most one positive literal, satisfiability is decidable in
+linear time by unit propagation, which is the propositional core of Prolog. For first-order logic, resolution is combined with unification of terms, as explained in
+Remark~\ref{proof-theory:remark-skolem}.
 
 \subsection{Interpolation and definability}\label{proof-theory:subsection-interpolation}
 
@@ -894,6 +954,78 @@ proof assistants such as Lean and Coq, in which a proof is a program whose type 
 control operators such as \texttt{call/cc}, which capture the current continuation.
 \end{remark}
 
+\section{Modal logic}\label{proof-theory:section-modal}
+
+Modal logic adds to propositional logic an operator $\square$, read ``necessarily'', ``it is known that'', ``always in the future'' or ``it is provable that''. Its semantics in
+terms of possible worlds, due to Kripke, is the same as that of intuitionistic logic in Section~\ref{proof-theory:section-intuitionistic}, without the persistence condition.
+
+\begin{definition}\label{proof-theory:definition-modal}
+\emph{Modal formulas} are built from propositional variables with $\neg$, $\to$ and the unary operator $\square$; $\Diamond\varphi$ abbreviates $\neg\square\neg\varphi$, and
+$\wedge$, $\vee$, $\leftrightarrow$ are as in Notation~\ref{logic:notation-connectives}. A \emph{frame} is a pair $(W, R)$ of a nonempty set of \emph{worlds} and a binary relation, the
+\emph{accessibility relation}; a \emph{model} adds a map $V$ assigning to each variable a subset of $W$. Truth at a world is defined by $w \models p$ iff $w \in V(p)$, the usual clauses for
+$\neg$ and $\to$, and
+\[
+w \models \square\varphi \iff v \models \varphi \text{ for every } v \text{ with } w \mathrel{R} v.
+\]
+So $w \models \Diamond\varphi$ iff some $v$ with $w \mathrel{R} v$ satisfies $\varphi$. A formula is \emph{valid in a frame} if it is true at every world under every $V$.
+\end{definition}
+
+\begin{definition}\label{proof-theory:definition-system-k}
+The modal logic $\mathbf{K}$ is the set of formulas derivable from the substitution instances of propositional tautologies and of the axiom
+$\mathrm{K} \colon \square(p \to q) \to (\square p \to \square q)$, by modus ponens and the \emph{necessitation rule}: from $\varphi$ infer $\square\varphi$. Adding axioms gives
+$\mathbf{T} = \mathbf{K} + (\square p \to p)$, $\mathbf{S4} = \mathbf{T} + (\square p \to \square\square p)$ and $\mathbf{S5} = \mathbf{S4} + (p \to \square\Diamond p)$.
+\end{definition}
+
+\begin{proposition}[Soundness of $\mathbf{K}$]\label{proof-theory:proposition-modal-soundness}
+Every theorem of $\mathbf{K}$ is valid in every frame.
+\end{proposition}
+
+\begin{proof}
+Tautologies are true at every world, because $\neg$ and $\to$ are interpreted world by world. If $w \models \square(p \to q)$ and $w \models \square p$, then every $v$ accessible from $w$ satisfies
+$p \to q$ and $p$, hence $q$; so $w \models \square q$. Validity in a frame is preserved by substitution (replace $V(p)$ by the set of worlds where the substituted formula holds), by modus
+ponens, and by necessitation, since if $\varphi$ is true at every world it is true at every accessible one.
+\end{proof}
+
+The axioms beyond $\mathrm{K}$ are not valid in all frames; each of them expresses a property of the accessibility relation.
+
+\begin{theorem}[Correspondence]\label{proof-theory:theorem-correspondence}
+Let $(W, R)$ be a frame.
+\begin{enumerate}
+\item $\square p \to p$ is valid in $(W, R)$ if and only if $R$ is reflexive.
+\item $\square p \to \square\square p$ is valid if and only if $R$ is transitive.
+\item $p \to \square\Diamond p$ is valid if and only if $R$ is symmetric.
+\item $\square p \to \Diamond p$ is valid if and only if $R$ is serial: every world sees some world.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In each case the property makes the formula valid by unwinding the definitions: (1) if $w \models \square p$ then $p$ holds at all accessible worlds, among them $w$; (2) if
+$w \mathrel{R} v \mathrel{R} u$ then $w \mathrel{R} u$, so $\square p$ at $w$ gives $p$ at $u$; (3) if $w \models p$ and $w \mathrel{R} v$, then $v \mathrel{R} w$, so $v \models \Diamond p$; (4) if $w \models \square p$ and
+$w \mathrel{R} v$, then $v \models p$. Conversely we choose a bad valuation. (1) If $w$ is not $R$-related to itself, let $V(p) = \{v : w \mathrel{R} v\}$; then $w \models \square p$ and
+$w \not\models p$. (2) If $w \mathrel{R} v \mathrel{R} u$ but not $w \mathrel{R} u$, the same valuation gives $w \models \square p$ and $u \not\models p$, so $v \not\models \square p$ and
+$w \not\models \square\square p$. (3) If $w \mathrel{R} v$ but not $v \mathrel{R} w$, let $V(p) = \{w\}$: then $w \models p$, but no world accessible from $v$ satisfies $p$, so
+$v \not\models \Diamond p$ and $w \not\models \square\Diamond p$. (4) If $w$ sees no world, then $w \models \square p$ vacuously and $w \not\models \Diamond p$.
+\end{proof}
+
+So $\mathbf{T}$, $\mathbf{S4}$ and $\mathbf{S5}$ are sound for reflexive, preorder and equivalence-relation frames. They are also complete for these classes, by the \emph{canonical model}
+construction, whose worlds are the maximal consistent sets of formulas, an analogue of the Henkin construction of Theorem~\ref{logic:theorem-model-existence}
+\cite[Chapter 4]{blackburn-de-rijke-venema}. Not every modal formula corresponds to a first-order property of frames: the formula of the next remark corresponds to
+well-foundedness, which is not first-order.
+
+\begin{remark}\label{proof-theory:remark-provability-logic}
+\begin{enumerate}
+\item \emph{Intuitionistic logic.} G\"odel's translation, which prefixes $\square$ to every subformula, embeds intuitionistic propositional logic faithfully into $\mathbf{S4}$: an
+intuitionistic Kripke model (Definition~\ref{proof-theory:definition-kripke-model}) is an $\mathbf{S4}$ frame whose valuations are upward closed, and ``$\varphi$ is forced'' reads as
+``$\square\varphi$ holds''.
+\item \emph{Provability logic.} Read $\square\varphi$ as $\mathrm{Prov}_{\mathrm{PA}}(\ulcorner\varphi\urcorner)$. Then L\"ob's theorem (Chapter~\ref{computability-and-complexity}) becomes
+the axiom $\square(\square p \to p) \to \square p$, and the logic $\mathbf{GL} = \mathbf{K} + $ L\"ob's axiom is valid in exactly the transitive frames with no infinite ascending chains
+$w_0 \mathrel{R} w_1 \mathrel{R} \cdots$. \emph{Solovay's theorem} says that $\mathbf{GL}$ proves exactly those modal formulas all of whose arithmetic interpretations are provable in
+$\mathrm{PA}$ \cite{solovay-1976}. The second incompleteness theorem is the theorem $\neg\square\bot \to \neg\square\neg\square\bot$ of $\mathbf{GL}$, where $\bot = p \wedge \neg p$.
+\item \emph{Other readings.} Epistemic logic ($\square$ as knowledge, $\mathbf{S5}$), temporal logics such as LTL and CTL used to verify hardware and software (model checking), and
+deontic logic (obligation) use the same semantics with different frame conditions.
+\end{enumerate}
+\end{remark}
+
 \section{Reverse mathematics}\label{proof-theory:section-reverse-mathematics}
 
 Ordinary mathematics (analysis, algebra, combinatorics of countable objects) can be formalised in \emph{second-order arithmetic} $Z_2$, a two-sorted theory with variables for
@@ -932,6 +1064,26 @@ the same as $\mathrm{I}\Sigma_1$; $\mathrm{ACA}_0$ proves the same as $\mathrm{P
 \end{remark}
 
 \section{Exercises}\label{proof-theory:section-exercises}
+
+\begin{exercise}\label{proof-theory:exercise-resolution}
+Use resolution to show that the clauses $\{p, q, r\}$, $\{\neg p, q\}$, $\{\neg q, r\}$, $\{\neg r, p\}$, $\{\neg p, \neg q, \neg r\}$ are unsatisfiable.
+\end{exercise}
+
+\begin{solution}
+Resolve $\{p, q, r\}$ with $\{\neg q, r\}$ to get $\{p, r\}$, and
+with $\{\neg r, p\}$ to get $\{p\}$. Then $\{p\}$ and $\{\neg p, q\}$ give $\{q\}$, and $\{q\}$, $\{\neg q, r\}$ give $\{r\}$. Finally $\{\neg p, \neg q, \neg r\}$ resolved with $\{p\}$, $\{q\}$ and
+$\{r\}$ in turn gives $\{\neg q, \neg r\}$, $\{\neg r\}$ and $\square$.
+\end{solution}
+
+\begin{exercise}\label{proof-theory:exercise-s5}
+Show that in a frame whose accessibility relation is an equivalence relation, $\Diamond p \to \square\Diamond p$ is valid, and find a reflexive and transitive frame in which it is not.
+\end{exercise}
+
+\begin{solution}
+If $w \models \Diamond p$, some $u$ with $w \mathrel{R} u$ satisfies $p$. For $v$ with $w \mathrel{R} v$, symmetry and transitivity give $v \mathrel{R} w \mathrel{R} u$, so $v \mathrel{R} u$ and $v \models \Diamond p$; hence
+$w \models \square\Diamond p$. In the frame $W = \{0, 1, 2\}$ with $R$ the reflexive closure of $\{(0, 1), (0, 2)\}$ and $V(p) = \{1\}$: $0 \models \Diamond p$, but $2$ sees only itself,
+so $2 \not\models \Diamond p$ and $0 \not\models \square\Diamond p$.
+\end{solution}
 
 \begin{exercise}\label{proof-theory:exercise-drinker}
 Give a cut-free derivation in the Tait calculus of the ``drinker's formula'' $\exists x\,(P(x) \to \forall y\,P(y))$: in every nonempty bar there is someone such that, if that person
