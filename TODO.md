@@ -734,7 +734,12 @@ spectral-sequences 300 (then everything below about 800 lines).
   essentiality of eta and nu, excess lemma; low-dimensional-topology: Jones skein relation, connected sums, signature,
   granny vs square knot; geometric-group-theory: Heisenberg growth proved, subexponential growth implies amenable;
   applied-topology: simplicial = singular and interval decomposition now fully proved; sheaves: sheaves on a basis,
-  etale space Hausdorff or not, missing solutions. Next in book order: real-analysis (Part Real Analysis and Measure Theory).
+  etale space Hausdorff or not, missing solutions; real-analysis: Lebesgue's criterion, improper integrals, integral test
+  and Euler's constant (moved from special-functions); measure-theory and harmonic-analysis reviewed, no gaps found
+  (uniform integrability lives in signed-measures); special-functions: Gauss multiplication formula, erfc asymptotics;
+  operator-algebras: Fredholm operators (Atkinson, index) and the Toeplitz index theorem. Still to recheck in this part:
+  lebesgue-differentiation, signed-measures, radon-measures, geometric-measure-theory, complex-analysis, functional-analysis,
+  several-complex-variables, distributions. Next draft in book order: probability.
 - [x] 2026-12-12: chapter list reread for gaps (no Frenet frame, Schauder, persistent homology, GUE anywhere); four new chapters
   written directly as drafts: curves-and-surfaces (before smooth-manifolds), nonlinear-analysis (after sobolev-spaces),
   applied-topology (after geometric-group-theory; also the first simplicial complexes and simplicial homology of the book),
