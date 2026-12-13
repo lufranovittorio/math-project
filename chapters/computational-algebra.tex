@@ -372,9 +372,73 @@ which vanishes at $y = 0$; but there $f = -1$ and $g = 0$, and the curves $yx = 
 coefficients vanish there.
 \end{counterexample}
 
-\noindent\textbf{Still planned in this chapter.} The extension and closure theorems with proofs; B\'ezout's theorem for plane curves via resultants; factorisation over finite fields (square-free
-and distinct-degree factorisation, Berlekamp, Cantor--Zassenhaus); factorisation over $\QQ$ (Mignotte's bound, Hensel lifting, Zassenhaus); the LLL algorithm and its applications; Hermite and Smith
-normal forms, the Risch algorithm, creative telescoping (survey).
+
+\section{Factoring polynomials over finite fields}\label{computational-algebra:section-factoring}
+
+Factoring univariate polynomials over a finite field $\mathbb{F}_q$, $q = p^r$, is the basic step of most factorisation algorithms (over $\QQ$ one factors modulo a prime and lifts). It proceeds in three stages: remove
+repeated factors, split by the degrees of the irreducible factors, and split products of factors of equal degree. Polynomials here are in one variable $x$; arithmetic modulo a polynomial $f$ of degree $n$ costs
+$O(n^2)$ operations in $\mathbb{F}_q$ per product, and powers are computed by repeated squaring (Proposition~\ref{algorithms:proposition-fast-exponentiation}).
+
+\begin{proposition}[Square-free part]\label{computational-algebra:proposition-square-free}
+A nonconstant $f \in \mathbb{F}_q[x]$ is \emph{square-free} (not divisible by the square of a nonconstant polynomial) if and only if $\gcd(f, f^{\prime}) = 1$. If $f^{\prime} = 0$, then $f = g^p$ for a polynomial $g$ computed by taking $p$-th roots
+of the coefficients.
+\end{proposition}
+
+\begin{proof}
+If $f = g^2h$ with $g$ nonconstant, then $g$ divides $f^{\prime} = 2gg^{\prime}h + g^2h^{\prime}$. Conversely, if $f$ is square-free, its irreducible factors are distinct and separable (finite fields are perfect,
+Proposition~\ref{fields:proposition-perfect}), so $f$ has distinct roots in a splitting field and $\gcd(f, f^{\prime}) = 1$ by Proposition~\ref{fields:proposition-separable-criterion}. If $f^{\prime} = 0$, only powers $x^{pi}$ occur in $f$,
+and with $c_i = b_i^{1/p}$ (the Frobenius of $\mathbb{F}_q$ is bijective) $f = \sum_ib_ix^{pi} = (\sum_ic_ix^i)^p$.
+\end{proof}
+
+Thus $f/\gcd(f, f^{\prime})$ (when $f^{\prime} \neq 0$) is a square-free polynomial with the same irreducible factors as $f$, and the multiplicities are recovered by repeating the process; from now on $f$ is monic and square-free.
+
+\begin{lemma}\label{computational-algebra:lemma-xqd}
+For $d \geq 1$, $x^{q^d} - x$ is the product of all monic irreducible polynomials in $\mathbb{F}_q[x]$ whose degree divides $d$.
+\end{lemma}
+
+\begin{proof}
+$x^{q^d} - x$ has derivative $-1$, so it is square-free, and its roots in a splitting field form the field $\mathbb{F}_{q^d}$ (Theorem~\ref{fields:theorem-finite-fields}). Let $g$ be monic irreducible of degree $e$ with a root
+$\alpha$. If $g$ divides $x^{q^d} - x$, then $\alpha \in \mathbb{F}_{q^d}$, and $e = [\mathbb{F}_q(\alpha) : \mathbb{F}_q]$ divides $d = [\mathbb{F}_{q^d} : \mathbb{F}_q]$ by the tower law. Conversely, if $e \mid d$, the field $\mathbb{F}_q(\alpha)$ has $q^e$ elements,
+so $\alpha^{q^e} = \alpha$ (Lagrange's theorem in its multiplicative group, or $\alpha = 0$), hence $\alpha^{q^d} = \alpha$, and the minimal polynomial $g$ of $\alpha$ divides $x^{q^d} - x$.
+\end{proof}
+
+\begin{theorem}[Distinct-degree factorisation]\label{computational-algebra:theorem-distinct-degree}
+Let $f$ be monic square-free of degree $n$. Put $f_0 = f$ and, for $d = 1, 2, \ldots$, $g_d = \gcd(f_{d-1}, x^{q^d} - x)$ and $f_d = f_{d-1}/g_d$. Then $g_d$ is the product of the irreducible factors of $f$ of degree $d$. The
+algorithm stops when $2d > \deg f_d$ (the remaining $f_d$, if not $1$, is irreducible) and uses $O(n)$ exponentiations by $q$ modulo $f$.
+\end{theorem}
+
+\begin{proof}
+By induction $f_{d-1}$ is the product of the irreducible factors of $f$ of degree $\geq d$. By Lemma~\ref{computational-algebra:lemma-xqd} and square-freeness, $\gcd(f_{d-1}, x^{q^d} - x)$ is the product of those whose
+degree divides $d$, that is, equals $d$. If $\deg f_d < 2(d + 1)$, then $f_d$ cannot have two factors of degree $\geq d + 1$. The power $x^{q^d} \bmod f$ is obtained from $x^{q^{d-1}} \bmod f$ by one exponentiation by $q$,
+and the gcd only needs $x^{q^d} - x$ modulo $f_{d-1}$.
+\end{proof}
+
+\begin{theorem}[Cantor--Zassenhaus]\label{computational-algebra:theorem-cantor-zassenhaus}
+Let $q$ be odd and $f \in \mathbb{F}_q[x]$ monic, square-free, the product of $s \geq 2$ irreducible factors of the same degree $d$. Choose $a \in \mathbb{F}_q[x]$ of degree $< \deg f$ uniformly at random. Then
+$\gcd\bigl(f, a^{(q^d - 1)/2} - 1\bigr)$ is a proper factor of $f$ with probability at least $\frac12 - \frac{1}{2q^{2d}} \geq \frac49$.
+\end{theorem}
+
+\begin{proof}
+\emph{Chinese remainders.} Let $f = g_1\cdots g_s$. By the Chinese remainder theorem $\mathbb{F}_q[x]/(f) \cong \prod_i\mathbb{F}_q[x]/(g_i)$, each factor a field with $q^d$ elements, and a uniformly random $a$ of degree $< \deg f$ gives
+independent uniformly random components $a_i \in \mathbb{F}_q[x]/(g_i)$. \emph{Quadratic characters.} Put $e = (q^d - 1)/2$. In a field $F$ with $q^d$ elements, $b^e = \pm 1$ for $b \neq 0$, since $(b^e)^2 = 1$, and exactly half of the
+nonzero elements, the squares, have $b^e = 1$ (the squaring map on the cyclic group $F^\times$ is two-to-one). \emph{The gcd.} $g_i$ divides $a^e - 1$ if and only if $a_i^e = 1$. So the gcd is proper unless all $a_i$ are nonzero
+squares or none is. With $\sigma = e/q^d$ the probability that a given $a_i$ is a nonzero square, the failure probability is
+$\sigma^s + (1 - \sigma)^s \leq \sigma^2 + (1 - \sigma)^2 = 1 - 2\sigma(1 - \sigma) = \frac12 + \frac{1}{2q^{2d}}$, using $s \geq 2$, $\sigma < \frac12$ and $1 - \sigma = (q^d + 1)/(2q^d)$. As $q \geq 3$, this is at most $\frac59$.
+\end{proof}
+
+Repeating on the two factors splits $f$ completely in expected polynomial time. For $q$ even one uses $a + a^2 + a^4 + \cdots + a^{2^{rd-1}}$ instead of $a^{(q^d-1)/2}$; Berlekamp's deterministic algorithm, polynomial in $n$ and
+$q$, uses instead the kernel of $a \mapsto a^q - a$ on $\mathbb{F}_q[x]/(f)$, whose dimension is the number of irreducible factors (Exercise~\ref{computational-algebra:exercise-berlekamp}). No deterministic algorithm
+polynomial in $n$ and $\log q$ is known.
+
+\begin{example}\label{computational-algebra:example-x4-plus-1}
+Let $f = x^4 + 1$ over $\mathbb{F}_3$. It has no roots ($0^4 + 1$, $1^4 + 1$, $2^4 + 1$ are $1$, $2$, $2$), so $g_1 = 1$. Modulo $f$, $x^4 = -1$, so $x^8 = 1$ and $x^9 = x$: $x^{q^2} - x \equiv 0$, and $g_2 = f$: both factors have degree $2$.
+Cantor--Zassenhaus with $e = (9 - 1)/2 = 4$ and $a = x + 1$: $(x + 1)^2 = x^2 + 2x + 1$, $(x + 1)^4 = (x^2 + 2x + 1)^2 \equiv 4x^3 + 6x^2 + 4x + 1 + x^4 \equiv x^3 + x$ modulo $f$ and $3$. Then
+$\gcd(x^4 + 1, x^3 + x - 1) = x^2 + 2x + 2$ (indeed $x^3 + x - 1 = (x^2 + 2x + 2)(x + 1)$ in $\mathbb{F}_3[x]$), and $x^4 + 1 = (x^2 + x + 2)(x^2 + 2x + 2)$ in $\mathbb{F}_3[x]$. The polynomial $x^4 + 1$ is irreducible over $\QQ$ but factors modulo every prime
+(Exercise~\ref{computational-algebra:exercise-x4-plus-1}): factoring modulo one prime is not enough to prove irreducibility over $\QQ$.
+\end{example}
+
+\noindent\textbf{Still planned in this chapter.} The extension and closure theorems with proofs; B\'ezout's theorem for plane curves via resultants; factorisation over $\QQ$ (Mignotte's bound, Hensel lifting, Zassenhaus's
+algorithm, and the use of the LLL algorithm of Chapter~\ref{geometry-of-numbers}); Hermite and Smith normal forms, the Risch algorithm, creative telescoping (survey).
 
 \section{Exercises}\label{computational-algebra:section-exercises}
 
@@ -412,4 +476,24 @@ The first $m$ rows of $\operatorname{Syl}(f, g)$ contain the coefficients of $f$
 &= a_0^m\prod_ib_0\prod_j(\alpha_i - \beta_j) = a_0^mb_0^l\prod_{i,j}(\alpha_i - \beta_j).
 \end{aligned}\] In particular the
 resultant vanishes exactly when some $\alpha_i = \beta_j$, as in Proposition~\ref{computational-algebra:proposition-resultant}(2).
+\end{solution}
+
+\begin{exercise}\label{computational-algebra:exercise-berlekamp}
+Let $f \in \mathbb{F}_q[x]$ be monic and square-free with $s$ irreducible factors, and $A = \mathbb{F}_q[x]/(f)$. Show that $B = \{a \in A : a^q = a\}$ is an $\mathbb{F}_q$-subspace of dimension $s$, and that for $a \in B$ not in $\mathbb{F}_q$
+some $\gcd(f, a - c)$ with $c \in \mathbb{F}_q$ is a proper factor of $f$.
+\end{exercise}
+
+\begin{solution}
+$a \mapsto a^q$ is $\mathbb{F}_q$-linear on $A$ (Frobenius, and $c^q = c$ for $c \in \mathbb{F}_q$), so $B$ is a subspace. Under $A \cong \prod_iF_i$, with $F_i = \mathbb{F}_q[x]/(g_i)$ fields, $a^q = a$ means $a_i^q = a_i$ for all $i$, that is,
+$a_i \in \mathbb{F}_q$ (the roots of $y^q - y$ in the field $F_i$ are exactly the $q$ elements of its subfield $\mathbb{F}_q$). So $B \cong \mathbb{F}_q^s$. If $a \in B \setminus \mathbb{F}_q$, its components $a_i \in \mathbb{F}_q$ are not all equal; for
+$c = a_1$, $g_1$ divides $a - c$ and some $g_j$ does not, so $\gcd(f, a - c)$ is proper.
+\end{solution}
+
+\begin{exercise}\label{computational-algebra:exercise-x4-plus-1}
+Show that $x^4 + 1$ is irreducible over $\QQ$ and reducible modulo every prime $p$.
+\end{exercise}
+
+\begin{solution}
+Over $\QQ$: $(x + 1)^4 + 1 = x^4 + 4x^3 + 6x^2 + 4x + 2$ is Eisenstein at $2$. Modulo $2$, $x^4 + 1 = (x + 1)^4$. For odd $p$, $p^2 \equiv 1 \pmod 8$, so the $8$-th roots of unity lie in $\mathbb{F}_{p^2}$ and every root of $x^4 + 1$
+(a primitive $8$-th root of unity) has degree $\leq 2$ over $\mathbb{F}_p$; so $x^4 + 1$ has no irreducible factor of degree $4$.
 \end{solution}
