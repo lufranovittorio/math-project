@@ -728,6 +728,13 @@ spectral-sequences 300 (then everything below about 800 lines).
   Cartan-Dieudonne now cite linear-algebra); discrete-geometry: Wallace-Bolyai-Gerwien with proof; general-topology:
   Hausdorff distance and Blaschke selection; homotopy: covering space actions (merged from topological-manifolds),
   Klein bottle; singular-homology: local degree, cellular boundary of RP^n proved. Next in book order: poincare-duality.
+- [x] 2026-12-13: recheck continued. poincare-duality: degree of maps of closed oriented manifolds (manifold definition now
+  cites topological-manifolds); homotopy-theory: Eilenberg-MacLane spaces with proofs, representability, pi_4(S^3) = Z/2
+  via the Serre spectral sequence (cohomology-operations' K(G,n) section merged here); cohomology-operations: stable
+  essentiality of eta and nu, excess lemma; low-dimensional-topology: Jones skein relation, connected sums, signature,
+  granny vs square knot; geometric-group-theory: Heisenberg growth proved, subexponential growth implies amenable;
+  applied-topology: simplicial = singular and interval decomposition now fully proved; sheaves: sheaves on a basis,
+  etale space Hausdorff or not, missing solutions. Next in book order: real-analysis (Part Real Analysis and Measure Theory).
 - [x] 2026-12-12: chapter list reread for gaps (no Frenet frame, Schauder, persistent homology, GUE anywhere); four new chapters
   written directly as drafts: curves-and-surfaces (before smooth-manifolds), nonlinear-analysis (after sobolev-spaces),
   applied-topology (after geometric-group-theory; also the first simplicial complexes and simplicial homology of the book),
