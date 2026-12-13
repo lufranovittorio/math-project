@@ -495,6 +495,48 @@ after renumbering it is $v_0v_4$. The chord at $v_5$ goes to a vertex at cycle-d
 $v_0, v_4, v_5, v_9$, and $v_5v_1$ the $4$-cycle $v_0, v_1, v_5, v_4$. This contradiction shows that no Hamiltonian cycle exists.
 \end{example}
 
+\subsection{Tournaments}\label{graph-theory:subsection-tournaments}
+
+\begin{definition}\label{graph-theory:definition-tournament}
+A \emph{tournament} is a directed graph $T$ in which every pair of distinct vertices $u$, $v$ is joined by exactly one of the arcs $u \to v$, $v \to u$ (``$u$ beats $v$''). A \emph{Hamiltonian path} (cycle) of $T$ is a
+directed path (cycle) through all vertices. $T$ is \emph{strong} if there is a directed path from every vertex to every other one. The \emph{score} of $v$ is its out-degree.
+\end{definition}
+
+\begin{theorem}[Rédei]\label{graph-theory:theorem-redei}
+Every tournament has a Hamiltonian path.
+\end{theorem}
+
+\begin{proof}
+By induction on the number of vertices. Let $v_1 \to v_2 \to \cdots \to v_{n-1}$ be a Hamiltonian path of $T - v$. If $v \to v_1$ or $v_{n-1} \to v$, put $v$ at the beginning or at the end. Otherwise $v_1 \to v$ and $v \to v_{n-1}$, so
+there is a first index $i$ with $v \to v_{i+1}$; then $v_i \to v$, and $v_1 \to \cdots \to v_i \to v \to v_{i+1} \to \cdots \to v_{n-1}$ is a Hamiltonian path.
+\end{proof}
+
+So the players of a round-robin tournament can always be ranked so that each beat the next one; Rédei showed moreover that the number of Hamiltonian paths is odd.
+
+\begin{proposition}[Kings]\label{graph-theory:proposition-king}
+In a tournament, a vertex $v$ of maximum score reaches every other vertex by a directed path of length at most $2$.
+\end{proposition}
+
+\begin{proof}
+Let $u \neq v$ with $u \to v$. If no out-neighbour $w$ of $v$ satisfied $w \to u$, then $u$ would beat $v$ and all out-neighbours of $v$, so the score of $u$ would exceed that of $v$.
+\end{proof}
+
+\begin{theorem}[Camion; Moon]\label{graph-theory:theorem-camion}
+A strong tournament with $n \geq 3$ vertices has directed cycles of every length $3, 4, \ldots, n$; in particular it has a Hamiltonian cycle.
+\end{theorem}
+
+\begin{proof}
+\emph{A $3$-cycle.} Let $v$ be a vertex, $O$ its out-neighbours and $I$ its in-neighbours; both are nonempty since $T$ is strong. Some arc goes from $O$ to $I$: otherwise every arc leaving $O$ ends in $O$ (an arc
+$o \to v$ is impossible since $v \to o$), and no directed path leads from $O$ to $I$. An arc $o \to i$ gives the cycle $v \to o \to i \to v$. \emph{From length $k$ to $k + 1$.} Let $C = c_1 \to c_2 \to \cdots \to c_k \to c_1$ be a cycle
+with $3 \leq k < n$. If some vertex $v$ outside $C$ has both an in-neighbour and an out-neighbour on $C$, then going around $C$ we find $i$ with $c_i \to v \to c_{i+1}$, and inserting $v$ gives a cycle of length $k + 1$.
+Otherwise every vertex outside $C$ either beats all of $C$ (the set $A$) or is beaten by all of $C$ (the set $B$). Since $T$ is strong, $B \neq \emptyset$ (some arc leaves $C$), $A \neq \emptyset$ (some arc enters $C$), and some
+arc goes from $B$ to $A$: an arc leaving $B$ cannot end in $C$, so otherwise no path would lead from $B$ to $C$. For such an arc $b \to a$, the cycle $c_1 \to b \to a \to c_3 \to \cdots \to c_k \to c_1$ has length $k + 1$.
+\end{proof}
+
+\begin{counterexample}\label{graph-theory:counterexample-transitive-tournament}
+Strongness is needed: the \emph{transitive tournament} on $[n]$, with $i \to j$ for $i < j$, has no directed cycle at all, and its Hamiltonian path $1 \to 2 \to \cdots \to n$ is unique.
+\end{counterexample}
+
 \section{Matchings}\label{graph-theory:section-matchings}
 
 \begin{definition}\label{graph-theory:definition-matching}
@@ -654,8 +696,37 @@ $s^+ = s^- = s$, $t^\pm = t$). Flow paths now pass through each vertex at most o
 Apply (1)'s argument.
 \end{proof}
 
-A graph is \emph{$k$-connected} if it has more than $k$ vertices and stays connected after removing any $k - 1$ vertices; by Menger's theorem this holds if and only if any two vertices are
-joined by $k$ internally disjoint paths. Kőnig's theorem is the special case of max-flow min-cut for the network $s \to A \to B \to t$ with unit capacities on the arcs at $s$ and $t$.
+\begin{definition}\label{graph-theory:definition-k-connected}
+Let $k \geq 1$. A graph is \emph{$k$-connected} if it has more than $k$ vertices and $G - S$ is connected for every set $S$ of fewer than $k$ vertices. The \emph{connectivity} $\kappa(G)$ is the largest $k$ for which $G$ is
+$k$-connected ($0$ if $G$ is disconnected or has one vertex).
+\end{definition}
+
+\begin{theorem}[Whitney]\label{graph-theory:theorem-whitney}
+A graph $G$ with more than $k$ vertices is $k$-connected if and only if any two distinct vertices are joined by $k$ paths with pairwise disjoint interiors.
+\end{theorem}
+
+\begin{proof}
+If any two vertices are joined by $k$ such paths, a set $S$ of fewer than $k$ vertices misses the interior of one of the paths joining two vertices outside $S$, so $G - S$ is connected. Conversely, let $G$ be $k$-connected and
+$u \neq v$. If $u$ and $v$ are not adjacent, a set separating them has $\geq k$ vertices, and Corollary~\ref{graph-theory:corollary-menger}(2) gives $k$ paths. If $uv$ is an edge and $k \geq 2$ (for $k = 1$ the edge itself is the path), let $G^{\prime} = G - uv$; it suffices to find $k - 1$
+paths from $u$ to $v$ in $G^{\prime}$ with disjoint interiors and add the edge $uv$. By Corollary~\ref{graph-theory:corollary-menger}(2) in $G^{\prime}$, it suffices that no set $S$ of $k - 2$ vertices separates $u$ from $v$ in $G^{\prime}$.
+Suppose $S$ does. As $G$ has more than $k$ vertices, there is $w \notin S \cup \{u, v\}$. In $G^{\prime} - S$ the vertex $w$ is not connected to both $u$ and $v$; say it is not connected to $u$. Then $S \cup \{v\}$, of size
+$k - 1$, separates $w$ from $u$ in $G$: a path from $w$ to $u$ in $G$ avoiding $S \cup \{v\}$ does not use the edge $uv$, so it lies in $G^{\prime} - S$. This contradicts $k$-connectivity.
+\end{proof}
+
+\begin{corollary}\label{graph-theory:corollary-two-connected}
+A graph with at least three vertices is $2$-connected if and only if any two vertices lie on a common cycle.
+\end{corollary}
+
+\begin{proof}
+Two internally disjoint paths between $u$ and $v$ form a cycle through $u$ and $v$, and conversely a cycle through $u$ and $v$ splits into two such paths. Apply Theorem~\ref{graph-theory:theorem-whitney} with $k = 2$.
+\end{proof}
+
+\begin{example}\label{graph-theory:example-connectivity}
+$\kappa(K_n) = n - 1$, $\kappa(C_n) = 2$ for $n \geq 3$, and trees with at least three vertices have $\kappa = 1$. Always $\kappa(G) \leq \delta(G)$, because the
+neighbours of a vertex of minimum degree separate it from the rest (if there is a rest). The inequality can be strict: two copies of $K_5$ sharing one vertex have $\delta = 4$ and $\kappa = 1$.
+\end{example}
+
+Kőnig's theorem is the special case of max-flow min-cut for the network $s \to A \to B \to t$ with unit capacities on the arcs at $s$ and $t$.
 
 \section{Colourings}\label{graph-theory:section-colourings}
 
@@ -838,6 +909,41 @@ colours $2$ and $4$ would have to cross $C$ at a vertex, whose colour would be i
 in the component of $v_2$ frees colour $2$ for $v$.
 \end{proof}
 
+\begin{definition}\label{graph-theory:definition-list-colouring}
+A \emph{list assignment} gives each vertex $v$ of $G$ a finite set $L(v)$ of colours; an \emph{$L$-colouring} is a proper colouring $c$ with $c(v) \in L(v)$ for all $v$. The graph is \emph{$k$-choosable} if it has an $L$-colouring
+for every list assignment with $|L(v)| \geq k$ for all $v$, and the \emph{choice number} $\operatorname{ch}(G)$ is the least such $k$.
+\end{definition}
+
+Taking all lists equal to $\{1, \ldots, k\}$ shows $\chi(G) \leq \operatorname{ch}(G)$, and the greedy argument of Proposition~\ref{graph-theory:proposition-greedy} gives $\operatorname{ch}(G) \leq \Delta(G) + 1$.
+
+\begin{counterexample}\label{graph-theory:counterexample-choosability}
+$\operatorname{ch}(K_{3,3}) > 2 = \chi(K_{3,3})$. Give the vertices of each side the lists $\{1, 2\}$, $\{1, 3\}$, $\{2, 3\}$. In a colouring, the first side uses at least two colours, since no colour lies in all
+three lists. If it uses all three, no vertex of the second side can be coloured; if it uses exactly two, say $x$ and $y$, the vertex of the second side with list $\{x, y\}$ cannot be coloured.
+\end{counterexample}
+
+\begin{theorem}[Thomassen]\label{graph-theory:theorem-thomassen}
+Every planar graph is $5$-choosable.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+We use, without proving them, the following facts about plane graphs, which follow from Lemma~\ref{graph-theory:lemma-jordan-polygon} and Lemma~\ref{graph-theory:lemma-faces}: edges can be added to a plane graph with
+at least three vertices until the boundary of the outer face is a cycle $C$ and every bounded face is a triangle (a \emph{near-triangulation}); a chord of $C$ splits a near-triangulation into two near-triangulations
+whose outer cycles share the chord; and deleting a vertex $v$ of $C$ when $C$ has no chord leaves a near-triangulation whose outer cycle is $C$ with $v$ replaced by the path through the other neighbours of $v$.
+Since adding edges only makes colouring harder, it suffices to prove the following stronger statement for near-triangulations, by induction on the number of vertices.
+
+\emph{Claim.} Let $G$ be a near-triangulation with outer cycle $C$, let $x$, $y$ be adjacent vertices of $C$ already coloured with different colours, and let $|L(v)| \geq 3$ for the other vertices of $C$ and
+$|L(v)| \geq 5$ for the inner vertices. Then the colouring of $x$, $y$ extends to an $L$-colouring of $G$.
+
+If $G$ is a triangle $xyz$, colour $z$ with a colour of $L(z)$ different from those of $x$ and $y$. \emph{Case 1: $C$ has a chord $uw$.} It splits $G$ into near-triangulations $G_1 \ni x, y$ and $G_2$ meeting in the
+chord. Colour $G_1$ by induction; then $u$, $w$ are adjacent coloured vertices on the outer cycle of $G_2$, and the induction colours the rest of $G_2$. \emph{Case 2: $C$ has no chord.} Let $v \neq y$ be the other
+neighbour of $x$ on $C$, let $w$ be the other neighbour of $v$ on $C$, and let $u_1, \ldots, u_m$ be the remaining neighbours of $v$. Since $C$ has no chord and the bounded faces are triangles, the $u_i$ are inner
+vertices and $G^{\prime} = G - v$ is a near-triangulation with outer cycle $x\,u_1 \cdots u_m\,w \cdots y\,x$. Choose two colours $a \neq b$ in $L(v)$ different from the colour of $x$, and remove $a$, $b$ from the lists of the
+$u_i$, which keep at least $3$ colours and now lie on the outer cycle. By induction $G^{\prime}$ has an $L$-colouring extending that of $x$, $y$. Finally colour $v$ with whichever of $a$, $b$ differs from the colour of $w$:
+its other neighbours $x$ and $u_i$ have colours different from $a$ and $b$.
+\end{proof}
+
+The theorem is from \cite{thomassen-1994}. It is sharp: Voigt constructed planar graphs that are not $4$-choosable \cite{voigt-1993}, so the four colour theorem has no list version.
+
 \begin{theorem}[Four colour theorem]\label{graph-theory:theorem-four-colour}
 Every planar graph is $4$-colourable.
 \end{theorem}
@@ -905,6 +1011,35 @@ $y = k - j$, $z = k - i$ of the same colour with $x + y = z$.
 Schur used this in 1916 to show that $x^n + y^n \equiv z^n \pmod p$ has nontrivial solutions for all large primes $p$: colour $a \in \mathbb{F}_p^\times$ by its coset modulo the subgroup of
 $n$-th powers, which has at most $n$ cosets. Van der Waerden's theorem, that every finite colouring of $\NN$ has arbitrarily long monochromatic arithmetic progressions, is in the same circle
 of ideas \cite{van-der-waerden-1927}; its density version is Szemerédi's theorem.
+
+\begin{theorem}[Kővári--Sós--Turán]\label{graph-theory:theorem-kst}
+Let $2 \leq s \leq t$. A graph on $n$ vertices containing no complete bipartite subgraph $K_{s,t}$ has at most $\frac12(t - 1)^{1/s}n^{2-1/s} + \frac12sn$ edges.
+\end{theorem}
+
+\begin{proof}
+Let $d_1, \ldots, d_n$ be the degrees, $e$ the number of edges and $\bar d = 2e/n$. \emph{Double counting.} Count the pairs $(v, S)$ with $S$ a set of $s$ neighbours of $v$. For each $v$ there are $\binom{d_v}{s}$ of them; for
+each $s$-set $S$ there are at most $t - 1$ vertices adjacent to all of $S$, since $t$ such vertices would give a $K_{s,t}$. So $\sum_v\binom{d_v}{s} \leq (t - 1)\binom ns$. \emph{Smoothing.} If $d_v \geq d_w + 2$, replacing $(d_v, d_w)$ by
+$(d_v - 1, d_w + 1)$ changes $\sum\binom{d}{s}$ by $\binom{d_w}{s-1} - \binom{d_v - 1}{s-1} \leq 0$ (Pascal's rule). Repeating, the sum only decreases until all the numbers differ by at most $1$, and then each is at least
+$\lfloor\bar d\rfloor$. Hence $\sum_v\binom{d_v}{s} \geq n\binom{\lfloor\bar d\rfloor}{s}$. \emph{Conclusion.} We may assume $\bar d \geq s$, otherwise $e < \frac12sn$. Then
+$\binom{\lfloor\bar d\rfloor}{s} \geq (\bar d - s)^s/s!$, since each of the $s$ factors of $\lfloor\bar d\rfloor(\lfloor\bar d\rfloor - 1)\cdots$ is at least $\bar d - s$, while $\binom ns \leq n^s/s!$. So
+$n(\bar d - s)^s \leq (t - 1)n^s$, that is, $\bar d \leq (t - 1)^{1/s}n^{1 - 1/s} + s$, and $e = n\bar d/2$ gives the claim.
+\end{proof}
+
+\begin{corollary}\label{graph-theory:corollary-c4-free}
+A graph on $n$ vertices without a $4$-cycle has at most $\frac n4\bigl(1 + \sqrt{4n - 3}\bigr)$ edges. Conversely, for every prime power $q$ there is a $4$-cycle-free graph with $n = 2(q^2 + q + 1)$ vertices and
+$(q + 1)(q^2 + q + 1)$ edges, about $n^{3/2}/2^{3/2}$; so the exponent $\frac32$ is optimal.
+\end{corollary}
+
+\begin{proof}
+A $4$-cycle is a $K_{2,2}$. Counting as in the proof of Theorem~\ref{graph-theory:theorem-kst} with $s = t = 2$ gives $\sum_v\binom{d_v}{2} \leq \binom n2$. By the Cauchy--Schwarz inequality
+(Proposition~\ref{linear-algebra:proposition-cauchy-schwarz}) $\sum_vd_v^2 \geq (\sum_vd_v)^2/n = 4e^2/n$, so $2e^2/n - e \leq \frac12n(n - 1)$, that is, $4e^2 - 2ne - n^2(n - 1) \leq 0$, and solving the quadratic gives the bound.
+For the construction take the bipartite \emph{incidence graph} of the projective plane $\mathbb{P}^2(\mathbb{F}_q)$: its vertices are the $q^2 + q + 1$ points and the $q^2 + q + 1$ lines, a point being joined to the
+lines through it. Each line has $q + 1$ points, which gives the number of edges, and a $4$-cycle would be two points lying on two common lines, which is impossible.
+\end{proof}
+
+Whether the exponent $2 - 1/s$ is optimal for $K_{s,t}$ in general is the \emph{Zarankiewicz problem}; it is known for $s = 2, 3$ and for $t$ large compared with $s$. For non-bipartite forbidden graphs the
+Erdős--Stone theorem gives the answer: if $\chi(H) = r + 1 \geq 3$, the maximum number of edges of an $H$-free graph on $n$ vertices is $(1 - \frac1r + o(1))\frac{n^2}{2}$, the Turán density of
+Theorem~\ref{graph-theory:theorem-turan} \cite[Chapter 7]{diestel-graph-theory}.
 
 \section{Spectral graph theory}\label{graph-theory:section-spectral}
 
@@ -1141,4 +1276,27 @@ Compute the chromatic polynomial of $K_4$ minus an edge, and check that it vanis
 Apply deletion--contraction to $K_4$ and the edge $e$: $P_{K_4} = P_{K_4 - e} - P_{K_4/e}$ with $K_4/e = K_3$, so
 \[P_{K_4 - e}(k) = k(k - 1)(k - 2)(k - 3) + k(k - 1)(k - 2) = k(k - 1)(k - 2)^2.\]
 It vanishes at $0, 1, 2$ (the graph contains triangles) and $P(3) = 6 \neq 0$.
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-tournament-scores}
+Show that in every tournament on $n$ vertices the scores $s_1, \ldots, s_n$ satisfy $\sum_is_i = \binom n2$ and $\sum_is_i^2 = \sum_i(n - 1 - s_i)^2$. Show that a tournament is transitive if and only if its scores are
+$0, 1, \ldots, n - 1$.
+\end{exercise}
+
+\begin{solution}
+Every arc contributes $1$ to exactly one score, so $\sum_is_i = \binom n2$. The in-degree of $i$ is $n - 1 - s_i$, and $\sum_i(n - 1 - s_i)^2 - \sum_is_i^2 = \sum_i(n - 1)(n - 1 - 2s_i) = n(n - 1)^2 - 2(n - 1)\binom n2 = 0$.
+A transitive tournament has scores $n - 1, n - 2, \ldots, 0$. Conversely, if the scores are distinct, the vertex of score $n - 1$ beats everyone; removing it leaves a tournament with scores $0, \ldots, n - 2$, and by
+induction the tournament is transitive.
+\end{solution}
+
+\begin{exercise}\label{graph-theory:exercise-kappa-lambda}
+Let $\lambda(G)$ be the least number of edges whose removal disconnects $G$. Show that $\kappa(G) \leq \lambda(G) \leq \delta(G)$ for every graph with at least two vertices, and that both inequalities can be strict.
+\end{exercise}
+
+\begin{solution}
+Removing the edges at a vertex of minimum degree disconnects it, so $\lambda \leq \delta$. Let $F$ be a disconnecting set of $\lambda$ edges and $X$, $Y$ the two sides, so that $F$ consists of the edges between $X$ and $Y$. If
+every vertex of $X$ is adjacent to every vertex of $Y$, then $\lambda = |X||Y| \geq n - 1 \geq \kappa$. Otherwise choose nonadjacent $x \in X$, $y \in Y$, and for each edge $ab \in F$ ($a \in X$, $b \in Y$) put $a$ into a set $S$ if
+$a \neq x$, and $b$ otherwise; in the second case $b \neq y$ since $x$ and $y$ are not adjacent. So $|S| \leq \lambda$ and $x, y \notin S$. Every path from $x$ to $y$ uses an edge $ab \in F$, and $S$ contains $a$ or $b$; so $G - S$ is
+disconnected and $\kappa \leq |S| \leq \lambda$. For strictness, two copies of $K_4$ joined by two disjoint edges have $\kappa = \lambda = 2 < 3 = \delta$, and two copies of $K_4$ sharing one vertex have
+$\kappa = 1 < \lambda = 3 = \delta$.
 \end{solution}
