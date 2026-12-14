@@ -400,8 +400,8 @@ searched in the whole book). Filled: entire functions (complex-analysis), Cliffo
 points / Hurwitz bound (curves), Perron-Frobenius (linear-algebra), PBW and Verma modules
 (representation-theory), depth and Cohen-Macaulay (homological-algebra). Still missing, in rough
 priority order:
-- schemes: Zariski's main theorem, Stein factorisation; curves: Puiseux expansions, plane curve
-  singularities (delta invariant, genus formula with singularities).
+- schemes: Zariski's main theorem, Stein factorisation; curves: plane curve singularities (delta
+  invariant, genus formula with singularities).
 - commutative-algebra: flatness (local criterion), Serre's normality criterion, regular local
   rings are domains and CM (now quoted).
 - curves-and-surfaces: Fary-Milnor (spherical Crofton formula); riemannian: Toponogov.
@@ -759,6 +759,8 @@ spectral-sequences 300 (then everything below about 800 lines).
   systems of parameters, multiplicity.
   Several complex variables: Reinhardt domains and log-convexity, domains of holomorphy, convex
   hulls, pseudoconvexity and the Levi problem (quoted), Bergman kernel of the ball with proof.
+  Power series rings are Noetherian. Local fields: Newton polygons (theorem, irreducibility,
+  factorisation) and the Newton-Puiseux theorem with proof.
 - [x] 2026-12-14: user requests (all done): topological vector spaces (new section in functional-analysis: Tikhonov,
   F. Riesz, locally convex spaces and seminorms, Kolmogorov normability, separation in LCS, L^p for p < 1);
   J-homomorphism (new section in homotopy-theory, Hopf map as J, Adams' image of J; bib adams-1966, whitehead-1942);
