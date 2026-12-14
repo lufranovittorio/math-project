@@ -739,7 +739,11 @@ spectral-sequences 300 (then everything below about 800 lines).
   nonlinear-analysis, tag 07EO alias); curves-and-surfaces: Banach indicatrix, Cauchy-Crofton, Barbier;
   differential-topology: extension theorem, classification of one-manifolds, full mod 2 invariance. Reviewed without
   changes: martingales, ordinary-differential-equations, diophantine-equations, transcendental-numbers, sobolev-spaces,
-  calculus-of-variations, numerical-analysis. Next in book order: k-theory, currents, spin-geometry, deformations, ...
+  calculus-of-variations, numerical-analysis. k-theory: Thom's signature theorem fully proved (the k-theory/
+  differential-topology cobordism sections are complementary, framed vs unoriented/oriented, no merge needed);
+  spin-geometry: Lichnerowicz formula fully proved; algebraic-surfaces reviewed (27 lines, Fermat cubic present).
+  Next in book order: currents, deformations, special-holonomy, moduli-spaces (2 sketches), higher-categories
+  (2 sketches), modular-forms, elliptic-curves-arithmetic, p-adic-hodge-theory, Part XV, mirror-symmetry, history.
 - [x] 2026-12-13: recheck continued. poincare-duality: degree of maps of closed oriented manifolds (manifold definition now
   cites topological-manifolds); homotopy-theory: Eilenberg-MacLane spaces with proofs, representability, pi_4(S^3) = Z/2
   via the Serre spectral sequence (cohomology-operations' K(G,n) section merged here); cohomology-operations: stable
