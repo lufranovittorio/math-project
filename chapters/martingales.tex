@@ -597,6 +597,73 @@ effective resistance to infinity, which gives a robust proof of P\'olya's theore
 \end{enumerate}
 \end{remark}
 
+\subsection{Markov decision processes}\label{martingales:subsection-mdp}
+
+In a Markov decision process the transition probabilities depend on an action chosen by a controller, who collects rewards and wants to maximise their discounted sum. It is the mathematical model of sequential decision making (Bellman, 1957), of inventory and replacement problems, and of reinforcement learning.
+
+\begin{definition}\label{martingales:definition-mdp}
+A (finite, discounted) \emph{Markov decision process} consists of a finite set $S$ of states; for each $i \in S$ a finite nonempty set $A(i)$ of actions; transition probabilities $p(j \mid i, a) \geq 0$ with $\sum_jp(j \mid i, a) = 1$; rewards $r(i, a) \in \RR$; and a discount factor $\gamma \in [0, 1)$. A \emph{(stationary deterministic) policy} is a choice $\pi(i) \in A(i)$ for each $i$. It defines the transition matrix $P_\pi(i, j) = p(j \mid i, \pi(i))$, the reward vector $r_\pi(i) = r(i, \pi(i))$, and the \emph{value}
+\[
+V^\pi(i) = E_i\Bigl[\sum_{n \geq 0}\gamma^nr_\pi(X_n)\Bigr] = \sum_{n \geq 0}\gamma^n(P_\pi^nr_\pi)(i),
+\]
+where $(X_n)$ is the Markov chain with transition matrix $P_\pi$ started at $i$. A policy is \emph{optimal} if $V^\pi(i) \geq V^{\pi^{\prime}}(i)$ for all $i$ and all policies $\pi^{\prime}$.
+\end{definition}
+
+\begin{notation}\label{martingales:notation-bellman}
+Vectors $V \in \RR^S$ carry the norm $\|V\| = \max_i|V(i)|$ and the partial order $V \leq W$ if $V(i) \leq W(i)$ for all $i$. The \emph{Bellman operators} are
+\[
+(T_\pi V)(i) = r_\pi(i) + \gamma(P_\pi V)(i), \qquad (TV)(i) = \max_{a \in A(i)}\Bigl(r(i, a) + \gamma\sum_jp(j \mid i, a)V(j)\Bigr).
+\]
+A policy $\pi$ is \emph{greedy} for $V$ if $T_\pi V = TV$, that is, $\pi(i)$ attains the maximum for every $i$; greedy policies exist since the $A(i)$ are finite.
+\end{notation}
+
+\begin{lemma}\label{martingales:lemma-bellman-contraction}
+$T_\pi$ and $T$ are monotone ($V \leq W$ implies $T_\pi V \leq T_\pi W$ and $TV \leq TW$) and $\gamma$-contractions: $\|TV - TW\| \leq \gamma\|V - W\|$, and likewise for $T_\pi$. The value $V^\pi$ is the unique fixed point of $T_\pi$, and $V^\pi = (I - \gamma P_\pi)^{-1}r_\pi$.
+\end{lemma}
+
+\begin{proof}
+Monotonicity holds because the $p(j \mid i, a)$ are $\geq 0$, for each action and hence for the maximum. For each action, $|\gamma\sum_jp(j \mid i, a)(V(j) - W(j))| \leq \gamma\|V - W\|$, and a maximum of functions changes by at most the largest change of its arguments: $|\max_af_a - \max_ag_a| \leq \max_a|f_a - g_a|$. The series defining $V^\pi$ converges absolutely, as $\|P_\pi^nr_\pi\| \leq \|r_\pi\|$ ($P_\pi$ has nonnegative rows summing to $1$), and $V^\pi = r_\pi + \gamma P_\pi\sum_{n \geq 0}\gamma^nP_\pi^nr_\pi = T_\pi V^\pi$. Uniqueness of the fixed point follows from the contraction property, and the formula from $(I - \gamma P_\pi)V^\pi = r_\pi$.
+\end{proof}
+
+\begin{theorem}[Bellman's optimality principle]\label{martingales:theorem-bellman}
+\begin{enumerate}
+\item $T$ has a unique fixed point $V^*$, the solution of the \emph{Bellman equation} $V^*(i) = \max_{a \in A(i)}\bigl(r(i, a) + \gamma\sum_jp(j \mid i, a)V^*(j)\bigr)$.
+\item $V^\pi \leq V^*$ for every policy $\pi$, and $V^\pi = V^*$ if and only if $\pi$ is greedy for $V^*$. In particular optimal policies exist, and they are exactly the greedy policies for $V^*$.
+\item (Value iteration) For every $V_0$, $V_k = T^kV_0$ satisfies $\|V_k - V^*\| \leq \gamma^k\|V_0 - V^*\|$. If $\pi$ is greedy for $V$, then $\|V^\pi - V^*\| \leq \frac{2\gamma}{1 - \gamma}\|V - V^*\|$; so greedy policies for $V_k$ are optimal for all large $k$.
+\item (Policy iteration) If $\pi_0$ is any policy and $\pi_{k+1}$ is greedy for $V^{\pi_k}$, then $V^{\pi_0} \leq V^{\pi_1} \leq \cdots$, and $\pi_k$ is optimal as soon as $V^{\pi_{k+1}} = V^{\pi_k}$, which happens after finitely many steps.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $\RR^S$ with the max-norm is complete, so the Banach fixed point theorem (Theorem~\ref{general-topology:theorem-banach-fixed-point}) applies to the contraction $T$, and also gives the estimate in (3).
+
+(2) $V^\pi = T_\pi V^\pi \leq TV^\pi$, and by monotonicity $V^\pi \leq TV^\pi \leq T^2V^\pi \leq \cdots \to V^*$. If $\pi$ is greedy for $V^*$, then $T_\pi V^* = TV^* = V^*$, so $V^*$ is the fixed point $V^\pi$ of $T_\pi$. Conversely, if $V^\pi = V^*$, then $T_\pi V^* = T_\pi V^\pi = V^\pi = V^* = TV^*$.
+
+(3) If $\pi$ is greedy for $V$, then $T_\pi V = TV$, and
+\[
+\begin{aligned}
+\|V^\pi - V^*\| &\leq \|T_\pi V^\pi - T_\pi V\| + \|TV - TV^*\| \leq \gamma\|V^\pi - V\| + \gamma\|V - V^*\|\\
+&\leq \gamma\|V^\pi - V^*\| + 2\gamma\|V - V^*\| ,
+\end{aligned}
+\]
+which gives the bound. There are finitely many policies; let $\varepsilon > 0$ be smaller than $\|V^\pi - V^*\|$ for every non-optimal $\pi$. Once $\frac{2\gamma}{1 - \gamma}\|V_k - V^*\| < \varepsilon$, greedy policies for $V_k$ are optimal.
+
+(4) $T_{\pi_{k+1}}V^{\pi_k} = TV^{\pi_k} \geq T_{\pi_k}V^{\pi_k} = V^{\pi_k}$, and iterating the monotone map $T_{\pi_{k+1}}$, $V^{\pi_k} \leq T_{\pi_{k+1}}^nV^{\pi_k} \to V^{\pi_{k+1}}$. If $V^{\pi_{k+1}} = V^{\pi_k}$, then $V^{\pi_k} = T_{\pi_{k+1}}V^{\pi_k} = TV^{\pi_k}$, so $V^{\pi_k} = V^*$. As long as this does not happen the values strictly increase, so no policy occurs twice, and there are finitely many policies.
+\end{proof}
+
+\begin{example}\label{martingales:example-mdp-replacement}
+A machine is \emph{good} or \emph{bad}. When good it produces a reward $1$ and becomes bad with probability $\frac1{10}$. When bad, one can \emph{repair} it (reward $-1$, and it is good at the next step) or \emph{continue} (reward $0$, and it stays bad). Let $\gamma = \frac{9}{10}$. Under the policy ``continue'', $V(\text{bad}) = 0$ and $V(\text{good}) = 1 + \frac{9}{10}(\frac{9}{10}V(\text{good}))$, so $V(\text{good}) = \frac{100}{19} \approx 5.26$. Under ``repair'', $V(\text{bad}) = -1 + \frac{9}{10}V(\text{good})$ and $V(\text{good}) = 1 + \frac{81}{100}V(\text{good}) + \frac{9}{100}V(\text{bad})$, whence $V(\text{good}) = \frac{910}{109} \approx 8.35$ and $V(\text{bad}) = \frac{710}{109} \approx 6.51$. Repair is greedy for this value, as $-1 + \frac{9}{10}\cdot\frac{910}{109} = \frac{710}{109} > \frac{9}{10}\cdot\frac{710}{109}$, so by Theorem~\ref{martingales:theorem-bellman}(2) ``repair'' is optimal; policy iteration started from ``continue'' finds it in one step.
+\end{example}
+
+\begin{remark}\label{martingales:remark-mdp}
+\begin{enumerate}
+\item Policies that look at the whole history, or randomise, cannot do better than $V^*$: conditioning on the history up to time $n$, the expected future reward is at most $V^*(X_n)$ by the same comparison with the Bellman equation. This is Bellman's \emph{principle of optimality}: an optimal policy has the property that, whatever the initial state and decision, the remaining decisions are optimal for the resulting state.
+\item By the monotonicity in the proof of (2), $V^*$ is the least $V$ with $V \geq TV$, so it solves a \emph{linear program} (Exercise~\ref{martingales:exercise-mdp-linear-program}); this gives polynomial-time algorithms.
+\item In \emph{reinforcement learning} the transition probabilities are unknown and only sampled transitions are observed. \emph{Q-learning} (Watkins, 1989) iterates a stochastic approximation of the contraction $Q \mapsto r(i, a) + \gamma\sum_jp(j \mid i, a)\max_bQ(j, b)$ on functions of state and action, in the manner of the Robbins--Monro method.
+\item The continuous-time and continuous-state analogue of the Bellman equation is the Hamilton--Jacobi--Bellman equation of optimal control (Chapter~\ref{calculus-of-variations}).
+\end{enumerate}
+\end{remark}
+
 \section{The Poisson process}\label{martingales:section-poisson-process}
 
 \begin{definition}\label{martingales:definition-poisson-process}
@@ -951,4 +1018,20 @@ For the Ehrenfest urn with $N$ molecules, show that the expected return time to 
 The chain is irreducible on a finite set with reversible distribution $\pi(k) = \binom Nk2^{-N}$ (Example~\ref{martingales:example-stationary}(2)); by Theorem~\ref{martingales:theorem-stationary}, $E_k[T_k] = 1/\pi(k)$. For $k = N$ this is
 $2^N$; for $k = N/2$ it is $2^N/\binom N{N/2}$, and $\binom{N}{N/2} \sim 2^N\sqrt{2/(\pi N)}$ by Stirling's formula. This resolves the paradox of Loschmidt and Zermelo: the second law of thermodynamics is not violated in
 practice, since for $N = 10^{23}$ the recurrence time $2^N$ dwarfs the age of the universe.
+\end{solution}
+
+\begin{exercise}\label{martingales:exercise-mdp-linear-program}
+Show that $V^*$ is the unique minimiser of $\sum_iV(i)$ over the polyhedron of $V \in \RR^S$ with $V(i) \geq r(i, a) + \gamma\sum_jp(j \mid i, a)V(j)$ for all $i$ and $a \in A(i)$.
+\end{exercise}
+
+\begin{solution}
+The constraints say $V \geq TV$. Then by monotonicity $V \geq TV \geq T^2V \geq \cdots \to V^*$ (Theorem~\ref{martingales:theorem-bellman}), so $V \geq V^*$ componentwise, and $V^*$ is feasible since $V^* = TV^*$. Hence $\sum_iV(i) \geq \sum_iV^*(i)$, with equality only if $V = V^*$.
+\end{solution}
+
+\begin{exercise}\label{martingales:exercise-mdp-q-function}
+For a Markov decision process define $Q^*(i, a) = r(i, a) + \gamma\sum_jp(j \mid i, a)V^*(j)$. Show that $Q^*$ is the unique fixed point of the map $Q \mapsto r(i, a) + \gamma\sum_jp(j \mid i, a)\max_{b \in A(j)}Q(j, b)$ on $\RR^{\{(i, a) : a \in A(i)\}}$, that this map is a $\gamma$-contraction for the max-norm, and that $\pi(i) \in \operatorname{argmax}_aQ^*(i, a)$ defines an optimal policy.
+\end{exercise}
+
+\begin{solution}
+$\max_bQ^*(j, b) = (TV^*)(j) = V^*(j)$ by the Bellman equation, so $Q^*$ is a fixed point. The contraction estimate is as in Lemma~\ref{martingales:lemma-bellman-contraction}, using $|\max_bQ(j, b) - \max_bQ^{\prime}(j, b)| \leq \max_b|Q(j, b) - Q^{\prime}(j, b)|$, and uniqueness follows. A policy with $\pi(i) \in \operatorname{argmax}_aQ^*(i, a)$ is greedy for $V^*$, hence optimal by Theorem~\ref{martingales:theorem-bellman}(2).
 \end{solution}

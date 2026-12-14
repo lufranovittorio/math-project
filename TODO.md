@@ -405,8 +405,9 @@ priority order:
 - commutative-algebra: flatness (local criterion), Serre's normality criterion, regular local
   rings are domains and CM (now quoted).
 - curves-and-surfaces: Fary-Milnor (spherical Crofton formula); riemannian: Toponogov.
-- optimisation:
-  Markov decision processes (ESS already in game-theory; SGD, prox, FISTA done).
+- Still missing (audit 2026-12-14, second pass): Stone-von Neumann theorem (quantum-mechanics or
+  representation-theory), Skorokhod embedding, Cartan decomposition of semisimple Lie groups,
+  Max Noether AF+BG and Cayley-Bacharach (with Pascal's theorem), Duistermaat-Heckman, Givens rotations.
 - several-complex-variables: proof of Cartan-Thullen; Poincare's theorem (ball not biholomorphic
   to the polydisc); Cauchy-Riemann manifolds.
 - curves: genus 4 canonical curves; Max Noether's theorem; gonality examples.
@@ -761,6 +762,7 @@ spectral-sequences 300 (then everything below about 800 lines).
   hulls, pseudoconvexity and the Levi problem (quoted), Bergman kernel of the ball with proof.
   Power series rings are Noetherian. Local fields: Newton polygons (theorem, irreducibility,
   factorisation) and the Newton-Puiseux theorem with proof.
+  Martingales: Markov decision processes (Bellman equation, value and policy iteration, proofs).
 - [x] 2026-12-14: user requests (all done): topological vector spaces (new section in functional-analysis: Tikhonov,
   F. Riesz, locally convex spaces and seminorms, Kolmogorov normability, separation in LCS, L^p for p < 1);
   J-homomorphism (new section in homotopy-theory, Hopf map as J, Adams' image of J; bib adams-1966, whitehead-1942);
