@@ -751,7 +751,9 @@ spectral-sequences 300 (then everything below about 800 lines).
   (Perron-Frobenius, algebraic proof), representation theory (U(g), PBW, Verma modules, existence
   of L(lambda)), homological algebra (depth, Rees, Cohen-Macaulay), measure theory (ham sandwich),
   functional analysis (singular values, Hilbert-Schmidt, trace class), convex analysis (proximal
-  gradient, FISTA with proof, stochastic gradient descent).
+  gradient, FISTA with proof, stochastic gradient descent), numerical analysis (Arnoldi, GMRES,
+  Lanczos, CG via Lanczos), ODE (stable manifold theorem by Perron's method with proof, centre
+  manifolds with the reduction principle and worked examples).
 - [x] 2026-12-14: user requests (all done): topological vector spaces (new section in functional-analysis: Tikhonov,
   F. Riesz, locally convex spaces and seminorms, Kolmogorov normability, separation in LCS, L^p for p < 1);
   J-homomorphism (new section in homotopy-theory, Hopf map as J, Adams' image of J; bib adams-1966, whitehead-1942);
