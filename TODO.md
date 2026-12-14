@@ -395,6 +395,24 @@ classes as a checklist, and add missing regions to the plan without being asked.
 - 01 history: a timeline in the introduction (optional).
 Re-run this audit whenever a part is finished.
 
+Named-results audit (2026-12-14, script in the session scratchpad: ~800 standard theorem names
+searched in the whole book). Filled: entire functions (complex-analysis), Clifford / Weierstrass
+points / Hurwitz bound (curves), Perron-Frobenius (linear-algebra), PBW and Verma modules
+(representation-theory), depth and Cohen-Macaulay (homological-algebra). Still missing, in rough
+priority order:
+- functional-analysis: trace class and Schatten operators, Lidskii (quote).
+- schemes: Zariski's main theorem, Stein factorisation; curves: Puiseux expansions, plane curve
+  singularities (delta invariant, genus formula with singularities).
+- commutative-algebra: Hilbert-Samuel function and the dimension theorem (dim = d = delta),
+  flatness, Serre's normality criterion; regular local rings are domains and CM (now quoted).
+- curves-and-surfaces: Fary-Milnor (spherical Crofton formula); riemannian: Toponogov.
+- singular-homology: ham sandwich theorem from Borsuk-Ulam.
+- numerical-analysis: Lanczos and Arnoldi, GMRES details; optimisation: stochastic gradient,
+  Markov decision processes; game-theory: evolutionarily stable strategies.
+- several-complex-variables: Levi problem, Bergman kernel.
+- curves: genus 4 canonical curves; Max Noether's theorem; gonality examples.
+Re-run the script after each batch; extend the name list per chapter (textbook tables of contents).
+
 ## Phase 0: infrastructure (first)
 
 All done (see Done). Possible later improvements:
@@ -728,6 +746,12 @@ spectral-sequences 300 (then everything below about 800 lines).
   Cartan-Dieudonne now cite linear-algebra); discrete-geometry: Wallace-Bolyai-Gerwien with proof; general-topology:
   Hausdorff distance and Blaschke selection; homotopy: covering space actions (merged from topological-manifolds),
   Klein bottle; singular-homology: local degree, cellular boundary of RP^n proved. Next in book order: poincare-duality.
+- [x] 2026-12-14: proactive gap filling after the named-results audit: complex analysis (entire
+  functions: Weierstrass, Mittag-Leffler, Jensen, Hadamard, little Picard for finite order,
+  Phragmen-Lindelof; infinite products moved from special-functions, tag 043A aliased), curves
+  (Clifford, Weierstrass points and g^3-g, automorphisms and 84(g-1)), linear algebra
+  (Perron-Frobenius, algebraic proof), representation theory (U(g), PBW, Verma modules, existence
+  of L(lambda)), homological algebra (depth, Rees, Cohen-Macaulay).
 - [x] 2026-12-14: user requests (all done): topological vector spaces (new section in functional-analysis: Tikhonov,
   F. Riesz, locally convex spaces and seminorms, Kolmogorov normability, separation in LCS, L^p for p < 1);
   J-homomorphism (new section in homotopy-theory, Hopf map as J, Adams' image of J; bib adams-1966, whitehead-1942);
