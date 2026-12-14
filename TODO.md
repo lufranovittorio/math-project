@@ -728,6 +728,11 @@ spectral-sequences 300 (then everything below about 800 lines).
   Cartan-Dieudonne now cite linear-algebra); discrete-geometry: Wallace-Bolyai-Gerwien with proof; general-topology:
   Hausdorff distance and Blaschke selection; homotopy: covering space actions (merged from topological-manifolds),
   Klein bottle; singular-homology: local degree, cellular boundary of RP^n proved. Next in book order: poincare-duality.
+- [x] 2026-12-14: user requests (all done): topological vector spaces (new section in functional-analysis: Tikhonov,
+  F. Riesz, locally convex spaces and seminorms, Kolmogorov normability, separation in LCS, L^p for p < 1);
+  J-homomorphism (new section in homotopy-theory, Hopf map as J, Adams' image of J; bib adams-1966, whitehead-1942);
+  action-angle coordinates with full proof (symplectic-geometry); Omega^k(M, E) = Omega^k(M) tensor_{C^infty(M)}
+  Gamma(E) with proof (connections). Still open from these: a full proof that J is a homomorphism.
 - [x] 2026-12-13: recheck continued (drafts in book order). probability: conditional probability, Bayes, Simpson,
   tail sums, Slutsky; random-matrices: Hoffman-Wielandt, full proof of Stieltjes continuity; statistics: delta method,
   Pearson's chi-squared theorem; information-theory: full achievability proof of channel coding; additive-number-theory:
