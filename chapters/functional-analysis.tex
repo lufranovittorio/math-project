@@ -497,6 +497,94 @@ every $\lambda$ with $|\lambda| < 1$ as an eigenvalue, with eigenvector $(1, \la
 \end{enumerate}
 \end{counterexample}
 
+\section{Singular values and trace class operators}\label{functional-analysis:section-trace-class}
+
+A matrix has a trace and a singular value decomposition. For operators on an infinite-dimensional Hilbert space the trace $\sum_i\langle Te_i, e_i\rangle$ may diverge, or depend on the basis; the singular values of a compact operator decide when it makes sense. In this section $H$, $H^{\prime}$ are Hilbert spaces over $\mathbb{K} = \RR$ or $\CC$, with inner products linear in the first variable. For an orthonormal basis $(u_i)$ of $H$, Theorem~\ref{functional-analysis:theorem-orthonormal-basis} gives $\langle x, y\rangle = \sum_i\langle x, u_i\rangle\langle u_i, y\rangle$, by continuity of the inner product.
+
+\subsection{The Schmidt decomposition}\label{functional-analysis:subsection-schmidt}
+
+\begin{theorem}[Schmidt decomposition]\label{functional-analysis:theorem-schmidt}
+Let $T \colon H \to H^{\prime}$ be compact. There are orthonormal families $(e_n)$ in $H$ and $(f_n)$ in $H^{\prime}$, finite or indexed by $n \geq 1$, and numbers $s_1 \geq s_2 \geq \cdots > 0$ with $s_n \to 0$ if there are infinitely many, such that
+\[
+Tx = \sum_ns_n\langle x, e_n\rangle f_n \qquad (x \in H),
+\]
+the series converging in norm. The $s_n$, the \emph{singular values} of $T$, are the square roots of the nonzero eigenvalues of $T^*T$, repeated according to multiplicity; we put $s_n = 0$ for $n$ beyond their number.
+\end{theorem}
+
+\begin{proof}
+$T^*T$ is compact (Proposition~\ref{functional-analysis:proposition-compact-operators}(1)) and self-adjoint, and $\langle T^*Tx, x\rangle = \|Tx\|^2 \geq 0$, so its eigenvalues are $\geq 0$. By Theorem~\ref{functional-analysis:theorem-spectral-compact}, $H$ has an orthonormal basis of eigenvectors of $T^*T$; let $e_1, e_2, \ldots$ be those with nonzero eigenvalues $s_1^2 \geq s_2^2 \geq \cdots$ (finitely many above each $\varepsilon > 0$), and the others span $\ker T^*T = \ker T$ (if $T^*Tx = 0$ then $\|Tx\|^2 = 0$). Put $f_n = Te_n/s_n$. Then $\langle f_m, f_n\rangle = \langle T^*Te_m, e_n\rangle/(s_ms_n) = \delta_{mn}$. For $x \in H$, $x = \sum_n\langle x, e_n\rangle e_n + x_0$ with $x_0 \in \ker T$, so $Tx = \sum_n\langle x, e_n\rangle s_nf_n$.
+\end{proof}
+
+\begin{proposition}\label{functional-analysis:proposition-singular-values}
+Let $T \colon H \to H^{\prime}$ be compact with singular values $s_n$.
+\begin{enumerate}
+\item (Approximation numbers) $s_n = \min\{\|T - F\| : F \text{ of rank} < n\}$, the minimum being attained by $F_{n-1} = \sum_{k < n}s_k\langle\cdot, e_k\rangle f_k$.
+\item $s_n(T^*) = s_n(T)$, and $s_n(ATB) \leq \|A\|\,s_n(T)\,\|B\|$ for bounded $A$, $B$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $T - F_{n-1} = \sum_{k \geq n}s_k\langle\cdot, e_k\rangle f_k$ has norm $s_n$: for $x$, $\|(T - F_{n-1})x\|^2 = \sum_{k \geq n}s_k^2|\langle x, e_k\rangle|^2 \leq s_n^2\|x\|^2$, with equality at $x = e_n$. Conversely, let $F$ have rank $< n$. The span $V$ of $e_1, \ldots, e_n$ has dimension $n$, so some unit vector $x \in V$ has $Fx = 0$ (the linear map $F|_V$ has a kernel). Then $\|(T - F)x\|^2 = \|Tx\|^2 = \sum_{k \leq n}s_k^2|\langle x, e_k\rangle|^2 \geq s_n^2$.
+
+(2) $T^* = \sum_ns_n\langle\cdot, f_n\rangle e_n$ by Theorem~\ref{functional-analysis:theorem-schmidt}, which is a Schmidt decomposition of $T^*$. If $F$ has rank $< n$, so does $AFB$, and $\|ATB - AFB\| \leq \|A\|\|T - F\|\|B\|$; take $F = F_{n-1}$ and use (1).
+\end{proof}
+
+\begin{example}\label{functional-analysis:example-singular-values}
+\begin{enumerate}
+\item For a matrix, this is the singular value decomposition $T = U\Sigma V^*$, and (1) is the theorem of Eckart and Young: truncating the decomposition gives the best approximation of given rank, the basis of principal component analysis and image compression.
+\item A diagonal operator $Te_n = \lambda_ne_n$ on $\ell^2$ with $\lambda_n \to 0$ has singular values the $|\lambda_n|$ in decreasing order. For a compact normal operator the singular values are the moduli of the eigenvalues; in general they are not: the nilpotent matrix $\bigl(\begin{smallmatrix}0 & 1\\ 0 & 0\end{smallmatrix}\bigr)$ has eigenvalues $0$ and singular values $1, 0$.
+\end{enumerate}
+\end{example}
+
+\subsection{Hilbert--Schmidt and trace class operators}\label{functional-analysis:subsection-trace-class}
+
+\begin{definition}\label{functional-analysis:definition-trace-class}
+A compact operator $T$ is \emph{Hilbert--Schmidt} if $\|T\|_2 = (\sum_ns_n^2)^{1/2} < \infty$, and \emph{trace class} if $\|T\|_1 = \sum_ns_n < \infty$. More generally $T$ is in the \emph{Schatten class} $\mathcal{S}_p$, $1 \leq p < \infty$, if $\sum_ns_n^p < \infty$.
+\end{definition}
+
+Since $s_n \leq s_1 = \|T\|$, trace class operators are Hilbert--Schmidt, and $\|T\| \leq \|T\|_2 \leq \|T\|_1$. By Proposition~\ref{functional-analysis:proposition-singular-values}(2), each class is stable under composition with bounded operators on both sides: if $T$ is trace class and $A$, $B$ are bounded, then $ATB$ is trace class with $\|ATB\|_1 \leq \|A\|\|T\|_1\|B\|$; similarly for $\mathcal{S}_p$. That each class is also closed under sums is less obvious for $p \neq 2$ (Remark~\ref{functional-analysis:remark-trace-class}).
+
+\begin{proposition}\label{functional-analysis:proposition-hilbert-schmidt}
+Let $T \in B(H, H^{\prime})$ and let $(u_i)$ be an orthonormal basis of $H$. Then $T$ is Hilbert--Schmidt if and only if $\sum_i\|Tu_i\|^2 < \infty$, and then $\sum_i\|Tu_i\|^2 = \|T\|_2^2$; in particular the sum does not depend on the basis.
+\end{proposition}
+
+\begin{proof}
+For any bounded $T$ and orthonormal bases $(u_i)$ of $H$ and $(v_j)$ of $H^{\prime}$, by Parseval, $\sum_i\|Tu_i\|^2 = \sum_i\sum_j|\langle Tu_i, v_j\rangle|^2 = \sum_j\sum_i|\langle u_i, T^*v_j\rangle|^2 = \sum_j\|T^*v_j\|^2$ (sums of nonnegative terms can be interchanged). So $\sigma(T) = \sum_i\|Tu_i\|^2$ is independent of $(u_i)$, as the last expression does not involve it. If $\sigma(T) < \infty$, $T$ is compact: with $P_N$ the projection onto the span of $u_1, \ldots, u_N$ (choosing an enumeration of the countably many $u_i$ with $Tu_i \neq 0$), $\|T - TP_N\|^2 \leq \sum_{i > N}\|Tu_i\|^2 \to 0$, by Cauchy--Schwarz applied to $(T - TP_N)x = \sum_{i > N}\langle x, u_i\rangle Tu_i$, so $T$ is a norm limit of finite rank operators. For compact $T$, choose $(u_i)$ containing the $e_n$ of Theorem~\ref{functional-analysis:theorem-schmidt} and otherwise in $\ker T$: then $\sigma(T) = \sum_ns_n^2$.
+\end{proof}
+
+\begin{proposition}\label{functional-analysis:proposition-integral-hs}
+Let $(X, \mu)$ be a $\sigma$-finite measure space and $K \in L^2(X \times X)$. Then $T_Kf(x) = \int_XK(x, y)f(y)\,d\mu(y)$ defines a Hilbert--Schmidt operator on $L^2(X)$ with $\|T_K\|_2 \leq \|K\|_{L^2}$. In particular it is compact.
+\end{proposition}
+
+\begin{proof}
+By Fubini's theorem, for almost every $x$ the function $K(x, \cdot)$ is in $L^2$, and $|T_Kf(x)| \leq \|K(x, \cdot)\|_2\|f\|_2$, so $T_K$ is bounded with $\|T_K\| \leq \|K\|_{L^2}$. Let $(u_i)$ be a finite orthonormal family in $L^2(X)$. Then $(\overline{u_i})$ is orthonormal, $T_Ku_i(x) = \langle K(x, \cdot), \overline{u_i}\rangle$, and Bessel's inequality (Proposition~\ref{functional-analysis:proposition-bessel}) for the function $K(x, \cdot)$ and the orthonormal family $(\overline{u_i})$ gives $\sum_i|T_Ku_i(x)|^2 = \sum_i|\langle K(x, \cdot), \overline{u_i}\rangle|^2 \leq \|K(x, \cdot)\|_2^2$. Integrating in $x$ (Tonelli), $\sum_i\|T_Ku_i\|^2 \leq \|K\|_{L^2}^2$. Every finite subfamily of an orthonormal basis satisfies this bound, so the sum over the whole basis does too, and Proposition~\ref{functional-analysis:proposition-hilbert-schmidt} applies.
+\end{proof}
+
+\begin{theorem}[The trace]\label{functional-analysis:theorem-trace}
+Let $T \in B(H)$ be trace class. For every orthonormal basis $(u_i)$ of $H$ the series $\sum_i\langle Tu_i, u_i\rangle$ converges absolutely, and its sum $\operatorname{tr}T$ does not depend on the basis. More generally, if $T = \sum_nc_n\langle\cdot, a_n\rangle b_n$ with $\sum_n|c_n|\|a_n\|\|b_n\| < \infty$ (a \emph{nuclear representation}), then the series converges absolutely with sum $\sum_nc_n\langle b_n, a_n\rangle$, for every orthonormal basis. Defining $\operatorname{tr}T$ as this sum for all operators with a nuclear representation, the trace is linear, $|\operatorname{tr}T| \leq \|T\|_1$, and $\operatorname{tr}(AB) = \operatorname{tr}(BA)$ when $A$ is trace class and $B$ is bounded.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the formula.} For each $n$, by Cauchy--Schwarz and Parseval, $\sum_i|\langle u_i, a_n\rangle||\langle b_n, u_i\rangle| \leq \|a_n\|\|b_n\|$. Hence
+\[
+\sum_i\sum_n|c_n||\langle u_i, a_n\rangle||\langle b_n, u_i\rangle| \leq \sum_n|c_n|\|a_n\|\|b_n\| < \infty .
+\]
+So $\sum_i\langle Tu_i, u_i\rangle = \sum_i\sum_nc_n\langle u_i, a_n\rangle\langle b_n, u_i\rangle$ converges absolutely, and the order of summation can be exchanged: it equals $\sum_nc_n\sum_i\langle b_n, u_i\rangle\langle u_i, a_n\rangle = \sum_nc_n\langle b_n, a_n\rangle$, independent of $(u_i)$.
+
+\emph{Step 2: trace class operators.} The Schmidt decomposition $T = \sum_ns_n\langle\cdot, e_n\rangle f_n$ is of this form with $\sum_ns_n\|e_n\|\|f_n\| = \|T\|_1$, so $\operatorname{tr}T = \sum_ns_n\langle f_n, e_n\rangle$ and $|\operatorname{tr}T| \leq \|T\|_1$. If $T$ and $S$ have nuclear representations, concatenating them gives one of $T + S$; so $T + S$ is in the domain of $\operatorname{tr}$, and computing all three traces in one basis shows $\operatorname{tr}(T + S) = \operatorname{tr}T + \operatorname{tr}S$; scalars are similar.
+
+\emph{Step 3: $\operatorname{tr}(AB) = \operatorname{tr}(BA)$.} With $A = \sum_ns_n\langle\cdot, e_n\rangle f_n$, $AB = \sum_ns_n\langle\cdot, B^*e_n\rangle f_n$ and $BA = \sum_ns_n\langle\cdot, e_n\rangle Bf_n$, both of the form of Step 1 (as $\|B^*e_n\|, \|Bf_n\| \leq \|B\|$). So $\operatorname{tr}(AB) = \sum_ns_n\langle f_n, B^*e_n\rangle = \sum_ns_n\langle Bf_n, e_n\rangle = \operatorname{tr}(BA)$.
+\end{proof}
+
+\begin{remark}\label{functional-analysis:remark-trace-class}
+\begin{enumerate}
+\item $\|\cdot\|_1$ and $\|\cdot\|_2$ are norms, and the Schatten classes are Banach spaces; for $\|\cdot\|_2$ this follows from Proposition~\ref{functional-analysis:proposition-hilbert-schmidt}, which identifies the Hilbert--Schmidt operators with a Hilbert space of ``square-summable matrices'' $(\langle Tu_i, v_j\rangle)$. The triangle inequality for $\|\cdot\|_1$ follows from $\|T\|_1 = \sup|\operatorname{tr}(UT)|$ over unitaries $U$ \cite[Section VI.6]{reed-simon-1}. The trace class operators are exactly the operators with a nuclear representation, and a product of two Hilbert--Schmidt operators is trace class.
+\item \emph{Duality.} The trace pairing $(T, B) \mapsto \operatorname{tr}(TB)$ identifies the dual of the compact operators with the trace class, and the dual of the trace class with $B(H)$, mirroring $c_0^* = \ell^1$ and $(\ell^1)^* = \ell^\infty$ \cite[Section VI.6]{reed-simon-1}.
+\item \emph{Lidskii's theorem.} For trace class $T$, $\operatorname{tr}T = \sum_k\lambda_k$, the sum of the eigenvalues counted with algebraic multiplicity, which converges absolutely \cite{reed-simon-4}. For self-adjoint $T$ this is immediate from the spectral theorem; in general it is a deep result.
+\item \emph{Quantum mechanics.} In quantum mechanics, states are positive trace class operators of trace $1$ (density matrices), and the expected value of an observable $A$ is $\operatorname{tr}(\rho A)$ (Chapter~\ref{quantum-mechanics}).
+\end{enumerate}
+\end{remark}
+
 \section{The spectrum of a bounded operator}\label{functional-analysis:section-spectrum}
 
 In finite dimensions an operator $T$ fails to be invertible exactly at its eigenvalues. In infinite dimensions $T - \lambda$ can be injective without being surjective, and the right generalisation of the set
@@ -1407,4 +1495,20 @@ Let $Y$ be a closed subspace of a topological vector space $X$, and give $X/Y$ t
 
 \begin{solution}
 For $U$ open, $\pi^{-1}(\pi(U)) = U + Y = \bigcup_{y \in Y}(U + y)$ is open, so $\pi(U)$ is open. Points of $X/Y$ are closed, since $\pi^{-1}(\pi(x)) = x + Y$ is closed. Continuity of the operations: given a neighbourhood $\pi(W)$ of $0$ with $W$ a neighbourhood of $0$ in $X$, take $V$ with $V + V \subseteq W$; then $\pi(V) + \pi(V) \subseteq \pi(W)$, and $\pi(V)$ is a neighbourhood of $0$ as $\pi$ is open; translating gives continuity of addition, and scalar multiplication is handled in the same way, because the neighbourhoods $\pi(W)$ form a local base of $X/Y$ and $\pi(\lambda x) = \lambda\pi(x)$. For normed $X$, $\pi(B(0, r)) = \{\|\pi(x)\| < r\}$: if $\|x + y\| < r$ for some $y$, then $\pi(x) = \pi(x + y)$ with $x + y \in B(0, r)$, and conversely. So the norm balls are the images of the balls of $X$, which form a local base of the quotient topology as $\pi$ is open.
+\end{solution}
+
+\begin{exercise}\label{functional-analysis:exercise-volterra-singular}
+Compute the singular values of the Volterra operator $Vf(x) = \int_0^xf(t)\,dt$ on $L^2([0, 1])$ (Counterexample~\ref{functional-analysis:counterexample-no-eigenvalues}). Deduce that $V$ is Hilbert--Schmidt with $\|V\|_2^2 = \frac12$, that $\|V\| = 2/\pi$, and that $V$ is not trace class.
+\end{exercise}
+
+\begin{solution}
+$V^*g(x) = \int_x^1g(t)\,dt$, so $V^*Vf(x) = \int_x^1\int_0^yf(t)\,dt\,dy$. If $V^*Vf = \lambda f$ with $\lambda > 0$, then $f$ is continuous, hence smooth, with $\lambda f(1) = 0$, $\lambda f^{\prime}(x) = -\int_0^xf$, so $f^{\prime}(0) = 0$, and $\lambda f^{\prime\prime} = -f$. Thus $f = \cos(\omega x)$ up to a factor, with $\omega^2 = 1/\lambda$ and $\cos\omega = 0$: $\omega = (n - \frac12)\pi$, $n \geq 1$. Conversely these functions are eigenfunctions. So $s_n = 1/\omega_n = 2/((2n - 1)\pi)$. Then $\|V\| = s_1 = 2/\pi$, $\|V\|_2^2 = \frac{4}{\pi^2}\sum_n(2n - 1)^{-2} = \frac{4}{\pi^2}\cdot\frac{\pi^2}{8} = \frac12$, which equals $\int\!\!\int_{0 \leq y \leq x \leq 1}1 = \frac12$, the squared $L^2$ norm of the kernel $\mathbf{1}_{y \leq x}$; and $\sum_ns_n = \infty$.
+\end{solution}
+
+\begin{exercise}\label{functional-analysis:exercise-trace-rank-one}
+Let $T = \langle\cdot, a\rangle b$ be of rank one. Show that $s_1 = \|a\|\|b\|$, $\operatorname{tr}T = \langle b, a\rangle$, and that $T$ has a nonzero eigenvalue if and only if $\langle b, a\rangle \neq 0$, which is then $\operatorname{tr}T$ (Lidskii's theorem in the simplest case).
+\end{exercise}
+
+\begin{solution}
+$T^*T = \|b\|^2\langle\cdot, a\rangle a$ has the single nonzero eigenvalue $\|b\|^2\|a\|^2$, so $s_1 = \|a\|\|b\|$. The trace is given by Theorem~\ref{functional-analysis:theorem-trace} with one term. If $Tx = \lambda x$, $\lambda \neq 0$, then $x$ is a multiple of $b$ and $\langle b, a\rangle b = \lambda b$, so $\lambda = \langle b, a\rangle$; conversely if $\langle b, a\rangle \neq 0$, $b$ is an eigenvector.
 \end{solution}
