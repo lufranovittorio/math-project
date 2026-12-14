@@ -406,7 +406,6 @@ priority order:
 - commutative-algebra: Hilbert-Samuel function and the dimension theorem (dim = d = delta),
   flatness, Serre's normality criterion; regular local rings are domains and CM (now quoted).
 - curves-and-surfaces: Fary-Milnor (spherical Crofton formula); riemannian: Toponogov.
-- singular-homology: ham sandwich theorem from Borsuk-Ulam.
 - numerical-analysis: Lanczos and Arnoldi, GMRES details; optimisation: stochastic gradient,
   Markov decision processes; game-theory: evolutionarily stable strategies.
 - several-complex-variables: Levi problem, Bergman kernel.
