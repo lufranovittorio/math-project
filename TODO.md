@@ -402,8 +402,8 @@ points / Hurwitz bound (curves), Perron-Frobenius (linear-algebra), PBW and Verm
 priority order:
 - schemes: Zariski's main theorem, Stein factorisation; curves: Puiseux expansions, plane curve
   singularities (delta invariant, genus formula with singularities).
-- commutative-algebra: Hilbert-Samuel function and the dimension theorem (dim = d = delta),
-  flatness, Serre's normality criterion; regular local rings are domains and CM (now quoted).
+- commutative-algebra: flatness (local criterion), Serre's normality criterion, regular local
+  rings are domains and CM (now quoted), power series rings are Noetherian.
 - curves-and-surfaces: Fary-Milnor (spherical Crofton formula); riemannian: Toponogov.
 - optimisation:
   Markov decision processes (ESS already in game-theory; SGD, prox, FISTA done).
@@ -754,6 +754,8 @@ spectral-sequences 300 (then everything below about 800 lines).
   gradient, FISTA with proof, stochastic gradient descent), numerical analysis (Arnoldi, GMRES,
   Lanczos, CG via Lanczos), ODE (stable manifold theorem by Perron's method with proof, centre
   manifolds with the reduction principle and worked examples).
+  Commutative algebra: Hilbert-Samuel polynomial, Hilbert-Serre, dimension theorem dim = d = delta,
+  systems of parameters, multiplicity.
 - [x] 2026-12-14: user requests (all done): topological vector spaces (new section in functional-analysis: Tikhonov,
   F. Riesz, locally convex spaces and seminorms, Kolmogorov normability, separation in LCS, L^p for p < 1);
   J-homomorphism (new section in homotopy-theory, Hopf map as J, Adams' image of J; bib adams-1966, whitehead-1942);
