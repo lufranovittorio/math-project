@@ -1001,6 +1001,289 @@ For M\"obius transformations iteration is simple, by Theorem~\ref{complex-analys
 \end{enumerate}
 \end{remark}
 
+\section{Entire functions}\label{complex-analysis:section-entire}
+
+A polynomial is determined, up to a constant factor, by its zeros: $p(z) = c\prod_k(z - a_k)$. This section asks how far this extends to \emph{entire functions}, holomorphic on all of $\CC$. The answer has two parts. Weierstrass showed that zeros can be prescribed arbitrarily (subject only to having no accumulation point), and that an entire function is determined by its zeros up to a factor $e^{g}$ with $g$ entire. Hadamard showed that if $f$ does not grow too fast, then $g$ is a polynomial: growth controls the zeros and the zeros control the function. Along the way we meet Jensen's formula, which counts zeros by the growth of $\log|f|$, and the Phragm\'en--Lindel\"of principle, a maximum principle on unbounded regions.
+
+\subsection{Infinite products}\label{complex-analysis:subsection-infinite-products}
+
+A product $\prod_k(1 + u_k)$ of nonzero numbers is said to converge when the partial products converge to a \emph{nonzero} limit; with this convention a convergent product of nonzero factors is nonzero, as for a finite product. For holomorphic factors we want uniform convergence on compact sets, and zeros of the limit coming only from the zeros of the factors.
+
+\begin{lemma}[Infinite products]\label{complex-analysis:lemma-infinite-products}
+Let $U \subseteq \CC$ be open and $u_k$ holomorphic functions on $U$ such that $\sum_k\sup_K|u_k| < \infty$ for every compact $K \subseteq U$. Then the partial products $P_N = \prod_{k \leq N}(1 + u_k)$
+converge uniformly on compact subsets of $U$ to a holomorphic function $P$. A point $z$ is a zero of $P$ exactly when $1 + u_k(s) = 0$ for some $k$, and its order is the sum of the orders of these
+zeros. Off the zeros, $P^{\prime}/P = \sum_ku_k^{\prime}/(1 + u_k)$, uniformly on compact subsets.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: a logarithm.} For $|u| < 1$ let $\log(1 + u) = \sum_{j \geq 1}(-1)^{j+1}u^j/j$. Its derivative is $\sum_{j \geq 0}(-u)^j = (1 + u)^{-1}$, so
+$\frac{d}{du}\bigl((1 + u)e^{-\log(1 + u)}\bigr) = 0$, and $\exp(\log(1 + u)) = 1 + u$ because both sides agree at $u = 0$. For $|u| \leq \frac12$, and $|\log(1 + u)| \leq \sum_j|u|^j = \frac{|u|}{1 - |u|} \leq 2|u|$.
+\emph{Step 2: convergence.} Fix a compact $K$. There is $k_0$ with $|u_k| \leq \frac12$ on $K$ for $k > k_0$. The series $\sum_{k > k_0}\log(1 + u_k)$ converges uniformly on $K$ by Step 1 and the hypothesis
+(Weierstrass M-test), to a continuous function $S$, so $\prod_{k_0 < k \leq N}(1 + u_k) = \exp(\sum_{k_0 < k \leq N}\log(1 + u_k)) \to e^S$ uniformly on $K$, and $e^S$ has no zeros. Multiplying by the
+finitely many factors $k \leq k_0$ gives the uniform convergence of $P_N$ on $K$, and the zeros of $P$ in $K$ are those of these finitely many factors, with orders adding up. $P$ is holomorphic by
+Weierstrass' theorem (Corollary~\ref{complex-analysis:corollary-liouville}(4)).
+\emph{Step 3: logarithmic derivative.} $P_N^{\prime}/P_N = \sum_{k \leq N}u_k^{\prime}/(1 + u_k)$ by the product rule, and $P_N \to P$, $P_N^{\prime} \to P^{\prime}$ uniformly on compact subsets
+(Weierstrass' theorem); on a compact set where $P \neq 0$, $|P|$ is bounded below, so $P_N^{\prime}/P_N \to P^{\prime}/P$ uniformly there.
+\end{proof}
+
+\begin{example}\label{complex-analysis:example-infinite-products}
+\begin{enumerate}
+\item The product $\prod_{n \geq 1}(1 - z^2/n^2)$ converges uniformly on compact subsets of $\CC$, since $\sum_n\sup_{|z| \leq R}|z^2/n^2| = R^2\sum_n n^{-2} < \infty$. Its zeros are the nonzero integers, all simple; it is $\sin(\pi z)/\pi z$ (Chapter~\ref{special-functions}).
+\item The product $\prod_{n \geq 1}(1 - z/n)$ diverges for every $z \notin \ZZ_{\geq 1}$ with $z \neq 0$: for real $0 < x < 1$, $\log\prod_{n \leq N}(1 - x/n) \leq -x\sum_{n \leq N}1/n \to -\infty$, so the partial products tend to $0$, which is not allowed as a limit. Hence a function with simple zeros at $1, 2, 3, \ldots$ cannot be written as $\prod(1 - z/n)$; the convergence factors $e^{z/n}$ in $\prod(1 - z/n)e^{z/n}$ repair this, and this is the idea of Weierstrass' elementary factors.
+\item For $|z| < 1$, $\prod_{k \geq 0}(1 + z^{2^k}) = 1/(1 - z)$: the partial product up to $k = N$ is $\sum_{m < 2^{N+1}}z^m$, by uniqueness of binary expansions.
+\end{enumerate}
+\end{example}
+
+\subsection{The Weierstrass factorisation theorem}\label{complex-analysis:subsection-weierstrass}
+
+\begin{definition}\label{complex-analysis:definition-elementary-factors}
+The \emph{Weierstrass elementary factors} are the entire functions $E_0(z) = 1 - z$ and, for $p \geq 1$,
+\[
+E_p(z) = (1 - z)\exp\Bigl(z + \frac{z^2}{2} + \cdots + \frac{z^p}{p}\Bigr).
+\]
+\end{definition}
+
+Each $E_p$ has a single simple zero, at $z = 1$. For $|z| < 1$, $\log(1 - z) = -\sum_{j \geq 1}z^j/j$, so the exponential is the reciprocal of $1 - z$ up to an error of order $z^{p+1}$: $E_p(z) = \exp(-\sum_{j > p}z^j/j)$ is close to $1$ near $0$, and the closer the larger $p$ is.
+
+\begin{lemma}\label{complex-analysis:lemma-elementary-factors}
+For $|z| \leq 1$ and $p \geq 0$, $|1 - E_p(z)| \leq |z|^{p+1}$.
+\end{lemma}
+
+\begin{proof}
+For $p = 0$ this is an equality. Let $p \geq 1$. Differentiating, $E_p^{\prime}(z) = \bigl(-1 + (1 - z)(1 + z + \cdots + z^{p-1})\bigr)\exp(z + \cdots + z^p/p) = -z^p\exp(z + \cdots + z^p/p)$. The exponential of a polynomial with nonnegative coefficients has a power series with nonnegative coefficients, so $-E_p^{\prime}(z) = \sum_{k \geq p}b_kz^k$ with all $b_k \geq 0$. Integrating from $0$ (and $E_p(0) = 1$), $1 - E_p(z) = \sum_{k \geq p+1}a_kz^k$ with $a_k = b_{k-1}/k \geq 0$. For $|z| \leq 1$,
+\[
+|1 - E_p(z)| = |z|^{p+1}\Bigl|\sum_{k \geq p+1}a_kz^{k-p-1}\Bigr| \leq |z|^{p+1}\sum_{k \geq p+1}a_k = |z|^{p+1}(1 - E_p(1)) = |z|^{p+1} .
+\]
+\end{proof}
+
+\begin{theorem}[Weierstrass]\label{complex-analysis:theorem-weierstrass-product}
+Let $(a_n)_{n \geq 1}$ be a finite or infinite sequence of nonzero complex numbers, repetitions allowed, with $|a_n| \to \infty$ if it is infinite, and let $m \geq 0$.
+\begin{enumerate}
+\item If $(p_n)$ are integers $\geq 0$ with $\sum_n(r/|a_n|)^{p_n + 1} < \infty$ for every $r > 0$ (for instance $p_n = n - 1$), then
+\[
+P(z) = z^m\prod_nE_{p_n}(z/a_n)
+\]
+converges uniformly on compact subsets of $\CC$ to an entire function whose zeros are $0$ with multiplicity $m$ and the $a_n$, each with multiplicity the number of times it occurs in the sequence.
+\item Every entire function $f \not\equiv 0$ whose zeros are as in (1) is $f = e^gP$ for an entire function $g$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Fix $r > 0$. For $|a_n| \geq r$ and $|z| \leq r$, Lemma~\ref{complex-analysis:lemma-elementary-factors} gives $|1 - E_{p_n}(z/a_n)| \leq (r/|a_n|)^{p_n + 1}$, whose sum converges. Only finitely many $a_n$ have $|a_n| < r$, so Lemma~\ref{complex-analysis:lemma-infinite-products} applies on the disc $D(0, r)$ with $u_n = E_{p_n}(z/a_n) - 1$. For $p_n = n - 1$: when $|a_n| \geq 2r$, $(r/|a_n|)^n \leq 2^{-n}$.
+
+(2) The quotient $f/P$ is holomorphic off the zeros of $P$, and at each zero $f$ and $P$ vanish to the same order, so the singularities are removable (Proposition~\ref{complex-analysis:proposition-singularities}); call the extension $h$, an entire function without zeros. Then $h^{\prime}/h$ is entire, so it has a primitive $g_0$ on the convex set $\CC$ (Corollary~\ref{complex-analysis:corollary-primitive-convex}), and $(he^{-g_0})^{\prime} = (h^{\prime} - g_0^{\prime}h)e^{-g_0} = 0$. So $h = ce^{g_0}$ with $c \neq 0$, and $c = e^{b}$ for some $b$; put $g = g_0 + b$.
+\end{proof}
+
+\begin{corollary}\label{complex-analysis:corollary-meromorphic-quotient}
+\begin{enumerate}
+\item For every sequence of points of $\CC$ without accumulation point and every assignment of positive multiplicities there is an entire function with exactly these zeros.
+\item Every meromorphic function on $\CC$ is a quotient of two entire functions.
+\item An entire function without zeros is $e^g$ for an entire function $g$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) is part (1) of the theorem with $p_n = n - 1$; a set without accumulation point is finite in every disc, so it can be listed with $|a_n| \to \infty$. (2) If $f$ is meromorphic, its poles have no accumulation point; let $h$ be entire with zeros exactly at the poles, of the same orders, by (1). Then $fh$ has removable singularities and is entire, and $f = (fh)/h$. (3) is part (2) with no zeros, $P = 1$.
+\end{proof}
+
+The same holds on any open set $U \subseteq \CC$: every discrete subset of $U$ with multiplicities is the zero set of a holomorphic function on $U$, and the meromorphic functions on $U$ form the fraction field of the ring of holomorphic functions on a connected $U$ \cite[Theorem 15.11]{rudin-rca}.
+
+\begin{example}\label{complex-analysis:example-weierstrass-products}
+\begin{enumerate}
+\item With zeros at all integers, simple: $\sum_n(r/n)^2 < \infty$, so $p_n = 1$ suffices, and $z\prod_{n \neq 0}(1 - z/n)e^{z/n} = z\prod_{n \geq 1}(1 - z^2/n^2)$, pairing $n$ and $-n$. By Theorem~\ref{complex-analysis:theorem-weierstrass-product}(2), $\sin\pi z$ is $e^{g(z)}$ times this product; Euler's theorem that $g$ is the constant $\log\pi$ follows from Hadamard's theorem below, or by the direct computation of Chapter~\ref{special-functions}.
+\item With zeros at $0, -1, -2, \ldots$: the function $z\prod_{n \geq 1}(1 + z/n)e^{-z/n}$ is entire; up to the factor $e^{\gamma z}$, with $\gamma$ Euler's constant, it is $1/\Gamma(z)$.
+\item There is a nonzero entire function vanishing exactly at the points $\log n$, $n \geq 2$, or at the Gaussian integers, or at any other given sequence tending to infinity; but if the zeros are too dense the function must grow fast, as Jensen's formula will show.
+\end{enumerate}
+\end{example}
+
+\subsection{The Mittag-Leffler theorem}\label{complex-analysis:subsection-mittag-leffler}
+
+What Weierstrass' theorem does for zeros, Mittag-Leffler's theorem does for poles: the principal parts of a meromorphic function can be prescribed arbitrarily.
+
+\begin{theorem}[Mittag-Leffler]\label{complex-analysis:theorem-mittag-leffler}
+Let $(b_n)$ be a finite or infinite sequence of distinct points of $\CC$ with $|b_n| \to \infty$ if it is infinite, and for each $n$ let $Q_n$ be a polynomial without constant term. There is a meromorphic function $f$ on $\CC$ whose poles are exactly the $b_n$, with principal part $Q_n(1/(z - b_n))$ at $b_n$. Any two such functions differ by an entire function.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: correction terms.} We may order the $b_n$ so that $|b_n|$ is nondecreasing; only finitely many of them, say $b_1, \ldots, b_{n_0}$, satisfy $|b_n| < 1$. For $n > n_0$ the function $q_n(z) = Q_n(1/(z - b_n))$ is holomorphic on the disc $D(0, |b_n|)$, so its Taylor series at $0$ converges uniformly on the closed disc $|z| \leq |b_n|/2$ (Theorem~\ref{complex-analysis:theorem-analytic}); let $T_n$ be a Taylor polynomial with $|q_n - T_n| \leq 2^{-n}$ there.
+
+\emph{Step 2: convergence.} Let $f = \sum_{n \leq n_0}q_n + \sum_{n > n_0}(q_n - T_n)$. Fix $r > 0$. For the finitely many $n$ with $|b_n| \leq 2r$ the terms are meromorphic on $D(0, r)$ with the right principal part at $b_n$; the others satisfy $|q_n - T_n| \leq 2^{-n}$ on $D(0, r)$, so their sum converges uniformly on $D(0, r)$ to a holomorphic function (Corollary~\ref{complex-analysis:corollary-liouville}(4)). Hence $f$ is meromorphic on $D(0, r)$ with exactly the prescribed poles and principal parts there, and $r$ is arbitrary.
+
+\emph{Step 3: uniqueness.} The difference of two such functions has removable singularities at the $b_n$ and no other poles, so it is entire.
+\end{proof}
+
+\begin{example}\label{complex-analysis:example-mittag-leffler}
+\begin{enumerate}
+\item \emph{Double poles at the integers.} The series $\sum_{n \in \ZZ}(z - n)^{-2}$ converges uniformly on compact subsets of $\CC \setminus \ZZ$ without correction terms (for $|z| \leq r$ and $|n| \geq 2r$, $|z - n|^{-2} \leq 4/n^2$), and
+\[
+\frac{\pi^2}{\sin^2\pi z} = \sum_{n \in \ZZ}\frac{1}{(z - n)^2} .
+\]
+Indeed both sides have principal part $(z - n)^{-2}$ at $n$ (for the left side, $\sin\pi z = \pm\pi(z - n)(1 + O((z - n)^2))$), so the difference $h$ is entire. Both sides have period $1$. On the strip $0 \leq \operatorname{Re}z \leq 1$, both sides tend to $0$ as $|\operatorname{Im}z| \to \infty$: on the left $|\sin\pi z| \geq \sinh(\pi|\operatorname{Im}z|)$, and on the right each term tends to $0$ while, once $|\operatorname{Im}z| \geq 1$, $|z - n|^{-2} \leq 1$ for $|n| \leq 1$ and $|z - n|^{-2} \leq (|n| - 1)^{-2}$ for $|n| \geq 2$, a summable bound, so the sum tends to $0$ by dominated convergence. So $h$ is bounded on the strip, hence on $\CC$ by periodicity, constant by Liouville's theorem (Corollary~\ref{complex-analysis:corollary-liouville}(1)), and the constant is $\lim_{\operatorname{Im}z \to \infty}h = 0$.
+\item \emph{Simple poles at the integers.} Here $\sum_n(z - n)^{-1}$ diverges, and the correction terms $T_n = -1/n$ give $\frac1z + \sum_{n \neq 0}\bigl(\frac{1}{z - n} + \frac1n\bigr)$, which is $\pi\cot\pi z$ (Chapter~\ref{special-functions}); differentiating it term by term gives (1) again.
+\item Setting $z = \frac12$ in (1): $\pi^2 = \sum_n 4/(2n - 1)^2 = 8\sum_{k \geq 1}(2k - 1)^{-2}$, so $\sum_{k}(2k - 1)^{-2} = \pi^2/8$, and since $\sum_{k}(2k)^{-2} = \frac14\sum_kk^{-2}$, this gives $\sum_kk^{-2} = \frac43\cdot\frac{\pi^2}{8} = \frac{\pi^2}{6}$.
+\end{enumerate}
+\end{example}
+
+\subsection{Jensen's formula}\label{complex-analysis:subsection-jensen}
+
+\begin{theorem}[Jensen's formula]\label{complex-analysis:theorem-jensen}
+Let $f$ be holomorphic on a neighbourhood of the closed disc $\overline{D}(0, R)$, with $f(0) \neq 0$ and no zeros on the circle $|z| = R$, and let $a_1, \ldots, a_N$ be its zeros in $D(0, R)$, repeated according to multiplicity. Then
+\[
+\log|f(0)| = -\sum_{k=1}^N\log\frac{R}{|a_k|} + \int_0^1\log|f(Re^{2\pi it})|\,dt .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: Blaschke factors.} For $|a| < R$ let $B_a(z) = \frac{R(z - a)}{R^2 - \bar az}$. It is holomorphic on $|z| < R^2/|a|$ (on $\CC$ if $a = 0$), vanishes only at $a$, and $|B_a| = 1$ on $|z| = R$: for $z = Re^{i\theta}$, $|R^2 - \bar az| = |R\bar z - \bar a|\,|z| = R|z - a|$, using $z\bar z = R^2$. Also $|B_a(0)| = |a|/R$.
+
+\emph{Step 2: removing the zeros.} The function $g = f/\prod_kB_{a_k}$ is holomorphic and without zeros on a disc $D(0, R^{\prime})$ with $R^{\prime} > R$ (the singularities at the $a_k$ are removable, and the zeros of $f$ in a slightly larger disc are the $a_k$ if $R^{\prime}$ is close to $R$, since there are none on $|z| = R$). So $g^{\prime}/g$ has a primitive $\ell$ on this disc (Corollary~\ref{complex-analysis:corollary-primitive-convex}), and as in the proof of Theorem~\ref{complex-analysis:theorem-weierstrass-product}, $g = e^{\ell}$ after adding a constant to $\ell$; so $\log|g| = \operatorname{Re}\ell$.
+
+\emph{Step 3: mean value.} The mean value property $\ell(0) = \int_0^1\ell(Re^{2\pi it})\,dt$ (Theorem~\ref{complex-analysis:theorem-cauchy-formula}, as in the proof of Theorem~\ref{complex-analysis:theorem-maximum-modulus}) gives, taking real parts, $\log|g(0)| = \int_0^1\log|g(Re^{2\pi it})|\,dt = \int_0^1\log|f(Re^{2\pi it})|\,dt$ by Step 1. Finally $\log|g(0)| = \log|f(0)| - \sum_k\log(|a_k|/R)$.
+\end{proof}
+
+\begin{remark}\label{complex-analysis:remark-jensen}
+\begin{enumerate}
+\item The formula says that $\int_0^1\log|f(Re^{2\pi it})|\,dt$, as a function of $R$, exceeds $\log|f(0)|$ by $\sum_k\log(R/|a_k|) = \int_0^R n(t)\,\frac{dt}{t}$, where $n(t)$ is the number of zeros in $\overline{D}(0, t)$: the average of $\log|f|$ on circles increases exactly as zeros are enclosed. It is the complex-analytic form of the fact that $\frac{1}{2\pi}\Delta\log|f|$ is the sum of the Dirac masses at the zeros.
+\item The formula still holds when $f$ has zeros on $|z| = R$ (the integral then converges, since $\int_0^1\log|1 - e^{2\pi it}|\,dt = 0$); we do not need this.
+\item Without zeros in the disc, Jensen's formula is the mean value property of the harmonic function $\log|f|$.
+\end{enumerate}
+\end{remark}
+
+For an entire function $f$ let $M(r) = M_f(r) = \max_{|z| = r}|f(z)|$, nondecreasing in $r$ by the maximum modulus principle, and let $n(r)$ be the number of zeros of $f$ in $\overline{D}(0, r)$, with multiplicity.
+
+\begin{corollary}\label{complex-analysis:corollary-jensen-count}
+Let $f$ be entire with $f(0) \neq 0$. For $0 < r < R$, $n(r)\log(R/r) \leq \log M(R) - \log|f(0)|$.
+\end{corollary}
+
+\begin{proof}
+First assume that $f$ has no zeros on $|z| = R$. Each zero $a_k$ with $|a_k| \leq r$ contributes $\log(R/|a_k|) \geq \log(R/r)$ to the sum in Theorem~\ref{complex-analysis:theorem-jensen}, and the other terms are positive; the integral is at most $\log M(R)$. In general, apply this with $R^{\prime} < R$ close to $R$ (the zeros are isolated, so the circle $|z| = R^{\prime}$ avoids them for all but countably many $R^{\prime}$) and let $R^{\prime} \to R$, using $M(R^{\prime}) \leq M(R)$.
+\end{proof}
+
+\subsection{Order of growth and Hadamard's theorem}\label{complex-analysis:subsection-hadamard}
+
+\begin{definition}\label{complex-analysis:definition-order}
+An entire function $f$ has \emph{finite order} if $|f(z)| \leq \exp(|z|^s)$ for some $s$ and all large $|z|$. Its \emph{order} is the infimum $\rho$ of such $s$, that is,
+\[
+\rho = \limsup_{r \to \infty}\frac{\log\log M(r)}{\log r}
+\]
+for nonconstant $f$; constants have order $0$. Otherwise $f$ has \emph{infinite order}.
+\end{definition}
+
+\begin{example}\label{complex-analysis:example-order}
+\begin{enumerate}
+\item Polynomials have order $0$: $M(r) \leq Cr^d$, and $\log(Cr^d) \leq r^s$ for every $s > 0$ when $r$ is large.
+\item $e^z$, $\sin z$, $\cos z$ have order $1$: $M(r) = e^r$ for $e^z$, and $\frac12(e^r - 1) \leq M(r) \leq e^r$ for $\sin$ and $\cos$ (look at $z = \pm ir$).
+\item $e^{z^k}$ has order $k$, and $e^{p(z)}$ for a polynomial $p$ of degree $k$ has order $k$.
+\item $\cos\sqrt z = \sum_n(-1)^nz^n/(2n)!$ is entire (the series does not depend on the choice of square root) and has order $\frac12$: $|\cos\sqrt z| \leq \cosh\sqrt{|z|} \leq e^{\sqrt{|z|}}$, with near-equality on the negative real axis.
+\item $e^{e^z}$ has infinite order: $M(r) \geq e^{e^r}$.
+\end{enumerate}
+The sum and product of two functions of order at most $\rho$ have order at most $\rho$, and $f$ and $f - a$ have the same order for every constant $a$.
+\end{example}
+
+\begin{proposition}\label{complex-analysis:proposition-zeros-order}
+Let $f \not\equiv 0$ be entire of order $\rho < \infty$, and let $a_1, a_2, \ldots$ be its nonzero zeros, repeated according to multiplicity and ordered by increasing modulus.
+\begin{enumerate}
+\item For every $\rho^{\prime} > \rho$, $n(r) \leq r^{\rho^{\prime}}$ for all large $r$.
+\item For every $s > \rho$, $\sum_n|a_n|^{-s} < \infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Write $f = z^mf_0$ with $f_0(0) \neq 0$; for $r \geq 1$, $M_{f_0}(r) \leq M_f(r)$ by the maximum modulus principle applied to $f_0$ on $D(0, r)$ (on $|z| = r$, $|f_0| = |f|/r^m \leq |f|$). Pick $\rho < \rho^{\prime\prime} < \rho^{\prime}$. By Corollary~\ref{complex-analysis:corollary-jensen-count} with $R = er$, the number of zeros of $f_0$ in $\overline{D}(0, r)$ is at most $\log M_f(er) - \log|f_0(0)| \leq (er)^{\rho^{\prime\prime}} + C$ for large $r$, and $n(r)$ exceeds it by $m$. This is at most $r^{\rho^{\prime}}$ for large $r$.
+
+(2) Choose $\rho < \rho^{\prime} < s$. For large $k$, the number of $a_n$ with $2^k \leq |a_n| < 2^{k+1}$ is at most $n(2^{k+1}) \leq 2^{(k+1)\rho^{\prime}}$, and each contributes at most $2^{-ks}$. So the sum over these $k$ is at most $2^{\rho^{\prime}}\sum_k2^{-k(s - \rho^{\prime})} < \infty$; the finitely many remaining $a_n$ contribute a finite amount.
+\end{proof}
+
+\begin{example}\label{complex-analysis:example-zeros-order}
+The bound is sharp in general: $\sin\pi z$ has order $1$ and zeros at the integers, and $\sum_{n \neq 0}|n|^{-s}$ converges exactly for $s > 1$. A function of order $\rho$ may also have no zeros at all, like $e^z$: order bounds the number of zeros only from above.
+\end{example}
+
+For $f$ of order $\rho$, let $p = \lfloor\rho\rfloor$. Then $p + 1 > \rho$, so $\sum_n|a_n|^{-(p+1)} < \infty$ and Theorem~\ref{complex-analysis:theorem-weierstrass-product} applies with all $p_n = p$: the \emph{canonical product} $P(z) = \prod_nE_p(z/a_n)$ is entire, with zeros the $a_n$.
+
+\begin{lemma}\label{complex-analysis:lemma-elementary-lower}
+Let $p \geq 0$.
+\begin{enumerate}
+\item For $|z| \leq \frac12$, $|E_p(z)| \geq e^{-2|z|^{p+1}}$.
+\item For $|z| \geq \frac12$, $|E_p(z)| \geq |1 - z|e^{-2^p|z|^p}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $|z| < 1$, $E_p(z) = \exp(-\sum_{j > p}z^j/j)$, by the series for $\log(1 - z)$ (Step 1 of the proof of Lemma~\ref{complex-analysis:lemma-infinite-products}), and $|\sum_{j > p}z^j/j| \leq |z|^{p+1}\sum_{i \geq 0}|z|^i \leq 2|z|^{p+1}$ for $|z| \leq \frac12$. Hence $|E_p(z)| \geq e^{-2|z|^{p+1}}$. (2) For $1 \leq j \leq p$ and $|z| \geq \frac12$, $|z|^j \leq 2^{p-j}|z|^p$, so $|z + \cdots + z^p/p| \leq \sum_{j=1}^p2^{p-j}|z|^p \leq 2^p|z|^p$, and $|\exp(w)| \geq e^{-|w|}$. For $p = 0$ both sides are $|1 - z|$.
+\end{proof}
+
+\begin{theorem}[Hadamard's factorisation theorem]\label{complex-analysis:theorem-hadamard}
+Let $f \not\equiv 0$ be entire of finite order $\rho$, with a zero of order $m$ at $0$ and nonzero zeros $a_1, a_2, \ldots$ (with multiplicity), and let $p = \lfloor\rho\rfloor$. Then
+\[
+f(z) = e^{g(z)}z^m\prod_nE_p(z/a_n)
+\]
+where $g$ is a polynomial of degree at most $p$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: setting up.} Let $P$ be the canonical product. By Theorem~\ref{complex-analysis:theorem-weierstrass-product}(2), $f = e^gz^mP$ with $g$ entire; we show that $g$ is a polynomial of degree at most $p$. Fix $s$ with $\rho < s < p + 1$, and $\rho^{\prime}$ with $\rho < \rho^{\prime} < s$. By Proposition~\ref{complex-analysis:proposition-zeros-order}, $\sum_n|a_n|^{-s} = A < \infty$ and $n(r) \leq r^{\rho^{\prime}}$ for large $r$.
+
+\emph{Step 2: a lower bound for $P$ away from the zeros.} Let $D_n$ be the disc of radius $|a_n|^{-p-1}$ about $a_n$. We claim that $|P(z)| \geq e^{-C|z|^s}$ for some $C$ and all large $|z|$ with $z \notin \bigcup_nD_n$. Split the product according to whether $|a_n| > 2|z|$ or not. For $|a_n| > 2|z|$, by Lemma~\ref{complex-analysis:lemma-elementary-lower}(1),
+\[
+\sum_{|a_n| > 2|z|}2\Bigl|\frac{z}{a_n}\Bigr|^{p+1} = 2|z|^{p+1}\sum_{|a_n| > 2|z|}|a_n|^{-s}|a_n|^{s-p-1} \leq 2|z|^{p+1}(2|z|)^{s-p-1}A \leq 2A|z|^s ,
+\]
+since $s - p - 1 < 0$. For $|a_n| \leq 2|z|$, by Lemma~\ref{complex-analysis:lemma-elementary-lower}(2), $|E_p(z/a_n)| \geq |1 - z/a_n|e^{-2^p|z/a_n|^p}$, and similarly
+\[
+\sum_{|a_n| \leq 2|z|}2^p\Bigl|\frac{z}{a_n}\Bigr|^p = 2^p|z|^p\sum_{|a_n| \leq 2|z|}|a_n|^{-s}|a_n|^{s-p} \leq 2^p|z|^p(2|z|)^{s-p}A = 2^sA|z|^s ,
+\]
+since $s - p > 0$. Finally, for $z \notin D_n$, $|1 - z/a_n| = |a_n - z|/|a_n| \geq |a_n|^{-p-2} \geq (2|z|)^{-p-2}$ when $|a_n| \leq 2|z|$ and $2|z| \geq 1$, and there are $n(2|z|) \leq (2|z|)^{\rho^{\prime}}$ such factors; their product is at least $\exp(-(p + 2)(2|z|)^{\rho^{\prime}}\log(2|z|)) \geq \exp(-|z|^s)$ for large $|z|$. Multiplying the three bounds proves the claim.
+
+\emph{Step 3: good circles.} The circle $|z| = r$ meets $D_n$ only if $\bigl||a_n| - r\bigr| < |a_n|^{-p-1}$, so for each $n$ the bad radii form an interval of length $2|a_n|^{-p-1}$. The finitely many discs $D_n$ with $|a_n| < 1$ lie in some $D(0, K_0)$; a disc $D_n$ with $|a_n| \geq 1$ has radius at most $1$, so it meets a circle of radius $r \geq k$ only if $|a_n| \geq k - 1$. As $\sum_n|a_n|^{-p-1} < \infty$, for $k \geq K_0$ large the bad radii in $[k, k + 1]$ have total length at most $2\sum_{|a_n| \geq k - 1}|a_n|^{-p-1} < 1$, so there is $r_k \in [k, k + 1]$ such that the circle $|z| = r_k$ meets no $D_n$. By Step 2, $|P| \geq e^{-Cr_k^s}$ on it, for $k$ large.
+
+\emph{Step 4: $\operatorname{Re}g$ is small on the good circles.} On $|z| = r_k$, for large $k$,
+\[
+\operatorname{Re}g(z) = \log|f(z)| - m\log r_k - \log|P(z)| \leq r_k^{\rho^{\prime}} + Cr_k^s \leq (C + 1)r_k^s .
+\]
+
+\emph{Step 5: $g$ is a polynomial.} Write $g(z) = \sum_jc_jz^j$. For $R > 0$, the series $\operatorname{Re}g(Re^{i\theta}) = \operatorname{Re}c_0 + \frac12\sum_{j \geq 1}(c_jR^je^{ij\theta} + \bar c_jR^je^{-ij\theta})$ converges uniformly in $\theta$, so integrating term by term, for $j \geq 1$,
+\[
+c_jR^j = \frac1\pi\int_0^{2\pi}\operatorname{Re}g(Re^{i\theta})e^{-ij\theta}\,d\theta, \qquad \operatorname{Re}c_0 = \frac1{2\pi}\int_0^{2\pi}\operatorname{Re}g(Re^{i\theta})\,d\theta .
+\]
+Let $A(R) = \max(0, \max_{|z| = R}\operatorname{Re}g)$. Since $|x| = 2\max(x, 0) - x$,
+\[
+|c_j|R^j \leq \frac1\pi\int_0^{2\pi}|\operatorname{Re}g(Re^{i\theta})|\,d\theta \leq 4A(R) - 2\operatorname{Re}c_0 .
+\]
+With $R = r_k$ and Step 4, $|c_j| \leq r_k^{-j}(4(C + 1)r_k^s + 2|c_0|) \to 0$ as $k \to \infty$ when $j > s$. So $c_j = 0$ for $j > s$, and since $s < p + 1$, $g$ is a polynomial of degree at most $p$.
+\end{proof}
+
+\begin{corollary}\label{complex-analysis:corollary-hadamard}
+\begin{enumerate}
+\item An entire function of finite order without zeros is $e^{g}$ with $g$ a polynomial; its order is $\deg g$, an integer.
+\item An entire function whose order is finite and not an integer has infinitely many zeros, and in fact takes every value $a \in \CC$ infinitely often.
+\item (Picard's little theorem for functions of finite order) A nonconstant entire function of finite order omits at most one complex value.
+\item (Euler) $\sin\pi z = \pi z\prod_{n \geq 1}(1 - z^2/n^2)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Theorem~\ref{complex-analysis:theorem-hadamard} with no zeros, and Example~\ref{complex-analysis:example-order}(3) for the order. (2) If $f$ had finitely many zeros, $f = e^gQ$ with $Q$ a polynomial and $g$ a polynomial; then $f$ has integer order $\deg g$ (a nonzero polynomial factor does not change the order, as $|Q(z)| \geq 1$ for large $|z|$ if $\deg Q \geq 1$). Apply this to $f - a$, which has the same order. (3) Suppose $f$ omits $a \neq b$. By (1), $f - a = e^{g}$ and $f - b = e^{h}$ with polynomials $g$, $h$, and $g$ is nonconstant because $f$ is. Then $e^{g} = (b - a) + e^{h}$ omits the value $b - a \neq 0$. But a nonconstant polynomial $g$ is surjective (Corollary~\ref{complex-analysis:corollary-liouville}(2)), and $\exp$ takes every nonzero value, so $e^g$ takes every nonzero value: a contradiction. (4) $\sin\pi z$ has order $1$ and simple zeros at the integers, so with $p = 1$, $\sin\pi z = e^{az + b}z\prod_{n \neq 0}(1 - z/n)e^{z/n} = e^{az + b}z\prod_{n \geq 1}(1 - z^2/n^2)$. Both $\sin\pi z$ and the product are odd, so $e^{az + b}$ is even: $e^{2az} = 1$ for all $z$, so $a = 0$. Dividing by $z$ and letting $z \to 0$ gives $e^b = \pi$.
+\end{proof}
+
+The full theorem of Picard says that every nonconstant entire function omits at most one value, whatever its growth; $e^z$ omits $0$, so the bound is sharp. Its proof uses the modular function $\lambda$, or Bloch's theorem \cite[Chapter XII]{conway-complex}. The \emph{great} Picard theorem says that near an essential singularity a holomorphic function takes every value, with at most one exception, infinitely often, strengthening the Casorati--Weierstrass theorem (Proposition~\ref{complex-analysis:proposition-singularities}(3)). Hadamard proved his theorem in 1893 to study the Riemann zeta function: $\xi(s) = \frac12s(s - 1)\pi^{-s/2}\Gamma(s/2)\zeta(s)$ is entire of order $1$, so $\xi(s) = e^{A + Bs}\prod_\varrho(1 - s/\varrho)e^{s/\varrho}$ over the nontrivial zeros $\varrho$, the starting point of the explicit formulas of analytic number theory (Chapter~\ref{analytic-number-theory}).
+
+\subsection{The Phragm\'en--Lindel\"of principle}\label{complex-analysis:subsection-phragmen-lindelof}
+
+On an unbounded region the maximum modulus principle fails: $e^{-iz}$ has modulus $1$ on the real axis and $e^{y}$ at $z = x + iy$, so it is bounded on the boundary of the upper half-plane but not inside. Phragm\'en and Lindel\"of found that it is restored by a growth condition.
+
+\begin{theorem}[Phragm\'en--Lindel\"of]\label{complex-analysis:theorem-phragmen-lindelof}
+Let $\alpha > \frac12$ and $S = \{z \neq 0 : |\arg z| < \pi/(2\alpha)\}$, a sector of opening $\pi/\alpha$. Let $f$ be continuous on $\overline{S}$ and holomorphic on $S$, with $|f| \leq 1$ on $\partial S$ and $|f(z)| \leq C\exp(|z|^\beta)$ on $S$ for some $C$ and some $\beta < \alpha$. Then $|f| \leq 1$ on $S$.
+\end{theorem}
+
+\begin{proof}
+Choose $\beta < \gamma < \alpha$, and let $z^\gamma = \exp(\gamma\log z)$ with the principal branch of the logarithm, holomorphic on $S$ and continuous on $\overline{S} \setminus \{0\}$ ($\overline{S}$ minus the origin avoids the negative axis, since $\pi/(2\alpha) < \pi$). For $z = re^{i\theta} \in \overline{S}$, $\operatorname{Re}z^\gamma = r^\gamma\cos(\gamma\theta) \geq cr^\gamma$, with $c = \cos(\gamma\pi/(2\alpha)) > 0$ because $\gamma/\alpha < 1$. For $\varepsilon > 0$ let $F_\varepsilon(z) = f(z)\exp(-\varepsilon z^\gamma)$, which tends to $f(0)$ at $0$. Then $|F_\varepsilon| \leq |f| \leq 1$ on $\partial S$, and $|F_\varepsilon(z)| \leq C\exp(r^\beta - \varepsilon cr^\gamma) \to 0$ as $r = |z| \to \infty$. Choose $R$ with $|F_\varepsilon| \leq 1$ on $\overline{S} \cap \{|z| = R\}$. By the maximum modulus principle (Theorem~\ref{complex-analysis:theorem-maximum-modulus}) on the bounded domain $S \cap D(0, R)$, $|F_\varepsilon| \leq 1$ there; and for $|z| \geq R$ also. Letting $\varepsilon \to 0$, $|f(z)| \leq 1$ for each $z \in S$.
+\end{proof}
+
+\begin{counterexample}\label{complex-analysis:counterexample-phragmen-lindelof}
+The growth condition cannot be weakened to $\beta = \alpha$. The function $f(z) = \exp(z^\alpha)$ is holomorphic on $S$, and on $\partial S$, $\arg z = \pm\pi/(2\alpha)$ gives $\arg z^\alpha = \pm\pi/2$, so $|f| = |e^{\pm ir^\alpha}| = 1$; but $f(r) = e^{r^\alpha}$ is unbounded on the positive axis. For the half-plane ($\alpha = 1$) this is $e^{z}$ on $\{\operatorname{Re}z > 0\}$, the example $e^{-iz}$ above after a rotation.
+\end{counterexample}
+
+The same argument works for strips, with $\exp(\exp(\ldots))$ in place of $\exp(z^\gamma)$; for bounded $f$ on the strip $0 \leq \operatorname{Re}z \leq 1$ it gives Hadamard's three lines theorem, used for the interpolation of operators (Chapter~\ref{harmonic-analysis}).
+
 \section{Exercises}\label{complex-analysis:section-exercises}
 
 \begin{exercise}\label{complex-analysis:exercise-disc-not-plane}
@@ -1056,8 +1339,10 @@ cross-ratio unchanged: for instance $(z_1, z, z_3, z_2) = \frac{(z_1 - z)(z_3 - 
 are similar. With the identity they form a normal subgroup $V$ of order $4$, and every permutation is the product of an element of $V$ and a permutation fixing the first entry, so it suffices to permute
 $z_1, z_2, z_3$. Moving them to $0, 1, \infty$, so that $z = \lambda$, and using the formulas of Theorem~\ref{complex-analysis:theorem-three-points} for points at $\infty$:
 \[
-(\lambda, 0, 1, \infty) = \lambda, \quad (\lambda, 1, 0, \infty) = 1 - \lambda, \quad (\lambda, 0, \infty, 1) = \frac{\lambda}{\lambda - 1}, \quad (\lambda, 1, \infty, 0) = \frac{\lambda - 1}{\lambda}, \quad
-(\lambda, \infty, 0, 1) = \frac{1}{1 - \lambda}, \quad (\lambda, \infty, 1, 0) = \frac1\lambda.
+\begin{aligned}
+&(\lambda, 0, 1, \infty) = \lambda, && (\lambda, 1, 0, \infty) = 1 - \lambda, && (\lambda, 0, \infty, 1) = \frac{\lambda}{\lambda - 1},\\
+&(\lambda, 1, \infty, 0) = \frac{\lambda - 1}{\lambda}, && (\lambda, \infty, 0, 1) = \frac{1}{1 - \lambda}, && (\lambda, \infty, 1, 0) = \frac1\lambda.
+\end{aligned}
 \]
 Each value is obtained from a coset of $V$, that is, from four permutations.
 \end{solution}
@@ -1132,7 +1417,10 @@ derivative $1/z$.
 \begin{solution}
 By the chain rule, $\partial_r = \cos\theta\,\partial_x + \sin\theta\,\partial_y$ and $\partial_\theta = -r\sin\theta\,\partial_x + r\cos\theta\,\partial_y$ on functions of $(x, y) = (r\cos\theta, r\sin\theta)$. Hence
 \[
-\partial_\theta f - ir\,\partial_rf = r\bigl((-\sin\theta - i\cos\theta)\partial_xf + (\cos\theta - i\sin\theta)\partial_yf\bigr) = -ire^{-i\theta}\bigl(\partial_xf + i\,\partial_yf\bigr).
+\begin{aligned}
+\partial_\theta f - ir\,\partial_rf &= r\bigl((-\sin\theta - i\cos\theta)\partial_xf + (\cos\theta - i\sin\theta)\partial_yf\bigr)\\
+&= -ire^{-i\theta}\bigl(\partial_xf + i\,\partial_yf\bigr).
+\end{aligned}
 \]
 The Cauchy--Riemann equations say $\partial_xf + i\,\partial_yf = 0$ (its real and imaginary parts are $\partial_xu - \partial_yv$ and $\partial_xv + \partial_yu$). So $f$ is holomorphic if and only if
 $\partial_\theta f = ir\,\partial_rf$, whose real and imaginary parts are the stated equations. Then $\partial_rf = \cos\theta\,f^{\prime} + \sin\theta\,if^{\prime} = e^{i\theta}f^{\prime}$. For
@@ -1170,4 +1458,28 @@ Hence $\frac1z\frac{\partial\varphi}{\partial\bar z} = \frac{1}{2r}\bigl(\partia
 \]
 The $\theta$-integral of $\partial_\theta\varphi$ vanishes, $\varphi(re^{i\theta})$ being $2\pi$-periodic in $\theta$, and $\int_\varepsilon^\infty\partial_r\varphi\,dr = -\varphi(\varepsilon e^{i\theta})$ since $\varphi$ has compact support.
 So the integral is $\lim_{\varepsilon \to 0}\bigl(-\frac12\int_0^{2\pi}\varphi(\varepsilon e^{i\theta})\,d\theta\bigr) = -\pi\varphi(0)$, by continuity of $\varphi$.
+\end{solution}
+
+\begin{exercise}\label{complex-analysis:exercise-cos-sqrt}
+Show that $\cos\sqrt z$ has order $\frac12$ and deduce from Hadamard's theorem that $\cos\pi z = \prod_{n \geq 1}\bigl(1 - \frac{4z^2}{(2n - 1)^2}\bigr)$.
+\end{exercise}
+
+\begin{solution}
+The order is computed in Example~\ref{complex-analysis:example-order}(4). The zeros of $f(w) = \cos\sqrt w$ are the $w$ with $\sqrt w = \pm(2n - 1)\pi/2$, that is $w_n = (2n - 1)^2\pi^2/4$, $n \geq 1$, all simple ($f^{\prime}(w) = -\sin\sqrt w/(2\sqrt w) \neq 0$ there). With $\rho = \frac12$, $p = 0$, and $g$ is constant: $f(w) = e^{b}\prod_n(1 - w/w_n)$, and $w = 0$ gives $e^b = 1$. Substituting $w = \pi^2z^2$, $\cos\pi z = \prod_n(1 - 4z^2/(2n - 1)^2)$.
+\end{solution}
+
+\begin{exercise}\label{complex-analysis:exercise-jensen-polynomial}
+Check Jensen's formula for $f(z) = z - a$ with $0 < |a| < R$, and deduce that $\int_0^1\log|Re^{2\pi it} - a|\,dt = \log R$. What is the integral when $|a| > R$?
+\end{exercise}
+
+\begin{solution}
+The formula reads $\log|a| = -\log(R/|a|) + \int_0^1\log|Re^{2\pi it} - a|\,dt$, so the integral is $\log R$. When $|a| > R$, $z - a$ has no zeros in the disc and the integral is $\log|f(0)| = \log|a|$. So in all cases the integral is $\log\max(R, |a|)$; this is the computation behind Mahler's measure of a polynomial, $\int_0^1\log|p(e^{2\pi it})|\,dt = \log|c| + \sum_k\log\max(1, |a_k|)$ for $p = c\prod_k(z - a_k)$.
+\end{solution}
+
+\begin{exercise}\label{complex-analysis:exercise-values-infinitely-often}
+Let $f$ be an entire function of finite order, and suppose that $f - a$ and $f - b$ have only finitely many zeros for two distinct values $a$, $b$. Show that $f$ is a polynomial. (So a transcendental entire function of finite order takes every value infinitely often, with at most one exception.)
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{complex-analysis:theorem-hadamard}, $f - a = Q_1e^{g_1}$ and $f - b = Q_2e^{g_2}$ with polynomials $Q_1, Q_2 \neq 0$ and $g_1$, $g_2$. If $g_1$ is constant, $f = a + Q_1e^{g_1}$ is a polynomial; likewise if $g_2$ is constant. Suppose both are nonconstant. Subtracting, $Q_1e^{g_1} - Q_2e^{g_2} = b - a$, and differentiating, $(Q_1^{\prime} + Q_1g_1^{\prime})e^{g_1} = (Q_2^{\prime} + Q_2g_2^{\prime})e^{g_2}$. The polynomial $Q_i^{\prime} + Q_ig_i^{\prime}$ is nonzero, since $\deg(Q_ig_i^{\prime}) \geq \deg Q_i > \deg Q_i^{\prime}$. So the entire function $e^{g_1 - g_2}$, which has no zeros, is a rational function, hence constant: $g_1 = g_2 + c$. Then $Re^{g_2} = b - a$ with the polynomial $R = Q_1e^c - Q_2$. As $b - a \neq 0$, $R \neq 0$ and $e^{g_2} = (b - a)/R$; since $e^{g_2}$ is entire and has no zeros, $R$ has no zeros, so $R$ is constant and $g_2$ is constant, a contradiction.
 \end{solution}
