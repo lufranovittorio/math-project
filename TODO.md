@@ -400,14 +400,13 @@ searched in the whole book). Filled: entire functions (complex-analysis), Cliffo
 points / Hurwitz bound (curves), Perron-Frobenius (linear-algebra), PBW and Verma modules
 (representation-theory), depth and Cohen-Macaulay (homological-algebra). Still missing, in rough
 priority order:
-- functional-analysis: trace class and Schatten operators, Lidskii (quote).
 - schemes: Zariski's main theorem, Stein factorisation; curves: Puiseux expansions, plane curve
   singularities (delta invariant, genus formula with singularities).
 - commutative-algebra: Hilbert-Samuel function and the dimension theorem (dim = d = delta),
   flatness, Serre's normality criterion; regular local rings are domains and CM (now quoted).
 - curves-and-surfaces: Fary-Milnor (spherical Crofton formula); riemannian: Toponogov.
 - numerical-analysis: Lanczos and Arnoldi, GMRES details; optimisation: stochastic gradient,
-  Markov decision processes; game-theory: evolutionarily stable strategies.
+  Markov decision processes (ESS already in game-theory; SGD, prox, FISTA done).
 - several-complex-variables: Levi problem, Bergman kernel.
 - curves: genus 4 canonical curves; Max Noether's theorem; gonality examples.
 Re-run the script after each batch; extend the name list per chapter (textbook tables of contents).
@@ -750,7 +749,9 @@ spectral-sequences 300 (then everything below about 800 lines).
   Phragmen-Lindelof; infinite products moved from special-functions, tag 043A aliased), curves
   (Clifford, Weierstrass points and g^3-g, automorphisms and 84(g-1)), linear algebra
   (Perron-Frobenius, algebraic proof), representation theory (U(g), PBW, Verma modules, existence
-  of L(lambda)), homological algebra (depth, Rees, Cohen-Macaulay).
+  of L(lambda)), homological algebra (depth, Rees, Cohen-Macaulay), measure theory (ham sandwich),
+  functional analysis (singular values, Hilbert-Schmidt, trace class), convex analysis (proximal
+  gradient, FISTA with proof, stochastic gradient descent).
 - [x] 2026-12-14: user requests (all done): topological vector spaces (new section in functional-analysis: Tikhonov,
   F. Riesz, locally convex spaces and seminorms, Kolmogorov normability, separation in LCS, L^p for p < 1);
   J-homomorphism (new section in homotopy-theory, Hopf map as J, Adams' image of J; bib adams-1966, whitehead-1942);

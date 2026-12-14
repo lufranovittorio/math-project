@@ -492,6 +492,171 @@ while conjugate gradients need about $\sqrt\kappa$ (Theorem~\ref{numerical-analy
 $L$-smooth $f$, and no method using only gradients at the iterates in their span can do better in general \cite{nesterov-2004}.
 \end{example}
 
+\subsection{Proximal gradient methods}\label{convex-analysis:subsection-proximal}
+
+Many problems have the form ``smooth plus simple'': minimise $F = f + g$ where $f$ is convex and $L$-smooth, and $g$ is convex but possibly non-differentiable or infinite, such as $g = \lambda\|x\|_1$ (which favours sparse solutions) or the indicator of a constraint set. The proximal gradient method takes a gradient step for $f$ and then solves a small problem involving $g$ alone.
+
+\begin{definition}\label{convex-analysis:definition-prox}
+Let $g \colon \RR^n \to (-\infty, +\infty]$ be convex, not identically $+\infty$, and $t > 0$. If for $v \in \RR^n$ the function $z \mapsto g(z) + \frac{1}{2t}\|z - v\|^2$ has a minimiser, it is unique (the function is strictly convex where finite) and is denoted $\operatorname{prox}_{tg}(v)$, the \emph{proximal point} of $v$. We say that $g$ \emph{has proximal points} if $\operatorname{prox}_{tg}(v)$ exists for all $v$ and $t$. The \emph{indicator} of a set $C$ is $\iota_C(x) = 0$ for $x \in C$ and $+\infty$ otherwise.
+\end{definition}
+
+\begin{example}\label{convex-analysis:example-prox}
+\begin{enumerate}
+\item For $g = 0$, $\operatorname{prox}_{tg}(v) = v$.
+\item For $C$ nonempty, closed and convex, $\iota_C$ is convex and $\operatorname{prox}_{t\iota_C}(v) = P_C(v)$, the nearest point of Theorem~\ref{convex-analysis:theorem-projection}.
+\item \emph{Soft thresholding.} For $g(x) = \lambda\|x\|_1 = \lambda\sum_i|x_i|$, $\lambda > 0$, the problem separates into the coordinates, and $\operatorname{prox}_{tg}(v)_i = \operatorname{sign}(v_i)\max(|v_i| - t\lambda, 0)$. Indeed $h(z) = \lambda|z| + \frac{1}{2t}(z - v)^2$ on $\RR$ is decreasing then increasing; for $z > 0$, $h^{\prime}(z) = \lambda + (z - v)/t$ vanishes at $z = v - t\lambda$, which is positive exactly when $v > t\lambda$; similarly for $z < 0$; and if $|v| \leq t\lambda$, $h^{\prime} > 0$ on $(0, \infty)$ and $h^{\prime} < 0$ on $(-\infty, 0)$, so the minimum is at $0$. Small coordinates are set exactly to $0$.
+\item Every convex $g \colon \RR^n \to \RR$ has proximal points: it is continuous (Proposition~\ref{convex-analysis:proposition-convex-continuous}), and $g(z) \geq g(0) + \langle s, z\rangle$ for a subgradient $s$ at $0$ (Proposition~\ref{convex-analysis:proposition-subdifferential}(1)), so $z \mapsto g(z) + \frac{1}{2t}\|z - v\|^2$ tends to $+\infty$ at infinity and attains its minimum on a large closed ball.
+\end{enumerate}
+\end{example}
+
+\begin{lemma}\label{convex-analysis:lemma-prox-inequality}
+Let $g$ be convex, $w \in \RR^n$, $L > 0$ and let $p$ minimise $\varphi(z) = g(z) + \frac L2\|z - w\|^2$. Then $g(x) \geq g(p) + L\langle w - p, x - p\rangle$ for all $x$.
+\end{lemma}
+
+\begin{proof}
+We may assume $g(x) < \infty$. For $s \in (0, 1)$, by convexity of $g$,
+\[
+\begin{aligned}
+\varphi(p) \leq \varphi(p + s(x - p)) \leq{}& (1 - s)g(p) + sg(x)\\
+&+ \tfrac L2\bigl(\|p - w\|^2 + 2s\langle p - w, x - p\rangle + s^2\|x - p\|^2\bigr).
+\end{aligned}
+\]
+Cancelling $\varphi(p)$, dividing by $s$ and letting $s \to 0$ gives $0 \leq g(x) - g(p) + L\langle p - w, x - p\rangle$.
+\end{proof}
+
+From now on $f$ is convex and $L$-smooth, $g$ is convex with proximal points, $F = f + g$ has a minimiser $x^*$, and $F^* = F(x^*)$. Write
+\[
+T(y) = \operatorname{prox}_{g/L}\bigl(y - \tfrac1L\nabla f(y)\bigr),
+\]
+the \emph{proximal gradient step}; for $g = 0$ it is the gradient step of Theorem~\ref{convex-analysis:theorem-gradient-descent}, and for $g = \iota_C$ it is the projected gradient step.
+
+\begin{proposition}[Fundamental inequality]\label{convex-analysis:proposition-prox-fundamental}
+For all $x, y \in \RR^n$, with $p = T(y)$,
+\[
+F(x) - F(p) \geq \tfrac L2\bigl(\|x - p\|^2 - \|x - y\|^2\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $w = y - \frac1L\nabla f(y)$. Lemma~\ref{convex-analysis:lemma-prox-inequality} gives $g(x) \geq g(p) + L\langle y - p, x - p\rangle - \langle\nabla f(y), x - p\rangle$. Convexity gives $f(x) \geq f(y) + \langle\nabla f(y), x - y\rangle$, and the descent lemma (Lemma~\ref{convex-analysis:lemma-descent}) gives $f(y) + \langle\nabla f(y), p - y\rangle \geq f(p) - \frac L2\|p - y\|^2$. Adding the first two inequalities and using the third,
+\[
+\begin{aligned}
+F(x) &\geq f(y) + \langle\nabla f(y), p - y\rangle + g(p) + L\langle y - p, x - p\rangle\\
+&\geq F(p) - \tfrac L2\|p - y\|^2 + L\langle y - p, x - p\rangle .
+\end{aligned}
+\]
+Finally $2\langle y - p, x - p\rangle = \|x - p\|^2 + \|p - y\|^2 - \|x - y\|^2$, by expanding $\|x - y\|^2 = \|(x - p) + (p - y)\|^2$.
+\end{proof}
+
+\begin{theorem}[Proximal gradient method]\label{convex-analysis:theorem-proximal-gradient}
+The iteration $x_{k+1} = T(x_k)$ satisfies $F(x_{k+1}) \leq F(x_k)$ and
+\[
+F(x_k) - F^* \leq \frac{L\|x_0 - x^*\|^2}{2k} .
+\]
+\end{theorem}
+
+\begin{proof}
+Proposition~\ref{convex-analysis:proposition-prox-fundamental} with $y = x = x_k$ gives $F(x_k) - F(x_{k+1}) \geq \frac L2\|x_k - x_{k+1}\|^2 \geq 0$. With $y = x_k$ and $x = x^*$ it gives $F(x_{k+1}) - F^* \leq \frac L2(\|x_k - x^*\|^2 - \|x_{k+1} - x^*\|^2)$. Summing over $k = 0, \ldots, K - 1$, the right side telescopes to at most $\frac L2\|x_0 - x^*\|^2$, and the left side is at least $K(F(x_K) - F^*)$ by monotonicity.
+\end{proof}
+
+\begin{example}\label{convex-analysis:example-lasso}
+The \emph{lasso} problem of statistics and compressed sensing is $\min_x\frac12\|Ax - b\|^2 + \lambda\|x\|_1$. Here $f(x) = \frac12\|Ax - b\|^2$ has $\nabla f(x) = A^T(Ax - b)$ and is $L$-smooth with $L = \|A\|^2$, the largest eigenvalue of $A^TA$. The proximal gradient method becomes \emph{ISTA} (iterative shrinkage-thresholding): $x_{k+1}$ is obtained from $x_k - \frac1LA^T(Ax_k - b)$ by soft thresholding each coordinate at level $\lambda/L$ (Example~\ref{convex-analysis:example-prox}(3)). A minimiser exists, because $F$ is continuous and $F(x) \geq \lambda\|x\|_1 \to \infty$.
+\end{example}
+
+\subsection{Acceleration}\label{convex-analysis:subsection-acceleration}
+
+The rate $1/k$ of Theorem~\ref{convex-analysis:theorem-proximal-gradient} can be improved to $1/k^2$ by evaluating the step not at the current iterate but at an extrapolated point, using a sequence of weights discovered by Nesterov (1983).
+
+\begin{theorem}[Nesterov's accelerated method, FISTA]\label{convex-analysis:theorem-fista}
+Let $t_1 = 1$, $t_{k+1} = \frac{1 + \sqrt{1 + 4t_k^2}}{2}$, $y_1 = x_0$, and for $k \geq 1$
+\[
+x_k = T(y_k), \qquad y_{k+1} = x_k + \frac{t_k - 1}{t_{k+1}}(x_k - x_{k-1}).
+\]
+Then $t_k \geq \frac{k + 1}{2}$ and
+\[
+F(x_k) - F^* \leq \frac{L\|x_0 - x^*\|^2}{2t_k^2} \leq \frac{2L\|x_0 - x^*\|^2}{(k + 1)^2} .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the weights.} $t_{k+1}$ is the positive root of $t^2 - t = t_k^2$, and $t_{k+1} \geq \frac{1 + 2t_k}{2} = t_k + \frac12$; so $t_k \geq \frac{k + 1}{2}$ by induction, and $t_k \geq 1$.
+
+\emph{Step 2: two inequalities.} Let $v_k = F(x_k) - F^*$. Proposition~\ref{convex-analysis:proposition-prox-fundamental} with $y = y_{k+1}$, $p = x_{k+1}$ and $x = x_k$, respectively $x = x^*$, gives
+\[
+\begin{aligned}
+v_k - v_{k+1} &\geq \tfrac L2\bigl(\|x_{k+1} - x_k\|^2 - \|y_{k+1} - x_k\|^2\bigr),\\
+-v_{k+1} &\geq \tfrac L2\bigl(\|x_{k+1} - x^*\|^2 - \|y_{k+1} - x^*\|^2\bigr).
+\end{aligned}
+\]
+\emph{Step 3: combining them.} The function $\psi(z) = \|x_{k+1} - z\|^2 - \|y_{k+1} - z\|^2 = \|x_{k+1}\|^2 - \|y_{k+1}\|^2 - 2\langle x_{k+1} - y_{k+1}, z\rangle$ is affine in $z$. Multiply the first inequality by $t_{k+1} - 1 \geq 0$ and add the second: the right side becomes $\frac L2\bigl((t_{k+1} - 1)\psi(x_k) + \psi(x^*)\bigr) = \frac L2t_{k+1}\psi(\bar z)$ with $\bar z = ((t_{k+1} - 1)x_k + x^*)/t_{k+1}$. Multiplying by $t_{k+1}$ and using $t_{k+1}^2 - t_{k+1} = t_k^2$,
+\[
+\begin{aligned}
+t_k^2v_k - t_{k+1}^2v_{k+1} \geq \tfrac L2\bigl(&\|t_{k+1}x_{k+1} - (t_{k+1} - 1)x_k - x^*\|^2\\
+&- \|t_{k+1}y_{k+1} - (t_{k+1} - 1)x_k - x^*\|^2\bigr).
+\end{aligned}
+\]
+\emph{Step 4: a decreasing quantity.} Let $u_k = t_kx_k - (t_k - 1)x_{k-1} - x^*$. The first vector on the right is $u_{k+1}$. By the definition of $y_{k+1}$, $t_{k+1}y_{k+1} - (t_{k+1} - 1)x_k = x_k + (t_k - 1)(x_k - x_{k-1})$, so the second vector is $u_k$. Hence $E_k = t_k^2v_k + \frac L2\|u_k\|^2$ is non-increasing in $k \geq 1$.
+
+\emph{Step 5: the start.} $u_1 = x_1 - x^*$ as $t_1 = 1$, and Proposition~\ref{convex-analysis:proposition-prox-fundamental} with $y = x_0$, $x = x^*$ gives $v_1 \leq \frac L2(\|x_0 - x^*\|^2 - \|x_1 - x^*\|^2)$, that is $E_1 \leq \frac L2\|x_0 - x^*\|^2$. So $t_k^2v_k \leq E_k \leq \frac L2\|x_0 - x^*\|^2$.
+\end{proof}
+
+\begin{remark}\label{convex-analysis:remark-acceleration}
+\begin{enumerate}
+\item For $g = 0$ the method is Nesterov's accelerated gradient method; the term $\frac{t_k - 1}{t_{k+1}}(x_k - x_{k-1})$, with coefficient $\approx 1 - \frac3k$, is a \emph{momentum} term, as in the ``heavy ball'' method of Polyak. Unlike gradient descent, the values $F(x_k)$ need not decrease monotonically.
+\item The rate $1/k^2$ is optimal: for every $k \leq (n - 1)/2$ there is a convex quadratic $L$-smooth function on $\RR^n$ for which every method whose iterates lie in $x_0 + \operatorname{span}(\nabla f(x_0), \ldots, \nabla f(x_{k-1}))$ has $f(x_k) - f^* \geq \frac{3L\|x_0 - x^*\|^2}{32(k + 1)^2}$ \cite[Theorem 2.1.7]{nesterov-2004}.
+\item For $\mu$-strongly convex $f$, a variant with constant momentum $\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}$ converges like $(1 - 1/\sqrt\kappa)^k$, matching conjugate gradients on quadratics (Example~\ref{convex-analysis:example-gradient-quadratic}) \cite[Section 2.2]{nesterov-2004}.
+\end{enumerate}
+\end{remark}
+
+\subsection{Stochastic gradient descent}\label{convex-analysis:subsection-sgd}
+
+In machine learning $f(x) = \frac1N\sum_{i=1}^N\ell_i(x)$ is an average of losses over $N$ data points, with $N$ in the millions, or an expectation $f(x) = E[\ell(x, \xi)]$ over an unknown distribution of data $\xi$. A full gradient is too expensive or unavailable, but an unbiased estimate is cheap: the gradient $\nabla\ell_i(x)$ for a random index $i$. \emph{Stochastic gradient descent} uses such estimates. It goes back to Robbins and Monro (1951).
+
+\begin{notation}\label{convex-analysis:notation-sgd}
+In this subsection $C \subseteq \RR^n$ is nonempty, closed and convex, $f \colon \RR^n \to \RR$ is convex and differentiable, and $x^*$ minimises $f$ on $C$. $(\Xi, \mathcal{A})$ is a measurable space, $G \colon \RR^n \times \Xi \to \RR^n$ is measurable, and $\xi_0, \xi_1, \ldots$ are independent random variables with values in $\Xi$, all with the same law, such that for every $x \in C$
+\[
+E[G(x, \xi_0)] = \nabla f(x), \qquad E\|G(x, \xi_0)\|^2 \leq B^2 .
+\]
+Given $x_0 \in C$ and step sizes $\eta_k > 0$, the iterates are $x_{k+1} = P_C(x_k - \eta_kG(x_k, \xi_k))$; they are random variables, and $x_k$ is a measurable function of $\xi_0, \ldots, \xi_{k-1}$.
+\end{notation}
+
+\begin{lemma}\label{convex-analysis:lemma-sgd-step}
+Let $a_k = E\|x_k - x^*\|^2$. Then $a_{k+1} \leq a_k - 2\eta_kE\langle\nabla f(x_k), x_k - x^*\rangle + \eta_k^2B^2$.
+\end{lemma}
+
+\begin{proof}
+Since $x^* = P_C(x^*)$ and $P_C$ is $1$-Lipschitz (Theorem~\ref{convex-analysis:theorem-projection}), writing $G_k = G(x_k, \xi_k)$,
+\[
+\|x_{k+1} - x^*\|^2 \leq \|x_k - \eta_kG_k - x^*\|^2 = \|x_k - x^*\|^2 - 2\eta_k\langle G_k, x_k - x^*\rangle + \eta_k^2\|G_k\|^2 .
+\]
+The random variable $x_k$ is independent of $\xi_k$ (Corollary~\ref{probability:corollary-independence-products}(1)), so the joint law of $(x_k, \xi_k)$ is the product of their laws (Lemma~\ref{probability:lemma-pi-system-independence}), and by Fubini's theorem (Theorem~\ref{measure-theory:theorem-fubini}) $E[h(x_k, \xi_k)] = E[H(x_k)]$ with $H(x) = E[h(x, \xi_0)]$, for $h \geq 0$ or $h$ suitably integrable. With $h(x, \xi) = \|G(x, \xi)\|^2$ this gives $E\|G_k\|^2 \leq B^2$, and with $h(x, \xi) = \langle G(x, \xi), x - x^*\rangle$ (integrable by Cauchy--Schwarz, $x_k$ taking values in $C$ and $a_k < \infty$ by induction) it gives $E\langle G_k, x_k - x^*\rangle = E\langle\nabla f(x_k), x_k - x^*\rangle$. Take expectations.
+\end{proof}
+
+\begin{theorem}[Convergence of stochastic gradient descent]\label{convex-analysis:theorem-sgd}
+\begin{enumerate}
+\item For the averaged iterate $\bar x_K = \bigl(\sum_{k<K}\eta_kx_k\bigr)/\sum_{k<K}\eta_k$,
+\[
+E[f(\bar x_K)] - f(x^*) \leq \frac{\|x_0 - x^*\|^2 + B^2\sum_{k<K}\eta_k^2}{2\sum_{k<K}\eta_k} .
+\]
+With the constant step $\eta_k = \frac{\|x_0 - x^*\|}{B\sqrt K}$ the bound is $\frac{B\|x_0 - x^*\|}{\sqrt K}$. If $\sum\eta_k = \infty$ and $\eta_k \to 0$, the bound tends to $0$.
+\item If $f$ is moreover $\mu$-strongly convex and $\eta_k = \frac{1}{\mu(k + 1)}$, then $E\|x_k - x^*\|^2 \leq \frac{Q}{k + 1}$ with $Q = \max(\|x_0 - x^*\|^2, 2B^2/\mu^2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By convexity $\langle\nabla f(x_k), x_k - x^*\rangle \geq f(x_k) - f(x^*)$, so Lemma~\ref{convex-analysis:lemma-sgd-step} gives $2\eta_k(E f(x_k) - f(x^*)) \leq a_k - a_{k+1} + \eta_k^2B^2$. Summing, $2\sum_{k<K}\eta_k(Ef(x_k) - f(x^*)) \leq a_0 + B^2\sum_{k<K}\eta_k^2$. By convexity (Jensen's inequality for the finite average), $f(\bar x_K) \leq \sum_{k<K}\eta_kf(x_k)/\sum_{k<K}\eta_k$; take expectations and divide. The constant step is the one minimising the bound. If $\eta_k \to 0$ and $\sum\eta_k = \infty$, then $\sum_{k<K}\eta_k^2/\sum_{k<K}\eta_k \to 0$ (split the sums at an index after which $\eta_k < \varepsilon$).
+
+(2) Strong convexity at $x$ and at $x^*$ gives $f(x^*) \geq f(x) + \langle\nabla f(x), x^* - x\rangle + \frac\mu2\|x - x^*\|^2$ and $f(x) \geq f(x^*) + \langle\nabla f(x^*), x - x^*\rangle + \frac\mu2\|x - x^*\|^2$. For $x \in C$, $\langle\nabla f(x^*), x - x^*\rangle \geq 0$, the derivative at $s = 0$ of $s \mapsto f(x^* + s(x - x^*))$, which is minimal at $s = 0$ on $[0, 1]$. Adding, $\langle\nabla f(x), x - x^*\rangle \geq \mu\|x - x^*\|^2$, and the lemma gives $a_{k+1} \leq (1 - 2\mu\eta_k)a_k + \eta_k^2B^2 = (1 - \frac{2}{k + 1})a_k + \frac{B^2}{\mu^2(k + 1)^2}$. For $k = 0$ this reads $a_1 \leq -a_0 + B^2/\mu^2 \leq Q/2$. For $k \geq 1$, by induction, $a_{k+1} \leq \frac{k - 1}{k + 1}\cdot\frac{Q}{k + 1} + \frac{Q}{2(k + 1)^2} \leq \frac{kQ}{(k + 1)^2} \leq \frac{Q}{k + 2}$, since $k(k + 2) \leq (k + 1)^2$.
+\end{proof}
+
+\begin{remark}\label{convex-analysis:remark-sgd}
+\begin{enumerate}
+\item The bounds do not depend on the dimension or on $N$, only on $B$, $\mu$ and the distance to $x^*$: this is why stochastic methods dominate large-scale learning, where one pass over the data already gives a useful solution.
+\item Without convexity (for instance in neural networks) one proves only that $E\|\nabla f\|^2$ becomes small along the iterates; variants with momentum and coordinate-wise step sizes (Adam) and variance reduction (SVRG, SAGA, which recover linear convergence for finite sums) are the methods used in practice.
+\item In the strongly convex case the step $\eta_k = \frac{1}{\mu(k + 1)}$ requires knowing $\mu$; with too small a constant in $\eta_k = \frac{c}{k}$ the factor $1 - 2\mu\eta_k$ in the proof becomes $1 - \frac{2\mu c}{k}$ and the guaranteed decay is much slower, which is one reason why averaging the iterates (Polyak--Ruppert) is used in practice.
+\end{enumerate}
+\end{remark}
+
 \subsection{Other methods}\label{convex-analysis:subsection-other-methods}
 
 \begin{remark}\label{convex-analysis:remark-methods}
@@ -508,8 +673,7 @@ which avoids letting $\rho \to \infty$ \cite{nocedal-wright-2006}.
 \end{remark}
 
 \noindent\textbf{Still planned in this chapter.} the Shapley--Folkman lemma; Fenchel duality and the minimax theorem for convex-concave functions; conic and semidefinite programming
-(with the Goemans--Williamson max-cut relaxation); the ellipsoid method with proof; interior point methods; network flows and transportation problems; the accelerated gradient method with proof; stochastic
-gradient descent; proximal methods and $\ell^1$ regularisation.
+(with the Goemans--Williamson max-cut relaxation); the ellipsoid method with proof; interior point methods; network flows and transportation problems; proximal methods beyond the gradient setting (ADMM, mirror descent).
 
 \section{Exercises}\label{convex-analysis:section-exercises}
 
@@ -564,4 +728,20 @@ Let $Q = \{x \in \ell^2 : |x_n| \leq \frac1n \text{ for all } n\}$ (real sequenc
 
 \begin{solution}
 $Q$ is convex and closed (coordinatewise conditions). It is totally bounded: given $\varepsilon > 0$, choose $N$ with $\sum_{n > N}n^{-2} < \varepsilon^2$; the projection to the first $N$ coordinates has compact image, covered by finitely many $\varepsilon$-balls, and the tails have norm less than $\varepsilon$. As $\ell^2$ is complete, $Q$ is compact. If $|x_m| < \frac1m$ for some $m$, then $x \pm \delta e_m \in Q$ for small $\delta > 0$, and $x$ is their midpoint: not extreme. If $|x_n| = \frac1n$ for all $n$ and $x = (1 - t)y + tz$ with $y, z \in Q$, $0 < t < 1$, then in each coordinate $x_n$ is an endpoint of $[-\frac1n, \frac1n]$, so $y_n = z_n = x_n$; hence $x$ is extreme. Finally, every $x \in Q$ is a limit of convex combinations of extreme points: the truncation $(x_1, \ldots, x_N, \frac{1}{N+1}, \frac{1}{N+2}, \ldots)$ is a convex combination of the $2^N$ extreme points with signs free in the first $N$ coordinates and $+$ afterwards (each coordinate $x_n \in [-\frac1n, \frac1n]$ is a convex combination of $\pm\frac1n$), and it tends to $x$ in $\ell^2$.
+\end{solution}
+
+\begin{exercise}\label{convex-analysis:exercise-sgd-mean}
+Let $\xi_1, \xi_2, \ldots$ be independent random vectors in $\RR^n$ with the same law, mean $m$ and $E\|\xi_1 - m\|^2 = \sigma^2$, and $f(x) = \frac12E\|x - \xi_1\|^2$. Show that $f(x) = \frac12\|x - m\|^2 + \frac{\sigma^2}{2}$, that $G(x, \xi) = x - \xi$ is an unbiased estimate of $\nabla f$, and that stochastic gradient descent on $C = \RR^n$ with $\eta_k = \frac1k$, started at any $x_1$, gives $x_{k+1} = \frac1k(\xi_1 + \cdots + \xi_k)$. Deduce $E\|x_{k+1} - m\|^2 = \sigma^2/k$, in accordance with Theorem~\ref{convex-analysis:theorem-sgd}(2) for $\mu = 1$.
+\end{exercise}
+
+\begin{solution}
+Expanding $\|x - \xi_1\|^2 = \|x - m\|^2 - 2\langle x - m, \xi_1 - m\rangle + \|\xi_1 - m\|^2$ and using $E[\xi_1 - m] = 0$ gives the formula; so $\nabla f(x) = x - m = E[x - \xi_1]$. The iteration is $x_{k+1} = x_k - \frac1k(x_k - \xi_k) = \frac{(k - 1)x_k + \xi_k}{k}$: for $k = 1$, $x_2 = \xi_1$, and inductively $kx_{k+1} = (k - 1)x_k + \xi_k = \xi_1 + \cdots + \xi_k$. Finally $x_{k+1} - m = \frac1k\sum_{i \leq k}(\xi_i - m)$ is an average of independent centred vectors, so $E\|x_{k+1} - m\|^2 = \frac{1}{k^2}\sum_{i \leq k}E\|\xi_i - m\|^2 = \sigma^2/k$ (Corollary~\ref{probability:corollary-independence-products}(2), coordinatewise).
+\end{solution}
+
+\begin{exercise}\label{convex-analysis:exercise-prox-box}
+Compute $\operatorname{prox}_{tg}$ for $g(x) = \frac\lambda2\|x\|^2$ and for the indicator of the box $[-1, 1]^n$. Show that for $g = \iota_C$ the proximal gradient method is the projected gradient method, and that a point $x$ is a fixed point of $T$ if and only if it minimises $F = f + \iota_C$.
+\end{exercise}
+
+\begin{solution}
+For $g = \frac\lambda2\|x\|^2$, the gradient of $\frac\lambda2\|z\|^2 + \frac{1}{2t}\|z - v\|^2$ vanishes at $z = v/(1 + t\lambda)$. For the box, $P_C$ clips each coordinate to $[-1, 1]$: $z_i = \max(-1, \min(1, v_i))$. For $g = \iota_C$, $T(y) = P_C(y - \frac1L\nabla f(y))$ by Example~\ref{convex-analysis:example-prox}(2). Apply Proposition~\ref{convex-analysis:proposition-prox-fundamental} with $y = x$ and $p = T(x)$: for every $z$, $F(z) - F(T(x)) \geq \frac L2(\|z - T(x)\|^2 - \|z - x\|^2)$. If $T(x) = x$, this says $F(z) \geq F(x)$ for all $z$. Conversely, if $x$ minimises $F$, take $z = x$: $0 \geq F(x) - F(T(x)) \geq \frac L2\|x - T(x)\|^2$, so $T(x) = x$.
 \end{solution}
