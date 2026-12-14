@@ -1409,6 +1409,122 @@ semidefinite of rank at most $1$, so $\lambda_k(A + vv^*) \geq \lambda_k(A)$, an
 $\lambda_{k+1}(A + vv^*) \leq \lambda_k(A) + \lambda_2(vv^*) = \lambda_k(A)$. So a rank-one perturbation moves each eigenvalue at most up to the next one.
 \end{example}
 
+\section{Nonnegative matrices and the Perron--Frobenius theorem}\label{linear-algebra:section-perron-frobenius}
+
+Matrices with nonnegative entries appear wherever quantities are transported or counted: transition probabilities of a Markov chain, numbers of edges between vertices of a graph, age classes of a population, links between web pages. For them the eigenvalue of largest modulus is real, positive, and has an eigenvector with positive entries, which describes the long-run behaviour. This is the theorem of Perron (1907) for positive matrices and Frobenius (1912) for irreducible ones. We prove it with the Jordan normal form and elementary inequalities.
+
+\begin{notation}\label{linear-algebra:notation-nonnegative}
+For real matrices or vectors of the same shape, $A \geq B$ means $a_{ij} \geq b_{ij}$ for all entries and $A > B$ means $a_{ij} > b_{ij}$ for all entries; so $A \geq 0$ is \emph{nonnegative} and $A > 0$ is \emph{positive}. For $z \in \CC^n$, $|z| = (|z_1|, \ldots, |z_n|)$. The \emph{spectral radius} of $A \in M_n(\CC)$ is $\rho(A) = \max\{|\lambda| : \lambda \text{ an eigenvalue of } A\}$, which exists by the fundamental theorem of algebra (Theorem~\ref{fields:theorem-fta}). Vectors are columns; $\mathbf{1} = (1, \ldots, 1)^T$.
+\end{notation}
+
+If $A \geq 0$, then $x \geq y$ implies $Ax \geq Ay$, and $|Az| \leq A|z|$ for every $z \in \CC^n$ by the triangle inequality. If $A > 0$ and $x \geq 0$, $x \neq 0$, then $Ax > 0$.
+
+\begin{lemma}\label{linear-algebra:lemma-power-growth}
+Let $B \in M_n(\CC)$ with $\rho = \rho(B)$. If $\rho = 0$, then $B^n = 0$. If $\rho > 0$, there is $C > 0$ such that every entry of $B^k$ has modulus at most $C(k + 1)^{n-1}\rho^k$, for all $k \geq 0$.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{linear-algebra:theorem-jordan}, $B = SJS^{-1}$ with $J$ a direct sum of Jordan blocks $J_e(\lambda) = \lambda I + N$, $N^e = 0$, $e \leq n$. Since $\lambda I$ and $N$ commute, $J_e(\lambda)^k = \sum_{j < e}\binom kj\lambda^{k-j}N^j$ (with $\binom kj = 0$ for $j > k$), whose entries are $0$ or $\binom kj\lambda^{k-j}$. If $\rho = 0$ all $\lambda = 0$ and $J^n = 0$, so $B^n = 0$. If $\rho > 0$, $\bigl|\binom kj\lambda^{k-j}\bigr| \leq (k + 1)^j\rho^{k-j} \leq (k + 1)^{n-1}\rho^k\max(1, \rho^{-(n-1)})$. The entries of $B^k = SJ^kS^{-1}$ are sums of $n^2$ products of entries of $S$, $J^k$, $S^{-1}$, which gives the bound.
+\end{proof}
+
+\begin{proposition}\label{linear-algebra:proposition-subinvariant}
+Let $B \geq 0$ be a real $n \times n$ matrix, $w > 0$ a vector and $c > 0$ with $Bw \geq cw$. Then $\rho(B) \geq c$.
+\end{proposition}
+
+\begin{proof}
+Applying $B$ repeatedly, $B^kw \geq c^kw$ for all $k$. Suppose $\rho = \rho(B) < c$. If $\rho = 0$, then $0 = B^nw \geq c^nw > 0$, which is absurd. If $\rho > 0$, write $c = \rho(1 + \delta)$ with $\delta > 0$. By Lemma~\ref{linear-algebra:lemma-power-growth}, comparing an entry of $B^kw$ with the corresponding entry of $c^kw$, $(1 + \delta)^k \leq C^{\prime}(k + 1)^{n-1}$ for all $k$, with $C^{\prime} = nC\max_iw_i/\min_iw_i$. But for $k \geq 2n$, the binomial theorem gives $(1 + \delta)^k \geq \binom kn\delta^n \geq \frac{(k - n + 1)^n}{n!}\delta^n \geq \frac{(k + 1)^n\delta^n}{2^nn!}$, as $k - n + 1 \geq (k + 1)/2$. So $k + 1 \leq C^{\prime}2^nn!\,\delta^{-n}$ for all $k \geq 2n$, which contradicts the Archimedean property of $\RR$.
+\end{proof}
+
+\begin{theorem}[Perron]\label{linear-algebra:theorem-perron}
+Let $A > 0$ be a positive $n \times n$ matrix and $\rho = \rho(A)$. Then:
+\begin{enumerate}
+\item $\rho > 0$, and $\rho$ is an eigenvalue of $A$ with an eigenvector $v > 0$ (the \emph{Perron vector});
+\item every other eigenvalue $\lambda$ satisfies $|\lambda| < \rho$;
+\item $\rho$ is a simple root of the characteristic polynomial;
+\item every eigenvector $x \geq 0$ of $A$ is a positive multiple of $v$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: $\rho > 0$.} All powers $A^k$ are positive, so $A$ is not nilpotent and $\rho > 0$ by Lemma~\ref{linear-algebra:lemma-power-growth}.
+
+\emph{Step 2: a positive eigenvector.} Let $\lambda$ be an eigenvalue with $|\lambda| = \rho$ and $z$ an eigenvector. Then $\rho|z| = |Az| \leq A|z|$. Let $y = A|z| - \rho|z| \geq 0$ and suppose $y \neq 0$. Then $w = A|z| > 0$ and $Aw - \rho w = Ay > 0$, so $Aw \geq cw$ with $c = \min_i(Aw)_i/w_i > \rho$, contradicting Proposition~\ref{linear-algebra:proposition-subinvariant}. So $A|z| = \rho|z|$, and $|z| = \rho^{-1}A|z| > 0$. This proves (1) with $v = |z|$.
+
+\emph{Step 3: the peripheral eigenvalues.} In Step 2 we also found $|Az| = A|z|$, that is, $|\sum_ja_{ij}z_j| = \sum_ja_{ij}|z_j|$ for each $i$. Equality in the triangle inequality for nonzero terms $a_{ij}z_j$ forces them to have a common argument, so $z = e^{i\theta}|z|$ for some $\theta$. Then $\lambda z = Az = e^{i\theta}A|z| = \rho z$, so $\lambda = \rho$. This proves (2), and shows that every eigenvector for $\rho$ is a scalar multiple of a positive vector, so has no zero entry.
+
+\emph{Step 4: the eigenspace is a line.} Since $A$ and $\rho$ are real, the eigenspace of $\rho$ has a real basis. If it contained a real eigenvector $x$ not proportional to $v$, then $x - tv$ for $t = x_{i_0}/v_{i_0}$ (any index $i_0$) would be a nonzero eigenvector with a zero entry, against Step 3.
+
+\emph{Step 5: algebraic simplicity.} $A^T > 0$ has the same characteristic polynomial, so by Step 2 there is $u > 0$ with $u^TA = \rho u^T$. If the Jordan block of $\rho$ had size at least $2$, there would be $x$ with $(A - \rho)x = v$; then $u^Tv = u^T(A - \rho)x = 0$, impossible since $u > 0$ and $v > 0$. So $\rho$ has a single Jordan block, of size $1$, by Step 4: it is a simple root of the characteristic polynomial (Theorem~\ref{linear-algebra:theorem-jordan}).
+
+\emph{Step 6: nonnegative eigenvectors.} If $Ax = \mu x$ with $x \geq 0$, $x \neq 0$, then $\rho u^Tx = u^TAx = \mu u^Tx$ and $u^Tx > 0$, so $\mu = \rho$ and $x$ is a multiple of $v$ by Step 4, a positive one since $x \geq 0$.
+\end{proof}
+
+Positivity of all entries is too strong for most applications: a transition matrix or the adjacency matrix of a graph has many zeros. What matters is that every index can reach every other.
+
+\begin{definition}\label{linear-algebra:definition-irreducible-matrix}
+A nonnegative $n \times n$ matrix $A$ is \emph{irreducible} if for all $i, j$ there is $k \geq 1$ with $(A^k)_{ij} > 0$, and \emph{primitive} if $A^k > 0$ for some $k \geq 1$. Its \emph{graph} has vertices $1, \ldots, n$ and an edge $i \to j$ when $a_{ij} > 0$.
+\end{definition}
+
+Expanding the product, $(A^k)_{ij} = \sum a_{ii_1}a_{i_1i_2}\cdots a_{i_{k-1}j}$ is positive exactly when there is a walk of length $k$ from $i$ to $j$ in the graph; so $A$ is irreducible if and only if its graph is strongly connected. Primitive matrices are irreducible, but not conversely: $\bigl(\begin{smallmatrix}0 & 1\\ 1 & 0\end{smallmatrix}\bigr)$ is irreducible and all its powers have zeros.
+
+\begin{lemma}\label{linear-algebra:lemma-irreducible-power}
+If $A \geq 0$ is irreducible, then $(I + A)^{n-1} > 0$.
+\end{lemma}
+
+\begin{proof}
+$(I + A)^{n-1} = \sum_{k=0}^{n-1}\binom{n-1}kA^k$. Its diagonal entries are at least $1$. For $i \neq j$ there is a walk from $i$ to $j$; a shortest one visits no vertex twice, so has length $k \leq n - 1$, and $(A^k)_{ij} > 0$.
+\end{proof}
+
+\begin{theorem}[Perron--Frobenius]\label{linear-algebra:theorem-perron-frobenius}
+Let $A \geq 0$ be an irreducible $n \times n$ matrix and $\rho = \rho(A)$. Then $\rho$ is an eigenvalue of $A$, simple as a root of the characteristic polynomial, with an eigenvector $v > 0$; every eigenvector $x \geq 0$ of $A$ is a positive multiple of $v$; and $\rho > 0$ unless $n = 1$ and $A = 0$. If $A$ is primitive, every eigenvalue $\lambda \neq \rho$ satisfies $|\lambda| < \rho$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: an eigenvector from $B = (I + A)^{n-1}$.} By Lemma~\ref{linear-algebra:lemma-irreducible-power} and Theorem~\ref{linear-algebra:theorem-perron}, $B > 0$ has a Perron vector $v > 0$ with $Bv = \rho(B)v$. As $A$ commutes with $B$, $B(Av) = \rho(B)Av$, and $Av \geq 0$; so either $Av = 0$ or, by Theorem~\ref{linear-algebra:theorem-perron}(4), $Av$ is a positive multiple of $v$. In both cases $Av = \mu v$ with $\mu \geq 0$. The same argument for the irreducible matrix $A^T$ gives $u > 0$ and $\mu^{\prime} \geq 0$ with $u^TA = \mu^{\prime}u^T$, and $\mu^{\prime}u^Tv = u^TAv = \mu u^Tv$ gives $\mu^{\prime} = \mu$.
+
+\emph{Step 2: $\mu = \rho$.} Let $\lambda$ be an eigenvalue with eigenvector $z$. Then $|\lambda||z| = |Az| \leq A|z|$, so $|\lambda|u^T|z| \leq u^TA|z| = \mu u^T|z|$, and $u^T|z| > 0$; hence $|\lambda| \leq \mu$. So $\mu = \rho$, an eigenvalue with eigenvector $v > 0$. If $\rho = 0$, then $Av = 0$ with $v > 0$ forces $A = 0$, which is irreducible only for $n = 1$.
+
+\emph{Step 3: simplicity.} Triangularising $A = STS^{-1}$ (Theorem~\ref{linear-algebra:theorem-jordan}), $B = S(I + T)^{n-1}S^{-1}$, so the eigenvalues of $B$ with multiplicity are the $(1 + \lambda)^{n-1}$, $\lambda$ running over those of $A$. Since $|1 + \lambda| \leq 1 + |\lambda| \leq 1 + \rho$, with equality only if $\lambda = |\lambda| = \rho$, the largest modulus is $(1 + \rho)^{n-1} = \rho(B)$, attained only for $\lambda = \rho$. As $\rho(B)$ is a simple eigenvalue of $B$ (Theorem~\ref{linear-algebra:theorem-perron}(3)), $\rho$ is a simple eigenvalue of $A$ (for $n \geq 2$; for $n = 1$ there is nothing to prove).
+
+\emph{Step 4: nonnegative eigenvectors} are multiples of $v$ exactly as in Step 6 of the proof of Theorem~\ref{linear-algebra:theorem-perron}, using $u > 0$.
+
+\emph{Step 5: the primitive case.} If $A^k > 0$, the eigenvalues of $A^k$ are the $\lambda^k$, with multiplicity. By Theorem~\ref{linear-algebra:theorem-perron} applied to $A^k$, the eigenvalue $\rho^k$ is simple and all other eigenvalues of $A^k$ have modulus $< \rho^k$. An eigenvalue $\lambda$ of $A$ with $|\lambda| = \rho$ has $|\lambda^k| = \rho^k$, so $\lambda^k = \rho^k$; as $\rho$ already accounts for this simple eigenvalue, $\lambda = \rho$.
+\end{proof}
+
+\begin{counterexample}\label{linear-algebra:counterexample-perron-frobenius}
+Each hypothesis matters.
+\begin{enumerate}
+\item \emph{Reducible matrices.} For $A = I_2$, $\rho = 1$ is a double eigenvalue and every nonnegative vector is an eigenvector. For $A = \bigl(\begin{smallmatrix}1 & 1\\ 0 & 1\end{smallmatrix}\bigr)$ the eigenvector $(1, 0)^T$ is not positive.
+\item \emph{Irreducible but not primitive.} The cyclic permutation matrix of size $n$ has eigenvalues the $n$-th roots of unity, all of modulus $\rho = 1$. In general, if $A$ is irreducible with \emph{period} $h$ (the greatest common divisor of the lengths of closed walks), the eigenvalues of modulus $\rho$ are exactly $\rho e^{2\pi ik/h}$, $0 \leq k < h$, each simple, and the whole spectrum is invariant under rotation by $2\pi/h$ \cite[Section 8.4]{horn-johnson}.
+\item \emph{Signs.} For $A = \bigl(\begin{smallmatrix}0 & -1\\ 1 & 0\end{smallmatrix}\bigr)$, the eigenvalues $\pm i$ are not real.
+\end{enumerate}
+\end{counterexample}
+
+\begin{example}[Finite Markov chains]\label{linear-algebra:example-markov-perron}
+A \emph{stochastic} matrix $P \geq 0$ has row sums $1$: $P\mathbf{1} = \mathbf{1}$. Here $p_{ij}$ is the probability of moving from state $i$ to state $j$, and a row vector $\pi \geq 0$ with $\sum_i\pi_i = 1$ is a \emph{stationary distribution} if $\pi P = \pi$. If $P$ is irreducible, then $\mathbf{1} > 0$ is a nonnegative eigenvector, so $\rho(P) = 1$ by Theorem~\ref{linear-algebra:theorem-perron-frobenius}, and the left Perron vector of $P$, normalised, is the unique stationary distribution; all its entries are positive. If $P$ is primitive, let $\Pi = \mathbf{1}\pi$, the matrix all of whose rows are $\pi$, and $Q = P - \Pi$. Then $\Pi^2 = \Pi$, $P\Pi = \Pi P = \Pi$ and $Q\Pi = \Pi Q = 0$, so $P^k = \Pi + Q^k$. On $\CC\mathbf{1}$, $Q$ is $0$; on the complementary invariant subspace $\{x : \pi x = 0\}$, $Q = P$. So the eigenvalues of $Q$ are $0$ and the eigenvalues of $P$ other than the simple eigenvalue $1$, and $r = \rho(Q) < 1$. By Lemma~\ref{linear-algebra:lemma-power-growth},
+\[
+|(P^k)_{ij} - \pi_j| \leq C(k + 1)^{n-1}r^k \qquad (r > 0),
+\]
+and $P^k = \Pi$ for $k \geq n$ if $r = 0$. Whatever the initial state, after $k$ steps the distribution is exponentially close to $\pi$. This is the algebraic core of the convergence theorem for Markov chains (Chapter~\ref{martingales}), and the rate is governed by the second largest modulus $r$ of an eigenvalue, the \emph{spectral gap} $1 - r$.
+\end{example}
+
+\begin{example}\label{linear-algebra:example-perron-applications}
+\begin{enumerate}
+\item \emph{Fibonacci numbers.} $A = \bigl(\begin{smallmatrix}1 & 1\\ 1 & 0\end{smallmatrix}\bigr)$ is primitive ($A^2 > 0$), with $\rho = \varphi = (1 + \sqrt5)/2$ and Perron vector $(\varphi, 1)^T$. Since $A^k = \bigl(\begin{smallmatrix}F_{k+1} & F_k\\ F_k & F_{k-1}\end{smallmatrix}\bigr)$, the Fibonacci numbers grow like $\varphi^k$; the other eigenvalue $-1/\varphi$ has modulus $< 1$, and $F_k = (\varphi^k - (-1/\varphi)^k)/\sqrt5$.
+\item \emph{Walks in graphs.} For a strongly connected directed graph with adjacency matrix $A$, the number of walks of length $k$ is $\mathbf{1}^TA^k\mathbf{1}$, which grows like $\rho(A)^k$ up to polynomial factors (Lemma~\ref{linear-algebra:lemma-power-growth} and Proposition~\ref{linear-algebra:proposition-subinvariant} applied with the Perron vector). For the graph on symbols $0, 1$ forbidding the word $11$ the matrix is the Fibonacci matrix: the number of binary words of length $k$ without two consecutive $1$s is $F_{k+2}$, and $\log\varphi$ is the \emph{entropy} of this shift.
+\item \emph{Population models.} A Leslie matrix has fertility rates in its first row and survival rates on the subdiagonal; when it is primitive, the population vector eventually grows at the rate $\rho$ with age distribution proportional to the Perron vector.
+\item \emph{PageRank.} For the link matrix of the web, made stochastic and primitive by mixing with the uniform matrix, $G = \alpha P + (1 - \alpha)\frac1n\mathbf{1}\mathbf{1}^T$ with $0 < \alpha < 1$, the stationary distribution ranks the pages; it is computed by iterating $x \mapsto xG$, which converges at rate at most $\alpha^k$.
+\end{enumerate}
+\end{example}
+
+\begin{remark}\label{linear-algebra:remark-collatz-wielandt}
+With analysis available, Perron's theorem is often proved via the \emph{Collatz--Wielandt formula}
+\[
+\rho(A) = \max_{x \geq 0,\ x \neq 0}\ \min_{i : x_i > 0}\frac{(Ax)_i}{x_i}
+\]
+for irreducible $A \geq 0$, by maximising a continuous function over the compact simplex, or via Brouwer's fixed point theorem applied to $x \mapsto Ax/\sum_i(Ax)_i$ on the simplex (Chapter~\ref{nonlinear-analysis}). Infinite-dimensional versions (the Krein--Rutman theorem for compact operators preserving a cone) give the principal eigenvalue of elliptic operators.
+\end{remark}
+
 \section{Complex structures}\label{linear-algebra:section-complex-structures}
 
 \begin{definition}\label{linear-algebra:definition-complex-structure}
@@ -1993,4 +2109,20 @@ normal.
 \begin{solution}
 By Theorem~\ref{linear-algebra:theorem-schur}, $A = UTU^*$ with $T$ upper triangular with diagonal $\mu_1, \ldots, \mu_n$. Then $\operatorname{tr}(A^*A) = \operatorname{tr}(UT^*TU^*) = \operatorname{tr}(T^*T) = \sum_{i \leq j}|t_{ij}|^2
 \geq \sum_i|\mu_i|^2$, with equality if and only if $T$ is diagonal, that is (Corollary~\ref{linear-algebra:corollary-normal-triangular}), if and only if $A$ is normal.
+\end{solution}
+
+\begin{exercise}\label{linear-algebra:exercise-row-sums}
+Let $A \geq 0$ be irreducible with row sums $r_1, \ldots, r_n$. Show that $\min_ir_i \leq \rho(A) \leq \max_ir_i$, with equality on either side only if all row sums are equal.
+\end{exercise}
+
+\begin{solution}
+Let $u > 0$ be a left Perron vector, $u^TA = \rho u^T$ (Theorem~\ref{linear-algebra:theorem-perron-frobenius} applied to $A^T$). Then $\rho\,u^T\mathbf{1} = u^TA\mathbf{1} = \sum_iu_ir_i$, so $\rho = \sum_iu_ir_i/\sum_iu_i$ is a weighted average of the $r_i$ with positive weights. Hence it lies between $\min_ir_i$ and $\max_ir_i$, and equals one of them only if all $r_i$ are equal.
+\end{solution}
+
+\begin{exercise}\label{linear-algebra:exercise-primitive-criterion}
+Let $A \geq 0$ be irreducible with $a_{ii} > 0$ for some $i$. Show that $A$ is primitive. Is $\bigl(\begin{smallmatrix}0 & 1 & 0\\ 0 & 0 & 1\\ 1 & 1 & 0\end{smallmatrix}\bigr)$ primitive?
+\end{exercise}
+
+\begin{solution}
+For indices $j, l$ choose walks $j \to i$ of length $a \leq n - 1$ and $i \to l$ of length $b \leq n - 1$; inserting $2n - 2 - a - b$ times the loop at $i$ gives a walk $j \to l$ of length exactly $2n - 2$. So $A^{2n-2} > 0$. For the given matrix, the graph has edges $1 \to 2 \to 3 \to 1$ and $3 \to 2$, with closed walks of lengths $3$ ($1231$) and $2$ ($232$). Since there are closed walks through vertex $2$ of lengths $2$ and $3$, with $\gcd(2, 3) = 1$, the period is $1$; a direct computation shows that $(A^4)_{11} = 0$ (a closed walk at $1$ is $1 \to 2$, then $2 \to 3 \to 2$ repeated $m$ times, then $2 \to 3 \to 1$, of length $3 + 2m \neq 4$), while $A^5 > 0$. So it is primitive, with $A^k > 0$ exactly for $k \geq 5$.
 \end{solution}
