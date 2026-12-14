@@ -405,7 +405,7 @@ priority order:
 - commutative-algebra: Hilbert-Samuel function and the dimension theorem (dim = d = delta),
   flatness, Serre's normality criterion; regular local rings are domains and CM (now quoted).
 - curves-and-surfaces: Fary-Milnor (spherical Crofton formula); riemannian: Toponogov.
-- numerical-analysis: Lanczos and Arnoldi, GMRES details; optimisation: stochastic gradient,
+- optimisation:
   Markov decision processes (ESS already in game-theory; SGD, prox, FISTA done).
 - several-complex-variables: Levi problem, Bergman kernel.
 - curves: genus 4 canonical curves; Max Noether's theorem; gonality examples.

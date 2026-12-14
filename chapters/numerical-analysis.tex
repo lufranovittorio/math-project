@@ -496,6 +496,101 @@ Applied to $(A - \sigma I)^{-1}$ (\emph{inverse iteration}) the method finds the
 algorithm}, $A_0 = A$, $A_k = Q_kR_k$, $A_{k+1} = R_kQ_k = Q_k^TA_kQ_k$, applies the power method to all subspaces at once; with shifts and a preliminary reduction to Hessenberg form it computes all eigenvalues in $O(n^3)$
 operations and is one of the most important algorithms of the twentieth century \cite[Lectures 28--29]{trefethen-bau-1997}.
 
+\subsection{Krylov subspace methods}\label{numerical-analysis:subsection-krylov}
+
+The conjugate gradient method (Definition~\ref{numerical-analysis:definition-cg}) searches for the solution in the spaces spanned by $r_0, Ar_0, A^2r_0, \ldots$. The same idea works for any matrix, and also for eigenvalues: Krylov subspace methods use $A$ only through products $v \mapsto Av$, and they are the methods of choice for large sparse problems. We work over $\RR$; everything holds over $\CC$ with transposes replaced by conjugate transposes.
+
+\begin{definition}\label{numerical-analysis:definition-krylov}
+For $A \in M_n(\RR)$ and $r \in \RR^n$, $r \neq 0$, the \emph{Krylov spaces} are $\mathcal{K}_k(A, r) = \operatorname{span}(r, Ar, \ldots, A^{k-1}r)$, $k \geq 1$. The \emph{grade} of $r$ is the least $d$ with $\mathcal{K}_{d+1}(A, r) = \mathcal{K}_d(A, r)$.
+\end{definition}
+
+\begin{lemma}\label{numerical-analysis:lemma-krylov}
+Let $d$ be the grade of $r$. Then $\dim\mathcal{K}_k(A, r) = k$ for $k \leq d$, $\mathcal{K}_k(A, r) = \mathcal{K}_d(A, r)$ for $k \geq d$, and $\mathcal{K}_d(A, r)$ is the smallest $A$-invariant subspace containing $r$; $d$ is at most the degree of the minimal polynomial of $A$. If $A$ is invertible and $Ax^* = b$, then $x^* \in x_0 + \mathcal{K}_d(A, r_0)$ for $r_0 = b - Ax_0 \neq 0$.
+\end{lemma}
+
+\begin{proof}
+If $A^kr \in \mathcal{K}_k$, then $A\mathcal{K}_k \subseteq \mathcal{K}_k$, hence $A^jr \in \mathcal{K}_k$ for all $j$ and the spaces stop growing. So the dimensions grow by one until the first $k$ with $A^kr \in \mathcal{K}_k$, which is $d$. An $A$-invariant subspace containing $r$ contains all $A^jr$. If $m_A$ is the minimal polynomial, of degree $m$, then $A^mr$ is a combination of $r, \ldots, A^{m-1}r$, so $d \leq m$. Finally $A$ maps the invariant space $\mathcal{K}_d$ injectively, hence bijectively, to itself, so $x^* - x_0 = A^{-1}r_0 \in \mathcal{K}_d$.
+\end{proof}
+
+\begin{proposition}[The Arnoldi process]\label{numerical-analysis:proposition-arnoldi}
+Let $q_1 = r/\|r\|$ and, for $j = 1, 2, \ldots$,
+\[
+\begin{aligned}
+&h_{ij} = \langle Aq_j, q_i\rangle \ (i \leq j), \qquad w_j = Aq_j - \sum_{i \leq j}h_{ij}q_i,\\
+&h_{j+1,j} = \|w_j\|, \qquad q_{j+1} = w_j/h_{j+1,j},
+\end{aligned}
+\]
+stopping when $h_{j+1,j} = 0$. For $k$ less than the grade $d$ of $r$, the vectors $q_1, \ldots, q_k$ form an orthonormal basis of $\mathcal{K}_k(A, r)$, and with $Q_k = (q_1 \mid \cdots \mid q_k) \in M_{n \times k}(\RR)$ and $\tilde H_k = (h_{ij}) \in M_{(k+1) \times k}(\RR)$ (with $h_{ij} = 0$ for $i > j + 1$),
+\[
+AQ_k = Q_{k+1}\tilde H_k = Q_kH_k + h_{k+1,k}q_{k+1}e_k^T ,
+\]
+where $H_k = Q_k^TAQ_k$ is the upper \emph{Hessenberg} matrix formed by the first $k$ rows of $\tilde H_k$. The process stops at step $d$: $h_{d+1,d} = 0$, and $AQ_d = Q_dH_d$.
+\end{proposition}
+
+\begin{proof}
+By induction on $j$, assume $q_1, \ldots, q_j$ is an orthonormal basis of $\mathcal{K}_j$, with $j \leq d$. The vector $w_j$ is $Aq_j$ minus its orthogonal projection on $\mathcal{K}_j$ (Gram--Schmidt). Since $q_j = cA^{j-1}r + u$ with $c \neq 0$ and $u \in \mathcal{K}_{j-1}$, $Aq_j = cA^jr + Au$ with $Au \in \mathcal{K}_j$; so $\mathcal{K}_j + \RR Aq_j = \mathcal{K}_{j+1}$. Hence $w_j \neq 0$ if and only if $\mathcal{K}_{j+1} \neq \mathcal{K}_j$, that is $j < d$, and then $q_{j+1}$ completes an orthonormal basis of $\mathcal{K}_{j+1}$. The definition of $w_j$ says $Aq_j = \sum_{i \leq j+1}h_{ij}q_i$, which is the $j$-th column of $AQ_k = Q_{k+1}\tilde H_k$. Multiplying by $Q_k^T$ and using $Q_k^TQ_{k+1} = (I_k \mid 0)$ gives $Q_k^TAQ_k = H_k$.
+\end{proof}
+
+\begin{definition}\label{numerical-analysis:definition-gmres}
+Let $A$ be invertible, $Ax^* = b$, $x_0 \in \RR^n$ and $r_0 = b - Ax_0 \neq 0$. The $k$-th \emph{GMRES iterate} (generalised minimal residual, Saad and Schultz, 1986) is the $x_k \in x_0 + \mathcal{K}_k(A, r_0)$ minimising $\|b - Ax_k\|_2$.
+\end{definition}
+
+\begin{theorem}[GMRES]\label{numerical-analysis:theorem-gmres}
+\begin{enumerate}
+\item With the Arnoldi process started at $q_1 = r_0/\beta$, $\beta = \|r_0\|$, the GMRES iterate is $x_k = x_0 + Q_ky_k$, where $y_k \in \RR^k$ minimises $\|\beta e_1 - \tilde H_ky\|_2$, a $(k + 1) \times k$ least squares problem.
+\item $\|r_k\| = \min\{\|p(A)r_0\| : p \in \mathcal{P}_k, \ p(0) = 1\}$, where $r_k = b - Ax_k$; the residual norms are non-increasing, and $x_d = x^*$ for the grade $d$ of $r_0$.
+\item If $A = V\Lambda V^{-1}$ is diagonalisable with eigenvalues $\lambda_i$, then
+\[
+\frac{\|r_k\|}{\|r_0\|} \leq \kappa_2(V)\min_{p(0) = 1,\ \deg p \leq k}\ \max_i|p(\lambda_i)| .
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For $x = x_0 + Q_ky$, $b - Ax = r_0 - AQ_ky = Q_{k+1}(\beta e_1 - \tilde H_ky)$ by Proposition~\ref{numerical-analysis:proposition-arnoldi}, and $Q_{k+1}$ has orthonormal columns, so $\|b - Ax\| = \|\beta e_1 - \tilde H_ky\|$. (For $k = d$ use $AQ_d = Q_dH_d$ and the square system instead.)
+
+(2) As in the proof of Theorem~\ref{numerical-analysis:theorem-cg}, $b - Ax$ for $x \in x_0 + \mathcal{K}_k$ ranges over $r_0 - Aq(A)r_0 = p(A)r_0$ with $p(t) = 1 - tq(t)$, $q \in \mathcal{P}_{k-1}$, which are exactly the $p \in \mathcal{P}_k$ with $p(0) = 1$. The spaces increase, so the minima decrease, and $x^* \in x_0 + \mathcal{K}_d$ by Lemma~\ref{numerical-analysis:lemma-krylov}.
+
+(3) $p(A) = Vp(\Lambda)V^{-1}$, so $\|p(A)r_0\| \leq \|V\|\|V^{-1}\|\max_i|p(\lambda_i)|\|r_0\|$.
+\end{proof}
+
+\begin{example}\label{numerical-analysis:example-gmres}
+\begin{enumerate}
+\item If $A$ has only $m$ distinct eigenvalues and is diagonalisable, then GMRES terminates in at most $m$ steps: take $p(t) = \prod_{j \leq m}(1 - t/\mu_j)$ over the distinct eigenvalues $\mu_j$. Preconditioners aim to cluster the eigenvalues.
+\item If the eigenvalues lie in a disc $|z - c| \leq \rho$ with $\rho < |c|$, the polynomial $p(z) = (1 - z/c)^k$ gives $\|r_k\| \leq \kappa_2(V)(\rho/|c|)^k\|r_0\|$. If the eigenvalues surround the origin, no polynomial with $p(0) = 1$ is small on them, and GMRES can stagnate: for the cyclic shift $A e_i = e_{i+1}$, $Ae_n = e_1$, and $b = e_1$, $x_0 = 0$, the residual stays $\|r_k\| = 1$ for $k < n$, since $A\mathcal{K}_k = \operatorname{span}(e_2, \ldots, e_{k+1})$ is orthogonal to $b$.
+\end{enumerate}
+\end{example}
+
+For a symmetric matrix the Arnoldi process simplifies dramatically.
+
+\begin{theorem}[The Lanczos process]\label{numerical-analysis:theorem-lanczos}
+Let $A$ be symmetric. Then $H_k = Q_k^TAQ_k$ is symmetric and tridiagonal: with $\alpha_j = h_{jj}$ and $\beta_j = h_{j+1,j} = h_{j,j+1}$,
+\[
+\beta_jq_{j+1} = Aq_j - \alpha_jq_j - \beta_{j-1}q_{j-1} \qquad (\beta_0q_0 = 0),
+\]
+so each step needs one product with $A$, two inner products and the previous two vectors only.
+\end{theorem}
+
+\begin{proof}
+$H_k = Q_k^TAQ_k$ is symmetric, and it is upper Hessenberg ($h_{ij} = 0$ for $i > j + 1$); a symmetric upper Hessenberg matrix is tridiagonal. So in the Arnoldi recursion $h_{ij} = 0$ for $i < j - 1$, and $h_{j-1,j} = h_{j,j-1} = \beta_{j-1}$.
+\end{proof}
+
+\begin{proposition}\label{numerical-analysis:proposition-cg-lanczos}
+Let $A$ be symmetric positive definite, $r_0 = \beta q_1$, and $T_k = H_k$ the Lanczos matrix. Then $T_k$ is positive definite, and the conjugate gradient iterate of Definition~\ref{numerical-analysis:definition-cg} is $x_k = x_0 + Q_ky_k$ with $T_ky_k = \beta e_1$. Equivalently, $x_k$ is the point of $x_0 + \mathcal{K}_k$ whose residual $b - Ax_k$ is orthogonal to $\mathcal{K}_k$ (the \emph{Galerkin condition}).
+\end{proposition}
+
+\begin{proof}
+$y^TT_ky = (Q_ky)^TA(Q_ky) > 0$ for $y \neq 0$. The function $\phi(y) = \|x_0 + Q_ky - x^*\|_A^2$ is a quadratic with gradient $2Q_k^TA(x_0 + Q_ky - x^*) = -2Q_k^T(b - Ax_0 - AQ_ky) = -2(\beta e_1 - T_ky)$, using $Q_k^Tr_0 = \beta e_1$; it is strictly convex, so its minimiser is the unique solution of $T_ky = \beta e_1$. The vanishing of the gradient says $Q_k^T(b - Ax_k) = 0$.
+\end{proof}
+
+\begin{remark}\label{numerical-analysis:remark-krylov}
+\begin{enumerate}
+\item \emph{Short recurrences.} Factoring the tridiagonal matrices $T_k = L_kD_kL_k^T$ incrementally turns Proposition~\ref{numerical-analysis:proposition-cg-lanczos} into the three-line recurrence of Hestenes and Stiefel: $x_{k+1} = x_k + a_kp_k$, $r_{k+1} = r_k - a_kAp_k$, $p_{k+1} = r_{k+1} + b_kp_k$, with $a_k = \|r_k\|^2/p_k^TAp_k$, $b_k = \|r_{k+1}\|^2/\|r_k\|^2$ \cite[Lecture 38]{trefethen-bau-1997}. GMRES has no such short recurrence for non-symmetric $A$ (Faber and Manteuffel, 1984), so its cost grows with $k$, and it is restarted in practice.
+\item \emph{Eigenvalues: Ritz values.} The eigenvalues of $H_k$ (Arnoldi) or $T_k$ (Lanczos), the \emph{Ritz values}, approximate eigenvalues of $A$, the extreme ones first. For symmetric $A$, by the Courant--Fischer theorem (Theorem~\ref{linear-algebra:theorem-courant-fischer}) the largest Ritz value is $\max\{v^TAv/v^Tv : 0 \neq v \in \mathcal{K}_k\}$, which increases with $k$ to $\lambda_{\max}(A)$, reached at $k = d$ if $q_1$ is not orthogonal to the top eigenspace. Kaniel--Paige--Saad theory bounds the error by Chebyshev polynomials as in Theorem~\ref{numerical-analysis:theorem-cg} \cite[Lecture 36]{trefethen-bau-1997}. The Lanczos method computes a few eigenvalues of matrices with millions of rows, for instance in quantum chemistry and for the spectra of graphs.
+\item \emph{Rounding.} In floating point the Lanczos vectors lose orthogonality as soon as a Ritz value converges, and spurious copies of eigenvalues appear; Paige (1971) showed this is the only effect, and selective reorthogonalisation repairs it.
+\end{enumerate}
+\end{remark}
+
 \section{Numerical methods for ordinary differential equations}\label{numerical-analysis:section-numerical-ode}
 
 We approximate the solution of $y^{\prime} = f(t, y)$, $y(t_0) = y_0$, on $[t_0, T]$, where $f \colon [t_0, T] \times \RR^d \to \RR^d$ is continuous and Lipschitz in $y$ with constant $L$, so that a unique solution exists
@@ -873,7 +968,7 @@ Each residue $16^{n-k} \bmod (8k + j)$ is computed by repeated squaring in $O(\l
 without computing the earlier digits; only a few floating point digits of the sum are needed, unless the fractional part happens to be extremely close to a multiple of $\frac1{16}$. The hexadecimal expansion begins
 $\pi = 3.243F6A8885A3\ldots$. No such formula is known for decimal digits of $\pi$.
 
-\noindent\textbf{Still planned in this chapter.} The QR algorithm with proof of convergence; GMRES and Krylov methods for non-symmetric systems; multigrid; applications of the fast Fourier transform (proved in Theorem~\ref{algorithms:theorem-fft}) to spectral methods; the backward error analysis of
+\noindent\textbf{Still planned in this chapter.} The QR algorithm with proof of convergence; multigrid; applications of the fast Fourier transform (proved in Theorem~\ref{algorithms:theorem-fft}) to spectral methods; the backward error analysis of
 Gaussian elimination; Runge--Kutta order theory with trees; Dahlquist's theorems with proofs; finite elements in two dimensions; finite volumes and conservation laws; Monte Carlo methods; St\"ormer's classification of
 two-term Machin formulas; Legendre's relation and a proof of the Gauss--Legendre algorithm; Ramanujan's series from modular forms; $e$, $\log2$, $\zeta(3)$ and Euler's constant.
 
@@ -937,6 +1032,22 @@ Show that $A = \begin{pmatrix}4 & 1 & 0\\ 1 & 4 & 1\\ 0 & 1 & 4\end{pmatrix}$ is
 \begin{solution}
 By Gershgorin, the (real) eigenvalues lie in $[4 - 2, 4 + 2] = [2, 6]$, so they are positive. The vectors $(1, \pm\sqrt2, 1)$ and $(1, 0, -1)$ are eigenvectors with eigenvalues $4 \pm \sqrt2$ and $4$, in agreement with
 Proposition~\ref{numerical-analysis:proposition-discrete-laplacian}: $A = 6I - T$ with $T = \operatorname{tridiag}(-1, 2, -1)$, whose eigenvalues are $2 - 2\cos(m\pi/4)$.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-lanczos-diagonal}
+Let $A = \operatorname{diag}(\lambda_1, \ldots, \lambda_n)$ and $r = (1, \ldots, 1)$. Show that the first Lanczos coefficients are $\alpha_1 = \bar\lambda = \frac1n\sum\lambda_i$ and $\beta_1 = \bigl(\frac1n\sum(\lambda_i - \bar\lambda)^2\bigr)^{1/2}$, and that the grade of $r$ is the number of distinct $\lambda_i$.
+\end{exercise}
+
+\begin{solution}
+$q_1 = r/\sqrt n$, $\alpha_1 = q_1^TAq_1 = \frac1n\sum\lambda_i$, and $w_1 = Aq_1 - \alpha_1q_1 = \frac{1}{\sqrt n}(\lambda_i - \bar\lambda)_i$, of norm $\beta_1$ as stated. $\mathcal{K}_k(A, r)$ is the space of vectors $(p(\lambda_i))_i$ with $\deg p < k$. If $\mu_1, \ldots, \mu_m$ are the distinct eigenvalues, evaluation $p \mapsto (p(\mu_j))_j$ is injective on $\mathcal{P}_{m-1}$ (Vandermonde, or Lagrange interpolation) and its image has dimension $m$; so $\dim\mathcal{K}_k = \min(k, m)$ and the grade is $m$.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-gmres-normal}
+Let $A$ be a normal matrix (unitarily diagonalisable) with eigenvalues in the disc $|z - 1| \leq \rho < 1$. Show that the GMRES residuals satisfy $\|r_k\| \leq \rho^k\|r_0\|$. What does the bound give for $A = I + E$ with $\|E\| = \rho$ and $E$ symmetric?
+\end{exercise}
+
+\begin{solution}
+For unitary $V$, $\kappa_2(V) = 1$; take $p(z) = (1 - z)^k$ in Theorem~\ref{numerical-analysis:theorem-gmres}(3): $p(0) = 1$ and $|p(\lambda)| = |1 - \lambda|^k \leq \rho^k$. For $A = I + E$ with $E$ symmetric, $A$ is symmetric with eigenvalues in $[1 - \rho, 1 + \rho]$, so the hypothesis holds and $\|r_k\| \leq \rho^k\|r_0\|$: the convergence is at least as fast as the Neumann series $\sum(-E)^j$.
 \end{solution}
 
 \subsection{Differential equations}\label{numerical-analysis:subsection-exercises-differential}
