@@ -403,7 +403,7 @@ priority order:
 - schemes: Zariski's main theorem, Stein factorisation; curves: Puiseux expansions, plane curve
   singularities (delta invariant, genus formula with singularities).
 - commutative-algebra: flatness (local criterion), Serre's normality criterion, regular local
-  rings are domains and CM (now quoted), power series rings are Noetherian.
+  rings are domains and CM (now quoted).
 - curves-and-surfaces: Fary-Milnor (spherical Crofton formula); riemannian: Toponogov.
 - optimisation:
   Markov decision processes (ESS already in game-theory; SGD, prox, FISTA done).
