@@ -407,7 +407,8 @@ priority order:
 - curves-and-surfaces: Fary-Milnor (spherical Crofton formula); riemannian: Toponogov.
 - optimisation:
   Markov decision processes (ESS already in game-theory; SGD, prox, FISTA done).
-- several-complex-variables: Levi problem, Bergman kernel.
+- several-complex-variables: proof of Cartan-Thullen; Poincare's theorem (ball not biholomorphic
+  to the polydisc); Cauchy-Riemann manifolds.
 - curves: genus 4 canonical curves; Max Noether's theorem; gonality examples.
 Re-run the script after each batch; extend the name list per chapter (textbook tables of contents).
 
@@ -756,6 +757,8 @@ spectral-sequences 300 (then everything below about 800 lines).
   manifolds with the reduction principle and worked examples).
   Commutative algebra: Hilbert-Samuel polynomial, Hilbert-Serre, dimension theorem dim = d = delta,
   systems of parameters, multiplicity.
+  Several complex variables: Reinhardt domains and log-convexity, domains of holomorphy, convex
+  hulls, pseudoconvexity and the Levi problem (quoted), Bergman kernel of the ball with proof.
 - [x] 2026-12-14: user requests (all done): topological vector spaces (new section in functional-analysis: Tikhonov,
   F. Riesz, locally convex spaces and seminorms, Kolmogorov normability, separation in LCS, L^p for p < 1);
   J-homomorphism (new section in homotopy-theory, Hopf map as J, Adams' image of J; bib adams-1966, whitehead-1942);
