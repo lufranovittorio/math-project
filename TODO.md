@@ -404,7 +404,13 @@ priority order:
   invariant, genus formula with singularities).
 - commutative-algebra: flatness (local criterion), Serre's normality criterion, regular local
   rings are domains and CM (now quoted).
-- curves-and-surfaces: Fary-Milnor (spherical Crofton formula); riemannian: Toponogov.
+- curves-and-surfaces: Fary-Milnor (spherical Crofton formula).
+- riemannian-geometry, textbook comparison (Lee, Petersen, do Carmo; 2026-12-15): a section on
+  comparison geometry with proofs: Laplacian comparison as a theorem (now only in text), Bishop-Gromov
+  volume comparison, Rauch comparison, Toponogov, cut locus and injectivity radius, Klingenberg's lemma,
+  Morse index theorem, Preissman, Milnor's growth theorem; Riemannian submersions and O'Neill's formula;
+  conformal change of curvature and the Yamabe problem (quoted); harmonic maps (energy, tension field);
+  Nash embedding theorem (quoted).
 - Still missing (audit 2026-12-14, second pass): Stone-von Neumann theorem (quantum-mechanics or
   representation-theory), Skorokhod embedding, Cartan decomposition of semisimple Lie groups,
   Max Noether AF+BG and Cayley-Bacharach (with Pascal's theorem), Duistermaat-Heckman, Givens rotations.
@@ -763,6 +769,9 @@ spectral-sequences 300 (then everything below about 800 lines).
   Power series rings are Noetherian. Local fields: Newton polygons (theorem, irreducibility,
   factorisation) and the Newton-Puiseux theorem with proof.
   Martingales: Markov decision processes (Bellman equation, value and policy iteration, proofs).
+  2026-12-15 (user request): Laplacian and Hessian in frames, geodesic frames; pseudo-Riemannian
+  and Lorentzian manifolds (existence, time orientation, chi = 0); Finsler manifolds; exercise on
+  total symmetry of nabla R and harmonic curvature.
 - [x] 2026-12-14: user requests (all done): topological vector spaces (new section in functional-analysis: Tikhonov,
   F. Riesz, locally convex spaces and seminorms, Kolmogorov normability, separation in LCS, L^p for p < 1);
   J-homomorphism (new section in homotopy-theory, Hopf map as J, Adams' image of J; bib adams-1966, whitehead-1942);
