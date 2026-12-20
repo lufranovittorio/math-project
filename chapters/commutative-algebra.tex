@@ -62,6 +62,14 @@ $i \geq 2$, $x_1 \notin \mathfrak{p}_i$ while $x_2 \cdots x_n \in \mathfrak{p}_i
 $I \subseteq \mathfrak{p}_1 \cup \cdots \cup \mathfrak{p}_n$.
 \end{proof}
 
+\begin{lemma}\label{commutative-algebra:lemma-prime-avoidance-ideal}
+Let $I$ and $J$ be ideals and $\mathfrak{p}_1, \ldots, \mathfrak{p}_n$ primes. If $I \not\subseteq J$ and $I \not\subseteq \mathfrak{p}_i$ for all $i$, there is an $x \in I$ that lies neither in $J$ nor in any $\mathfrak{p}_i$.
+\end{lemma}
+
+\begin{proof}
+We may drop every $\mathfrak{p}_i$ contained in another one. Let $y \in I \setminus J$, and number the primes so that $y$ lies in $\mathfrak{p}_1, \ldots, \mathfrak{p}_s$ and not in the others. By prime avoidance there is $x \in I$ outside all $\mathfrak{p}_i$. If $x \notin J$ we are done, so let $x \in J$. The product $\mathfrak{p}_{s+1} \cdots \mathfrak{p}_n$ (the ring $R$, if $s = n$) is not contained in $\mathfrak{p}_j$ for $j \leq s$, so it contains an element $a$ outside $\mathfrak{p}_1 \cup \cdots \cup \mathfrak{p}_s$. Then $z = y + ax \in I$ works. Modulo $J$ it is $y \neq 0$; for $j \leq s$, $y \in \mathfrak{p}_j$ and $ax \notin \mathfrak{p}_j$; for $j > s$, $ax \in \mathfrak{p}_j$ and $y \notin \mathfrak{p}_j$.
+\end{proof}
+
 \section{Localisation}\label{commutative-algebra:section-localisation}
 
 \begin{definition}\label{commutative-algebra:definition-localisation}
@@ -691,8 +699,61 @@ Theorem~\ref{commutative-algebra:theorem-krull-intersection}.
 
 \begin{example}\label{commutative-algebra:example-completions}
 The completion of $k[x_1, \ldots, x_n]$ at $(x_1, \ldots, x_n)$ is the power series ring $k[[x_1, \ldots, x_n]]$, and the completion of
-$\ZZ$ at $(p)$ is the ring $\ZZ_p$ of $p$-adic integers. For $R$ Noetherian, $\hat R$ is Noetherian and flat over $R$, and completion is
-exact on finitely generated modules \cite[Chapter 10]{atiyah-macdonald}.
+$\ZZ$ at $(p)$ is the ring $\ZZ_p$ of $p$-adic integers. Hensel's lemma, which lifts simple roots from the residue field to a complete
+ring, is Exercise~\ref{commutative-algebra:exercise-hensel}.
+\end{example}
+
+The completion is an inverse limit, and inverse limits do not preserve surjections in general. For Noetherian rings and finitely generated modules everything goes well; the reason is the Artin--Rees lemma.
+
+\begin{lemma}\label{commutative-algebra:lemma-limit-exact}
+Let $0 \to A_n \to B_n \to C_n \to 0$, $n \geq 1$, be exact sequences of modules forming inverse systems, with all maps $A_{n+1} \to A_n$ surjective. Then $0 \to \lim A_n \to \lim B_n \to \lim C_n \to 0$ is exact.
+\end{lemma}
+
+\begin{proof}
+Only surjectivity at the end is not immediate. Let $(c_n) \in \lim C_n$. We lift $c_n$ to $b_n \in B_n$ inductively. Given $b_n$, let $b^{\prime} \in B_{n+1}$ be any lift of $c_{n+1}$. Its image in $B_n$ differs from $b_n$ by an element of $A_n$, which is the image of some $a \in A_{n+1}$. Then $b_{n+1} = b^{\prime} - a$, with the right sign of $a$, maps to $c_{n+1}$ and to $b_n$.
+\end{proof}
+
+\begin{theorem}\label{commutative-algebra:theorem-completion}
+Let $R$ be Noetherian, $I$ an ideal, and $\hat{\ }$ the $I$-adic completion.
+\begin{enumerate}
+\item If $0 \to M^{\prime} \to M \to M^{\prime\prime} \to 0$ is an exact sequence of finitely generated modules, then $0 \to \hat M^{\prime} \to \hat M \to \hat M^{\prime\prime} \to 0$ is exact.
+\item For $M$ finitely generated, the natural map $\hat R \otimes_RM \to \hat M$ is an isomorphism.
+\item $\hat R$ is a flat $R$-module.
+\item $\hat R$ is Noetherian, $I^n\hat R$ is the kernel of $\hat R \to R/I^n$, and $\hat R/I^n\hat R = R/I^n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The sequences $0 \to M^{\prime}/(M^{\prime} \cap I^nM) \to M/I^nM \to M^{\prime\prime}/I^nM^{\prime\prime} \to 0$ are exact, and the maps of the system on the left are surjective. By Lemma~\ref{commutative-algebra:lemma-limit-exact} the limits form an exact sequence. The limit on the left is $\hat M^{\prime}$: by Lemma~\ref{commutative-algebra:lemma-artin-rees},
+\[
+I^nM^{\prime} \subseteq M^{\prime} \cap I^nM \subseteq I^{n-c}M^{\prime} \qquad (n \geq c),
+\]
+so the two systems of quotients of $M^{\prime}$ have the same limit.
+
+(2) It is true for $M = R^m$. Choose an exact sequence $R^l \to R^m \to M \to 0$. Both $\hat R \otimes -$ and, by (1), completion are right exact on finitely generated modules, so in
+\[
+\begin{aligned}
+\hat R^l \to \hat R^m \to \hat R \otimes_RM \to 0,\\
+\hat R^l \to \hat R^m \to \hat M \to 0
+\end{aligned}
+\]
+the last terms are cokernels of the same map.
+
+(3) Let $N^{\prime} \to N$ be injective and $\xi = \sum_is_i \otimes n_i \in \hat R \otimes N^{\prime}$ an element that becomes zero in $\hat R \otimes N$. The relations that show this involve finitely many elements of $N$. So there are finitely generated submodules $N^{\prime}_0 \subseteq N^{\prime}$ and $N_0 \subseteq N$, with $N^{\prime}_0 \subseteq N_0$, such that $\xi$ comes from $\hat R \otimes N^{\prime}_0$ and is zero in $\hat R \otimes N_0$. By (1) and (2) $\hat R \otimes N^{\prime}_0 \to \hat R \otimes N_0$ is injective, so $\xi = 0$.
+
+(4) Let $I = (a_1, \ldots, a_r)$. The homomorphism $R[[X_1, \ldots, X_r]] \to \hat R$ that sends $\sum c_\alpha X^\alpha$ to the element $\bigl(\sum_{|\alpha| < n}c_\alpha a^\alpha\bigr)_n$ is surjective: an element of $\hat R$ is a limit of $b_n \in R$ with $b_{n+1} - b_n \in I^n$, and $b_{n+1} - b_n$ is a form of degree $n$ in the $a_i$. So $\hat R$ is a quotient of a Noetherian ring (Theorem~\ref{commutative-algebra:theorem-power-series-noetherian}). By (1) and (2) for the sequence $0 \to I^n \to R \to R/I^n \to 0$, $\hat R/I^n\hat R$ is the completion of $R/I^n$, which is $R/I^n$.
+\end{proof}
+
+\begin{corollary}\label{commutative-algebra:corollary-completion-local}
+Let $(R, \mathfrak{m}, k)$ be a Noetherian local ring and $\hat R$ its $\mathfrak{m}$-adic completion. Then $\hat R$ is a Noetherian local ring with maximal ideal $\mathfrak{m}\hat R$ and residue field $k$, and $\mathfrak{m}^n\hat R/\mathfrak{m}^{n+1}\hat R = \mathfrak{m}^n/\mathfrak{m}^{n+1}$ for all $n$.
+\end{corollary}
+
+\begin{proof}
+$\hat R/\mathfrak{m}\hat R = k$, so $\mathfrak{m}\hat R$ is maximal. An element $x = (x_n)$ outside $\mathfrak{m}\hat R$ has $x_1 \neq 0$, so all $x_n \in R/\mathfrak{m}^n$ are units, and $(x_n^{-1})$ is the inverse of $x$. The last statement follows from (4) of the theorem.
+\end{proof}
+
+\begin{example}\label{commutative-algebra:example-completion-geometry}
+Let $R = \CC[x, y]_{(x, y)}/(y^2 - x^2 - x^3)$ be the local ring of the node of a nodal cubic, which is a domain. In its completion $\CC[[x, y]]/(y^2 - x^2(1 + x))$ the unit $1 + x$ has a square root $w$ (the binomial series), so the equation factors as $(y - xw)(y + xw)$, and $\hat R$ is not a domain. The completion sees the two branches of the curve at the node, which are not visible in any Zariski neighbourhood. For a regular ring this cannot happen (Corollary~\ref{commutative-algebra:corollary-regular-completion}).
 \end{example}
 
 \section{Hilbert--Samuel functions and the dimension theorem}\label{commutative-algebra:section-hilbert-samuel}
@@ -800,7 +861,7 @@ Let $R$ be Noetherian.
 \begin{remark}\label{commutative-algebra:remark-hilbert-samuel}
 \begin{enumerate}
 \item Geometrically, for the local ring of a variety $X$ at a point $P$, $\ell(\mathcal{O}_{X,P}/\mathfrak{m}^n)$ counts the polynomial functions of degree $< n$ on the tangent cone, the polynomial $\chi$ measures ``how many functions are needed to approximate to order $n$'', and $e(\mathcal{O}_{X,P})$ is the multiplicity of $X$ at $P$, which is $1$ at smooth points and $2$ at the double points of Example~\ref{commutative-algebra:example-hilbert-samuel}; for a hypersurface it is the lowest degree of a term of its equation at $P$ \cite[Section 14]{matsumura-crt}.
-\item $R$ is regular if and only if its associated graded ring $\bigoplus\mathfrak{m}^n/\mathfrak{m}^{n+1}$ is a polynomial ring over $k$; then $e(R) = 1$ \cite[Section 14]{matsumura-crt}.
+\item $R$ is regular if and only if its associated graded ring $\bigoplus\mathfrak{m}^n/\mathfrak{m}^{n+1}$ is a polynomial ring over $k$; then $e(R) = 1$ (Theorem~\ref{commutative-algebra:theorem-regular-graded} below).
 \item For $R$ local of dimension $n$, a system of parameters is a regular sequence if and only if $R$ is Cohen--Macaulay (Chapter~\ref{homological-algebra}), and then $e(\mathfrak{q}, R) = \ell(R/\mathfrak{q})$ for the ideal $\mathfrak{q}$ it generates: multiplicities are lengths \cite[Section 17]{matsumura-crt}.
 \end{enumerate}
 \end{remark}
@@ -840,8 +901,67 @@ Corollary~\ref{commutative-algebra:corollary-local-dimension-finite}, and it equ
 Corollary~\ref{commutative-algebra:corollary-nakayama-generators}.
 \end{proof}
 
+\begin{lemma}\label{commutative-algebra:lemma-regular-quotient}
+Let $(R, \mathfrak{m}, k)$ be a Noetherian local ring and $x \in \mathfrak{m} \setminus \mathfrak{m}^2$. The maximal ideal $\bar{\mathfrak{m}}$ of $\bar R = R/xR$ has $\dim_k\bar{\mathfrak{m}}/\bar{\mathfrak{m}}^2 = \dim_k\mathfrak{m}/\mathfrak{m}^2 - 1$. If $R$ is regular of dimension $n$, then $\bar R$ is regular of dimension $n - 1$.
+\end{lemma}
+
+\begin{proof}
+$\bar{\mathfrak{m}}/\bar{\mathfrak{m}}^2 = \mathfrak{m}/(\mathfrak{m}^2 + xR)$, the quotient of $\mathfrak{m}/\mathfrak{m}^2$ by the line spanned by the class of $x$. If $R$ is regular, $n - 1 \leq \dim\bar R \leq \dim_k\bar{\mathfrak{m}}/\bar{\mathfrak{m}}^2 = n - 1$, by Corollary~\ref{commutative-algebra:corollary-dimension-theorem}(2) and Corollary~\ref{commutative-algebra:corollary-local-dimension-finite}.
+\end{proof}
+
+\begin{theorem}\label{commutative-algebra:theorem-regular-domain}
+A regular local ring is a domain.
+\end{theorem}
+
+\begin{proof}
+Induction on $n = \dim R$. If $n = 0$, then $\mathfrak{m}/\mathfrak{m}^2 = 0$, so $\mathfrak{m} = 0$ by Nakayama's lemma and $R$ is a field. Let $n \geq 1$, and let $\mathfrak{p}_1, \ldots, \mathfrak{p}_r$ be the minimal primes of $R$. The ideal $\mathfrak{m}$ is contained neither in $\mathfrak{m}^2$ nor in any $\mathfrak{p}_i$, so by Lemma~\ref{commutative-algebra:lemma-prime-avoidance-ideal} there is $x \in \mathfrak{m} \setminus \mathfrak{m}^2$ outside all $\mathfrak{p}_i$. By Lemma~\ref{commutative-algebra:lemma-regular-quotient} and induction, $R/xR$ is a domain, so $xR$ is a prime ideal. It contains a minimal prime $\mathfrak{p}$, and $x \notin \mathfrak{p}$. If $y \in \mathfrak{p}$, then $y = xz$, and $z \in \mathfrak{p}$ as $x \notin \mathfrak{p}$. So $\mathfrak{p} = x\mathfrak{p}$, and $\mathfrak{p} = 0$ by Nakayama's lemma.
+\end{proof}
+
+\begin{corollary}\label{commutative-algebra:corollary-regular-system}
+Let $R$ be a regular local ring of dimension $n$, and $x_1, \ldots, x_n$ elements of $\mathfrak{m}$ whose classes form a basis of $\mathfrak{m}/\mathfrak{m}^2$, a \emph{regular system of parameters}. For $0 \leq i \leq n$, $R/(x_1, \ldots, x_i)$ is a regular local ring of dimension $n - i$. In particular $(x_1, \ldots, x_i)$ is a prime ideal of height $i$, and $x_{i+1}$ is not a zero divisor modulo $(x_1, \ldots, x_i)$. Conversely, if $I$ is an ideal of $R$ such that $R/I$ is regular, $I$ is generated by part of a regular system of parameters.
+\end{corollary}
+
+\begin{proof}
+The first statement follows by induction from Lemma~\ref{commutative-algebra:lemma-regular-quotient} and the theorem. The height of $\mathfrak{p}_i = (x_1, \ldots, x_i)$ is at most $i$ by Krull's theorem (Theorem~\ref{commutative-algebra:theorem-krull-hauptidealsatz}), and at least $i$ because $\mathfrak{p}_0 \subsetneq \mathfrak{p}_1 \subsetneq \cdots \subsetneq \mathfrak{p}_i$.
+
+Conversely, let $\bar R = R/I$ be regular of dimension $n - r$. The kernel of $\mathfrak{m}/\mathfrak{m}^2 \to \bar{\mathfrak{m}}/\bar{\mathfrak{m}}^2$ is $(I + \mathfrak{m}^2)/\mathfrak{m}^2$, of dimension $r$. So there are $x_1, \ldots, x_r \in I$ that are part of a regular system of parameters. Then $R/(x_1, \ldots, x_r)$ is a domain of dimension $n - r$, and $R/I$ is a quotient of it of the same dimension, so $I = (x_1, \ldots, x_r)$.
+\end{proof}
+
+\begin{theorem}\label{commutative-algebra:theorem-regular-graded}
+Let $(R, \mathfrak{m}, k)$ be a Noetherian local ring, $x_1, \ldots, x_e$ a minimal system of generators of $\mathfrak{m}$, and $\operatorname{gr}R = \bigoplus_{j \geq 0}\mathfrak{m}^j/\mathfrak{m}^{j+1}$. The ring $R$ is regular if and only if the homomorphism
+\[
+\varphi \colon k[T_1, \ldots, T_e] \to \operatorname{gr}R, \qquad T_i \mapsto x_i \bmod \mathfrak{m}^2,
+\]
+is an isomorphism. In that case $\ell(R/\mathfrak{m}^j) = \binom{j - 1 + e}e$ for all $j$, and $R$ has multiplicity $1$.
+\end{theorem}
+
+\begin{proof}
+$\varphi$ is surjective, and the number of monomials of degree $j$ is $\binom{j + e - 1}{e - 1}$. If $\varphi$ is an isomorphism, summing over the degrees gives the formula for $\ell(R/\mathfrak{m}^j)$, so the Hilbert--Samuel polynomial has degree $e$, and $\dim R = e$ by the dimension theorem (Theorem~\ref{commutative-algebra:theorem-dimension}). If $\varphi$ is not injective, its kernel contains a form $F \neq 0$ of some degree $c$, and all its multiples. So
+\[
+\dim_k\mathfrak{m}^j/\mathfrak{m}^{j+1} \leq \binom{j + e - 1}{e - 1} - \binom{j - c + e - 1}{e - 1} \qquad (j \geq c),
+\]
+a polynomial in $j$ of degree $\leq e - 2$. Then $\ell(R/\mathfrak{m}^j)$ grows at most like $j^{e-1}$, and $\dim R \leq e - 1$, so $R$ is not regular.
+\end{proof}
+
+\begin{corollary}\label{commutative-algebra:corollary-regular-completion}
+A Noetherian local ring is regular if and only if its completion is.
+\end{corollary}
+
+\begin{proof}
+By Corollary~\ref{commutative-algebra:corollary-completion-local} the two rings have the same associated graded ring.
+\end{proof}
+
+\begin{example}\label{commutative-algebra:example-regular}
+\begin{enumerate}
+\item \emph{Hypersurfaces.} Let $(A, \mathfrak{n})$ be a regular local ring and $0 \neq f \in \mathfrak{n}$. Then $A/(f)$, which has dimension $\dim A - 1$, is regular if and only if $f \notin \mathfrak{n}^2$: the space $\mathfrak{n}/(\mathfrak{n}^2 + fA)$ must have dimension $\dim A - 1$. For $A = k[x, y]_{(x, y)}$ this says that the curve $f = 0$ is nonsingular at the origin if and only if $f$ has a linear term.
+\item \emph{Arithmetic examples.} $\ZZ[x]_{(p, x)}$ is regular of dimension $2$, with the regular system of parameters $p, x$. The ring $\ZZ[\sqrt{-3}]$ is not regular at the prime $(2, 1 + \sqrt{-3})$, while $\ZZ[\sqrt{-5}]$ is regular everywhere (Exercise~\ref{commutative-algebra:exercise-regular-quadratic}).
+\item If $R$ is complete and contains a field, and is regular of dimension $n$, then $R \cong k[[x_1, \ldots, x_n]]$ by a theorem of Cohen \cite[Section 29]{matsumura-crt}: all nonsingular points of varieties of dimension $n$ over an algebraically closed field look the same after completion.
+\end{enumerate}
+\end{example}
+
 \begin{remark}\label{commutative-algebra:remark-regular-domain}
-Every regular local ring is a domain, and in fact a UFD \cite[Theorems 14.3 and 20.3]{matsumura-crt}. The local rings
+Every regular local ring is a domain (Theorem~\ref{commutative-algebra:theorem-regular-domain}), and in fact a UFD, as homological methods show in
+Chapter~\ref{homological-algebra}. The local rings
 $k[x_1, \ldots, x_n]_{(x_1, \ldots, x_n)}$ are regular of dimension $n$: the images of the $x_i$ form a basis of $\mathfrak{m}/\mathfrak{m}^2$, and the
 dimension is at least $n$ because of the chain $0 \subsetneq (x_1) \subsetneq \cdots$, and at most $n$ by
 Corollary~\ref{commutative-algebra:corollary-local-dimension-finite}. Regularity is the algebraic counterpart of smoothness
@@ -983,4 +1103,24 @@ Let $R$ be a Noetherian local ring of dimension $n$ and $\mathfrak{q}$ the ideal
 
 \begin{solution}
 $\mathfrak{q}^j/\mathfrak{q}^{j+1}$ is generated as an $R/\mathfrak{q}$-module by the classes of the $\binom{j + n - 1}{n - 1}$ monomials of degree $j$ in the $x_i$, so it is a quotient of $(R/\mathfrak{q})^{\binom{j+n-1}{n-1}}$ and $\ell(\mathfrak{q}^j/\mathfrak{q}^{j+1}) \leq \ell(R/\mathfrak{q})\binom{j + n - 1}{n - 1}$. Summing over $j < J$ and using $\sum_{j<J}\binom{j + n - 1}{n - 1} = \binom{J - 1 + n}{n}$ (induction on $J$ with Pascal's rule) gives the bound. Comparing leading coefficients, $e(\mathfrak{q}, R)/n! \leq \ell(R/\mathfrak{q})/n!$. Finally $\mathfrak{m}$ is generated by $\dim_k\mathfrak{m}/\mathfrak{m}^2$ elements (Corollary~\ref{commutative-algebra:corollary-nakayama-generators}) and is $\mathfrak{m}$-primary, so $\dim R = \delta(R) \leq \dim_k\mathfrak{m}/\mathfrak{m}^2$.
+\end{solution}
+
+\begin{exercise}\label{commutative-algebra:exercise-regular-quadratic}
+Let $d \neq 0, 1$ be a squarefree integer and $R = \ZZ[\sqrt d] = \ZZ[x]/(x^2 - d)$. Show that $R$ fails to be regular at some prime if and only if $d \equiv 1 \pmod 4$, and that then the only such prime is $(2, 1 + \sqrt d)$.
+\end{exercise}
+
+\begin{solution}
+A maximal ideal of $R$ contains a prime number $p$, and corresponds to a maximal ideal $\mathfrak{n} = (p, g)$ of $\ZZ[x]$, where $g$ reduces modulo $p$ to an irreducible factor of $x^2 - d$. By Example~\ref{commutative-algebra:example-regular}(1) the localisation is regular if and only if $x^2 - d \notin \mathfrak{n}^2$ (in the local ring of $\ZZ[x]$ at $\mathfrak{n}$). If $x^2 - d \in \mathfrak{n}^2$, then modulo $p$ it is divisible by $g^2$; so it has a double root and $p \mid 4d$. Let $g = x - a$ with $a^2 \equiv d \pmod p$. Then
+\[
+x^2 - d = (x - a)^2 + 2a(x - a) + (a^2 - d) .
+\]
+The classes of $p$ and $x - a$ are a basis of $\mathfrak{n}/\mathfrak{n}^2$, so the condition is $p \mid 2a$ and $p^2 \mid a^2 - d$. If $p \mid d$, we may take $a = 0$, and $p^2 \nmid d$. If $p = 2$ and $d$ is odd, we take $a = 1$, and the condition is $4 \mid 1 - d$.
+\end{solution}
+
+\begin{exercise}\label{commutative-algebra:exercise-completion-not-exact}
+Show that the $p$-adic completion does not preserve injectivity for abelian groups that are not finitely generated, using $\ZZ \to \QQ$. Show that the completion of a Noetherian local ring $R$ at $\mathfrak{m}$ satisfies $I\hat R \cap R = I$ for every ideal $I$ of $R$.
+\end{exercise}
+
+\begin{solution}
+$\QQ/p^n\QQ = 0$, so the completion of $\QQ$ is $0$, while that of $\ZZ$ is $\ZZ_p \neq 0$. For the second statement, $\hat R/I\hat R = \hat R \otimes R/I$ is the completion of $R/I$, and $R/I$ injects into it by Krull's intersection theorem. So an element of $R$ that lies in $I\hat R$ is zero in $R/I$.
 \end{solution}
