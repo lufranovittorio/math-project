@@ -2143,6 +2143,24 @@ $1$-forms $\omega^i_j$ satisfying the first structure equation, and knows that i
 reads off the curvature. Equation (2) says in another language that the identity endomorphism $\sum_ie_i \otimes \omega^i \in \Omega^1(U, TM)$ has $d_\nabla(\mathrm{id}) = 0$, by the
 frame formula $d_\nabla\omega = d\omega + \theta \wedge \omega$ of Proposition~\ref{connections:proposition-exterior-covariant}: the torsion is the exterior covariant derivative of the identity.
 
+\begin{remark}[Other ways of writing the structure equations]\label{riemannian-geometry:remark-structure-equations-forms}
+\begin{enumerate}
+\item \emph{Everything on one side.} Many texts, in particular in general relativity, write $(e^a)$ for the coframe, $\omega^a{}_b$ for the connection forms and $R^a{}_b$ for the curvature forms, and sum over repeated indices. The structure equations are then
+\[
+de^a + \omega^a{}_b \wedge e^b = 0, \qquad R^a{}_b = d\omega^a{}_b + \omega^a{}_c \wedge \omega^c{}_b .
+\]
+These are (2) and (3) of Theorem~\ref{riemannian-geometry:theorem-structure-equations} with $\omega^i$ renamed $e^a$. In matrix notation, for the column $e$ of $1$-forms and the matrix $\omega$, they read $de + \omega \wedge e = 0$ and $R = d\omega + \omega \wedge \omega$.
+\item \emph{The zero on the right is the torsion.} For any connection on $TM$ the $2$-forms $T^a = de^a + \omega^a{}_b \wedge e^b$ are the components of the torsion: the computation in the proof of (2) gives $T^a(X, Y) = e^a(\nabla_XY - \nabla_YX - [X, Y])$. So $de^a + \omega^a{}_b \wedge e^b = T^a$ is the general first structure equation, and the zero says that the connection is torsion free. Together with the skew-symmetry of $\omega$, which says that it is metric, it characterises the Levi-Civita connection.
+\item \emph{The order of the factors matters.} As $1$-forms anticommute, $\omega^a{}_b \wedge e^b = -e^b \wedge \omega^a{}_b$, so the same equation is also written $de^a = e^b \wedge \omega^a{}_b$. With the convention $\omega_{ij} = \langle\nabla e_i, e_j\rangle$, that is $\omega_{ij} = \omega^j_i$, it becomes
+\[
+d\omega_i = \sum_j\omega_j \wedge \omega_{ji}, \qquad d\omega_{ij} = \sum_k\omega_{ik} \wedge \omega_{kj} + \Omega_{ij} ,
+\]
+where $\Omega_{ij} = \Omega^j_i$. The signs look different from (2) and (3), but the content is the same. When comparing two books, first compare how $\nabla e_i$ is expanded.
+\item \emph{Coordinate frames.} For the frame $(\partial_1, \ldots, \partial_n)$ the coframe is $e^a = dx^a$ and $\omega^a{}_b = \Gamma^a_{cb}\,dx^c$. Then $de^a = 0$, and the first structure equation $\Gamma^a_{cb}\,dx^c \wedge dx^b = 0$ is the symmetry $\Gamma^a_{bc} = \Gamma^a_{cb}$. In this frame $\omega$ is not skew-symmetric: the metric property is $dg_{ab} = g_{ac}\omega^c{}_b + g_{bc}\omega^c{}_a$.
+\item \emph{Indefinite metrics.} For $\langle e_a, e_b\rangle = \epsilon_a\delta_{ab}$ with $\epsilon_a = \pm1$ the structure equations do not change, but the skew-symmetry holds for the lowered forms $\omega_{ab} = \epsilon_a\omega^a{}_b$. For a Lorentzian frame with $\epsilon_0 = -1$ this gives $\omega^0{}_i = \omega^i{}_0$ and $\omega^i{}_j = -\omega^j{}_i$ for $i, j \geq 1$. In physics the orthonormal coframe is called a \emph{vierbein} or \emph{tetrad}, and $\omega^a{}_b$ the \emph{spin connection}.
+\end{enumerate}
+\end{remark}
+
 On a surface there is a single connection form $\omega^1_2 = -\omega^2_1$, and everything becomes explicit.
 
 \begin{proposition}\label{riemannian-geometry:proposition-frames-surfaces}
@@ -2710,7 +2728,7 @@ of Hopf; Synge's theorem does not decide it, as $S^2 \times S^2$ is simply conne
 
 \begin{remark}\label{riemannian-geometry:remark-comparison}
 Theorems~\ref{riemannian-geometry:theorem-cartan-hadamard} and~\ref{riemannian-geometry:theorem-bonnet-myers} are the simplest \emph{comparison theorems}, which compare a manifold with a space of constant curvature
-through its Jacobi fields. The Rauch comparison theorem \cite[Chapter 10]{do-carmo-riemannian} and the Bishop--Gromov volume comparison \cite{lee-riemannian} are their refinements, and they lead to the sphere theorems and to
+through its Jacobi fields. The Rauch comparison theorem and the Bishop--Gromov volume comparison, proved in Section~\ref{riemannian-geometry:section-comparison}, are their refinements, and they lead to the sphere theorems and to
 Gromov's compactness theorem.
 \end{remark}
 
@@ -6018,6 +6036,429 @@ $\lambda(X) = \lambda(Z) = \lambda(Y)$. So all sectional curvatures at $p$ are e
 Cartan's original axiom of planes asks instead for a totally geodesic surface tangent to every $2$-plane; the version with hyperplanes proved above is the case in which the Codazzi equation gives the curvature
 condition directly.
 
+\section{Comparison geometry}\label{riemannian-geometry:section-comparison}
+
+A bound on the curvature is an inequality between second derivatives of the metric. Comparison geometry turns it into inequalities between lengths, angles and volumes, by comparing $M$ with the model space $M^n_\kappa$ of constant curvature, and from these it derives topological conclusions. We first describe how far geodesics from a point minimise (the cut locus). Then a lower bound on the Ricci curvature controls the Laplacian of the distance function and the volume of balls, which limits the growth of the fundamental group. Bounds on the sectional curvature control the individual Jacobi fields (Rauch's theorem), hence triangles, and give Preissman's theorem on the fundamental groups of negatively curved manifolds. The last subsection counts conjugate points with the index form. General references are \cite{cheeger-ebin}, \cite{petersen-2016} and \cite{gallot-hulin-lafontaine}.
+
+Throughout, $M$ is a complete connected Riemannian manifold of dimension $n \geq 2$, $SM = \{v \in TM : |v| = 1\}$ is the unit sphere bundle with fibres $S_pM$, $\gamma_v(t) = \exp_p(tv)$ for $v \in S_pM$, and $s_\kappa$, $\mathrm{ct}_\kappa$ are the functions of Notation~\ref{riemannian-geometry:notation-sn-ct}.
+
+\subsection{The cut locus and the injectivity radius}\label{riemannian-geometry:subsection-cut-locus}
+
+\begin{definition}\label{riemannian-geometry:definition-cut-locus}
+For $v \in S_pM$ the \emph{cut time} is $c(v) = \sup\{t > 0 : d(p, \gamma_v(t)) = t\} \in (0, \infty]$. If $c(v) < \infty$, $\gamma_v(c(v))$ is the \emph{cut point} of $p$ along $\gamma_v$. The \emph{cut locus} $\mathrm{Cut}(p)$ is the set of cut points of $p$, and
+\[
+D_p = \{tv : v \in S_pM,\ 0 \leq t < c(v)\} \subseteq T_pM .
+\]
+The \emph{injectivity radius} at $p$ is $\mathrm{inj}(p) = \inf_{v \in S_pM}c(v)$, and $\mathrm{inj}(M) = \inf_p\mathrm{inj}(p)$.
+\end{definition}
+
+Since subarcs of minimising curves are minimising, $\gamma_v$ minimises on $[0, t]$ for every finite $t \leq c(v)$ and for no $t > c(v)$. A geodesic stops minimising for one of two reasons: a neighbouring geodesic catches up with it, or a different one, coming from another side, does.
+
+\begin{proposition}\label{riemannian-geometry:proposition-cut-point}
+Let $v \in S_pM$ and $0 < t_0 < \infty$.
+\begin{enumerate}
+\item If $t_0 = c(v)$, then $q = \gamma_v(t_0)$ is conjugate to $p$ along $\gamma_v$, or there is $w \in S_pM$, $w \neq v$, with $\gamma_w(t_0) = q$ (a second minimising geodesic), or both.
+\item Conversely, if $\gamma_v(t_0)$ is conjugate to $p$ along $\gamma_v$, or if $\gamma_w(t_0) = \gamma_v(t_0)$ for some $w \in S_pM$, $w \neq v$, then $c(v) \leq t_0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $t_k \downarrow t_0$ and $d_k = d(p, \gamma_v(t_k)) < t_k$; then $d_k \to t_0$. By Theorem~\ref{riemannian-geometry:theorem-hopf-rinow} there are $w_k \in S_pM$ with $\exp_p(d_kw_k) = \gamma_v(t_k) = \exp_p(t_kv)$, and after passing to a subsequence $w_k \to w$. In the limit $\gamma_w(t_0) = q$. If $w \neq v$ we are in the second case. If $w = v$, the vectors $d_kw_k$ and $t_kv$ have different lengths, the same image, and both tend to $t_0v$; so $\exp_p$ is not injective near $t_0v$. By the inverse function theorem $d_{t_0v}\exp_p$ is singular, and $q$ is conjugate to $p$ (Proposition~\ref{riemannian-geometry:proposition-jacobi}(3)).
+
+(2) If $\gamma_v(t_0)$ is conjugate to $p$, $\gamma_v$ does not minimise beyond $t_0$ by Theorem~\ref{riemannian-geometry:theorem-jacobi-conjugate}. In the second case suppose $c(v) > t_0$ and take $t_0 < t_1 < c(v)$. The curve that follows $\gamma_w$ up to time $t_0$ and then $\gamma_v$ up to time $t_1$ has unit speed and length $t_1 = d(p, \gamma_v(t_1))$, so it is a geodesic by Lemma~\ref{riemannian-geometry:lemma-minimising-geodesic}. It agrees with $\gamma_v$ on $[t_0, t_1]$, hence everywhere, and $w = v$, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{riemannian-geometry:theorem-cut-locus}
+\begin{enumerate}
+\item The function $c \colon SM \to (0, \infty]$ is continuous.
+\item $D_p$ is open and star-shaped about $0$, $\exp_p \colon D_p \to M \setminus \mathrm{Cut}(p)$ is a diffeomorphism, and $\mathrm{Cut}(p)$ is a closed set of measure $0$.
+\item $r = d(p, -)$ is smooth on $M \setminus (\mathrm{Cut}(p) \cup \{p\})$, with $|\operatorname{grad}r| = 1$ and $\operatorname{grad}r = \dot\gamma_v(t)$ at $\gamma_v(t)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $v_k \to v$ in $SM$, with $v_k \in S_{p_k}M$ and $v \in S_pM$. If $t < c(v_k)$ for infinitely many $k$, then $d(p_k, \gamma_{v_k}(t)) = t$ for these $k$, and in the limit $d(p, \gamma_v(t)) = t$, so $t \leq c(v)$. Hence $\limsup c(v_k) \leq c(v)$. Suppose that $\liminf c(v_k) < c(v)$; passing to a subsequence, $c_k = c(v_k) \to c_0 < c(v)$. By Lemma~\ref{riemannian-geometry:lemma-uniformly-normal} and Theorem~\ref{riemannian-geometry:theorem-local-minimisation}, the $c_k$ are bounded below by a positive constant, so $c_0 > 0$. By Proposition~\ref{riemannian-geometry:proposition-cut-point}(1) one of the following holds for infinitely many $k$.
+
+\emph{Case 1: $d_{c_kv_k}\exp_{p_k}$ is singular.} Then $d_{c_0v}\exp_p$ is singular, since singular matrices form a closed set. So $\gamma_v(c_0)$ is conjugate to $p$, and $c(v) \leq c_0$ by Proposition~\ref{riemannian-geometry:proposition-cut-point}(2), a contradiction.
+
+\emph{Case 2: there are $w_k \in S_{p_k}M$, $w_k \neq v_k$, with $\gamma_{w_k}(c_k) = \gamma_{v_k}(c_k)$.} We may assume $w_k \to w \in S_pM$, and then $\gamma_w(c_0) = \gamma_v(c_0)$. If $w \neq v$, again $c(v) \leq c_0$. If $w = v$, the map $E(u) = (\pi(u), \exp(u))$ from $TM$ to $M \times M$ is not injective near $c_0v$, so its differential there is singular. In coordinates this differential is $\bigl(\begin{smallmatrix}I & 0\\ * & d\exp_p\end{smallmatrix}\bigr)$, so $d_{c_0v}\exp_p$ is singular, and we conclude as in Case 1.
+
+(2) $D_p$ is star-shaped by definition and open by (1). On $D_p$, $\exp_p$ has no singular points, by Proposition~\ref{riemannian-geometry:proposition-cut-point}(2) (and $d_0\exp_p = \id$). It is injective: if $\gamma_v(s) = \gamma_w(t)$ with $s < c(v)$ and $t < c(w)$, then $s = t = d(p, \gamma_v(s))$, and $w \neq v$ with $s > 0$ would give $c(v) \leq s$. So $\exp_p$ is a diffeomorphism from $D_p$ onto an open set. By Theorem~\ref{riemannian-geometry:theorem-hopf-rinow} every $q \neq p$ is $\gamma_v(t)$ with $t = d(p, q) \leq c(v)$, so $M = \exp_p(D_p) \cup \mathrm{Cut}(p)$. The union is disjoint: if $\gamma_v(s) = \gamma_w(c(w))$ with $s < c(v)$, then $s = c(w)$ is the distance from $p$, so $w \neq v$, and again $c(v) \leq s$. Hence $\mathrm{Cut}(p)$ is closed. Finally $\{c(v)v : c(v) < \infty\}$ is a graph over an open subset of $S_pM$ in polar coordinates, so it has measure $0$ by Fubini's theorem, and a smooth map between manifolds of the same dimension takes null sets to null sets.
+
+(3) On $\exp_p(D_p)$, $r = |\exp_p^{-1}|$. The formula for the gradient is the Gauss lemma, as in the proof of Lemma~\ref{riemannian-geometry:lemma-distance-jacobi}(1).
+\end{proof}
+
+In particular the infimum defining $\mathrm{inj}(p)$ is attained or infinite, $\mathrm{inj}(p) = d(p, \mathrm{Cut}(p))$ when the cut locus is not empty, $\exp_p$ is a diffeomorphism from $B(0, \mathrm{inj}(p))$ onto $B(p, \mathrm{inj}(p))$, and a compact manifold has $\mathrm{inj}(M) > 0$, attained at some point.
+
+\begin{example}\label{riemannian-geometry:example-cut-locus}
+\begin{enumerate}
+\item On the unit sphere $S^n$, $c = \pi$ and $\mathrm{Cut}(p) = \{-p\}$: here the cut point is both conjugate and reached by many geodesics.
+\item On $\RR\PP^n = S^n/\{\pm1\}$, $c = \frac\pi2$. The cut locus of $[p]$ is the projective hyperplane of lines orthogonal to $p$, each point of which is reached by exactly two minimising geodesics. The first conjugate point comes only at time $\pi$.
+\item On the flat torus $\RR^n/\ZZ^n$ there are no conjugate points. The cut locus of $0$ is the image of the boundary of the cube $[-\frac12, \frac12]^n$ and $\mathrm{inj} = \frac12$ (Exercise~\ref{riemannian-geometry:exercise-cut-locus-torus}).
+\item On a Cartan--Hadamard manifold $c = \infty$ and $\mathrm{Cut}(p) = \emptyset$. A compact manifold has $\mathrm{Cut}(p) \neq \emptyset$ for every $p$, and since $D_p$ is contractible, all the topology of $M$ beyond that of a ball is in the cut locus.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}[Klingenberg's lemma]\label{riemannian-geometry:theorem-klingenberg}
+\begin{enumerate}
+\item Let $q \in \mathrm{Cut}(p)$ with $d(p, q) = \mathrm{inj}(p) = \ell$. If $q$ is not conjugate to $p$ along any minimising geodesic, there are exactly two unit speed minimising geodesics $\gamma$, $\sigma$ from $p$ to $q$, and $\dot\gamma(\ell) = -\dot\sigma(\ell)$.
+\item Let $M$ be compact with $\mathrm{inj}(M) = \ell$. Then there is a geodesic of length $\ell$ whose end points are conjugate along it, or there is a closed geodesic of length $2\ell$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By Proposition~\ref{riemannian-geometry:proposition-cut-point} there are two minimising geodesics $\gamma = \gamma_v$ and $\sigma = \gamma_w$, $v \neq w$. Suppose $\dot\gamma(\ell) \neq -\dot\sigma(\ell)$, and let $u = -(\dot\gamma(\ell) + \dot\sigma(\ell)) \neq 0$. Then $\langle u, \dot\gamma(\ell)\rangle$ and $\langle u, \dot\sigma(\ell)\rangle$ both equal $-1 - \langle\dot\gamma(\ell), \dot\sigma(\ell)\rangle < 0$. Let $\tau$ be a curve with $\tau(0) = q$ and $\dot\tau(0) = u$. As $q$ is not conjugate to $p$ along $\gamma$ or $\sigma$, $\exp_p$ is a diffeomorphism near $\ell v$ and near $\ell w$, so there are smooth curves $a(s)$, $b(s)$ in $T_pM$ with $a(0) = \ell v$, $b(0) = \ell w$ and $\exp_p(a(s)) = \exp_p(b(s)) = \tau(s)$. By the Gauss lemma $\frac{d}{ds}|a(s)|$ at $s = 0$ is $\langle u, \dot\gamma(\ell)\rangle < 0$, and similarly for $b$. So for small $s > 0$, $|a(s)|, |b(s)| < \ell$ and $a(s) \neq b(s)$. But $\exp_p$ is injective on $B(0, \ell) \subseteq D_p$, a contradiction. Hence $\dot\gamma(\ell) = -\dot\sigma(\ell)$ for any two different minimising geodesics; a third one $\rho$ would satisfy $\dot\rho(\ell) = -\dot\gamma(\ell) = \dot\sigma(\ell)$, so $\rho = \sigma$.
+
+(2) Choose $p$ with $\mathrm{inj}(p) = \ell$ and $q \in \mathrm{Cut}(p)$ at distance $\ell$. Suppose that $p$ and $q$ are not conjugate along any minimising geodesic, and let $\gamma$, $\sigma$ be as in (1). Read backwards they are two different minimising geodesics from $q$ to $p$, so $\mathrm{inj}(q) \leq \ell$ by Proposition~\ref{riemannian-geometry:proposition-cut-point}(2), hence $\mathrm{inj}(q) = \ell$ and $p \in \mathrm{Cut}(q)$. Conjugacy is symmetric in the two end points, so (1) applies at $q$ and gives $\dot\gamma(0) = -\dot\sigma(0)$. So $\gamma$ followed by $\sigma$ backwards closes up smoothly at $q$ and at $p$.
+\end{proof}
+
+\subsection{Laplacian comparison and the volume of balls}\label{riemannian-geometry:subsection-bishop-gromov}
+
+\begin{theorem}[Laplacian comparison]\label{riemannian-geometry:theorem-laplacian-comparison}
+Let $\mathrm{Ric} \geq (n - 1)\kappa g$, $p \in M$ and $r = d(p, -)$. Then on $M \setminus (\mathrm{Cut}(p) \cup \{p\})$
+\[
+\Delta_gr \leq (n - 1)\,\mathrm{ct}_\kappa(r) ,
+\]
+with equality everywhere in the model space $M^n_\kappa$.
+\end{theorem}
+
+\begin{proof}
+Fix $v \in S_pM$. For $0 < t < c(v)$ let $m(t) = \Delta_gr(\gamma_v(t)) = \operatorname{tr}A$, where $A = \nabla\operatorname{grad}r$, and $u(t) = (n - 1)\mathrm{ct}_\kappa(t)$. If $\kappa > 0$, $u$ is defined on $(0, c(v))$, as $c(v) \leq \pi/\sqrt\kappa$ by Theorem~\ref{riemannian-geometry:theorem-bonnet-myers}. Taking the trace of the Riccati equation (Proposition~\ref{riemannian-geometry:proposition-distance-function}(3)) along $\gamma_v$,
+\begin{equation}\label{riemannian-geometry:equation-riccati-trace}
+m^{\prime} = -\operatorname{tr}(A^2) - \mathrm{Ric}(\dot\gamma_v, \dot\gamma_v) \leq -\frac{m^2}{n - 1} - (n - 1)\kappa ,
+\end{equation}
+because $A$ is self-adjoint with $A\dot\gamma_v = 0$, so that $(\operatorname{tr}A)^2 \leq (n - 1)\operatorname{tr}(A^2)$ by the Cauchy--Schwarz inequality for its other $n - 1$ eigenvalues. The function $u$ satisfies the same relation with equality. So $D = m - u$ has $D^{\prime} \leq -\frac{(m + u)D}{n - 1}$. Let $F(t) = \exp\int_{t_1}^t\frac{m + u}{n - 1}$ for a fixed $t_1 \in (0, c(v))$. Then $(FD)^{\prime} \leq 0$. As $t \to 0$, $m(t) = \frac{n-1}t + O(t)$ by Proposition~\ref{riemannian-geometry:proposition-small-spheres}, and the same holds for $u$; so $D \to 0$ and $F \to 0$. A nonincreasing function with limit $0$ at $0$ is $\leq 0$, so $D \leq 0$. The equality in the model space is Proposition~\ref{riemannian-geometry:proposition-geodesic-spheres-models}(1).
+\end{proof}
+
+\begin{notation}\label{riemannian-geometry:notation-volume-density}
+For $v \in S_pM$ and $0 < t < c(v)$ let $\theta(t, v) = t^{n-1}\,|\det d_{tv}\exp_p|$, the determinant being taken in orthonormal bases, and $\theta(t, v) = 0$ for $t \geq c(v)$. By Theorem~\ref{riemannian-geometry:theorem-cut-locus}(2) and polar coordinates in $T_pM$,
+\begin{equation}\label{riemannian-geometry:equation-volume-polar}
+\operatorname{vol}B(p, R) = \int_{S_pM}\int_0^R\theta(t, v)\,dt\,d\sigma(v) .
+\end{equation}
+In the model space $\theta(t, v) = s_\kappa(t)^{n-1}$, and $V_\kappa(R) = |S^{n-1}|\int_0^Rs_\kappa(t)^{n-1}\,dt$ is the volume of a ball of radius $R$ (Proposition~\ref{riemannian-geometry:proposition-geodesic-spheres-models}). When $\kappa > 0$ we only consider $R \leq \pi/\sqrt\kappa$.
+\end{notation}
+
+\begin{lemma}\label{riemannian-geometry:lemma-volume-density}
+For $0 < t < c(v)$, $\theta(t, v) > 0$ and $\partial_t\log\theta(t, v) = \Delta_gr(\gamma_v(t))$. Moreover $\theta(t, v)/t^{n-1} \to 1$ as $t \to 0$.
+\end{lemma}
+
+\begin{proof}
+Let $(v, b_2, \ldots, b_n)$ be an orthonormal basis of $T_pM$, $E_i$ the parallel field along $\gamma_v$ with $E_i(0) = b_i$, and $J_i$ the Jacobi field with $J_i(0) = 0$, $D_tJ_i(0) = b_i$. Then $d_{tv}\exp_p(tb_i) = J_i(t)$ (Proposition~\ref{riemannian-geometry:proposition-jacobi}(2)), which is orthogonal to $\dot\gamma_v(t) = d_{tv}\exp_p(v)$. Writing $J_i = \sum_j\Phi_{ji}E_j$, we get $\theta(t, v) = |\det\Phi(t)|$. Here $\Phi(t) = tI + O(t^3)$, which gives the limit, and $\det\Phi \neq 0$ on $(0, c(v))$, as there are no conjugate points. As $D_tJ_i = AJ_i$ (the proof of Lemma~\ref{riemannian-geometry:lemma-distance-jacobi}(2) applies on $\exp_p(D_p)$), $\Phi^{\prime} = A\Phi$ with $A$ the matrix of $\nabla\operatorname{grad}r$ on $\dot\gamma_v^\perp$, and $(\log\det\Phi)^{\prime} = \operatorname{tr}(\Phi^{\prime}\Phi^{-1}) = \operatorname{tr}A = \Delta_gr$.
+\end{proof}
+
+\begin{lemma}\label{riemannian-geometry:lemma-gromov-ratio}
+Let $f \geq 0$ and $h > 0$ be integrable on $(0, b)$ with $f/h$ nonincreasing. Then $R \mapsto \int_0^Rf/\int_0^Rh$ is nonincreasing on $(0, b)$.
+\end{lemma}
+
+\begin{proof}
+Let $0 < r < R < b$ and $\lambda = f(r)/h(r)$. On $(0, r)$, $f \geq \lambda h$, and on $(r, R)$, $f \leq \lambda h$. So $\int_0^rf\int_r^Rh \geq \lambda\int_0^rh\int_r^Rh \geq \int_0^rh\int_r^Rf$. Adding $\int_0^rf\int_0^rh$ to both ends gives $\int_0^rf\int_0^Rh \geq \int_0^rh\int_0^Rf$.
+\end{proof}
+
+\begin{theorem}[Bishop--Gromov]\label{riemannian-geometry:theorem-bishop-gromov}
+Let $\mathrm{Ric} \geq (n - 1)\kappa g$ and $p \in M$.
+\begin{enumerate}
+\item For each $v \in S_pM$, $t \mapsto \theta(t, v)/s_\kappa(t)^{n-1}$ is nonincreasing, with limit $1$ as $t \to 0$.
+\item $R \mapsto \operatorname{vol}B(p, R)/V_\kappa(R)$ is nonincreasing, with limit $1$ as $R \to 0$. In particular $\operatorname{vol}B(p, R) \leq V_\kappa(R)$.
+\item If $\operatorname{vol}B(p, R) = V_\kappa(R)$ for some $R$, then the open ball $B(p, R)$ is isometric to a ball of radius $R$ in $M^n_\kappa$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) On $(0, c(v))$ the logarithmic derivative of the quotient is $\Delta_gr - (n - 1)\mathrm{ct}_\kappa \leq 0$, by Lemma~\ref{riemannian-geometry:lemma-volume-density} and Theorem~\ref{riemannian-geometry:theorem-laplacian-comparison}. At $c(v)$ the quotient jumps down to $0$ and stays there. The limit is in Lemma~\ref{riemannian-geometry:lemma-volume-density}, as $s_\kappa(t)/t \to 1$.
+
+(2) By (1) the function $f(t) = \int_{S_pM}\theta(t, v)\,d\sigma(v)$ has $f/h$ nonincreasing for $h = |S^{n-1}|s_\kappa^{n-1}$, with limit $1$ at $0$. Apply Lemma~\ref{riemannian-geometry:lemma-gromov-ratio} and \eqref{riemannian-geometry:equation-volume-polar}.
+
+(3) By (1), $\theta(t, v) \leq s_\kappa(t)^{n-1}$, so equality of the integrals gives $\theta(t, v) = s_\kappa(t)^{n-1}$ for almost all $(t, v)$ with $t < R$. Hence $c(v) \geq R$ for almost all $v$, so for all $v$ by continuity of $c$, and the equality holds for all $v$ and $t < R$, as $\theta$ is continuous there. So $m = u$ in the proof of Theorem~\ref{riemannian-geometry:theorem-laplacian-comparison}, both inequalities used in \eqref{riemannian-geometry:equation-riccati-trace} are equalities, and equality in Cauchy--Schwarz gives $A = \mathrm{ct}_\kappa(t)\,\id$ on $\dot\gamma_v^\perp$. Then $\Phi^{\prime} = \mathrm{ct}_\kappa\Phi$ with $\Phi(t) = tI + O(t^3)$, whence $\Phi = s_\kappa I$. So in polar coordinates the metric on $B(p, R)$ is $dt^2 + s_\kappa(t)^2g_{S^{n-1}}$, as in $M^n_\kappa$: for a linear isometry $I$ from $T_pM$ to the tangent space of $M^n_\kappa$ at a point $o$, $\exp_o \circ I \circ \exp_p^{-1}$ is an isometry of $B(p, R)$ onto $B(o, R)$.
+\end{proof}
+
+For $\kappa = 0$: if $\mathrm{Ric} \geq 0$, then $\operatorname{vol}B(p, R) \leq \omega_nR^n$, where $\omega_n$ is the volume of the Euclidean unit ball, and balls have the \emph{doubling property} $\operatorname{vol}B(p, 2R) \leq 2^n\operatorname{vol}B(p, R)$, which is the basis of analysis on such manifolds. The theorem also gives a proof of Theorem~\ref{riemannian-geometry:theorem-maximal-diameter}, which was quoted above.
+
+\begin{proof}[Proof of Theorem~\ref{riemannian-geometry:theorem-maximal-diameter}]
+Rescaling, let $\kappa = 1$. By Theorem~\ref{riemannian-geometry:theorem-bonnet-myers}, $M$ is compact of diameter $\pi$. Let $d(p, q) = \pi$ and write $V = V_1$. For $0 < r < \pi$ the balls $B(p, r)$ and $B(q, \pi - r)$ are disjoint. All points have distance $\leq \pi$ from $p$, and those at distance exactly $\pi$ lie in the null set $\mathrm{Cut}(p)$, so $\operatorname{vol}B(p, \pi) = \operatorname{vol}M$, and likewise for $q$. By Theorem~\ref{riemannian-geometry:theorem-bishop-gromov}(2),
+\[
+\operatorname{vol}M \geq \operatorname{vol}B(p, r) + \operatorname{vol}B(q, \pi - r) \geq \frac{V(r) + V(\pi - r)}{V(\pi)}\operatorname{vol}M = \operatorname{vol}M ,
+\]
+since two complementary balls fill the unit sphere. So equality holds, and $\operatorname{vol}B(p, r)/V(r) = \operatorname{vol}M/V(\pi)$ for all $r$. The limit $r \to 0$ shows that this constant is $1$. Hence $\operatorname{vol}M = \operatorname{vol}S^n$ and, by Theorem~\ref{riemannian-geometry:theorem-bishop-gromov}(3), $B(p, \pi)$ has constant curvature $1$; as it is dense, so has $M$. The universal covering of $M$ is complete, so it is isometric to $S^n$ by Theorem~\ref{riemannian-geometry:theorem-killing-hopf}. If it has $k$ sheets, $\operatorname{vol}S^n = k\operatorname{vol}M = k\operatorname{vol}S^n$; so $k = 1$ and $M$ is isometric to $S^n$.
+\end{proof}
+
+The volume of balls in the universal covering controls the growth of the fundamental group (Definition~\ref{geometric-group-theory:definition-growth}).
+
+\begin{theorem}[Milnor]\label{riemannian-geometry:theorem-milnor-growth}
+Let $M$ be complete with $\mathrm{Ric} \geq 0$. If $G$ is a finitely generated subgroup of $\pi_1(M)$, its growth function satisfies $\beta(k) \leq Ck^n$ for $k \geq 1$, with a constant $C$.
+\end{theorem}
+
+\begin{proof}
+Let $\pi \colon \widetilde M \to M$ be the universal covering with the metric $\pi^*g$, which is complete (see the proof of Theorem~\ref{riemannian-geometry:theorem-bonnet-myers}) and has $\mathrm{Ric} \geq 0$. The group $\pi_1(M)$ acts on $\widetilde M$ by deck transformations (Proposition~\ref{homotopy:proposition-deck}), which are isometries without fixed points. Let $x \in \widetilde M$. Its orbit is a fibre of $\pi$, hence closed and discrete, so there is $\varepsilon > 0$ with $d(x, gx) \geq 2\varepsilon$ for all $g \neq 1$, and the balls $B(gx, \varepsilon)$ are disjoint. Let $g_1, \ldots, g_m$ generate $G$ and $D = \max_id(x, g_ix)$. An element $g$ of word length $\leq k$ has $d(x, gx) \leq kD$, by the triangle inequality and the invariance of the distance. So the $\beta(k)$ disjoint balls $B(gx, \varepsilon)$, all of the same volume, lie in $B(x, kD + \varepsilon)$, and Theorem~\ref{riemannian-geometry:theorem-bishop-gromov} gives
+\[
+\beta(k)\operatorname{vol}B(x, \varepsilon) \leq \omega_n(kD + \varepsilon)^n \leq \omega_n(D + \varepsilon)^nk^n .
+\]
+\end{proof}
+
+\begin{example}\label{riemannian-geometry:example-milnor-growth}
+The fundamental group of a compact manifold with $\mathrm{Ric} \geq 0$ contains no free group of rank $2$, whose growth is exponential (Example~\ref{geometric-group-theory:example-growth}(2)); this excludes the closed orientable surfaces of genus $\geq 2$ and connected sums such as $(S^1 \times S^2) \# (S^1 \times S^2)$. The Heisenberg manifold $H(\RR)/H(\ZZ)$ has dimension $3$, while the growth of its fundamental group $H(\ZZ)$ has degree $4$ (Proposition~\ref{geometric-group-theory:proposition-heisenberg-growth}); so it carries no metric with $\mathrm{Ric} \geq 0$. Whether the fundamental group of \emph{every} complete manifold with $\mathrm{Ric} \geq 0$ is finitely generated was asked by Milnor \cite{milnor-1968}.
+\end{example}
+
+\subsection{Rauch's comparison theorem}\label{riemannian-geometry:subsection-rauch}
+
+A bound on the sectional curvature controls each Jacobi field, not only the determinant of all of them. The tool is a minimising property of Jacobi fields.
+
+\begin{lemma}[Index lemma]\label{riemannian-geometry:lemma-index}
+Let $\gamma \colon [0, b] \to M$ be a geodesic without conjugate points to $\gamma(0)$ on $(0, b]$. Let $V$ be a piecewise smooth field along $\gamma$ with $V(0) = 0$, and let $J$ be the Jacobi field with $J(0) = 0$ and $J(b) = V(b)$. Then $I(J, J) \leq I(V, V)$, with equality only for $V = J$.
+\end{lemma}
+
+\begin{proof}
+Let $J_1, \ldots, J_n$ be a basis of the space of Jacobi fields vanishing at $0$. As there are no conjugate points, they form a basis of $T_{\gamma(t)}M$ for $0 < t \leq b$; in particular $J$ exists and is unique. Write $J_i(t) = tE_i(t)$ with $E_i$ smooth. Since $E_i(0) = D_tJ_i(0)$, the $E_i$ are a frame on $[0, b]$. Also $V(t) = tW(t)$ with $W$ piecewise smooth, so $V = \sum_if_iJ_i$ with $f_i$ piecewise smooth on $[0, b]$. Put $P = \sum_if_i^{\prime}J_i$ and $Q = \sum_if_iD_tJ_i$, so $D_tV = P + Q$.
+
+\emph{An identity.} For Jacobi fields $X$, $Y$ vanishing at $0$, $\langle D_tX, Y\rangle = \langle X, D_tY\rangle$, as the difference has derivative $-R(X, \dot\gamma, \dot\gamma, Y) + R(Y, \dot\gamma, \dot\gamma, X) = 0$ and vanishes at $0$. Hence $\langle V, \sum_if_i^{\prime}D_tJ_i\rangle = \sum_{i,j}f_jf_i^{\prime}\langle J_j, D_tJ_i\rangle = \sum_{i,j}f_jf_i^{\prime}\langle D_tJ_j, J_i\rangle = \langle Q, P\rangle$.
+
+\emph{The integrand.} By the Jacobi equation $\sum_if_iD_t^2J_i = -R(V, \dot\gamma)\dot\gamma$, so
+\[
+\frac{d}{dt}\langle V, Q\rangle = \langle P + Q, Q\rangle + \langle Q, P\rangle - R(V, \dot\gamma, \dot\gamma, V) .
+\]
+Therefore $|D_tV|^2 - R(V, \dot\gamma, \dot\gamma, V) = |P|^2 + 2\langle P, Q\rangle + |Q|^2 - R(V, \dot\gamma, \dot\gamma, V) = |P|^2 + \frac{d}{dt}\langle V, Q\rangle$, and, as $V$ and $Q$ are continuous, $I(V, V) = \int_0^b|P|^2\,dt + \langle V(b), Q(b)\rangle$.
+
+\emph{Conclusion.} For $J = \sum_if_i(b)J_i$ the coefficients are constant, so $P = 0$, and $Q(b)$ and $V(b)$ are the same as for $V$. So $I(V, V) - I(J, J) = \int_0^b|P|^2\,dt \geq 0$, with equality only if all $f_i^{\prime} = 0$, that is, $V = J$.
+\end{proof}
+
+\begin{theorem}[Rauch]\label{riemannian-geometry:theorem-rauch}
+Let $M$, $\widetilde M$ be Riemannian manifolds with $\dim M \leq \dim\widetilde M$, and $\gamma$, $\tilde\gamma$ unit speed geodesics in them, defined on $[0, b]$. Suppose that for every $t$ and all planes $\sigma \ni \dot\gamma(t)$, $\tilde\sigma \ni \dot{\tilde\gamma}(t)$ the sectional curvatures satisfy $K(\sigma) \leq \widetilde K(\tilde\sigma)$, and that $\tilde\gamma$ has no points conjugate to $\tilde\gamma(0)$ on $(0, b]$. Let $J$, $\tilde J$ be Jacobi fields along $\gamma$, $\tilde\gamma$, vanishing at $0$, orthogonal to the geodesics, with $|D_tJ(0)| = |D_t\tilde J(0)| \neq 0$. Then on $(0, b]$
+\[
+|J| \geq |\tilde J| > 0 \qquad\text{and}\qquad \frac{\langle D_tJ, J\rangle}{|J|^2} \geq \frac{\langle D_t\tilde J, \tilde J\rangle}{|\tilde J|^2} .
+\]
+In particular $\gamma$ has no conjugate points on $(0, b]$ either.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the second inequality.} Let $0 < t_0 \leq b$ with $J(t_0) \neq 0$; also $\tilde J(t_0) \neq 0$, as $\tilde\gamma$ has no conjugate points. Put $X = J/|J(t_0)|$ and $\tilde X = \tilde J/|\tilde J(t_0)|$, Jacobi fields with unit values at $t_0$. By \eqref{riemannian-geometry:equation-index-form-parts} on $[0, t_0]$, $I(X, X) = \langle D_tX, X\rangle(t_0)$ is the left side at $t_0$, and $\tilde I(\tilde X, \tilde X)$ is the right side. Choose a linear isometric embedding of $T_{\gamma(t_0)}M$ into $T_{\tilde\gamma(t_0)}\widetilde M$ taking $\dot\gamma(t_0)$ to $\dot{\tilde\gamma}(t_0)$ and $X(t_0)$ to $\tilde X(t_0)$, and extend it by parallel transport to isometric embeddings $\varphi_t \colon T_{\gamma(t)}M \to T_{\tilde\gamma(t)}\widetilde M$. The field $Y = \varphi X$ along $\tilde\gamma$ has $|Y| = |X|$, $|D_tY| = |D_tX|$, $Y \perp \dot{\tilde\gamma}$, $Y(0) = 0$ and $Y(t_0) = \tilde X(t_0)$. By the curvature hypothesis, and then Lemma~\ref{riemannian-geometry:lemma-index} in $\widetilde M$,
+\[
+I(X, X) = \int_0^{t_0}\bigl(|D_tX|^2 - K(X, \dot\gamma)|X|^2\bigr)\,dt \geq \tilde I(Y, Y) \geq \tilde I(\tilde X, \tilde X) .
+\]
+
+\emph{Step 2: the first inequality.} Let $t_1 \leq b$ be such that $J \neq 0$ on $(0, t_1)$. There Step 1 says that $\frac{d}{dt}\log|J| \geq \frac{d}{dt}\log|\tilde J|$, so $|J|/|\tilde J|$ is nondecreasing. Its limit at $0$ is $|D_tJ(0)|/|D_t\tilde J(0)| = 1$. So $|J| \geq |\tilde J|$ on $(0, t_1]$, by continuity also at $t_1$, where therefore $J(t_1) \neq 0$. Hence $J$ has no zero on $(0, b]$, and both inequalities hold there. A Jacobi field of $\gamma$ vanishing at $0$ and at some $t \in (0, b]$ is orthogonal to $\dot\gamma$, because $\langle J, \dot\gamma\rangle$ is an affine function of $t$; so there are no conjugate points.
+\end{proof}
+
+\begin{corollary}\label{riemannian-geometry:corollary-rauch}
+Let $p \in M$, $r = d(p, -)$, and let $J$ be a Jacobi field along a unit speed geodesic $\gamma$ from $p$, with $J(0) = 0$ and $J \perp \dot\gamma$.
+\begin{enumerate}
+\item If $K \leq \kappa$, then $|J(t)| \geq s_\kappa(t)\,|D_tJ(0)|$ for $t > 0$ ($t < \pi/\sqrt\kappa$ if $\kappa > 0$). In particular there are no conjugate points at distance less than $\pi/\sqrt\kappa$. On $M \setminus (\mathrm{Cut}(p) \cup \{p\})$, where $r < \pi/\sqrt\kappa$ if $\kappa > 0$, $\operatorname{Hess}r \geq \mathrm{ct}_\kappa(r)(g - dr \otimes dr)$.
+\item If $K \geq \kappa$, then $|J(t)| \leq s_\kappa(t)\,|D_tJ(0)|$ up to the first conjugate point of $\gamma$. On $M \setminus (\mathrm{Cut}(p) \cup \{p\})$, $\operatorname{Hess}r \leq \mathrm{ct}_\kappa(r)(g - dr \otimes dr)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Compare with the model space, where $|\tilde J| = s_\kappa|D_t\tilde J(0)|$ and $\langle D_t\tilde J, \tilde J\rangle/|\tilde J|^2 = \mathrm{ct}_\kappa$ (Example~\ref{riemannian-geometry:example-jacobi-constant}): in (1) $M^n_\kappa$ plays the role of $\widetilde M$, in (2) the role of $M$. For the Hessians, every $X \perp \dot\gamma(t)$ at $\gamma(t)$, $t < c(\dot\gamma(0))$, is $J(t)$ for such a Jacobi field, and $\operatorname{Hess}r(X, X) = \langle D_tJ, J\rangle(t)$ (Lemma~\ref{riemannian-geometry:lemma-distance-jacobi}, whose proof applies on $\exp_p(D_p)$), while $\operatorname{Hess}r(\operatorname{grad}r, -) = 0$.
+\end{proof}
+
+With Klingenberg's lemma, (1) bounds the injectivity radius.
+
+\begin{corollary}[Klingenberg]\label{riemannian-geometry:corollary-klingenberg}
+Let $M$ be compact with $K \leq \kappa$, $\kappa > 0$, and suppose that every closed geodesic has length $\geq \ell$. Then $\mathrm{inj}(M) \geq \min\bigl(\pi/\sqrt\kappa, \frac\ell2\bigr)$. If $K \leq 0$, $\mathrm{inj}(M)$ is half the length of the shortest closed geodesic.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{riemannian-geometry:theorem-klingenberg}(2), $\mathrm{inj}(M)$ is the length of a geodesic with conjugate end points, which is $\geq \pi/\sqrt\kappa$ by Corollary~\ref{riemannian-geometry:corollary-rauch}(1), or half the length of a closed geodesic. If $K \leq 0$ there are no conjugate points, so the second case holds; and a closed geodesic of length $\ell^{\prime}$ does not minimise beyond half of its length, because its two halves join the same points, so $\mathrm{inj}(M) \leq \ell^{\prime}/2$.
+\end{proof}
+
+A lower curvature bound also controls large triangles, beyond the cut locus. We quote the general theorem and prove one consequence.
+
+\begin{theorem}[Toponogov]\label{riemannian-geometry:theorem-toponogov}
+Let $K \geq \kappa$, and let $\gamma$, $\sigma$ be minimising geodesics from $p$ of lengths $a$, $b$ (at most $\pi/\sqrt\kappa$ if $\kappa > 0$), making the angle $\alpha$ at $p$. Then the distance between their end points is at most the distance between the end points of two geodesics of lengths $a$, $b$ making the same angle $\alpha$ in the surface $M^2_\kappa$.
+\end{theorem}
+
+This is \cite[Chapter 2]{cheeger-ebin}; see also \cite{petersen-2016}. For $\kappa = 0$ it says that the third side satisfies $c^2 \leq a^2 + b^2 - 2ab\cos\alpha$.
+
+\begin{corollary}[Gromov]\label{riemannian-geometry:corollary-gromov-generators}
+If $M$ is complete with $K \geq 0$, then $\pi_1(M)$ can be generated by at most $3^n$ elements.
+\end{corollary}
+
+\begin{proof}
+Let $\pi_1(M)$ act on the universal covering $\widetilde M$, which is complete with $K \geq 0$, fix $x \in \widetilde M$ and put $|g| = d(x, gx)$. Every ball contains finitely many points of the orbit of $x$, so a minimum of $|g|$ over a nonempty set of elements is attained. Choose $g_1 \neq 1$ with $|g_1|$ minimal, and inductively $g_k$ of minimal $|g_k|$ among the elements not in the subgroup $G_{k-1}$ generated by $g_1, \ldots, g_{k-1}$, as long as there are any. Then $|g_1| \leq |g_2| \leq \cdots$. For $i < j$ the element $g_i^{-1}g_j$ is not in $G_{j-1}$, so $d(g_ix, g_jx) = |g_i^{-1}g_j| \geq |g_j|$. Let $\alpha$ be the angle at $x$ between minimising geodesics from $x$ to $g_ix$ and $g_jx$. By Theorem~\ref{riemannian-geometry:theorem-toponogov},
+\[
+|g_j|^2 \leq d(g_ix, g_jx)^2 \leq |g_i|^2 + |g_j|^2 - 2|g_i||g_j|\cos\alpha ,
+\]
+so $\cos\alpha \leq |g_i|/(2|g_j|) \leq \frac12$ and $\alpha \geq \frac\pi3$. So the initial unit vectors $v_k \in T_x\widetilde M$ of the chosen geodesics satisfy $|v_i - v_j| \geq 1$ for $i \neq j$. The balls of radius $\frac12$ about the $v_k$ have disjoint interiors and lie in the ball of radius $\frac32$ about $0$; comparing volumes, there are at most $3^n$ of them. So the process stops after at most $3^n$ steps, when $G_k = \pi_1(M)$.
+\end{proof}
+
+\subsection{Triangles and fundamental groups in negative curvature}\label{riemannian-geometry:subsection-preissman}
+
+In a Cartan--Hadamard manifold any two points are joined by a unique geodesic (Theorem~\ref{riemannian-geometry:theorem-cartan-hadamard}). A \emph{geodesic triangle} consists of three points and the geodesic segments joining them; it is \emph{nondegenerate} if the three points do not lie on one geodesic.
+
+\begin{proposition}\label{riemannian-geometry:proposition-triangles-negative}
+Let $M$ be a Cartan--Hadamard manifold, and consider a geodesic triangle with distinct vertices, sides of lengths $a$, $b$, $c$ and opposite angles $\alpha$, $\beta$, $\gamma$. Then
+\[
+c^2 \geq a^2 + b^2 - 2ab\cos\gamma, \qquad \alpha + \beta + \gamma \leq \pi .
+\]
+If $K < 0$ and the triangle is nondegenerate, both inequalities are strict.
+\end{proposition}
+
+\begin{proof}
+Let $p$ be the vertex with angle $\gamma$. \emph{$\exp_p$ does not decrease lengths}: at $tv$, $|v| = 1$, $d_{tv}\exp_p$ is isometric in the direction of $v$, and for $w \perp v$ it maps $tw$ to $J(t) \perp \dot\gamma_v(t)$ with $|J(t)| \geq t|w|$, by Corollary~\ref{riemannian-geometry:corollary-rauch}(1) with $\kappa = 0$. Let $\tau$ be the side opposite to $p$ and $\tilde\tau = \exp_p^{-1} \circ \tau$, a curve in the Euclidean space $T_pM$ joining two points at distances $a$ and $b$ from $0$, seen from $0$ under the angle $\gamma$. Then $c = L(\tau) \geq L(\tilde\tau) \geq (a^2 + b^2 - 2ab\cos\gamma)^{1/2}$.
+
+\emph{Strictness.} Suppose $K < 0$ and the triangle is nondegenerate. Equality would make $\tilde\tau$ a Euclidean segment; it does not pass through $0$ and is nowhere radial, as otherwise the three vertices would lie on one geodesic through $p$. So $\dot{\tilde\tau}$ has a nonzero component orthogonal to the radial direction, and for such components the inequality is strict: in Step 1 of the proof of Theorem~\ref{riemannian-geometry:theorem-hessian-comparison}, $|J|^{\prime\prime} \geq -K(J, \dot\gamma_v)|J| > 0$ for $t > 0$, so $|J(t)| > t|D_tJ(0)|$. Hence $L(\tau) > L(\tilde\tau)$.
+
+\emph{Angles.} By the triangle inequality there is a Euclidean triangle with sides $a$, $b$, $c$; let $\bar\alpha$, $\bar\beta$, $\bar\gamma$ be its angles. By the first part $a^2 + b^2 - 2ab\cos\gamma \leq c^2 = a^2 + b^2 - 2ab\cos\bar\gamma$, so $\gamma \leq \bar\gamma$, and similarly for the others. The sum of the Euclidean angles is $\pi$. In the strict case all three inequalities are strict.
+\end{proof}
+
+\begin{lemma}[Axes]\label{riemannian-geometry:lemma-axes}
+Let $M$ be compact with $K \leq 0$, $\widetilde M$ its universal covering and $g \neq 1$ a deck transformation. Then there is a geodesic $L \cong \RR$ in $\widetilde M$, an \emph{axis} of $g$, with $gL = L$, on which $g$ acts as a translation. If $K < 0$, the axis is unique.
+\end{lemma}
+
+\begin{proof}
+\emph{Existence.} Let $\delta(x) = d(x, gx) > 0$ and let $x_k$ be a sequence with $\delta(x_k) \to \inf\delta$. As $M$ is compact, there are a compact $C \subseteq \widetilde M$ and deck transformations $h_k$ with $y_k = h_kx_k \in C$, and we may assume $y_k \to y$. The elements $g_k = h_kgh_k^{-1}$ satisfy $d(y_k, g_ky_k) = \delta(x_k)$, which is bounded; since orbits are discrete, only finitely many different elements $g_k$ occur, and passing to a subsequence $g_k = g^{\prime}$ is constant. Then $d(y, g^{\prime}y) = \inf\delta$, and with $h = h_k$ for one $k$ of the subsequence, $x = h^{-1}y$ satisfies $\delta(x) = d(y, hgh^{-1}y) = \inf\delta$. Let $\ell = \delta(x)$, $\tau$ the geodesic from $x$ to $gx$ and $m$ its midpoint. The curve from $m$ to $gx$ along $\tau$ and then to $gm$ along $g\tau$ has length $\ell \leq \delta(m)$, so it is minimising, and by Lemma~\ref{riemannian-geometry:lemma-minimising-geodesic} it is smooth at $gx$. So the segments $g^k\tau$, $k \in \ZZ$, fit together to a geodesic $L$ with $gL = L$, on which $g$ translates by $\ell$.
+
+\emph{Uniqueness for $K < 0$.} Let $L_1 \neq L_2$ be two axes of $g$. If they met in $x$, they would also meet in $gx \neq x$ and coincide, as two points are joined by only one geodesic. So they are disjoint. Let $x \in L_1$, $y \in L_2$, and consider the quadrilateral $x$, $gx$, $gy$, $y$, whose sides are segments of $L_1$, $L_2$, the geodesic $\sigma$ from $x$ to $y$, and $g\sigma$. Let $\alpha$ be the angle at $x$ between $\sigma$ and the direction of $L_1$ towards $gx$. As $g$ is an isometry translating $L_1$, the angle at $gx$ between $g\sigma$ and the direction of $L_1$ away from $x$ is also $\alpha$, so the interior angle at $gx$ is $\pi - \alpha$. In the same way the interior angles at $y$ and $gy$ add up to $\pi$. So the four angles add up to $2\pi$. The diagonal from $x$ to $gy$ divides the quadrilateral into two triangles, with vertices $x, gx, gy$ and $x, y, gy$, which are nondegenerate because $L_1$ and $L_2$ are disjoint. At $x$ and $gy$ the angle of the quadrilateral is at most the sum of the angles of the two triangles. So the angles of the triangles add up to at least $2\pi$, while by Proposition~\ref{riemannian-geometry:proposition-triangles-negative} they add up to less than $2\pi$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Preissman]\label{riemannian-geometry:theorem-preissman}
+Let $M$ be a compact manifold with $K < 0$. Then every nontrivial abelian subgroup of $\pi_1(M)$ is infinite cyclic.
+\end{theorem}
+
+\begin{proof}
+Let $A \neq 1$ be an abelian group of deck transformations of $\widetilde M$, $1 \neq g \in A$ and $L$ the axis of $g$ (Lemma~\ref{riemannian-geometry:lemma-axes}). For $h \in A$, $hL$ is an axis of $hgh^{-1} = g$, so $hL = L$. Thus $A$ acts on $L \cong \RR$ by isometries. An element $h \neq 1$ has no fixed points, so it does not act as a reflection, but as a nontrivial translation. Hence $A$ is isomorphic to a group of translations of $\RR$. It is discrete, since the orbits of the deck transformations are discrete, so it is infinite cyclic.
+\end{proof}
+
+\begin{corollary}\label{riemannian-geometry:corollary-preissman}
+Neither the torus $T^n$, $n \geq 2$, nor a product $N_1 \times N_2$ of two compact manifolds of negative curvature carries a metric with $K < 0$.
+\end{corollary}
+
+\begin{proof}
+$\pi_1(T^n) = \ZZ^n$ is abelian and not cyclic. Each $N_i$ has an infinite cyclic subgroup in its fundamental group: it is compact with a non-compact universal covering, so $\pi_1(N_i) \neq 1$, and a nontrivial deck transformation acts on an axis as a translation, so it has infinite order. Hence $\pi_1(N_1 \times N_2)$ contains $\ZZ^2$.
+\end{proof}
+
+\begin{theorem}[Milnor]\label{riemannian-geometry:theorem-milnor-exponential}
+The fundamental group of a compact manifold with $K < 0$ has exponential growth.
+\end{theorem}
+
+\begin{proof}
+By compactness $K \leq -a^2$ with $a > 0$, and the same holds on $\widetilde M$. Let $x \in \widetilde M$. By Corollary~\ref{riemannian-geometry:corollary-rauch}(1), $\Delta_gr \geq (n - 1)\mathrm{ct}_{-a^2}(r)$ for $r = d(x, -)$, so by Lemma~\ref{riemannian-geometry:lemma-volume-density} $\theta(t, v) \geq s_{-a^2}(t)^{n-1}$, and $\operatorname{vol}B(x, R) \geq V_{-a^2}(R) \geq Ce^{(n-1)aR}$ for $R \geq 1$, with $C > 0$. Let $d$ be the diameter of $M$, so that every point of $\widetilde M$ is at distance $\leq d$ from the orbit of $x$, and let $S = \{g : d(x, gx) \leq 2d + 1\}$, a finite set.
+
+\emph{$S$ generates, with $|g|_S \leq d(x, gx) + 1$.} Choose points $x = z_0, z_1, \ldots, z_k = gx$ on the geodesic from $x$ to $gx$ with $d(z_{i-1}, z_i) \leq 1$ and $k \leq d(x, gx) + 1$, and elements $g_i$ with $d(z_i, g_ix) \leq d$, $g_0 = 1$, $g_k = g$. Then $d(x, g_{i-1}^{-1}g_ix) = d(g_{i-1}x, g_ix) \leq 2d + 1$, so $g = \prod_{i=1}^k(g_{i-1}^{-1}g_i)$ is a product of $k$ elements of $S$.
+
+\emph{Counting.} The ball $B(x, R)$ is covered by the closed balls of radius $d$ about the points $gx$ with $d(x, gx) \leq R + d$, all of the same volume $v_0$. These $g$ have $|g|_S \leq R + d + 1$. So $\beta(\lceil R + d + 1\rceil) \geq \operatorname{vol}B(x, R)/v_0 \geq \frac{C}{v_0}e^{(n-1)aR}$.
+\end{proof}
+
+Both theorems of Milnor are in \cite{milnor-1968}. The inequality $\operatorname{vol}B(x, R) \geq V_\kappa(R)$ for $K \leq \kappa \leq 0$ used here is \emph{G\"unther's inequality}, the counterpart for upper curvature bounds of Theorem~\ref{riemannian-geometry:theorem-bishop-gromov}.
+
+\subsection{The Morse index theorem}\label{riemannian-geometry:subsection-morse-index}
+
+By Theorem~\ref{riemannian-geometry:theorem-jacobi-conjugate} a geodesic can be shortened once it has passed a conjugate point. The index theorem counts in how many independent directions.
+
+\begin{definition}\label{riemannian-geometry:definition-morse-index}
+Let $\gamma \colon [0, b] \to M$ be a nonconstant geodesic and $\mathcal{V}_b$ the vector space of piecewise smooth fields along $\gamma$ vanishing at $0$ and $b$. The \emph{index} of $\gamma$ is the largest dimension of a subspace of $\mathcal{V}_b$ on which the index form $I$ is negative definite, and the \emph{nullity} $\nu$ is the dimension of $\{V \in \mathcal{V}_b : I(V, W) = 0 \text{ for all } W \in \mathcal{V}_b\}$. The \emph{multiplicity} $\nu(t)$ of $\gamma(t)$ is the dimension of the space of Jacobi fields along $\gamma$ vanishing at $0$ and $t$; it is positive exactly when $\gamma(t)$ is conjugate to $\gamma(0)$.
+\end{definition}
+
+\begin{lemma}\label{riemannian-geometry:lemma-nullity}
+The null space of $I$ on $\mathcal{V}_b$ consists of the Jacobi fields vanishing at $0$ and $b$; so the nullity is $\nu(b)$.
+\end{lemma}
+
+\begin{proof}
+Jacobi fields are in the null space by \eqref{riemannian-geometry:equation-index-form-parts}. Conversely let $V$ be in the null space, smooth on the pieces $[t_{i-1}, t_i]$. Taking $W = \phi\,(D_t^2V + R(V, \dot\gamma)\dot\gamma)$ with a function $\phi$ positive inside the pieces and zero at the $t_i$, the formula gives $\int\phi\,|D_t^2V + R(V, \dot\gamma)\dot\gamma|^2 = 0$, so $V$ is a Jacobi field on each piece. Taking then $W$ with $W(t_i) = \Delta_iD_tV$ shows that $D_tV$ has no jumps. So on each piece $V$ is the Jacobi field with the same initial values as on the previous one, and $V$ is a Jacobi field on $[0, b]$.
+\end{proof}
+
+\begin{theorem}[Morse index theorem]\label{riemannian-geometry:theorem-morse-index}
+The index of $\gamma \colon [0, b] \to M$ is finite and equals $\sum_{0 < t < b}\nu(t)$, the number of points $\gamma(t)$, $0 < t < b$, conjugate to $\gamma(0)$, counted with multiplicity. In particular there are finitely many of them.
+\end{theorem}
+
+\begin{proof}
+For $0 < \tau \leq b$ let $i(\tau)$ be the index of $\gamma|_{[0, \tau]}$, with index form $I_\tau$ on $\mathcal{V}_\tau$.
+
+\emph{Step 1: reduction to finite dimension.} By Lemma~\ref{riemannian-geometry:lemma-uniformly-normal} there is $\eta > 0$ such that no two points $\gamma(s)$, $\gamma(t)$ with $0 < t - s \leq \eta$ are conjugate along $\gamma|_{[s, t]}$. Let $0 = t_0 < t_1 < \cdots < t_{k-1} < \tau$ with all steps $\leq \eta$, the last one $\tau - t_{k-1}$ included, and put $S = T_{\gamma(t_1)}M \oplus \cdots \oplus T_{\gamma(t_{k-1})}M$. For $X \in S$ let $X_\tau \in \mathcal{V}_\tau$ be the field with values $X_i$ at $t_i$ that is a Jacobi field on each piece; it exists and is unique, as the end points of the pieces are not conjugate. If $Z \in \mathcal{V}_\tau$ vanishes at all $t_i$, then $I_\tau(X_\tau, Z) = 0$ by \eqref{riemannian-geometry:equation-index-form-parts}, and $I_\tau(Z, Z) > 0$ for $Z \neq 0$ by Lemma~\ref{riemannian-geometry:lemma-index} on each piece (compare $Z$ with $J = 0$). Every $V \in \mathcal{V}_\tau$ is $X_\tau + Z$ with $X_i = V(t_i)$, so index and nullity of $I_\tau$ are those of the quadratic form $Q_\tau(X) = I_\tau(X_\tau, X_\tau)$ on the finite-dimensional space $S$: if $I_\tau$ is negative definite on a subspace $N$ of $\mathcal{V}_\tau$, the map $N \to S$, $V \mapsto (V(t_i))$, is injective and $Q_\tau \leq I_\tau < 0$ on its image. The points $t_1, \ldots, t_{k-1}$ can be kept fixed when $\tau$ varies in a small interval, and there $Q_\tau$ depends continuously on $\tau$.
+
+\emph{Step 2: elementary properties.} (a) $i(\tau)$ is nondecreasing: extend fields by $0$. (b) $i(\tau) = 0$ for $\tau \leq \eta$, by Lemma~\ref{riemannian-geometry:lemma-index}. (c) $i(\tau - \varepsilon) = i(\tau)$ for small $\varepsilon > 0$: $Q_{\tau}$ is negative definite on a subspace of dimension $i(\tau)$, and so is $Q_{\tau - \varepsilon}$ on the same subspace, by continuity; with (a) this gives equality.
+
+\emph{Step 3: $i(\tau + \varepsilon) = i(\tau) + \nu(\tau)$ for small $\varepsilon > 0$.} By Lemma~\ref{riemannian-geometry:lemma-nullity} $Q_\tau$ has nullity $\nu(\tau)$, so it is positive definite on a subspace of dimension $\dim S - i(\tau) - \nu(\tau)$, and so is $Q_{\tau+\varepsilon}$; hence $i(\tau + \varepsilon) \leq i(\tau) + \nu(\tau)$. For the opposite inequality let $S^{\prime} \subseteq S$, of dimension $i(\tau) + \nu(\tau)$, be the sum of the null space of $Q_\tau$ and of a subspace, orthogonal to it for $Q_\tau$, on which $Q_\tau$ is negative definite. Let $0 \neq X \in S^{\prime}$. If $X_{k-1} \neq 0$, extend $X_\tau$ by $0$ to $[\tau, \tau + \varepsilon]$. On $[t_{k-1}, \tau + \varepsilon]$ this extension is not a Jacobi field, since it vanishes on an interval but not identically, so Lemma~\ref{riemannian-geometry:lemma-index}, read from the end point $\tau + \varepsilon$ backwards, gives $Q_{\tau+\varepsilon}(X) < Q_\tau(X) \leq 0$. If $X_{k-1} = 0$, then $X_\tau$ vanishes on $[t_{k-1}, \tau]$, and $Q_{\tau+\varepsilon}(X) = Q_\tau(X) \leq 0$. Equality would put $X$ in the null space of $Q_\tau$; then $X_\tau$ would be a Jacobi field on $[0, \tau]$ vanishing on an interval, hence $0$. So $Q_{\tau + \varepsilon}$ is negative definite on $S^{\prime}$.
+
+\emph{Conclusion.} The integer $i(\tau)$ starts at $0$, is nondecreasing, continuous from the left, bounded by $\dim S$ for a partition of $[0, b]$, and jumps by $\nu(\tau)$ after $\tau$. So $i(b) = \sum_{0 < \tau < b}\nu(\tau)$.
+\end{proof}
+
+\begin{example}\label{riemannian-geometry:example-morse-index}
+On the unit sphere $S^n$ the points conjugate to $\gamma(0)$ occur at the times $\pi, 2\pi, \ldots$, each with multiplicity $n - 1$ (Example~\ref{riemannian-geometry:example-jacobi-constant}). So a great circle arc of length $L$ with $k\pi < L \leq (k + 1)\pi$ has index $k(n - 1)$. These numbers are the input of Morse theory on the space of paths joining two points of $S^n$: it has the homotopy type of a cell complex with one cell in each of the dimensions $0, n - 1, 2(n - 1), \ldots$ \cite[Part III]{milnor-morse}.
+\end{example}
+
+\section{Riemannian submersions}\label{riemannian-geometry:section-submersions}
+
+Quotients of Riemannian manifolds by groups of isometries, such as $\CC\PP^n = S^{2n+1}/S^1$, carry metrics for which the projection is isometric in the directions orthogonal to the fibres. O'Neill's formula computes their curvature, and shows that a projection can only increase it.
+
+\begin{definition}\label{riemannian-geometry:definition-riemannian-submersion}
+Let $\pi \colon \widetilde M \to B$ be a surjective submersion of Riemannian manifolds. The \emph{vertical space} at $x$ is $V_x = \ker d_x\pi$, the tangent space of the fibre, and the \emph{horizontal space} is $H_x = V_x^\perp$. We write $X = X^H + X^V$ for the components. $\pi$ is a \emph{Riemannian submersion} if $d_x\pi \colon H_x \to T_{\pi(x)}B$ is a linear isometry for every $x$. The \emph{horizontal lift} of a vector field $X$ on $B$ is the horizontal field $\tilde X$ on $\widetilde M$ with $d\pi(\tilde X) = X \circ \pi$.
+\end{definition}
+
+\begin{proposition}\label{riemannian-geometry:proposition-submersion-quotient}
+Let $\pi \colon \widetilde M \to B$ be a surjective submersion from a Riemannian manifold onto a manifold, and let $G$ be a group of isometries of $\widetilde M$ with $\pi \circ a = \pi$ for $a \in G$, acting transitively on each fibre. Then there is a unique Riemannian metric on $B$ for which $\pi$ is a Riemannian submersion.
+\end{proposition}
+
+\begin{proof}
+The metric at $b = \pi(x)$ must be the one that makes $d_x\pi \colon H_x \to T_bB$ an isometry. It does not depend on $x$: if $x^{\prime} = a(x)$ with $a \in G$, then $d_xa$ is an isometry taking $V_x$ to $V_{x^{\prime}}$, hence $H_x$ to $H_{x^{\prime}}$, and $d_{x^{\prime}}\pi \circ d_xa = d_x\pi$. It is smooth, since for a smooth local section $\sigma$ of $\pi$ the metric at $b$ is computed at the point $\sigma(b)$, where the horizontal lifts of smooth fields depend smoothly on $b$.
+\end{proof}
+
+\begin{lemma}\label{riemannian-geometry:lemma-oneill}
+Let $X$, $Y$ be vector fields on $B$ with horizontal lifts $\tilde X$, $\tilde Y$, and let $W$ be a vertical field.
+\begin{enumerate}
+\item $[\tilde X, W]$ is vertical, and $[\tilde X, \tilde Y]^H$ is the horizontal lift of $[X, Y]$.
+\item $\widetilde\nabla_{\tilde X}\tilde Y = \widetilde{\nabla_XY} + \frac12[\tilde X, \tilde Y]^V$, where the first term on the right is the horizontal lift of $\nabla_XY$.
+\item $\langle\widetilde\nabla_W\tilde X, \tilde Y\rangle = -\frac12\langle W, [\tilde X, \tilde Y]\rangle$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $\tilde X$ is $\pi$-related to $X$, $\tilde Y$ to $Y$ and $W$ to $0$, and brackets of related fields are related.
+
+(2) We use the Koszul formula (Theorem~\ref{riemannian-geometry:theorem-levi-civita}). For the lift $\tilde Z$ of a field $Z$ on $B$, the functions $\langle\tilde X, \tilde Y\rangle = \langle X, Y\rangle \circ \pi$ and the brackets are lifted from $B$ by (1), so $\langle\widetilde\nabla_{\tilde X}\tilde Y, \tilde Z\rangle = \langle\nabla_XY, Z\rangle \circ \pi$. With $W$ in place of $\tilde Z$ the terms $\tilde X\langle\tilde Y, W\rangle$ and $\tilde Y\langle\tilde X, W\rangle$ vanish, $W\langle\tilde X, \tilde Y\rangle = 0$ as $\langle\tilde X, \tilde Y\rangle$ is constant on the fibres, and $\langle[\tilde X, W], \tilde Y\rangle = \langle[\tilde Y, W], \tilde X\rangle = 0$ by (1). What remains is $2\langle\widetilde\nabla_{\tilde X}\tilde Y, W\rangle = \langle[\tilde X, \tilde Y], W\rangle$.
+
+(3) As $[W, \tilde X]$ is vertical, $\langle\widetilde\nabla_W\tilde X, \tilde Y\rangle = \langle\widetilde\nabla_{\tilde X}W, \tilde Y\rangle = -\langle W, \widetilde\nabla_{\tilde X}\tilde Y\rangle$, and (2) applies.
+\end{proof}
+
+\begin{theorem}[O'Neill]\label{riemannian-geometry:theorem-oneill}
+Let $\pi \colon \widetilde M \to B$ be a Riemannian submersion, and $X$, $Y$ orthonormal vector fields on an open subset of $B$. Then
+\[
+K_B(X, Y) = K_{\widetilde M}(\tilde X, \tilde Y) + \tfrac34\bigl|[\tilde X, \tilde Y]^V\bigr|^2 .
+\]
+In particular $K_{\widetilde M} \geq \kappa$ implies $K_B \geq \kappa$.
+\end{theorem}
+
+\begin{proof}
+Let $W = [\tilde X, \tilde Y]^V$. We compute the three terms of $\widetilde R(\tilde X, \tilde Y, \tilde Y, \tilde X) = \langle\widetilde\nabla_{\tilde X}\widetilde\nabla_{\tilde Y}\tilde Y - \widetilde\nabla_{\tilde Y}\widetilde\nabla_{\tilde X}\tilde Y - \widetilde\nabla_{[\tilde X, \tilde Y]}\tilde Y, \tilde X\rangle$ with Lemma~\ref{riemannian-geometry:lemma-oneill}; functions on $B$ are identified with their pull-backs.
+
+\emph{First term.} $\widetilde\nabla_{\tilde Y}\tilde Y$ is the lift of $\nabla_YY$, so the term is $\langle\nabla_X\nabla_YY, X\rangle$.
+
+\emph{Second term.} $\widetilde\nabla_{\tilde X}\tilde Y = \widetilde{\nabla_XY} + \frac12W$, and $\langle\widetilde\nabla_{\tilde Y}W, \tilde X\rangle = -\langle W, \widetilde\nabla_{\tilde Y}\tilde X\rangle = \frac12|W|^2$. So $\langle\widetilde\nabla_{\tilde Y}\widetilde\nabla_{\tilde X}\tilde Y, \tilde X\rangle = \langle\nabla_Y\nabla_XY, X\rangle + \frac14|W|^2$.
+
+\emph{Third term.} $[\tilde X, \tilde Y] = \widetilde{[X, Y]} + W$, and by (3) $\langle\widetilde\nabla_W\tilde Y, \tilde X\rangle = -\frac12\langle W, [\tilde Y, \tilde X]\rangle = \frac12|W|^2$. So the term $\langle\widetilde\nabla_{[\tilde X, \tilde Y]}\tilde Y, \tilde X\rangle$ is $\langle\nabla_{[X, Y]}Y, X\rangle + \frac12|W|^2$.
+
+Together, $K_{\widetilde M}(\tilde X, \tilde Y) = K_B(X, Y) - \frac14|W|^2 - \frac12|W|^2$.
+\end{proof}
+
+By Lemma~\ref{riemannian-geometry:lemma-oneill}(2) the correction measures how far the horizontal distribution is from being integrable. The map $(X, Y) \mapsto \frac12[\tilde X, \tilde Y]^V$ is $C^\infty(B)$-bilinear: for a function $f$ on $B$, $[\tilde X, f\tilde Y]$ and $f[\tilde X, \tilde Y]$ differ by a horizontal field.
+
+\begin{example}\label{riemannian-geometry:example-oneill}
+\begin{enumerate}
+\item \emph{Complex projective space.} $S^1$ acts on the unit sphere $S^{2n+1} \subseteq \CC^{n+1}$ by $z \mapsto \lambda z$, isometrically and transitively on the fibres of $\pi \colon S^{2n+1} \to \CC\PP^n$. By Proposition~\ref{riemannian-geometry:proposition-submersion-quotient} there is a metric on $\CC\PP^n$ for which $\pi$ is a Riemannian submersion, a multiple of the Fubini--Study metric (Chapter~\ref{kahler}). The vertical space at $z$ is spanned by the unit vector $iz$, and the horizontal space $\{u : \langle u, z\rangle = \langle u, iz\rangle = 0\}$ is stable under $i$. For horizontal fields $\tilde X \perp \tilde Y$ of length $1$, with the derivative $D$ of $\CC^{n+1}$,
+\[
+\langle[\tilde X, \tilde Y], iz\rangle = 2\langle D_{\tilde X}\tilde Y, iz\rangle = -2\langle\tilde Y, D_{\tilde X}(iz)\rangle = -2\langle\tilde Y, i\tilde X\rangle .
+\]
+So $K(X, Y) = 1 + 3\langle iX, Y\rangle^2$. It lies between $1$ and $4$, with the value $4$ exactly on complex lines, $Y = \pm iX$. After scaling this is the quarter-pinched metric that shows that the sphere theorem (Theorem~\ref{riemannian-geometry:theorem-sphere}) is sharp. For $n = 1$, $K = 4$: $\CC\PP^1$ is a sphere of radius $\frac12$, and $\pi$ is the Hopf fibration.
+\item \emph{Lie groups and their quotients.} Let $G$ be a Lie group with a bi-invariant metric. By Example~\ref{riemannian-geometry:example-lie-exponential}, $\nabla_XY = \frac12[X, Y]$ for left-invariant fields, so $R(X, Y)Y = -\frac14[Y, [X, Y]] - \frac12[[X, Y], Y] = -\frac14[[X, Y], Y]$. By the invariance of the metric, $\langle[[X, Y], Y], X\rangle = -|[X, Y]|^2$, so for orthonormal $X$, $Y$
+\[
+K(X, Y) = \tfrac14|[X, Y]|^2 \geq 0 .
+\]
+For a closed subgroup $H$ the right translations by elements of $H$ are isometries, transitive on the fibres of $G \to G/H$. So $G/H$ has a metric with $K \geq 0$: every homogeneous space of a compact Lie group carries a metric of nonnegative sectional curvature.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}\label{riemannian-geometry:proposition-horizontal-geodesics}
+Let $\pi \colon \widetilde M \to B$ be a Riemannian submersion.
+\begin{enumerate}
+\item If $\gamma$ is a geodesic of $B$ and $\tilde\gamma$ a horizontal curve with $\pi \circ \tilde\gamma = \gamma$, then $\tilde\gamma$ is a geodesic.
+\item A geodesic of $\widetilde M$ that is horizontal at one time is horizontal at all times, and it projects to a geodesic of $B$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Both curves have the same speed, and for a constant curve there is nothing to show. Otherwise, near a given time, extend $\dot\gamma$ to a vector field $X$ on an open subset of $B$. Then $\dot{\tilde\gamma} = \tilde X \circ \tilde\gamma$, and by Lemma~\ref{riemannian-geometry:lemma-oneill}(2) $D_t\dot{\tilde\gamma} = \widetilde\nabla_{\tilde X}\tilde X$ along $\tilde\gamma$ is the horizontal lift of $\nabla_XX = D_t\dot\gamma = 0$.
+
+(2) Let $\tilde\gamma \colon I \to \widetilde M$ be a geodesic on an interval. The set of times at which $\dot{\tilde\gamma}$ is horizontal is closed in $I$. Let $t_0$ be one of them, $\gamma$ the geodesic of $B$ with $\dot\gamma(t_0) = d\pi(\dot{\tilde\gamma}(t_0))$, defined near $t_0$. A horizontal curve over $\gamma$ through $\tilde\gamma(t_0)$ exists near $t_0$, as the integral curve of $\tilde X$ with $X$ as in (1). By (1) it is a geodesic with the same initial velocity as $\tilde\gamma$, so it agrees with $\tilde\gamma$ near $t_0$. So the set is also open, and it is all of $I$ if it is not empty.
+\end{proof}
+
 \section{Homogeneous, isotropic and symmetric spaces}\label{riemannian-geometry:section-symmetric-spaces}
 
 The model spaces of Section~\ref{riemannian-geometry:section-killing} are as symmetric as a Riemannian manifold can be: every linear isometry between two of their tangent spaces is the
@@ -7680,4 +8121,30 @@ and $(\nabla R)_p = 0$: a tensor of odd degree invariant under $-\id$ vanishes.
 (2) The proof of the contracted Bianchi identity (Corollary~\ref{riemannian-geometry:corollary-contracted-bianchi}) gives $g^{il}R_{jmkl;i} = R_{mk;j} - R_{jk;m}$. The tensor $T_{jkm} = R_{jk;m}$ is symmetric in $j$ and $k$; since the transpositions $(j\,k)$ and $(j\,m)$ generate the permutations of three indices, $T$ is totally symmetric if and only if $T_{jkm} = T_{mkj}$, that is, $R_{jk;m} = R_{mk;j}$, which is the vanishing of the divergence of $R$. In that case contract $R_{jk;m} = R_{mk;j}$ with $g^{jk}$: the left side gives $\partial_ms$ and the right side $(\operatorname{div}\mathrm{Ric})_m = \frac12\partial_ms$, so $ds = 0$.
 
 (3) For an Einstein metric $\mathrm{Ric} = \lambda g$ with $\lambda$ constant, so $\nabla\mathrm{Ric} = 0$, which is totally symmetric; the same holds when $\nabla R = 0$, as $\mathrm{Ric}$ is a contraction of $R$. On a product $M_1 \times M_2$ of Einstein manifolds with constants $\lambda_1$, $\lambda_2$, $\mathrm{Ric} = \lambda_1g_1 + \lambda_2g_2$, and $g_1$, $g_2$ (pulled back by the projections) are parallel, since the Levi-Civita connection of the product preserves the two factors; so again $\nabla\mathrm{Ric} = 0$, although the product is not Einstein if $\lambda_1 \neq \lambda_2$. On a surface $\mathrm{Ric} = Kg$, so $R_{jk;m} = (\partial_mK)g_{jk}$. In an orthonormal basis at a point, take $j = k \neq m$: total symmetry gives $\partial_mK = (\partial_jK)g_{mj} = 0$. So all derivatives of $K$ vanish, and conversely constant $K$ gives $\nabla\mathrm{Ric} = 0$.
+\end{solution}
+
+\begin{exercise}\label{riemannian-geometry:exercise-cut-locus-torus}
+For the flat torus $T = \RR^2/\ZZ^2$ find the cut time $c(v)$ in the direction $v = (\cos\varphi, \sin\varphi)$, the cut locus of $0$ and the injectivity radius. How many minimising geodesics join $0$ to each point of the cut locus?
+\end{exercise}
+
+\begin{solution}
+The geodesics from $0$ are the images of the lines $t \mapsto tv$, and the distance from $0$ to the image of $x \in \RR^2$ is $\min_{m \in \ZZ^2}|x - m|$. So $\gamma_v$ minimises on $[0, t]$ if and only if $|tv| \leq |tv - m|$ for all $m \in \ZZ^2$. For $x$ in the square $Q = [-\frac12, \frac12]^2$ each coordinate satisfies $|x_i| \leq |x_i - m_i|$, so this holds; outside $Q$ some $|x_i| > \frac12$ can be decreased by an integer. Hence $c(v) = 1/(2\max(|\cos\varphi|, |\sin\varphi|))$, the cut locus is the image of $\partial Q$, two circles meeting in the image of $(\frac12, \frac12)$, and the injectivity radius is $\min c = \frac12$. A point $(\frac12, y)$ with $|y| < \frac12$ is also the image of $(-\frac12, y)$ and of no other point of $Q$, so it is reached by two minimising geodesics. The image of the corners is reached by four.
+\end{solution}
+
+\begin{exercise}\label{riemannian-geometry:exercise-volume-rigidity}
+Let $M$ be complete with $\mathrm{Ric} \geq 0$, and suppose that $\lim_{R \to \infty}\operatorname{vol}B(p, R)/(\omega_nR^n) = 1$ for some $p$. Show that $M$ is isometric to $\RR^n$. Compute the same limit for the cylinder $S^1 \times \RR$ and for a flat cone of total angle $\beta < 2\pi$, smoothed near its vertex so that $K \geq 0$.
+\end{exercise}
+
+\begin{solution}
+The quotient is nonincreasing in $R$ with limit $1$ as $R \to 0$ (Theorem~\ref{riemannian-geometry:theorem-bishop-gromov}). If the limit at infinity is also $1$, it is constant, and by part (3) of the theorem every ball $B(p, R)$ is isometric to a Euclidean ball, through the map $I \circ \exp_p^{-1}$ with $I \colon T_pM \to \RR^n$ a linear isometry. These maps agree for different $R$, so together they give an isometry $M \to \RR^n$. On the cylinder $S^1 \times \RR$ with a circle of length $\ell$, $B(p, R)$ lies in a piece of length $2R$, so its area is at most $2\ell R$ and the limit is $0$. Outside a compact set the cone has the circles at distance $r$ from the vertex of length $\beta r$, so $\operatorname{vol}B(p, R) = \frac12\beta R^2 + O(R)$ and the limit is $\beta/(2\pi)$: every value in $(0, 1)$ occurs.
+\end{solution}
+
+\begin{exercise}\label{riemannian-geometry:exercise-first-structure-cartan}
+Let $e^1 = dx$, $e^2 = f(x)\,dy$ with $f > 0$. Solve $de^a + \omega^a{}_b \wedge e^b = 0$ for a skew-symmetric $\omega$, and compute the curvature. Then do the same for the Lorentzian metric $-(e^1)^2 + (e^2)^2$, where $\omega^1{}_2 = \omega^2{}_1$, and find the functions $f$ for which it is flat.
+\end{exercise}
+
+\begin{solution}
+$de^1 = 0$ and $de^2 = f^{\prime}\,dx \wedge dy$. In the Riemannian case the equations are $\omega^1{}_2 \wedge e^2 = 0$ and $f^{\prime}\,dx \wedge dy + \omega^2{}_1 \wedge dx = 0$. The first makes $\omega^1{}_2$ a multiple of $dy$, and the second gives $\omega^2{}_1 = f^{\prime}\,dy = -\omega^1{}_2$. So $R^1{}_2 = d\omega^1{}_2 = -f^{\prime\prime}\,dx \wedge dy = -\frac{f^{\prime\prime}}{f}\,e^1 \wedge e^2$, and $K = -f^{\prime\prime}/f$.
+
+In the Lorentzian case the two equations are the same, so again $\omega^2{}_1 = f^{\prime}\,dy$, but now $\omega^1{}_2 = \omega^2{}_1 = f^{\prime}\,dy$, and $R^1{}_2 = d\omega^1{}_2 = \frac{f^{\prime\prime}}{f}\,e^1 \wedge e^2$. The metric $-dx^2 + f(x)^2\,dy^2$ is flat if and only if $f^{\prime\prime} = 0$. For $f = x$, $x > 0$, it is the metric of the region $\{t > |z|\}$ of the Minkowski plane in the coordinates $t = x\cosh y$, $z = x\sinh y$.
 \end{solution}
