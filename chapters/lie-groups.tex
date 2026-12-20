@@ -24,6 +24,8 @@ Hodge structures (Chapter~\ref{vhs}). The chapter goes as follows.
 (Section~\ref{lie-groups:section-compact}).
 \item The Lie correspondence: connected Lie subgroups and subalgebras, universal covering groups, integration of homomorphisms, Ado's theorem and Lie's third theorem
 (Section~\ref{lie-groups:section-correspondence}).
+\item Semisimple groups: the polar decomposition, compact real forms, Cartan involutions, the Cartan decomposition and maximal compact subgroups, and the decompositions $G = KAK$ and $G = KAN$
+(Section~\ref{lie-groups:section-cartan-decomposition}).
 \end{enumerate}
 References: \cite{knapp-lie}, \cite{brocker-tomdieck}, \cite{warner-foundations}.
 
@@ -993,6 +995,357 @@ comes from its adjoint representation (Proposition~\ref{lie-groups:proposition-a
 extensions by $\RR$, and the two are combined in a semidirect product.
 \end{remark}
 
+\section{Semisimple groups: the Cartan decomposition}\label{lie-groups:section-cartan-decomposition}
+
+Compact groups have invariant inner products, and this makes them easy to handle. A non-compact group such as $\SL_n(\RR)$ has none, but it contains the compact group $\mathrm{SO}(n)$, and the polar decomposition says that the rest is as simple as possible: $\SL_n(\RR)$ is diffeomorphic to $\mathrm{SO}(n) \times \RR^m$. This section proves the corresponding statement for all semisimple Lie groups, the existence and conjugacy of maximal compact subgroups, and the two other standard decompositions, $G = KAK$ and $G = KAN$. For $\SL_n(\RR)$ they are the singular value decomposition and the Gram--Schmidt process.
+
+\subsection{The polar decomposition and self-adjoint matrix groups}\label{lie-groups:subsection-polar}
+
+Let $\mathrm{Herm}_n$ be the real vector space of the Hermitian $n \times n$ matrices and $\mathcal{P}_n \subseteq \mathrm{Herm}_n$ the open subset of the positive definite ones.
+
+\begin{proposition}\label{lie-groups:proposition-exp-positive}
+The exponential map $\mathrm{Herm}_n \to \mathcal{P}_n$ is a diffeomorphism.
+\end{proposition}
+
+\begin{proof}
+\emph{Bijectivity.} By the spectral theorem (Theorem~\ref{linear-algebra:theorem-spectral}) a Hermitian matrix is determined by its eigenvalues and eigenspaces. $e^X$ has the same eigenspaces as $X$, with $a$ replaced by $e^a$. So the inverse map takes $P \in \mathcal{P}_n$ to the matrix with the same eigenspaces and the eigenvalues $\log p$.
+
+\emph{The differential is injective.} We may assume that $X$ is diagonal with entries $a_1, \ldots, a_n$, since conjugation with a unitary matrix commutes with $\exp$. The derivative of $X^k$ in the direction $Y = (y_{ij})$ is $\sum_{l=0}^{k-1}X^lYX^{k-1-l}$, with entries $y_{ij}\sum_la_i^la_j^{k-1-l}$. Hence
+\[
+(d_X\exp(Y))_{ij} = y_{ij}\,\frac{e^{a_i} - e^{a_j}}{a_i - a_j}, \quad \text{or } y_{ij}e^{a_i} \text{ if } a_i = a_j .
+\]
+The factors are positive, so $d_X\exp$ is injective, and $\exp$ is a local diffeomorphism by the inverse function theorem.
+\end{proof}
+
+In particular every $P \in \mathcal{P}_n$ has powers $P^t = e^{tX}$, $t \in \RR$, where $P = e^X$, and a unique positive definite square root.
+
+\begin{theorem}[Polar decomposition]\label{lie-groups:theorem-polar}
+The map $\mathrm{U}(n) \times \mathrm{Herm}_n \to \GL_n(\CC)$, $(U, X) \mapsto Ue^X$, is a diffeomorphism. It restricts to a diffeomorphism $\mathrm{O}(n) \times \mathrm{Sym}_n(\RR) \to \GL_n(\RR)$.
+\end{theorem}
+
+\begin{proof}
+If $A = Ue^X$ then $A^*A = e^{2X}$, so $X = \frac12\log(A^*A)$ and $U = Ae^{-X}$ are determined by $A$ and depend smoothly on it (Proposition~\ref{lie-groups:proposition-exp-positive}). Conversely, for $A \in \GL_n(\CC)$ the matrix $A^*A$ is positive definite, and with these formulas $U^*U = e^{-X}A^*Ae^{-X} = I$. If $A$ is real, so are $X$ and $U$.
+\end{proof}
+
+\begin{definition}\label{lie-groups:definition-self-adjoint-group}
+A \emph{self-adjoint algebraic matrix group} is a subgroup $G \subseteq \GL_n(\CC)$ that is defined by polynomial equations with real coefficients in the real and imaginary parts of the matrix entries, and satisfies $A^* \in G$ for all $A \in G$.
+\end{definition}
+
+Such a group is closed in $\GL_n(\CC)$, so it is a Lie group, and its Lie algebra $\mathfrak{g}$ is stable under $X \mapsto X^*$. The classical groups are all of this kind.
+
+\begin{theorem}\label{lie-groups:theorem-self-adjoint-cartan}
+Let $G$ be a self-adjoint algebraic matrix group, $K = G \cap \mathrm{U}(n)$ and $\mathfrak{p} = \mathfrak{g} \cap \mathrm{Herm}_n$.
+\begin{enumerate}
+\item The map $K \times \mathfrak{p} \to G$, $(k, X) \mapsto ke^X$, is a diffeomorphism. In particular $\mathfrak{g} = \mathfrak{k} \oplus \mathfrak{p}$, $G$ is homotopy equivalent to $K$, and $G$ has as many components as $K$, finitely many.
+\item $K$ is a maximal compact subgroup of $G$, and every compact subgroup of $G$ is conjugate to a subgroup of $K$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) \emph{Claim: if $P = e^Y \in G$ with $Y$ Hermitian, then $e^{tY} \in G$ for all $t \in \RR$, and so $Y \in \mathfrak{p}$.} Let $f$ be one of the polynomials that define $G$. In an orthonormal basis of eigenvectors of $Y$ we see that the entries of $e^{tY}$ are linear combinations of exponentials $e^{at}$. So
+\[
+f(e^{tY}) = \sum_{j=1}^rc_je^{b_jt}, \qquad b_1 > b_2 > \cdots > b_r ,
+\]
+with constants $c_j$. This vanishes for $t = k \in \NN$, since $P^k \in G$. Dividing by $e^{b_1k}$ and letting $k \to \infty$ we get $c_1 = 0$, then $c_2 = 0$, and so on. So $f(e^{tY}) = 0$ for all $t$.
+
+Now let $A \in G$ and $A = Ue^X$ its polar decomposition. Then $e^{2X} = A^*A \in G$, so by the claim $X \in \mathfrak{p}$ and $e^X \in G$, and $U = Ae^{-X} \in K$. So the diffeomorphism of Theorem~\ref{lie-groups:theorem-polar} maps the submanifold $K \times \mathfrak{p}$ bijectively onto the submanifold $G$, and it restricts to a diffeomorphism. The rest follows, as $\mathfrak{p}$ is contractible and the compact manifold $K$ has finitely many components.
+
+(2) \emph{Maximality.} Let $L \supseteq K$ be a compact subgroup and $ke^X \in L$. Then $e^{mX} \in L$ for all $m \in \ZZ$, and these matrices are bounded only if $X = 0$. So $L = K$.
+
+\emph{Conjugacy.} Let $\mathcal{P}_G = G \cap \mathcal{P}_n = \exp(\mathfrak{p})$, a closed subset of $\mathcal{P}_n$. The group $G$ acts on it by $g \cdot p = gpg^*$, and $p = p^{1/2} \cdot I$, so the action is transitive, with stabiliser $K$ at $I$. Let $L \subseteq G$ be compact. We look for a fixed point of $L$ in $\mathcal{P}_G$. Let
+\[
+S = \int_Ll^*l\,d\mu(l), \qquad F(p) = \operatorname{tr}(Sp) + \operatorname{tr}(S^{-1}p^{-1}) ,
+\]
+with the Haar measure $\mu$ of $L$ (Theorem~\ref{lie-groups:theorem-haar}). $S$ is positive definite and $l^*Sl = S$ for $l \in L$, so also $l^{-1}S^{-1}(l^{-1})^* = S^{-1}$. Hence $F(lpl^*) = F(p)$.
+
+\emph{$F$ has a minimum on $\mathcal{P}_G$.} If $c > 0$ is smaller than all eigenvalues of $S$ and $S^{-1}$, then $F(p) \geq c\operatorname{tr}(p) + c\operatorname{tr}(p^{-1})$. So on a set where $F$ is bounded the eigenvalues of $p$ lie in a compact subset of $(0, \infty)$, and $\{p \in \mathcal{P}_G : F(p) \leq C\}$ is compact.
+
+\emph{The minimum is unique.} Let $p = gg^*$ and $q$ be two different points, $g \in G$. The element $g^{-1}q(g^{-1})^*$ of $\mathcal{P}_G$ is $e^X$ with $0 \neq X \in \mathfrak{p}$. Consider the curve $p(t) = ge^{tX}g^*$ from $p$ to $q$ in $\mathcal{P}_G$. With $S^{\prime} = g^*Sg$,
+\[
+F(p(t)) = \operatorname{tr}(S^{\prime}e^{tX}) + \operatorname{tr}(S^{\prime-1}e^{-tX}) .
+\]
+In an orthonormal basis of eigenvectors of $X$, with eigenvalues $x_i$, this is $\sum_i(s_ie^{tx_i} + s_i^{\prime}e^{-tx_i})$ with positive numbers $s_i$, $s_i^{\prime}$, the diagonal entries of $S^{\prime}$ and $S^{\prime-1}$. So it is strictly convex in $t$, and cannot have its minimum at $t = 0$ and at $t = 1$.
+
+The unique minimum $p_0 = g_0g_0^*$ is fixed by $L$, so $g_0^{-1}lg_0$ fixes $I$ for $l \in L$, that is, $g_0^{-1}Lg_0 \subseteq K$.
+\end{proof}
+
+The proof of (2) is the group version of \'E.~Cartan's fixed point theorem: the space $\mathcal{P}_G \cong G/K$ has a Riemannian metric of nonpositive curvature with the geodesics $ge^{tX}g^*$, on which many functions are convex (Chapter~\ref{riemannian-geometry}).
+
+\begin{example}\label{lie-groups:example-cartan-classical}
+Let $I_{p,q} = \operatorname{diag}(1, \ldots, 1, -1, \ldots, -1)$ with $p$ entries $1$ and $q$ entries $-1$, and $J = \bigl(\begin{smallmatrix}0 & I\\ -I & 0\end{smallmatrix}\bigr)$.
+\begin{center}
+\begin{tabular}{llll}
+$G$ & equation & $K$ & $\dim\mathfrak{p}$\\ \hline
+$\SL_n(\RR)$ & $\det A = 1$, $A$ real & $\mathrm{SO}(n)$ & $\frac{n(n+1)}2 - 1$\\
+$\SL_n(\CC)$ & $\det A = 1$ & $\mathrm{SU}(n)$ & $n^2 - 1$\\
+$\mathrm{O}(p, q)$ & $A^TI_{p,q}A = I_{p,q}$, $A$ real & $\mathrm{O}(p) \times \mathrm{O}(q)$ & $pq$\\
+$\mathrm{U}(p, q)$ & $A^*I_{p,q}A = I_{p,q}$ & $\mathrm{U}(p) \times \mathrm{U}(q)$ & $2pq$\\
+$\mathrm{Sp}_{2n}(\RR)$ & $A^TJA = J$, $A$ real & $\mathrm{U}(n)$ & $n(n + 1)$\\
+$\mathrm{SO}_n(\CC)$ & $A^TA = I$, $\det A = 1$ & $\mathrm{SO}(n)$ & $\frac{n(n-1)}2$
+\end{tabular}
+\end{center}
+For $\mathrm{O}(p, q)$: if $A^{-1} = A^T$, the equation says that $A$ commutes with $I_{p,q}$, so $A$ has two diagonal blocks. For $\mathrm{Sp}_{2n}(\RR)$: an orthogonal matrix in this group commutes with $J$, so it is $\CC$-linear for the complex structure given by $J$, and it is unitary; $\mathfrak{p}$ consists of the matrices $\bigl(\begin{smallmatrix}X & Y\\ Y & -X\end{smallmatrix}\bigr)$ with $X$, $Y$ symmetric. For $\mathrm{SO}_n(\CC)$: $A^T = A^{-1} = A^*$ says that $A$ is real.
+
+So for $p, q \geq 1$ the group $\mathrm{O}(p, q)$ has four components. The group $\SL_n(\RR)$ is connected, with $\pi_1 \cong \pi_1(\mathrm{SO}(n))$, and $\SL_n(\CC)$ is connected and simply connected, since $\mathrm{SU}(n)$ is. Further, $\pi_1(\mathrm{Sp}_{2n}(\RR)) \cong \pi_1(\mathrm{U}(n)) \cong \ZZ$.
+\end{example}
+
+\begin{counterexample}\label{lie-groups:counterexample-self-adjoint}
+The hypotheses are needed. The subgroup $\{2^kI : k \in \ZZ\}$ of $\GL_n(\RR)$ is closed and self-adjoint, but not algebraic. Here $K = \{I\}$, $\mathfrak{p} = 0$, and $K \times \mathfrak{p}$ is not $G$. The group of the upper triangular unipotent matrices is algebraic, but not self-adjoint; again $K = \{I\}$ and $\mathfrak{p} = 0$.
+\end{counterexample}
+
+\subsection{Compact real forms and Cartan involutions}\label{lie-groups:subsection-cartan-involutions}
+
+We now leave matrix groups. Let $\mathfrak{g}$ be a real semisimple Lie algebra with Killing form $B$. On $\mathfrak{sl}_n(\RR)$ the map $\theta(X) = -X^T$ is an automorphism with $\theta^2 = \id$, and $-B(X, \theta X) = 2n\operatorname{tr}(XX^T)$ is positive definite. This is the property that we need in general.
+
+\begin{definition}\label{lie-groups:definition-cartan-involution}
+A \emph{Cartan involution} of $\mathfrak{g}$ is an automorphism $\theta$ of $\mathfrak{g}$ with $\theta^2 = \id$ for which the symmetric bilinear form
+\[
+B_\theta(X, Y) = -B(X, \theta Y)
+\]
+is positive definite. The decomposition $\mathfrak{g} = \mathfrak{k} \oplus \mathfrak{p}$ into the eigenspaces $\mathfrak{k} = \ker(\theta - 1)$ and $\mathfrak{p} = \ker(\theta + 1)$ is the corresponding \emph{Cartan decomposition}.
+\end{definition}
+
+\begin{proposition}\label{lie-groups:proposition-cartan-decomposition-algebra}
+Let $\mathfrak{g} = \mathfrak{k} \oplus \mathfrak{p}$ be a Cartan decomposition.
+\begin{enumerate}
+\item $[\mathfrak{k}, \mathfrak{k}] \subseteq \mathfrak{k}$, $[\mathfrak{k}, \mathfrak{p}] \subseteq \mathfrak{p}$ and $[\mathfrak{p}, \mathfrak{p}] \subseteq \mathfrak{k}$. The spaces $\mathfrak{k}$ and $\mathfrak{p}$ are orthogonal for $B$, and $B$ is negative definite on $\mathfrak{k}$ and positive definite on $\mathfrak{p}$.
+\item With respect to the inner product $B_\theta$, $(\ad X)^T = -\ad(\theta X)$. So $\ad X$ is skew-symmetric for $X \in \mathfrak{k}$ and symmetric for $X \in \mathfrak{p}$, hence diagonalisable with real eigenvalues.
+\item Conversely, a decomposition of vector spaces $\mathfrak{g} = \mathfrak{k} \oplus \mathfrak{p}$ with the properties in (1) is a Cartan decomposition.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The inclusions hold because $\theta$ preserves brackets. $B$ is invariant under automorphisms, so $B(X, Y) = B(\theta X, \theta Y) = -B(X, Y)$ for $X \in \mathfrak{k}$, $Y \in \mathfrak{p}$. On $\mathfrak{k}$ we have $B = -B_\theta$, and on $\mathfrak{p}$ $B = B_\theta$.
+
+(2) By invariance of $B$, $B_\theta([X, Y], Z) = -B([X, Y], \theta Z) = B(Y, [X, \theta Z]) = B(Y, \theta[\theta X, Z]) = -B_\theta(Y, [\theta X, Z])$.
+
+(3) Let $\theta$ be $1$ on $\mathfrak{k}$ and $-1$ on $\mathfrak{p}$. The inclusions say that $\theta$ preserves brackets, and $B_\theta$ is positive definite.
+\end{proof}
+
+\begin{proposition}\label{lie-groups:proposition-self-adjoint-involution}
+Let $\mathfrak{g} \subseteq \mathfrak{gl}_n(\CC)$ be a real semisimple Lie algebra of matrices with $X^* \in \mathfrak{g}$ for all $X \in \mathfrak{g}$. Then $\theta(X) = -X^*$ is a Cartan involution, $\mathfrak{k} = \mathfrak{g} \cap \mathfrak{u}(n)$ and $\mathfrak{p} = \mathfrak{g} \cap \mathrm{Herm}_n$.
+\end{proposition}
+
+\begin{proof}
+$[X, Y]^* = -[X^*, Y^*]$, so $\theta$ is an automorphism. Consider the inner product $\langle X, Y\rangle = \operatorname{Re}\operatorname{tr}(X^*Y)$ on $\mathfrak{g}$. The adjoint of $\ad X$ is $\ad(X^*)$, as
+\[
+\operatorname{tr}([X, Y]^*Z) = \operatorname{tr}(Y^*X^*Z - X^*Y^*Z) = \operatorname{tr}(Y^*[X^*, Z]) .
+\]
+So $-B(X, \theta X) = \operatorname{tr}(\ad X\,\ad X^*) = \operatorname{tr}(\ad X(\ad X)^T) \geq 0$, with equality only if $\ad X = 0$, that is, $X = 0$.
+\end{proof}
+
+For the existence of Cartan involutions in general one first needs the case of complex Lie algebras, where they correspond to compact groups. A \emph{real form} of a complex Lie algebra $\mathfrak{g}$ is a real subalgebra $\mathfrak{g}_0$ with $\mathfrak{g} = \mathfrak{g}_0 \oplus i\mathfrak{g}_0$. It is the set of fixed points of the conjugation $\sigma(X + iY) = X - iY$, an antilinear automorphism with $\sigma^2 = \id$, and every such $\sigma$ defines a real form. It is a \emph{compact real form} if its Killing form is negative definite.
+
+\begin{theorem}[Weyl]\label{lie-groups:theorem-compact-real-form}
+Every semisimple complex Lie algebra has a compact real form.
+\end{theorem}
+
+\begin{proof}
+Let $\mathfrak{h}$ be a Cartan subalgebra, $\Phi$ the roots, and $e_i$, $f_i$, $h_i$ ($1 \leq i \leq l$) the generators for a base $\alpha_1, \ldots, \alpha_l$, as in Proposition~\ref{representation-theory:proposition-serre-relations}.
+
+\emph{Step 1: the conjugation.} By Serre's theorem, quoted after that proposition, the relations between the generators given there are a presentation of $\mathfrak{g}$. Their coefficients are integers. The elements $-f_i$, $-e_i$, $-h_i$ satisfy the same relations as $e_i$, $f_i$, $h_i$; for instance $[-f_i, -e_i] = -h_i$. So there is an antilinear map $\tau \colon \mathfrak{g} \to \mathfrak{g}$ that preserves brackets with
+\[
+\tau(e_i) = -f_i, \qquad \tau(f_i) = -e_i, \qquad \tau(h_i) = -h_i .
+\]
+The linear automorphism $\tau^2$ fixes the generators, so $\tau^2 = \id$. Let $H(X, Y) = -B(X, \tau Y)$. Since $B(\tau X, \tau Y) = \overline{B(X, Y)}$, this is a Hermitian form. On the real form $\mathfrak{u} = \{X : \tau X = X\}$ it is $-B$. So we have to show that $H$ is positive definite.
+
+\emph{Step 2: $H$ on $\mathfrak{h}$.} The coroots $h_i$ are a basis of $\mathfrak{h}$. Let $\mathfrak{h}_\RR$ be their real span. The roots take real values on it, so $B(h, h) = \sum_{\gamma \in \Phi}\gamma(h)^2 > 0$ for $0 \neq h \in \mathfrak{h}_\RR$. For $a, b \in \mathfrak{h}_\RR$ we have $\tau(a + ib) = -(a - ib)$ and $H(a + ib, a + ib) = B(a, a) + B(b, b)$.
+
+\emph{Step 3: $H$ on the root spaces.} $\tau$ maps $\mathfrak{g}_\alpha$ to $\mathfrak{g}_{-\alpha}$, as $\alpha(\tau h) = -\overline{\alpha(h)}$. So $\mathfrak{h}$ and the lines $\mathfrak{g}_\alpha$ are orthogonal to each other for $H$. For a simple root,
+\[
+H(e_i, e_i) = B(e_i, f_i) = \tfrac12B([h_i, e_i], f_i) = \tfrac12B(h_i, [e_i, f_i]) = \tfrac12B(h_i, h_i) > 0 .
+\]
+To reach the other roots we use the automorphisms $n_i = e^{\ad e_i}e^{-\ad f_i}e^{\ad e_i}$ of $\mathfrak{g}$. In $\SL_2(\CC)$ with the standard basis $e$, $f$, $h$ of its Lie algebra,
+\[
+e^ee^{-f}e^e = \begin{pmatrix}0 & 1\\ -1 & 0\end{pmatrix} = e^{-f}e^ee^{-f} .
+\]
+As $\SL_2(\CC)$ is simply connected (Example~\ref{lie-groups:example-cartan-classical}), the representation $\ad$ of the span of $e_i$, $f_i$, $h_i$ on $\mathfrak{g}$ comes from a representation of $\SL_2(\CC)$ (Theorem~\ref{lie-groups:theorem-integrate-homomorphisms}). So $n_i = e^{-\ad f_i}e^{\ad e_i}e^{-\ad f_i}$. Since $\tau e^{\ad X}\tau^{-1} = e^{\ad\tau X}$, this says that $\tau n_i\tau^{-1} = n_i$. Hence $n_i$ preserves $H$. The matrix above maps $h$ to $-h$ under conjugation, so $n_i(h_i) = -h_i$, and $n_i(h) = h$ if $\alpha_i(h) = 0$. Therefore $n_i$ maps $\mathfrak{g}_\alpha$ to $\mathfrak{g}_{\sigma_i(\alpha)}$, with the simple reflection $\sigma_i$. Every root is the image of a simple root under a product of simple reflections (Section~\ref{representation-theory:section-root-systems}). So $H$ is positive on all root spaces.
+\end{proof}
+
+For $\mathfrak{sl}_n(\CC)$ with $e_i = E_{i,i+1}$, $f_i = E_{i+1,i}$ the proof gives $\tau(X) = -X^*$ and $\mathfrak{u} = \mathfrak{su}(n)$.
+
+\begin{lemma}\label{lie-groups:lemma-powers-automorphism}
+Let $\mathfrak{g}$ be a real or complex Lie algebra and $P$ an automorphism of $\mathfrak{g}$ that is diagonalisable with positive eigenvalues. Then $P^t$ is an automorphism for every $t \in \RR$.
+\end{lemma}
+
+\begin{proof}
+Let $(X_i)$ be a basis with $PX_i = \lambda_iX_i$ and $[X_i, X_j] = \sum_kc_{ij}^kX_k$. Applying $P$ gives $\lambda_i\lambda_j = \lambda_k$ whenever $c_{ij}^k \neq 0$. Then also $\lambda_i^t\lambda_j^t = \lambda_k^t$.
+\end{proof}
+
+\begin{theorem}[Cartan]\label{lie-groups:theorem-cartan-involution}
+Every real semisimple Lie algebra $\mathfrak{g}$ has a Cartan involution. Two Cartan involutions $\theta_1$, $\theta_2$ are conjugate: $\theta_1 = \varphi\theta_2\varphi^{-1}$ with $\varphi = e^{\ad X}$ for some $X \in \mathfrak{g}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Existence.} The complexification $\mathfrak{g}_\CC$ is semisimple, since its Killing form is the extension of the one of $\mathfrak{g}$ (Theorem~\ref{representation-theory:theorem-killing-criterion}). Let $\sigma$ be its conjugation with fixed points $\mathfrak{g}$, and $\tau$ the conjugation of a compact real form, so that $H(X, Y) = -B(X, \tau Y)$ is a Hermitian inner product. If $\sigma$ and $\tau$ commute, then $\tau$ maps $\mathfrak{g}$ to itself, and $\theta = \tau|_{\mathfrak{g}}$ is a Cartan involution. So we look for an automorphism $\varphi$ such that $\varphi\tau\varphi^{-1}$ commutes with $\sigma$.
+
+Let $N = \sigma\tau$, a linear automorphism with $N^{-1} = \tau\sigma$. It preserves $B$, so
+\[
+H(NX, Y) = -B(X, N^{-1}\tau Y) = -B(X, \tau\sigma\tau Y) = H(X, NY) ,
+\]
+that is, $N$ is self-adjoint, and $P = N^2$ is positive definite. By the lemma $P^t$ is an automorphism for all $t \in \RR$. From $\tau N\tau^{-1} = N^{-1} = \sigma N\sigma^{-1}$ we get $\tau P^t = P^{-t}\tau$ and $\sigma P^t = P^{-t}\sigma$. Let $\varphi = P^{1/4}$ and $\tau^{\prime} = \varphi\tau\varphi^{-1} = P^{1/2}\tau$. Then
+\[
+\sigma\tau^{\prime} = P^{-1/2}\sigma\tau = P^{-1/2}N, \qquad \tau^{\prime}\sigma = P^{1/2}\tau\sigma = P^{1/2}N^{-1} .
+\]
+These are equal, because $N^2 = P$. Finally $-B(X, \tau^{\prime}X) = H(\varphi^{-1}X, \varphi^{-1}X) > 0$ for $X \neq 0$.
+
+\emph{Conjugacy.} The same computation with $\sigma = \theta_1$, $\tau = \theta_2$ and the inner product $B_{\theta_2}$ on $\mathfrak{g}$ gives $P = (\theta_1\theta_2)^2$ such that $\theta_2^{\prime} = P^{1/4}\theta_2P^{-1/4}$ commutes with $\theta_1$. Both are Cartan involutions. If they were different, there would be $X \neq 0$ with $\theta_1X = X$, $\theta_2^{\prime}X = -X$ or the other way round, and then $B(X, X)$ would be both negative and positive. So $\theta_1 = \theta_2^{\prime}$. The one-parameter group $t \mapsto P^t$ of automorphisms is $e^{tD}$ for a derivation $D$, and $D = \ad Y$ by Theorem~\ref{representation-theory:theorem-derivations}.
+\end{proof}
+
+\begin{example}\label{lie-groups:example-duality}
+If $\mathfrak{g} = \mathfrak{k} \oplus \mathfrak{p}$ is a Cartan decomposition, then $\mathfrak{u} = \mathfrak{k} \oplus i\mathfrak{p} \subseteq \mathfrak{g}_\CC$ is a real subalgebra with negative definite Killing form, a compact real form of $\mathfrak{g}_\CC$. Multiplying $\mathfrak{p}$ by $i$ changes the non-compact algebra $\mathfrak{g}$ into the compact algebra $\mathfrak{u}$ and conversely. So $\mathfrak{sl}_n(\RR) = \mathfrak{so}(n) \oplus \mathfrak{p}$ is dual to $\mathfrak{su}(n)$, and $\mathfrak{so}(p, q)$ to $\mathfrak{so}(p + q)$. This is the duality of symmetric spaces: hyperbolic space corresponds to the sphere.
+\end{example}
+
+\subsection{The global Cartan decomposition}\label{lie-groups:subsection-global-cartan}
+
+A connected Lie group is called \emph{semisimple} if its Lie algebra is. Let $\mathfrak{g}$ be semisimple with Cartan involution $\theta$, and $\mathrm{Aut}(\mathfrak{g}) \subseteq \GL(\mathfrak{g})$ its group of automorphisms. We use orthonormal bases for $B_\theta$ to consider it as a matrix group.
+
+\begin{lemma}\label{lie-groups:lemma-aut-self-adjoint}
+$\mathrm{Aut}(\mathfrak{g})$ is a self-adjoint algebraic matrix group. Its Lie algebra is $\ad\mathfrak{g} \cong \mathfrak{g}$, and the symmetric elements of this Lie algebra are the $\ad X$ with $X \in \mathfrak{p}$.
+\end{lemma}
+
+\begin{proof}
+The condition $\varphi[X, Y] = [\varphi X, \varphi Y]$ for the elements of a basis is a system of polynomial equations in the entries of $\varphi$. An automorphism preserves $B$, so $B_\theta(\varphi X, Y) = -B(X, \varphi^{-1}\theta Y) = B_\theta(X, \theta\varphi^{-1}\theta Y)$, and $\varphi^T = \theta\varphi^{-1}\theta \in \mathrm{Aut}(\mathfrak{g})$. Differentiating $e^{tD}[X, Y] = [e^{tD}X, e^{tD}Y]$ we see that the Lie algebra consists of derivations; every $\ad X$ occurs, and there are no other derivations (Theorem~\ref{representation-theory:theorem-derivations}). The last claim is Proposition~\ref{lie-groups:proposition-cartan-decomposition-algebra}(2).
+\end{proof}
+
+\begin{theorem}[Cartan decomposition]\label{lie-groups:theorem-cartan-decomposition}
+Let $G$ be a connected semisimple Lie group with centre $Z$, $\mathfrak{g} = \mathfrak{k} \oplus \mathfrak{p}$ a Cartan decomposition, and $K \subseteq G$ the connected Lie subgroup with Lie algebra $\mathfrak{k}$.
+\begin{enumerate}
+\item The map $K \times \mathfrak{p} \to G$, $(k, X) \mapsto k\exp X$, is a diffeomorphism.
+\item $K$ is closed and contains $Z$, and $\Ad(K) \cong K/Z$ is compact. $K$ is compact if and only if $Z$ is finite.
+\item Every compact subgroup of $G$ is conjugate to a subgroup of $K$. If $Z$ is finite, $K$ is a maximal compact subgroup, and all maximal compact subgroups are conjugate.
+\item There is a unique automorphism $\Theta$ of $G$ with differential $\theta$; it is $\Theta(k\exp X) = k\exp(-X)$, and $K$ is its group of fixed points.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) and (2). Let $G^{\prime} = \mathrm{Aut}(\mathfrak{g})$, $K^{\prime} = G^{\prime} \cap \mathrm{O}(\mathfrak{g}, B_\theta)$, and let $G_0^{\prime}$, $K_0^{\prime}$ be the identity components. By Theorem~\ref{lie-groups:theorem-self-adjoint-cartan} and the lemma, $(k, X) \mapsto ke^{\ad X}$ is a diffeomorphism $K^{\prime} \times \mathfrak{p} \to G^{\prime}$, and it maps $K_0^{\prime} \times \mathfrak{p}$ onto $G_0^{\prime}$. The homomorphism $\Ad \colon G \to G_0^{\prime}$ has the differential $\ad$, an isomorphism. So it is a covering with kernel $Z$ (Lemma~\ref{lie-groups:lemma-local-isomorphism-covering}; an element $g$ with $\Ad(g) = 1$ commutes with $\exp(\mathfrak{g})$, which generates $G$).
+
+Let $K_1 = \Ad^{-1}(K_0^{\prime})$, a closed subgroup with Lie algebra $\mathfrak{k}$ that contains $Z$, and consider $\Psi \colon K_1 \times \mathfrak{p} \to G$, $\Psi(k, X) = k\exp X$. We have $\Ad\Psi(k, X) = \Ad(k)e^{\ad X}$. If $\Psi(k, X) = \Psi(k_1, X_1)$, we first get $X = X_1$ and then $k = k_1$. If $g \in G$ and $\Ad(g) = k^{\prime}e^{\ad X}$, then $g\exp(-X) \in K_1$, so $\Psi$ is surjective. And $\Psi$ is a local diffeomorphism, because $\Ad \circ \Psi$ and $\Ad$ are. So $\Psi$ is a diffeomorphism. As $G$ is connected, so is $K_1$, and therefore $K_1 = K$. Finally $K/Z \cong K_0^{\prime}$ is compact. If $Z$ is finite, $K$ is a finite covering of a compact space, so it is compact; if $K$ is compact, its discrete closed subgroup $Z$ is finite.
+
+(3) Let $L \subseteq G$ be compact. By Theorem~\ref{lie-groups:theorem-self-adjoint-cartan}(2) there is $g^{\prime} \in G^{\prime}$ with $g^{\prime-1}\Ad(L)g^{\prime} \subseteq K^{\prime}$. We may replace $g^{\prime}$ by $g^{\prime}k^{\prime}$ with $k^{\prime} \in K^{\prime}$, so we may take $g^{\prime} = e^{\ad X}$ with $X \in \mathfrak{g}$ (write $g^{\prime} = pk$ with $p$ symmetric positive definite). Then $g^{\prime-1}\Ad(L)g^{\prime} \subseteq K^{\prime} \cap G_0^{\prime} = K_0^{\prime}$. With $g = \exp X$ this says that $g^{-1}Lg \subseteq K$. The rest is as in the proof of that theorem: if $K \subseteq L$ and $k\exp X \in L$, then the elements $\exp(mX)$, $m \in \ZZ$, lie in the compact group $L$, which is impossible for $X \neq 0$ by (1).
+
+(4) Let $p \colon \widetilde{G} \to G$ be the universal covering group. By Theorem~\ref{lie-groups:theorem-integrate-homomorphisms}, $\theta$ is the differential of an automorphism $\widetilde{\Theta}$ of $\widetilde{G}$. It is the identity on $\widetilde{K}$, the connected subgroup with Lie algebra $\mathfrak{k}$, and $\widetilde{K}$ contains the centre of $\widetilde{G}$ by (2), in particular $\ker p$. So $\widetilde{\Theta}$ induces an automorphism $\Theta$ of $G$, with $\Theta(k\exp X) = k\exp(\theta X) = k\exp(-X)$. This is equal to $k\exp X$ only for $X = 0$.
+\end{proof}
+
+So topologically a connected semisimple Lie group is $K \times \RR^m$: it has the homotopy type of $K$. The homogeneous space $G/K$ is diffeomorphic to $\mathfrak{p} \cong \RR^m$. These are the symmetric spaces of non-compact type (Chapter~\ref{riemannian-geometry}).
+
+\begin{example}\label{lie-groups:example-infinite-centre}
+The universal covering group $\widetilde{\SL}_2(\RR)$ has infinite centre, as it contains $\pi_1(\SL_2(\RR)) \cong \ZZ$. Here $K \cong \RR$ is not compact, and the only compact subgroup of $\widetilde{\SL}_2(\RR)$ is trivial, because $\RR$ has no others.
+\end{example}
+
+\subsection{The decomposition \texorpdfstring{$G = KAK$}{G = KAK}}\label{lie-groups:subsection-kak}
+
+We keep the notation of Theorem~\ref{lie-groups:theorem-cartan-decomposition}. An \emph{abelian subspace} of $\mathfrak{p}$ is a linear subspace $\mathfrak{a}$ with $[\mathfrak{a}, \mathfrak{a}] = 0$. Let $\mathfrak{a}$ be a maximal one. The operators $\ad H$, $H \in \mathfrak{a}$, are symmetric for $B_\theta$ and commute with each other, so they can be diagonalised simultaneously.
+
+\begin{definition}\label{lie-groups:definition-restricted-roots}
+For $\lambda \in \mathfrak{a}^*$ let $\mathfrak{g}_\lambda = \{X \in \mathfrak{g} : [H, X] = \lambda(H)X \text{ for all } H \in \mathfrak{a}\}$. The $\lambda \neq 0$ with $\mathfrak{g}_\lambda \neq 0$ are the \emph{restricted roots}; $\Sigma$ is their finite set.
+\end{definition}
+
+\begin{lemma}\label{lie-groups:lemma-restricted-roots}
+\begin{enumerate}
+\item $\mathfrak{g} = \mathfrak{g}_0 \oplus \bigoplus_{\lambda \in \Sigma}\mathfrak{g}_\lambda$, $[\mathfrak{g}_\lambda, \mathfrak{g}_\mu] \subseteq \mathfrak{g}_{\lambda+\mu}$ and $\theta(\mathfrak{g}_\lambda) = \mathfrak{g}_{-\lambda}$.
+\item $\mathfrak{g}_0 = \mathfrak{m} \oplus \mathfrak{a}$ with $\mathfrak{m} = \{X \in \mathfrak{k} : [X, \mathfrak{a}] = 0\}$.
+\item There is $H \in \mathfrak{a}$ with $\lambda(H) \neq 0$ for all $\lambda \in \Sigma$. For such a \emph{regular} $H$, $\{X \in \mathfrak{p} : [X, H] = 0\} = \mathfrak{a}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The first claim is the simultaneous diagonalisation, the second the Jacobi identity. For $X \in \mathfrak{g}_\lambda$, $[H, \theta X] = \theta[\theta H, X] = -\lambda(H)\theta X$.
+
+(2) By (1) $\mathfrak{g}_0$ is stable under $\theta$, so it is the sum of its intersections with $\mathfrak{k}$ and $\mathfrak{p}$. An element $X$ of $\mathfrak{g}_0 \cap \mathfrak{p}$ commutes with $\mathfrak{a}$, so $\mathfrak{a} + \RR X$ is an abelian subspace of $\mathfrak{p}$, and $X \in \mathfrak{a}$ by maximality.
+
+(3) The real vector space $\mathfrak{a}$ is not a finite union of hyperplanes $\ker\lambda$. If $[X, H] = 0$, the components of $X$ in all $\mathfrak{g}_\lambda$, $\lambda \in \Sigma$, vanish, so $X \in \mathfrak{g}_0 \cap \mathfrak{p} = \mathfrak{a}$.
+\end{proof}
+
+\begin{theorem}\label{lie-groups:theorem-kak}
+\begin{enumerate}
+\item $\mathfrak{p} = \bigcup_{k \in K}\Ad(k)\mathfrak{a}$, and any two maximal abelian subspaces of $\mathfrak{p}$ are conjugate under $\Ad(K)$.
+\item $G = KAK$ with $A = \exp(\mathfrak{a})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $H \in \mathfrak{a}$ be regular and $X \in \mathfrak{p}$. The group $\Ad(K)$ is compact, so the function $k \mapsto B(\Ad(k)X, H)$ has a minimum at some $k_0$. Let $Y = \Ad(k_0)X \in \mathfrak{p}$. For $Z \in \mathfrak{k}$ the derivative of $B(\Ad(\exp tZ)Y, H)$ at $t = 0$ vanishes, that is,
+\[
+0 = B([Z, Y], H) = B(Z, [Y, H]) .
+\]
+Now $[Y, H] \in \mathfrak{k}$, and $B$ is negative definite on $\mathfrak{k}$. So $[Y, H] = 0$, and $Y \in \mathfrak{a}$ by the lemma. This proves the first claim.
+
+Let $\mathfrak{a}^{\prime}$ be another maximal abelian subspace, with regular element $H^{\prime}$. There is $k$ with $\Ad(k)H^{\prime} \in \mathfrak{a}$. Then $\mathfrak{a}$ is contained in the centraliser of $\Ad(k)H^{\prime}$ in $\mathfrak{p}$, which is $\Ad(k)\mathfrak{a}^{\prime}$. Both spaces are maximal, so $\mathfrak{a} = \Ad(k)\mathfrak{a}^{\prime}$.
+
+(2) Let $g = k\exp X$ with $X = \Ad(k_1)H$, $H \in \mathfrak{a}$. Then $g = kk_1\exp(H)k_1^{-1}$.
+\end{proof}
+
+The dimension of $\mathfrak{a}$ is therefore an invariant of $\mathfrak{g}$, its \emph{real rank}. It is $0$ if and only if $\mathfrak{p} = 0$, that is, if and only if $B$ is negative definite.
+
+\begin{example}\label{lie-groups:example-kak}
+\begin{enumerate}
+\item For $G = \SL_n(\RR)$ take for $\mathfrak{a}$ the diagonal matrices of trace $0$. Part (1) of the theorem says that symmetric matrices can be diagonalised by rotations, and (2) that every matrix of determinant $1$ is $kak^{\prime}$ with $k, k^{\prime} \in \mathrm{SO}(n)$ and $a$ diagonal with positive entries. This is the singular value decomposition. The restricted roots are $\varepsilon_i - \varepsilon_j$, and the real rank is $n - 1$.
+\item For $G = \mathrm{SO}_0(1, n)$, the identity component of $\mathrm{O}(1, n)$, $\mathfrak{p}$ consists of the matrices $\bigl(\begin{smallmatrix}0 & v^T\\ v & 0\end{smallmatrix}\bigr)$ with $v \in \RR^n$. Two of them commute only if the vectors are proportional, so the real rank is $1$. $G = KAK$ says that every Lorentz transformation is a product of a rotation, a \emph{boost} in the direction of the first axis, and a rotation.
+\end{enumerate}
+\end{example}
+
+\subsection{The Iwasawa decomposition}\label{lie-groups:subsection-iwasawa}
+
+Choose a regular $H_0 \in \mathfrak{a}$, and call $\lambda \in \Sigma$ \emph{positive} if $\lambda(H_0) > 0$. Let $\Sigma^+$ be the set of the positive restricted roots and
+\[
+\mathfrak{n} = \bigoplus_{\lambda \in \Sigma^+}\mathfrak{g}_\lambda .
+\]
+By Lemma~\ref{lie-groups:lemma-restricted-roots} this is a nilpotent subalgebra, and $[\mathfrak{a}, \mathfrak{n}] \subseteq \mathfrak{n}$.
+
+\begin{proposition}\label{lie-groups:proposition-iwasawa-algebra}
+$\mathfrak{g} = \mathfrak{k} \oplus \mathfrak{a} \oplus \mathfrak{n}$ as vector spaces.
+\end{proposition}
+
+\begin{proof}
+\emph{The sum is $\mathfrak{g}$.} $\mathfrak{g}_0 = \mathfrak{m} \oplus \mathfrak{a}$ and $\mathfrak{g}_\lambda$, $\lambda \in \Sigma^+$, are contained in it. For $X \in \mathfrak{g}_{-\lambda}$ write $X = (X + \theta X) - \theta X$ with $X + \theta X \in \mathfrak{k}$ and $\theta X \in \mathfrak{g}_\lambda$.
+
+\emph{The sum is direct.} Let $X + H + Y = 0$ with $X \in \mathfrak{k}$, $H \in \mathfrak{a}$, $Y \in \mathfrak{n}$. Applying $\theta$ we get $X - H + \theta Y = 0$, and the difference is $2H + Y - \theta Y = 0$. The three terms lie in $\mathfrak{g}_0$, $\mathfrak{n}$ and $\bigoplus_{\lambda \in \Sigma^+}\mathfrak{g}_{-\lambda}$, so they vanish.
+\end{proof}
+
+\begin{lemma}\label{lie-groups:lemma-unipotent-exp}
+Let $\mathfrak{n}$ be a Lie algebra of strictly upper triangular real $m \times m$ matrices. Then $\exp \colon \mathfrak{n} \to \GL_m(\RR)$ is a diffeomorphism onto a closed subgroup $N$, the connected Lie subgroup with Lie algebra $\mathfrak{n}$. In particular $N$ is simply connected.
+\end{lemma}
+
+\begin{proof}
+On all strictly upper triangular matrices $\exp$ is a polynomial map, with the polynomial inverse $\log(I + Y) = \sum_{1 \leq k < m}(-1)^{k+1}Y^k/k$ on the unipotent upper triangular matrices. So $\exp(\mathfrak{n})$ is closed and $\exp \colon \mathfrak{n} \to \exp(\mathfrak{n})$ is a diffeomorphism onto a closed submanifold. It remains to see that it is a group. Let $X, Y \in \mathfrak{n}$ and let $f$ be a linear form on the strictly upper triangular matrices that vanishes on $\mathfrak{n}$. Then
+\[
+F(s, t) = f\bigl(\log(e^{sX}e^{tY})\bigr)
+\]
+is a polynomial in $s$ and $t$. In the connected Lie subgroup $N$ with Lie algebra $\mathfrak{n}$ a neighbourhood of the identity is the image under $\exp$ of a neighbourhood of $0$ in $\mathfrak{n}$. So $F(s, t) = 0$ for small $s$ and $t$, hence for all $s$ and $t$. It follows that $\log(e^Xe^Y) \in \mathfrak{n}$. So $\exp(\mathfrak{n})$ is a group, and it is $N$, since $N$ is generated by $\exp(\mathfrak{n})$.
+\end{proof}
+
+\begin{theorem}[Iwasawa decomposition]\label{lie-groups:theorem-iwasawa}
+Let $A$ and $N$ be the connected Lie subgroups of $G$ with Lie algebras $\mathfrak{a}$ and $\mathfrak{n}$. The map
+\[
+K \times A \times N \to G, \qquad (k, a, n) \mapsto kan ,
+\]
+is a diffeomorphism. The exponential maps $\mathfrak{a} \to A$ and $\mathfrak{n} \to N$ are diffeomorphisms, and $A$ and $N$ are closed subgroups.
+\end{theorem}
+
+\begin{proof}
+\emph{The adjoint group.} Choose an orthonormal basis of $\mathfrak{g}$ for $B_\theta$ that consists of elements of the spaces $\mathfrak{g}_\lambda$, $\lambda \in \Sigma \cup \{0\}$, ordered such that $\lambda(H_0)$ decreases. The spaces $\mathfrak{g}_\lambda$ are orthogonal, being eigenspaces of symmetric operators. In this basis $\ad H$, $H \in \mathfrak{a}$, is diagonal. For $Y \in \mathfrak{n}$, $\ad Y$ is strictly upper triangular, because it raises the value $\lambda(H_0)$. And $\Ad(K)$ consists of orthogonal matrices.
+
+Let $K_0^{\prime} = \Ad(K)$, $A^{\prime} = e^{\ad\mathfrak{a}}$ and $N^{\prime} = e^{\ad\mathfrak{n}}$. These groups are closed in $\GL(\mathfrak{g})$: the first is compact, for the second use that $\exp$ is a homeomorphism from the diagonal matrices to the diagonal matrices with positive entries, and for the third the lemma. By Gram--Schmidt (Theorem~\ref{linear-algebra:theorem-gram-schmidt}) every invertible real matrix is in a unique way $QDU$ with $Q$ orthogonal, $D$ diagonal with positive entries and $U$ unipotent upper triangular, and $Q$, $D$, $U$ depend continuously on the matrix. So the map $\Psi^{\prime} \colon K_0^{\prime} \times A^{\prime} \times N^{\prime} \to G_0^{\prime} = \Ad(G)$ is injective, and its image is closed.
+
+\emph{$\Psi^{\prime}$ is a local diffeomorphism.} Let $g = kan$. The image of the differential at $(k, a, n)$, translated to the identity by $g^{-1}$ from the left, is
+\[
+\Ad(an)^{-1}\mathfrak{k} + \Ad(n)^{-1}\mathfrak{a} + \mathfrak{n} = \Ad(an)^{-1}\bigl(\mathfrak{k} + \Ad(a)\mathfrak{a} + \Ad(an)\mathfrak{n}\bigr) = \Ad(an)^{-1}(\mathfrak{k} + \mathfrak{a} + \mathfrak{n}) = \mathfrak{g} .
+\]
+The dimensions agree by Proposition~\ref{lie-groups:proposition-iwasawa-algebra}. So the image of $\Psi^{\prime}$ is open and closed in the connected group $G_0^{\prime}$, and $\Psi^{\prime}$ is a diffeomorphism.
+
+\emph{The group $G$.} The covering $\Ad \colon G \to G_0^{\prime}$ restricts to coverings $A \to A^{\prime}$ and $N \to N^{\prime}$ of simply connected groups, so to isomorphisms, and the claims on the exponential maps follow. For $g \in G$ let $\Ad(g) = k^{\prime}a^{\prime}n^{\prime}$, and let $a \in A$, $n \in N$ be the elements over $a^{\prime}$ and $n^{\prime}$. Then $k = gn^{-1}a^{-1}$ has $\Ad(k) = k^{\prime}$, so $k \in K$ by Theorem~\ref{lie-groups:theorem-cartan-decomposition}(2). This shows that the map $\Psi$ of the theorem is bijective, and it is a local diffeomorphism, because $\Psi^{\prime} \circ (\Ad \times \Ad \times \Ad) = \Ad \circ \Psi$ is. Finally $A$ and $N$ are closed in $G$, since $\{e\} \times A \times \{e\}$ and $\{e\} \times \{e\} \times N$ are closed in the product.
+\end{proof}
+
+\begin{example}\label{lie-groups:example-iwasawa}
+For $G = \SL_n(\RR)$ with $H_0 = \operatorname{diag}(h_1, \ldots, h_n)$, $h_1 > \cdots > h_n$, $N$ is the group of the unipotent upper triangular matrices. $g = kan$ is the result of the Gram--Schmidt process for the columns of $g$. As $AN$ is a group, $G/K$ can be identified with the solvable group $AN$ acting simply transitively on it. For $n = 2$ this is the upper half plane with the maps $z \mapsto a^2z + b$ (Exercise~\ref{lie-groups:exercise-iwasawa-sl2}).
+\end{example}
+
+\begin{remark}\label{lie-groups:remark-cartan-literature}
+The restricted roots form a root system, possibly with $\lambda$ and $2\lambda$ both present, whose Weyl group is the quotient of the normaliser of $\mathfrak{a}$ in $K$ by the centraliser. The real simple Lie algebras can be classified with Cartan involutions: this was done by \'E.~Cartan in 1914. Theorem~\ref{lie-groups:theorem-cartan-decomposition}(3) has a generalisation to all connected Lie groups $G$, due to Cartan, Malcev and Iwasawa: $G$ has a maximal compact subgroup $K$, all of them are conjugate, and $G$ is diffeomorphic to $K \times \RR^m$. See \cite{knapp-lie} and \cite{helgason-1978}.
+\end{remark}
+
 \section{Exercises}\label{lie-groups:section-exercises}
 
 \begin{exercise}\label{lie-groups:exercise-exp-not-surjective}
@@ -1123,4 +1476,40 @@ function theorem (Theorem~\ref{smooth-manifolds:theorem-inverse-function-manifol
 is mapped into $[x + y, x + y + 2\varepsilon) \subseteq [c, d)$; so the preimage of a basic open set is open, and addition is continuous. But the preimage of the open set $[0, 1)$ under
 $x \mapsto -x$ is $(-1, 0]$, which contains $0$ and no interval $[0, \varepsilon)$, so it is not open. Thus $\RR_S$ is a group with continuous multiplication that is not a topological group. The
 difference with (1) is that a smooth structure gives the inverse function theorem, which has no topological counterpart.
+\end{solution}
+
+\begin{exercise}\label{lie-groups:exercise-iwasawa-sl2}
+Let $g = \bigl(\begin{smallmatrix}a & b\\ c & d\end{smallmatrix}\bigr) \in \SL_2(\RR)$.
+\begin{enumerate}
+\item Find $k \in \mathrm{SO}(2)$, $t > 0$ and $x \in \RR$ with $g = k\bigl(\begin{smallmatrix}t & 0\\ 0 & t^{-1}\end{smallmatrix}\bigr)\bigl(\begin{smallmatrix}1 & x\\ 0 & 1\end{smallmatrix}\bigr)$.
+\item $\SL_2(\RR)$ acts on the upper half plane by $g \cdot z = \frac{az + b}{cz + d}$, and $\mathrm{SO}(2)$ is the stabiliser of $i$. Write $g^{-1} = n^{-1}a^{-1}k^{-1}$ to show that the action is transitive, and that the upper triangular matrices with positive diagonal act simply transitively.
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+(1) The first column of $g$ is $tke_1$, so $t = \sqrt{a^2 + c^2}$ and $k = \frac1t\bigl(\begin{smallmatrix}a & -c\\ c & a\end{smallmatrix}\bigr)$. The product of the two columns of $g$ is $(tke_1) \cdot (txke_1 + t^{-1}ke_2) = t^2x$, so $x = \frac{ab + cd}{a^2 + c^2}$.
+
+(2) For $s > 0$ and $y \in \RR$ the matrix $\bigl(\begin{smallmatrix}1 & y\\ 0 & 1\end{smallmatrix}\bigr)\bigl(\begin{smallmatrix}s & 0\\ 0 & s^{-1}\end{smallmatrix}\bigr)$ maps $i$ to $s^2i + y$. Every point of the upper half plane is of this form for exactly one pair $(s, y)$. These products are all the upper triangular matrices of determinant $1$ with positive diagonal. By (1), applied to the inverse matrices, every element of the group is such a product times an element of the stabiliser of $i$.
+\end{solution}
+
+\begin{exercise}\label{lie-groups:exercise-lorentz-topology}
+Let $L = \mathrm{SO}_0(1, 3)$ be the identity component of the Lorentz group. Show that $L$ is diffeomorphic to $\mathrm{SO}(3) \times \RR^3$ and that $\pi_1(L) \cong \ZZ/2\ZZ$. Show that the action of $\SL_2(\CC)$ on $\mathrm{Herm}_2$ by $X \mapsto AXA^*$ defines a homomorphism $\SL_2(\CC) \to L$ that is the universal covering.
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{lie-groups:theorem-self-adjoint-cartan} and Example~\ref{lie-groups:example-cartan-classical}, $\mathrm{O}(1, 3) \cong \mathrm{O}(1) \times \mathrm{O}(3) \times \RR^3$, and its identity component is $\mathrm{SO}(3) \times \RR^3$. So $\pi_1(L) \cong \pi_1(\mathrm{SO}(3)) \cong \ZZ/2\ZZ$ (Example~\ref{lie-groups:example-covering-groups}).
+
+A matrix $X = \bigl(\begin{smallmatrix}t + x & y + iz\\ y - iz & t - x\end{smallmatrix}\bigr)$ in $\mathrm{Herm}_2 \cong \RR^4$ has $\det X = t^2 - x^2 - y^2 - z^2$, and $\det(AXA^*) = \det X$ for $A \in \SL_2(\CC)$. So we get a homomorphism from the connected group $\SL_2(\CC)$ to $L$. If $AXA^* = X$ for all $X$, then $X = I$ shows that $A$ is unitary, so $A$ commutes with all Hermitian matrices, and $A = \pm I$. Hence the kernel is discrete and the differential is injective. Both groups have dimension $6$, so the homomorphism is a covering (Lemma~\ref{lie-groups:lemma-local-isomorphism-covering}), and $\SL_2(\CC)$ is simply connected.
+\end{solution}
+
+\begin{exercise}\label{lie-groups:exercise-restricted-roots-lorentz}
+Let $\mathfrak{g} = \mathfrak{so}(1, n)$, $n \geq 2$, and let $\mathfrak{a}$ be spanned by $H = \bigl(\begin{smallmatrix}0 & e_1^T\\ e_1 & 0\end{smallmatrix}\bigr)$. Find the restricted roots, $\mathfrak{m}$ and $\mathfrak{n}$, and show that $\mathfrak{n}$ is abelian of dimension $n - 1$.
+\end{exercise}
+
+\begin{solution}
+$\mathfrak{g}$ consists of the matrices $\bigl(\begin{smallmatrix}0 & v^T\\ v & S\end{smallmatrix}\bigr)$ with $v \in \RR^n$ and $S$ skew-symmetric. Let $P_v$ and $Q_S$ be the matrices with $S = 0$ and $v = 0$, respectively. Then $H = P_{e_1}$,
+\[
+[P_v, P_w] = Q_{vw^T - wv^T}, \qquad [Q_S, P_v] = P_{Sv} .
+\]
+For $w \perp e_1$ let $S_w = e_1w^T - we_1^T$, so that $S_we_1 = -w$. Then $[H, P_w] = Q_{S_w}$ and $[H, Q_{S_w}] = -P_{S_we_1} = P_w$. So $P_w \pm Q_{S_w}$ is an eigenvector of $\ad H$ with the eigenvalue $\pm1$. If $Se_1 = 0$, $Q_S$ commutes with $H$. Counting dimensions, $\frac{n(n+1)}2 = 1 + \frac{(n-1)(n-2)}2 + 2(n - 1)$, so these are all. There are two restricted roots $\pm\lambda$ with $\lambda(H) = 1$, $\mathfrak{m} = \{Q_S : Se_1 = 0\} \cong \mathfrak{so}(n - 1)$, and $\mathfrak{n} = \mathfrak{g}_\lambda = \{P_w + Q_{S_w} : w \perp e_1\}$ has dimension $n - 1$. It is abelian, since $[\mathfrak{g}_\lambda, \mathfrak{g}_\lambda] \subseteq \mathfrak{g}_{2\lambda} = 0$.
 \end{solution}
