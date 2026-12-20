@@ -404,9 +404,9 @@ priority order:
   singularities (delta invariant), continuing varieties:section-plane-curves.
 - commutative-algebra: flatness (local criterion), Serre's normality criterion, regular local
   rings are domains and CM (now quoted).
-- riemannian-geometry, textbook comparison (Lee, Petersen, do Carmo): still missing conformal change of
-  curvature and the Yamabe problem (quoted); harmonic maps (energy, tension field); Nash embedding theorem (quoted);
-  a proof of Toponogov's theorem (now quoted).
+- riemannian-geometry, textbook comparison (Lee, Petersen, do Carmo): still missing a proof of
+  Toponogov's theorem (now quoted). Conformal geometry and harmonic maps were added on 2026-12-20; Nash's embedding
+  theorem is quoted in differential-topology.
 - Still missing (audit 2026-12-14, second pass): Skorokhod embedding, Cartan decomposition of semisimple Lie
   groups, Duistermaat-Heckman, Givens rotations. (Stone-von Neumann was already in quantum-mechanics.)
 - several-complex-variables: proof of Cartan-Thullen; Poincare's theorem (ball not biholomorphic
