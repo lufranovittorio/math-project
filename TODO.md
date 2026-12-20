@@ -404,8 +404,8 @@ priority order:
   singularities (delta invariant), continuing varieties:section-plane-curves.
 - riemannian-geometry, textbook comparison (Lee, Petersen, do Carmo): the soul theorem and the classical sphere
   theorem are quoted; with Toponogov's theorem now proved, proofs are within reach.
-- lie-groups, textbook comparison (Knapp, Broecker-tom Dieck): maximal tori and the Weyl group of a compact group,
-  Weyl's theorem (finite fundamental group of compact semisimple groups), Peter-Weyl with proof.
+- lie-groups / harmonic-analysis, textbook comparison (Knapp, Broecker-tom Dieck): Weyl's character and dimension
+  formulas, the theorem of the highest weight for compact groups (after Peter-Weyl in harmonic-analysis).
 - Still missing (audit 2026-12-14, second pass): Duistermaat-Heckman, Givens rotations.
 - several-complex-variables: proof of Cartan-Thullen; Poincare's theorem (ball not biholomorphic
   to the polydisc); Cauchy-Riemann manifolds.
@@ -718,7 +718,8 @@ spectral-sequences 300 (then everything below about 800 lines).
   theorems, factoriality, normality criterion, flatness); martingales (strong Markov property, Blumenthal, reflection
   principle, arcsine law, Wald, Skorokhod embedding, Donsker and the iterated logarithm with proofs, recurrence, Dirichlet
   problem); lie-groups (polar and Cartan decompositions, compact real forms, Cartan involutions, maximal compact
-  subgroups, KAK, Iwasawa); riemannian-geometry (Toponogov's theorem with proof, Grove-Shiohama).
+  subgroups, KAK, Iwasawa; maximal tori, Weyl group, Weyl's integration formula, finite fundamental group, structure of
+  compact groups, unitary trick); riemannian-geometry (Toponogov's theorem with proof, Grove-Shiohama).
 - [x] 2026-12-20: ported the additions made by mistake in The Hodge Project (its commit 039af3eb and the zip of
   2026-12-20): sheaves (maps to the circle, Cech = derived on paracompact spaces, complete comparison with singular
   cohomology, nerves, tautness, base change, Vietoris-Begle, compact supports and cells); kahler (parallel J, ball
