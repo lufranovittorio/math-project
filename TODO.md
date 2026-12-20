@@ -402,13 +402,11 @@ points / Hurwitz bound (curves), Perron-Frobenius (linear-algebra), PBW and Verm
 priority order:
 - schemes: Zariski's main theorem, Stein factorisation; curves: genus formula for plane curves with
   singularities (delta invariant), continuing varieties:section-plane-curves.
-- commutative-algebra: flatness (local criterion), Serre's normality criterion, regular local
-  rings are domains and CM (now quoted).
-- riemannian-geometry, textbook comparison (Lee, Petersen, do Carmo): still missing a proof of
-  Toponogov's theorem (now quoted). Conformal geometry and harmonic maps were added on 2026-12-20; Nash's embedding
-  theorem is quoted in differential-topology.
-- Still missing (audit 2026-12-14, second pass): Skorokhod embedding, Cartan decomposition of semisimple Lie
-  groups, Duistermaat-Heckman, Givens rotations. (Stone-von Neumann was already in quantum-mechanics.)
+- riemannian-geometry, textbook comparison (Lee, Petersen, do Carmo): the soul theorem and the classical sphere
+  theorem are quoted; with Toponogov's theorem now proved, proofs are within reach.
+- lie-groups, textbook comparison (Knapp, Broecker-tom Dieck): maximal tori and the Weyl group of a compact group,
+  Weyl's theorem (finite fundamental group of compact semisimple groups), Peter-Weyl with proof.
+- Still missing (audit 2026-12-14, second pass): Duistermaat-Heckman, Givens rotations.
 - several-complex-variables: proof of Cartan-Thullen; Poincare's theorem (ball not biholomorphic
   to the polydisc); Cauchy-Riemann manifolds.
 - curves: genus 4 canonical curves; Max Noether's theorem; gonality examples.
@@ -716,6 +714,11 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-20: commutative and homological algebra (completions, regular local rings, Auslander-Buchsbaum, Serre's
+  theorems, factoriality, normality criterion, flatness); martingales (strong Markov property, Blumenthal, reflection
+  principle, arcsine law, Wald, Skorokhod embedding, Donsker and the iterated logarithm with proofs, recurrence, Dirichlet
+  problem); lie-groups (polar and Cartan decompositions, compact real forms, Cartan involutions, maximal compact
+  subgroups, KAK, Iwasawa); riemannian-geometry (Toponogov's theorem with proof, Grove-Shiohama).
 - [x] 2026-12-20: ported the additions made by mistake in The Hodge Project (its commit 039af3eb and the zip of
   2026-12-20): sheaves (maps to the circle, Cech = derived on paracompact spaces, complete comparison with singular
   cohomology, nerves, tautness, base change, Vietoris-Begle, compact supports and cells); kahler (parallel J, ball
