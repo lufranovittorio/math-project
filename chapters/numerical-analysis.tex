@@ -392,6 +392,28 @@ $R_1$ is invertible and the minimum is attained exactly at $x = R_1^{-1}c_1$.
 The Gram--Schmidt process (Theorem~\ref{linear-algebra:theorem-gram-schmidt}) also produces a QR factorisation, but in floating point the computed $Q$ can be far from orthogonal; Householder's method is backward
 stable \cite[Chapter 19]{higham-2002}.
 
+Reflections change all the entries of a column at once. To introduce a single zero, for instance in a sparse or Hessenberg matrix, rotations in a coordinate plane are better.
+
+\begin{lemma}[Givens rotations]\label{numerical-analysis:lemma-givens}
+For $1 \leq i < j \leq m$ and $\theta \in \RR$, let $G = G(i, j, \theta) \in M_m(\RR)$ be the identity except for $g_{ii} = g_{jj} = c$, $g_{ij} = s$, $g_{ji} = -s$, where $c = \cos\theta$, $s = \sin\theta$. Then $G$ is orthogonal, and $Gx$ differs from $x$ only in the entries $i$ and $j$. If $(x_i, x_j) \neq (0, 0)$ and $r = (x_i^2 + x_j^2)^{1/2}$, then $c = x_i/r$, $s = x_j/r$ give $(Gx)_i = r$ and $(Gx)_j = 0$.
+\end{lemma}
+
+\begin{proof}
+$G$ is a rotation of the plane spanned by $e_i$, $e_j$ and the identity on its orthogonal complement, so $G^TG = I$. Its rows $i$ and $j$ give $(Gx)_i = cx_i + sx_j = (x_i^2 + x_j^2)/r = r$ and $(Gx)_j = -sx_i + cx_j = 0$, and the other rows of $G$ are those of $I$.
+\end{proof}
+
+A QR factorisation is obtained by annihilating the subdiagonal entries one at a time, column by column, each rotation acting on two rows; zeros already created are not destroyed, because a rotation in the rows $i$, $j$ combines two rows whose entries in the earlier columns are already zero. For a full matrix this costs about $50\%$ more than Householder's method, but for an upper \emph{Hessenberg} matrix ($a_{ij} = 0$ for $i > j + 1$) only the $n - 1$ entries $a_{j+1,j}$ must be removed, with $n - 1$ rotations and $O(n^2)$ operations. This is used by the QR algorithm below.
+
+\begin{proposition}[Uniqueness and continuity of QR]\label{numerical-analysis:proposition-qr-unique}
+Every $A \in \mathrm{GL}_n(\CC)$ has a unique factorisation $A = QR$ with $Q$ unitary and $R$ upper triangular with positive diagonal entries, and $Q$, $R$ are smooth functions of $A$. If $A = Q^{\prime}R^{\prime}$ is any factorisation with $Q^{\prime}$ unitary and $R^{\prime}$ upper triangular, then $Q^{\prime} = QD$ and $R^{\prime} = D^*R$ for a diagonal unitary matrix $D$.
+\end{proposition}
+
+\begin{proof}
+\emph{Existence and smoothness.} Apply Gram--Schmidt (Theorem~\ref{linear-algebra:theorem-gram-schmidt}) to the columns $a_1, \ldots, a_n$ of $A$, which are linearly independent: $w_j = a_j - \sum_{i<j}\langle a_j, q_i\rangle q_i$ is nonzero and $q_j = w_j/\|w_j\|$. Then $a_j = \sum_{i<j}\langle a_j, q_i\rangle q_i + \|w_j\|q_j$, which is $A = QR$ with $r_{ij} = \langle a_j, q_i\rangle$ for $i < j$ and $r_{jj} = \|w_j\| > 0$. By induction on $j$, the $q_j$ and $r_{ij}$ are smooth functions of $A$, as they are built by sums, products, inner products and division by the nonvanishing smooth function $\|w_j\|$.
+
+\emph{Uniqueness up to diagonal factors.} If $QR = Q^{\prime}R^{\prime}$, then $D = Q^*Q^{\prime} = R(R^{\prime})^{-1}$ is unitary and upper triangular. Its inverse $D^*$ is then both upper triangular (inverse of an upper triangular matrix) and lower triangular (adjoint of an upper triangular matrix), so $D$ is diagonal, and $Q^{\prime} = QD$, $R^{\prime} = D^{-1}R = D^*R$. If both $R$ and $R^{\prime}$ have positive diagonal, the diagonal of $D = R(R^{\prime})^{-1}$ is positive, and a diagonal unitary matrix with positive entries is $I$.
+\end{proof}
+
 \begin{theorem}[Eckart--Young]\label{numerical-analysis:theorem-eckart-young}
 Let $A = \sum_{i=1}^r\sigma_iw_iv_i^T$ be the singular value decomposition, $\sigma_1 \geq \cdots \geq \sigma_r > 0$, and $A_k = \sum_{i \leq k}\sigma_iw_iv_i^T$ for $k < r$. Then $\|A - A_k\|_2 = \sigma_{k+1}$, and $\|A - B\|_2 \geq \sigma_{k+1}$ for
 every matrix $B$ of rank $\leq k$.
@@ -492,9 +514,177 @@ error $O(|\lambda_2/\lambda_1|^k)$. In particular the normalised iterates $x_k =
 $A^kx_0/\lambda_1^k = c_1u_1 + \sum_{i \geq 2}c_i(\lambda_i/\lambda_1)^ku_i$, and $|\lambda_i/\lambda_1| \leq |\lambda_2/\lambda_1| < 1$. The other statements follow, the Rayleigh quotient being continuous away from $0$.
 \end{proof}
 
-Applied to $(A - \sigma I)^{-1}$ (\emph{inverse iteration}) the method finds the eigenvalue closest to a shift $\sigma$; with the shift updated by the Rayleigh quotient it converges cubically for symmetric $A$. The \emph{QR
-algorithm}, $A_0 = A$, $A_k = Q_kR_k$, $A_{k+1} = R_kQ_k = Q_k^TA_kQ_k$, applies the power method to all subspaces at once; with shifts and a preliminary reduction to Hessenberg form it computes all eigenvalues in $O(n^3)$
-operations and is one of the most important algorithms of the twentieth century \cite[Lectures 28--29]{trefethen-bau-1997}.
+\begin{corollary}[Inverse iteration]\label{numerical-analysis:corollary-inverse-iteration}
+Let $A$ be diagonalisable and $\sigma \in \CC$ not an eigenvalue, and suppose that the eigenvalue $\lambda_1$ closest to $\sigma$ is unique: $|\lambda_1 - \sigma| < |\lambda_j - \sigma|$ for the other eigenvalues. Then the normalised iterates $x_{k+1} = (A - \sigma I)^{-1}x_k/\|(A - \sigma I)^{-1}x_k\|$ converge, up to unimodular factors, to an eigenvector for $\lambda_1$, with error $O(\rho^k)$, where $\rho = |\lambda_1 - \sigma|/\min_{j \geq 2}|\lambda_j - \sigma|$, provided $x_0$ has a nonzero component along that eigenvector.
+\end{corollary}
+
+\begin{proof}
+$(A - \sigma I)^{-1}$ has the same eigenvectors as $A$, with eigenvalues $(\lambda_j - \sigma)^{-1}$, the largest in modulus being $(\lambda_1 - \sigma)^{-1}$. Apply Theorem~\ref{numerical-analysis:theorem-power-method}.
+\end{proof}
+
+A good shift makes $\rho$ tiny. In practice one does not invert: each step solves the linear system $(A - \sigma I)y = x_k$ with a factorisation of $A - \sigma I$ computed once. That $A - \sigma I$ is nearly singular when $\sigma$ is close to $\lambda_1$ does no harm: the error in $y$ is large, but it lies almost entirely along the wanted eigenvector \cite[Lecture 27]{trefethen-bau-1997}. The best shift for a given approximate eigenvector is the Rayleigh quotient.
+
+\begin{proposition}[The Rayleigh quotient]\label{numerical-analysis:proposition-rayleigh-quotient}
+Let $A \in M_n(\CC)$ be Hermitian with eigenvalues $\lambda_{\min} \leq \cdots \leq \lambda_{\max}$, and $r(x) = x^*Ax/x^*x$ for $x \neq 0$. Let $\lambda$ be an eigenvalue with eigenspace $E_\lambda$, and $\theta \in [0, \pi/2]$ the angle between $x$ and $E_\lambda$. Then
+\[
+|r(x) - \lambda| \leq (\lambda_{\max} - \lambda_{\min})\sin^2\theta .
+\]
+\end{proposition}
+
+\begin{proof}
+Normalise $\|x\| = 1$ and write $x = \alpha u + \beta w$ with $u \in E_\lambda$ and $w \in E_\lambda^\perp$ unit vectors, $|\alpha| = \cos\theta$, $|\beta| = \sin\theta$. As $A$ is Hermitian, $E_\lambda^\perp$ is $A$-invariant, so $u^*Aw = 0 = w^*Au$, and
+\[
+r(x) = |\alpha|^2\lambda + |\beta|^2w^*Aw, \qquad r(x) - \lambda = \sin^2\theta\,(r(w) - \lambda) .
+\]
+Both $r(w)$ and $\lambda$ lie in $[\lambda_{\min}, \lambda_{\max}]$ (Theorem~\ref{linear-algebra:theorem-courant-fischer}).
+\end{proof}
+
+So an eigenvector accurate to $\varepsilon$ gives an eigenvalue accurate to $\varepsilon^2$: the Rayleigh quotient is stationary at eigenvectors.
+
+\begin{theorem}[Rayleigh quotient iteration]\label{numerical-analysis:theorem-rayleigh-iteration}
+Let $A$ be Hermitian, $\lambda$ a simple eigenvalue with unit eigenvector $u$, $g > 0$ the distance from $\lambda$ to the other eigenvalues and $s = \lambda_{\max} - \lambda_{\min}$. Let $\sigma_k = r(x_k)$ and $x_{k+1} = (A - \sigma_kI)^{-1}x_k$, normalised, and let $\theta_k$ be the angle between $x_k$ and $u$. If $\frac{2s}g\tan^2\theta_0 \leq \frac12$, then, unless some $\sigma_k$ equals $\lambda$ (and then $\lambda$ is found exactly), $\theta_k \to 0$ and
+\[
+\tan\theta_{k+1} \leq \frac{2s}g\tan^3\theta_k \quad\text{for all } k .
+\]
+So the convergence is cubic, and $|\sigma_k - \lambda| \leq s\sin^2\theta_k$.
+\end{theorem}
+
+\begin{proof}
+Write $x_k = \cos\theta\,u + \sin\theta\,w$ with $\theta = \theta_k$, after multiplying by a unimodular factor, and $w = \sum_{i \geq 2}c_iu_i$ in an orthonormal eigenbasis $u_2, \ldots, u_n$ of $u^\perp$, eigenvalues $\lambda_i$, $\sum|c_i|^2 = 1$. Suppose $\frac{2s}g\tan^2\theta \leq \frac12$. By Proposition~\ref{numerical-analysis:proposition-rayleigh-quotient}, $|\lambda - \sigma_k| \leq s\sin^2\theta \leq s\tan^2\theta \leq g/4$, so $|\lambda_i - \sigma_k| \geq g - g/4 \geq g/2$ for $i \geq 2$, and $\sigma_k$ is not one of the $\lambda_i$. If $\sigma_k \neq \lambda$,
+\[
+(A - \sigma_kI)^{-1}x_k = \frac{\cos\theta}{\lambda - \sigma_k}u + \sin\theta\sum_{i \geq 2}\frac{c_i}{\lambda_i - \sigma_k}u_i ,
+\]
+so
+\[
+\tan\theta_{k+1} = \frac{\sin\theta\,\bigl\|\sum_ic_i(\lambda_i - \sigma_k)^{-1}u_i\bigr\|}{\cos\theta\,|\lambda - \sigma_k|^{-1}} \leq \tan\theta\cdot\frac{s\sin^2\theta}{g/2} \leq \frac{2s}g\tan^3\theta .
+\]
+In particular $\tan\theta_{k+1} \leq \frac12\tan\theta_k$, so the hypothesis persists, and by induction the inequality holds for all $k$ and $\theta_k \to 0$.
+\end{proof}
+
+\begin{counterexample}\label{numerical-analysis:counterexample-rayleigh-nonnormal}
+For non-Hermitian matrices the Rayleigh quotient is only accurate to first order, and Rayleigh quotient iteration converges only quadratically in general. For $A = \bigl(\begin{smallmatrix}1 & 1\\ 0 & 2\end{smallmatrix}\bigr)$ and $x = (1, t)$, $r(x) = (1 + t + 2t^2)/(1 + t^2) = 1 + t + O(t^2)$, while the angle between $x$ and the eigenvector $e_1$ is of order $t$.
+\end{counterexample}
+
+\subsection{The QR algorithm}\label{numerical-analysis:subsection-qr-algorithm}
+
+The power method finds one eigenvector. Iterating on a whole basis and orthonormalising at each step, so that the $j$-th vector is the power method in the orthogonal complement of the first $j - 1$, finds all of them; written in the basis being computed, this is the QR algorithm (Francis and Kublanovskaya, 1961).
+
+\begin{definition}\label{numerical-analysis:definition-qr-algorithm}
+The \emph{QR algorithm} with shifts $\mu_k \in \CC$ starts from $A_0 = A \in M_n(\CC)$ and computes a QR factorisation $A_k - \mu_kI = Q_kR_k$ ($Q_k$ unitary, $R_k$ upper triangular) and $A_{k+1} = R_kQ_k + \mu_kI$. The \emph{unshifted} algorithm has all $\mu_k = 0$. We put $\hat Q_k = Q_0Q_1\cdots Q_{k-1}$ and $\hat R_k = R_{k-1}\cdots R_0$.
+\end{definition}
+
+\begin{lemma}\label{numerical-analysis:lemma-qr-algorithm}
+$A_{k+1} = Q_k^*A_kQ_k$, so $A_k = \hat Q_k^*A\hat Q_k$ is unitarily similar to $A$. In the unshifted algorithm $A^k = \hat Q_k\hat R_k$; in general $(A - \mu_{k-1}I)\cdots(A - \mu_0I) = \hat Q_k\hat R_k$.
+\end{lemma}
+
+\begin{proof}
+$R_k = Q_k^*(A_k - \mu_kI)$, so $A_{k+1} = Q_k^*(A_k - \mu_kI)Q_k + \mu_kI = Q_k^*A_kQ_k$. Hence $A\hat Q_k = \hat Q_kA_k$, and by induction
+\[
+(A - \mu_kI)\hat Q_k\hat R_k = \hat Q_k(A_k - \mu_kI)\hat R_k = \hat Q_kQ_kR_k\hat R_k = \hat Q_{k+1}\hat R_{k+1} .
+\]
+\end{proof}
+
+\begin{theorem}[Convergence of the QR algorithm]\label{numerical-analysis:theorem-qr-algorithm}
+Let $A = X\Lambda X^{-1}$ with $\Lambda = \operatorname{diag}(\lambda_1, \ldots, \lambda_n)$, $|\lambda_1| > |\lambda_2| > \cdots > |\lambda_n| > 0$, and suppose that $X^{-1}$ has an LU factorisation $X^{-1} = LU$ with $L$ unit lower triangular. Then the unshifted QR algorithm satisfies
+\[
+(A_k)_{ij} \to 0 \ \ (i > j), \qquad (A_k)_{ii} \to \lambda_i ,
+\]
+with errors $O(\rho^k)$, where $\rho = \max_i|\lambda_{i+1}/\lambda_i| < 1$. The entries above the diagonal need not converge, but their moduli do.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: powers.} $A^k = X\Lambda^kLU = X(\Lambda^kL\Lambda^{-k})\Lambda^kU$, and $\Lambda^kL\Lambda^{-k} = I + E_k$ where $E_k$ is strictly lower triangular with entries $l_{ij}(\lambda_i/\lambda_j)^k$, $i > j$, of size $O(\rho^k)$.
+
+\emph{Step 2: two QR factorisations of $A^k$.} Let $X = QR$ by Proposition~\ref{numerical-analysis:proposition-qr-unique}. Then $X(I + E_k) = Q(I + F_k)R$ with $F_k = RE_kR^{-1} = O(\rho^k)$. Let $I + F_k = \tilde Q_k\tilde R_k$ be its QR factorisation with positive diagonal; by smoothness at $I = I \cdot I$, $\tilde Q_k = I + O(\rho^k)$. So
+\[
+A^k = (Q\tilde Q_k)(\tilde R_kR\Lambda^kU),
+\]
+a unitary matrix times an invertible upper triangular one. By Lemma~\ref{numerical-analysis:lemma-qr-algorithm}, $A^k = \hat Q_k\hat R_k$ is another such factorisation, so $\hat Q_k = Q\tilde Q_kD_k$ with $D_k$ diagonal unitary (Proposition~\ref{numerical-analysis:proposition-qr-unique}).
+
+\emph{Step 3: the iterates.} $Q^*AQ = Q^*X\Lambda X^{-1}Q = R\Lambda R^{-1} = T$ is upper triangular with diagonal $\lambda_1, \ldots, \lambda_n$. Therefore
+\[
+A_k = \hat Q_k^*A\hat Q_k = D_k^*\tilde Q_k^*T\tilde Q_kD_k = D_k^*TD_k + O(\rho^k) .
+\]
+The matrix $D_k^*TD_k$ has entries $\bar d_it_{ij}d_j$: zero below the diagonal, $\lambda_i$ on it, and of modulus $|t_{ij}|$ above it.
+\end{proof}
+
+\begin{remark}\label{numerical-analysis:remark-qr-hypotheses}
+The LU hypothesis holds for $X$ in general position; if it fails, the algorithm still converges, but the eigenvalues appear on the diagonal in a different order. Some hypothesis on the moduli is necessary: a real matrix with a pair of complex conjugate eigenvalues has two of equal modulus, and the real QR algorithm then converges only to a block triangular form with a $2 \times 2$ block (the \emph{real Schur form}). See Exercise~\ref{numerical-analysis:exercise-qr-no-convergence} for a matrix that the unshifted algorithm does not move at all. If $A$ is Hermitian, so are the $A_k$, and the limit is diagonal.
+\end{remark}
+
+The plain algorithm costs $O(n^3)$ per step and converges slowly when two eigenvalues have nearly equal moduli. Two devices make it the method of choice.
+
+\begin{proposition}[Hessenberg form]\label{numerical-analysis:proposition-hessenberg}
+\begin{enumerate}
+\item Every $A \in M_n(\CC)$ is unitarily similar to an upper Hessenberg matrix, by a product of $n - 2$ Householder reflections, and a Hermitian $A$ to a tridiagonal Hermitian matrix.
+\item If $A_k$ is upper Hessenberg and $A_k - \mu_kI$ is invertible, then $A_{k+1}$ is upper Hessenberg. One step of the QR algorithm on a Hessenberg matrix costs $O(n^2)$ operations.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The complex form of Lemma~\ref{numerical-analysis:lemma-householder}, with $H_v = I - 2vv^*/(v^*v)$ and $v = x + e^{i\arg x_1}\|x\|_2e_1$, is proved in the same way. Choose a reflection $H$ acting on the coordinates $2, \ldots, n$ that maps the entries $2, \ldots, n$ of the first column of $A$ to a multiple of $e_2$. Then $HA$ has zeros in the entries $3, \ldots, n$ of the first column, and multiplying on the right by $H^* = H$ combines only the columns $2, \ldots, n$, so these zeros survive in $HAH$. Repeat on the columns $2, \ldots, n - 2$, with reflections acting on the coordinates $j + 1, \ldots, n$, which do not touch the earlier columns. A Hermitian Hessenberg matrix is tridiagonal.
+
+(2) $Q_k = (A_k - \mu_kI)R_k^{-1}$ is a Hessenberg matrix times an upper triangular one, hence Hessenberg (the entry $(i, j)$ is $\sum_lh_{il}u_{lj}$, with $h_{il} = 0$ for $l < i - 1$ and $u_{lj} = 0$ for $l > j$, so it vanishes if $i - 1 > j$). Likewise $R_kQ_k$ is upper triangular times Hessenberg, hence Hessenberg, and so is $A_{k+1} = R_kQ_k + \mu_kI$. The factorisation of a Hessenberg matrix takes $n - 1$ Givens rotations (Lemma~\ref{numerical-analysis:lemma-givens}), and $R_kQ_k$ is obtained by applying their transposes on the right, $O(n)$ operations each.
+\end{proof}
+
+\begin{proposition}[Shifts and inverse iteration]\label{numerical-analysis:proposition-shifted-qr}
+If $\mu_k$ is not an eigenvalue, the last column of $\hat Q_{k+1}$ is a multiple of $(A - \mu_kI)^{-*}\hat Q_ke_n$, where $M^{-*} = (M^{-1})^*$, and $(A_{k+1})_{nn}$ is the Rayleigh quotient of $A$ at this vector. In particular, for Hermitian $A$ and the \emph{Rayleigh shift} $\mu_k = (A_k)_{nn}$, the last columns of the $\hat Q_k$ follow Rayleigh quotient iteration (Theorem~\ref{numerical-analysis:theorem-rayleigh-iteration}), and once they are close to an eigenvector, the entries $(A_k)_{n,j}$, $j < n$, tend to $0$ cubically.
+\end{proposition}
+
+\begin{proof}
+From $A_k - \mu_kI = Q_kR_k$ we get $(A_k - \mu_kI)^{-*} = Q_kR_k^{-*}$, and $R_k^{-*}$ is lower triangular, so $(A_k - \mu_kI)^{-*}e_n = Q_kR_k^{-*}e_n = \overline{(R_k)_{nn}}^{-1}Q_ke_n$. As $A_k = \hat Q_k^*A\hat Q_k$, $(A_k - \mu_kI)^{-*} = \hat Q_k^*(A - \mu_kI)^{-*}\hat Q_k$, so
+\[
+\hat Q_{k+1}e_n = \hat Q_kQ_ke_n = \overline{(R_k)_{nn}}\,(A - \mu_kI)^{-*}\hat Q_ke_n .
+\]
+Also $(A_{k+1})_{nn} = e_n^*\hat Q_{k+1}^*A\hat Q_{k+1}e_n$ is the Rayleigh quotient at $\hat Q_{k+1}e_n$. For Hermitian $A$ the shifts are real and $(A - \mu_kI)^{-*} = (A - \mu_kI)^{-1}$. Finally, if $q = \hat Q_ke_n$ makes an angle $\theta$ with a unit eigenvector $u$, eigenvalue $\lambda$, then the last row of $A_k$ is $q^*A\hat Q_k$, and $q^*A - \lambda q^* = (q - (u^*q)u)^*(A - \lambda I)$ has norm at most $s\sin\theta$, while $\hat Q_k$ is unitary; its entries off the diagonal are therefore $O(\theta_k)$, which tends to $0$ cubically.
+\end{proof}
+
+In practice: reduce to Hessenberg (or tridiagonal) form once, run the shifted QR algorithm with a shift such as the Rayleigh shift or Wilkinson's shift (the eigenvalue of the trailing $2 \times 2$ block closer to $(A_k)_{nn}$, which always converges for Hermitian matrices), and \emph{deflate}: when $(A_k)_{n,n-1}$ is negligible, $(A_k)_{nn}$ is an eigenvalue and one continues with the leading $(n - 1) \times (n - 1)$ block. Real matrices are treated in real arithmetic with Francis' implicit double shift. Typically two or three iterations per eigenvalue suffice, and the total cost is $O(n^3)$ \cite[Lectures 25--29]{trefethen-bau-1997}.
+
+\subsection{The Jacobi method and perturbation of eigenvalues}\label{numerical-analysis:subsection-jacobi-eigenvalues}
+
+For a real symmetric matrix $A$ let $\operatorname{off}(A) = \bigl(\sum_{i \neq j}a_{ij}^2\bigr)^{1/2}$, so that $\|A\|_F^2 = \sum_ia_{ii}^2 + \operatorname{off}(A)^2$, where $\|A\|_F^2 = \sum_{i,j}a_{ij}^2 = \operatorname{tr}(A^TA)$ is the Frobenius norm, invariant under $A \mapsto U^TAU$ for orthogonal $U$.
+
+\begin{theorem}[Jacobi's method]\label{numerical-analysis:theorem-jacobi-eigenvalues}
+Let $A \in M_n(\RR)$ be symmetric, $n \geq 2$, and $a_{pq} \neq 0$ with $p < q$.
+\begin{enumerate}
+\item There is $\theta \in (0, \pi/2)$ such that $A^{\prime} = J^TAJ$, with $J = G(p, q, \theta)$ as in Lemma~\ref{numerical-analysis:lemma-givens}, has $a_{pq}^{\prime} = 0$, namely $\cot2\theta = (a_{qq} - a_{pp})/(2a_{pq})$. Then $\operatorname{off}(A^{\prime})^2 = \operatorname{off}(A)^2 - 2a_{pq}^2$.
+\item (Classical Jacobi) If at each step $(p, q)$ is chosen with $|a_{pq}|$ maximal, the iterates satisfy $\operatorname{off}(A_{k+1})^2 \leq \bigl(1 - \frac2{n(n-1)}\bigr)\operatorname{off}(A_k)^2$.
+\item If $d_1 \geq \cdots \geq d_n$ are the diagonal entries of $A_k$ in decreasing order and $\lambda_1 \geq \cdots \geq \lambda_n$ the eigenvalues of $A$, then $|d_i - \lambda_i| \leq \operatorname{off}(A_k)$. So the diagonal converges linearly to the eigenvalues.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Only the rows and columns $p$, $q$ change, and the $2 \times 2$ block $B = \bigl(\begin{smallmatrix}a_{pp} & a_{pq}\\ a_{pq} & a_{qq}\end{smallmatrix}\bigr)$ becomes $G^TBG$ with $G = \bigl(\begin{smallmatrix}c & s\\ -s & c\end{smallmatrix}\bigr)$. Its off-diagonal entry is
+\[
+a_{pq}^{\prime} = cs(a_{pp} - a_{qq}) + (c^2 - s^2)a_{pq} = \tfrac12\sin2\theta\,(a_{pp} - a_{qq}) + \cos2\theta\,a_{pq},
+\]
+which vanishes when $\cot2\theta = (a_{qq} - a_{pp})/(2a_{pq})$; such $2\theta \in (0, \pi)$ exists as $\cot$ maps $(0, \pi)$ onto $\RR$. The Frobenius norm of the block is preserved, so $(a_{pp}^{\prime})^2 + (a_{qq}^{\prime})^2 = a_{pp}^2 + a_{qq}^2 + 2a_{pq}^2$. The other diagonal entries do not change, and $\|A^{\prime}\|_F = \|A\|_F$; so $\operatorname{off}$ decreases by exactly $2a_{pq}^2$ in square.
+
+(2) There are $n(n - 1)$ off-diagonal entries, so the largest satisfies $a_{pq}^2 \geq \operatorname{off}(A_k)^2/(n(n - 1))$; apply (1).
+
+(3) Write $A_k = D + O$ with $D$ diagonal and $O$ the off-diagonal part. $A_k$ has the eigenvalues of $A$, and by Weyl's inequalities (Theorem~\ref{linear-algebra:theorem-weyl-inequalities} with $j = 1$, applied to $D + O$ and to $D = (D + O) + (-O)$) $|\lambda_i - d_i| \leq \|O\|_2 \leq \|O\|_F = \operatorname{off}(A_k)$.
+\end{proof}
+
+Jacobi's method (1846) is slower than the QR algorithm but has excellent relative accuracy and parallelises well. Once $\operatorname{off}(A_k)$ is small, cyclic sweeps over all pairs converge quadratically \cite[Section 8.5]{golub-van-loan-2013}.
+
+Perturbation theory explains which eigenvalue problems can be solved accurately at all: by backward stability the computed eigenvalues are exact for a nearby matrix $A + E$, $\|E\| \approx \mathbf{u}\|A\|$.
+
+\begin{theorem}[Bauer--Fike]\label{numerical-analysis:theorem-bauer-fike}
+Let $A = X\Lambda X^{-1}$ be diagonalisable with $\Lambda = \operatorname{diag}(\lambda_1, \ldots, \lambda_n)$, and $\|\cdot\|$ an operator norm induced by a vector norm for which $\|\operatorname{diag}(d_i)\| = \max_i|d_i|$ (for instance $\|\cdot\|_p$). Every eigenvalue $\mu$ of $A + E$ satisfies
+\[
+\min_i|\lambda_i - \mu| \leq \kappa(X)\,\|E\| , \qquad \kappa(X) = \|X\|\,\|X^{-1}\| .
+\]
+For normal $A$, $X$ can be taken unitary, and in the $2$-norm $\min_i|\lambda_i - \mu| \leq \|E\|_2$.
+\end{theorem}
+
+\begin{proof}
+If $\mu$ is some $\lambda_i$ there is nothing to prove. Otherwise $A + E - \mu I = X(\Lambda - \mu I + X^{-1}EX)X^{-1}$ is singular, hence so is $I + (\Lambda - \mu I)^{-1}X^{-1}EX$. If $I + M$ is singular, $Mv = -v$ for some $v \neq 0$, so $\|M\| \geq 1$. Hence $1 \leq \|(\Lambda - \mu I)^{-1}\|\,\|X^{-1}\|\,\|E\|\,\|X\| = \kappa(X)\|E\|/\min_i|\lambda_i - \mu|$. For normal $A$, the spectral theorem (Theorem~\ref{linear-algebra:theorem-spectral}) gives a unitary $X$, with $\kappa_2(X) = 1$.
+\end{proof}
+
+\begin{counterexample}\label{numerical-analysis:counterexample-jordan-perturbation}
+For non-normal matrices eigenvalues can be extremely sensitive. The $n \times n$ Jordan block $J$ with eigenvalue $0$, perturbed by $\varepsilon$ in the bottom left corner, has characteristic polynomial $\lambda^n - \varepsilon$ (expand along the first column), so its eigenvalues are the $n$-th roots of $\varepsilon$. For $n = 10$ and $\varepsilon = 10^{-10}$ they have modulus $0.1$: a perturbation of size $10^{-10}$ moves the eigenvalues by $10^{-1}$. Here $J$ is not diagonalisable, and nearby diagonalisable matrices have eigenvector matrices with huge $\kappa(X)$.
+\end{counterexample}
 
 \subsection{Krylov subspace methods}\label{numerical-analysis:subsection-krylov}
 
@@ -1048,6 +1238,38 @@ Let $A$ be a normal matrix (unitarily diagonalisable) with eigenvalues in the di
 
 \begin{solution}
 For unitary $V$, $\kappa_2(V) = 1$; take $p(z) = (1 - z)^k$ in Theorem~\ref{numerical-analysis:theorem-gmres}(3): $p(0) = 1$ and $|p(\lambda)| = |1 - \lambda|^k \leq \rho^k$. For $A = I + E$ with $E$ symmetric, $A$ is symmetric with eigenvalues in $[1 - \rho, 1 + \rho]$, so the hypothesis holds and $\|r_k\| \leq \rho^k\|r_0\|$: the convergence is at least as fast as the Neumann series $\sum(-E)^j$.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-givens-qr}
+Compute the QR factorisation of $A = \bigl(\begin{smallmatrix}3 & 1\\ 4 & 2\end{smallmatrix}\bigr)$ with one Givens rotation.
+\end{exercise}
+
+\begin{solution}
+With $r = 5$, $c = \frac35$, $s = \frac45$, the rotation $G = \bigl(\begin{smallmatrix}c & s\\ -s & c\end{smallmatrix}\bigr)$ gives $GA = \bigl(\begin{smallmatrix}5 & 11/5\\ 0 & 2/5\end{smallmatrix}\bigr) = R$, so $A = QR$ with $Q = G^T = \frac15\bigl(\begin{smallmatrix}3 & -4\\ 4 & 3\end{smallmatrix}\bigr)$. Check: the second column of $QR$ is $\frac15(3 \cdot \frac{11}5 - 4 \cdot \frac25, 4 \cdot \frac{11}5 + 3 \cdot \frac25) = (1, 2)$.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-qr-no-convergence}
+Show that the unshifted QR algorithm leaves $A = \bigl(\begin{smallmatrix}0 & 1\\ 1 & 0\end{smallmatrix}\bigr)$ unchanged, and explain this with Theorem~\ref{numerical-analysis:theorem-qr-algorithm}. Show that one step with the shift $\mu = \frac12$ already changes it, and that for a shift $\mu = 1$ (an eigenvalue) one step produces a matrix whose last row is $(0, 1)$.
+\end{exercise}
+
+\begin{solution}
+$A$ is orthogonal, so $A = A \cdot I$ is a QR factorisation and $A_1 = I \cdot A = A$. The eigenvalues $\pm1$ have equal modulus, so the theorem does not apply. With $\mu = \frac12$: $A - \frac12I = \bigl(\begin{smallmatrix}-1/2 & 1\\ 1 & -1/2\end{smallmatrix}\bigr)$; any QR step gives $A_1 = Q^TAQ$ with $Q$ the orthogonal factor, whose first column is proportional to $(-1, 2)$, so $(A_1)_{11} = q_1^TAq_1 = 2 \cdot (-1)(2)/5 = -\frac45 \neq 0$. With $\mu = 1$: $A - I$ is singular with range spanned by $(1, -1)$; a QR factorisation has $q_1 = (1, -1)/\sqrt2$, $q_2 = (1, 1)/\sqrt2$, and $R$ has a zero last row, so the last row of $RQ$ vanishes and $A_1 = RQ + I$ has last row $(0, 1)$: the eigenvalue $1$ is deflated in one step.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-rayleigh-cubic}
+Let $A = \operatorname{diag}(1, 3)$ and $x_0 = (1, t)$ with $t \neq 0$ small. Show that one step of Rayleigh quotient iteration gives a multiple of $(1, -t^3)$, so that the convergence to $e_1$ is exactly cubic.
+\end{exercise}
+
+\begin{solution}
+$\sigma = r(x_0) = (1 + 3t^2)/(1 + t^2)$, so $1 - \sigma = -2t^2/(1 + t^2)$ and $3 - \sigma = 2/(1 + t^2)$. Then $(A - \sigma I)^{-1}x_0 = \bigl(\frac1{1 - \sigma}, \frac t{3 - \sigma}\bigr) = \frac{1 + t^2}2\bigl(-t^{-2}, t\bigr)$, a multiple of $(1, -t^3)$.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-weyl-perturbation}
+Let $A$, $E$ be Hermitian with eigenvalues $\lambda_1(\cdot) \geq \cdots \geq \lambda_n(\cdot)$. Show that $|\lambda_i(A + E) - \lambda_i(A)| \leq \|E\|_2$ for every $i$. Why is this stronger than the Bauer--Fike theorem for normal matrices?
+\end{exercise}
+
+\begin{solution}
+By Theorem~\ref{linear-algebra:theorem-weyl-inequalities} with $j = 1$, $\lambda_i(A + E) \leq \lambda_i(A) + \lambda_1(E) \leq \lambda_i(A) + \|E\|_2$, and applied to $A = (A + E) + (-E)$, $\lambda_i(A) \leq \lambda_i(A + E) + \|E\|_2$. Bauer--Fike only says that each eigenvalue of $A + E$ is close to \emph{some} eigenvalue of $A$; Weyl pairs them in order, so that, for example, a double eigenvalue cannot attract three eigenvalues of $A + E$.
 \end{solution}
 
 \subsection{Differential equations}\label{numerical-analysis:subsection-exercises-differential}

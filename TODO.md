@@ -400,15 +400,16 @@ searched in the whole book). Filled: entire functions (complex-analysis), Cliffo
 points / Hurwitz bound (curves), Perron-Frobenius (linear-algebra), PBW and Verma modules
 (representation-theory), depth and Cohen-Macaulay (homological-algebra). Still missing, in rough
 priority order:
-- schemes: Zariski's main theorem, Stein factorisation; curves: genus formula for plane curves with
-  singularities (delta invariant), continuing varieties:section-plane-curves.
+- schemes: Zariski's main theorem, Stein factorisation.
+- numerical-analysis: backward stability of Householder QR proved (now quoted from Higham); implicit
+  double shift; divide and conquer; error analysis of Gaussian elimination with partial pivoting.
 - riemannian-geometry, textbook comparison (Lee, Petersen, do Carmo): the soul theorem and the classical sphere
   theorem are quoted; with Toponogov's theorem now proved, proofs are within reach.
 - lie-groups / harmonic-analysis, textbook comparison (Knapp, Broecker-tom Dieck): Weyl's character and dimension
   formulas, the theorem of the highest weight for compact groups (after Peter-Weyl in harmonic-analysis).
-- Still missing (audit 2026-12-14, second pass): Duistermaat-Heckman, Givens rotations.
-- several-complex-variables: proof of Cartan-Thullen; Poincare's theorem (ball not biholomorphic
-  to the polydisc); Cauchy-Riemann manifolds.
+- Still missing (audit 2026-12-14, second pass): Duistermaat-Heckman.
+- several-complex-variables: Cauchy-Riemann manifolds; proof of (2) => (3) <=> (4) in the Levi problem
+  theorem (plurisubharmonicity of -log d); Hartogs' figure and Kontinuitaetssatz.
 - curves: genus 4 canonical curves; Max Noether's theorem; gonality examples.
 Re-run the script after each batch; extend the name list per chapter (textbook tables of contents).
 
@@ -714,6 +715,14 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-21: several-complex-variables (Cartan-Thullen with proof via the polydisc distance lemma; new
+  section on biholomorphic maps: Cartan's uniqueness and linearity theorems, automorphisms of the ball and
+  of the polydisc, Poincare's theorem, Cayley transform and Siegel domain); algebraic-surfaces (normalisation,
+  delta invariant, genus formula p_a = g + sum delta, delta by blowing up, resolution of curve singularities,
+  ordinary and A_n singularities, Pluecker formula, quartic and quintic examples); numerical-analysis (Givens
+  rotations, uniqueness and smoothness of QR, inverse iteration, Rayleigh quotient and its cubic iteration,
+  new subsection on the QR algorithm with convergence proof, Hessenberg form, shifts as inverse iteration,
+  Jacobi's method, Bauer-Fike, Jordan perturbation counterexample); exercises in all three.
 - [x] 2026-12-20: commutative and homological algebra (completions, regular local rings, Auslander-Buchsbaum, Serre's
   theorems, factoriality, normality criterion, flatness); martingales (strong Markov property, Blumenthal, reflection
   principle, arcsine law, Wald, Skorokhod embedding, Donsker and the iterated logarithm with proofs, recurrence, Dirichlet
