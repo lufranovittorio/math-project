@@ -11,7 +11,7 @@ Sections~\ref{numerical-analysis:section-numerical-ode} and~\ref{numerical-analy
 Section~\ref{numerical-analysis:section-constants} shows how $\pi$ is computed to billions of digits. Orthogonal polynomials, Gaussian quadrature and Chebyshev's minimax property were treated in
 Section~\ref{special-functions:section-orthogonal-polynomials} and are used here. References: \cite{higham-2002}, \cite{trefethen-bau-1997}, \cite{hairer-norsett-wanner-1993}, \cite{leveque-2007}.
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{linear-algebra} (Linear Algebra), Chapter~\ref{special-functions} (Special Functions),
+\noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{linear-algebra} (Linear Algebra), Chapter~\ref{algorithms} (Algorithms and Data Structures), Chapter~\ref{complex-analysis} (Complex Analysis), Chapter~\ref{harmonic-analysis} (Harmonic Analysis), Chapter~\ref{special-functions} (Special Functions),
 Chapter~\ref{functional-analysis} (Functional Analysis), Chapter~\ref{probability} (Probability Theory), Chapter~\ref{ordinary-differential-equations} (Ordinary Differential Equations and Dynamical Systems) and Chapter~\ref{sobolev-spaces} (Sobolev
 Spaces and Weak Solutions).
 
@@ -243,9 +243,154 @@ $\sum_{0 < n \leq N}g(n) - \int_0^Ng = -\frac{(-1)^m}{m!}\int_0^NP_m(x)g^{(m)}(x
 $C_m N\cdot N^{-m}\|f^{(m)}\|_\infty$. Divide by $N$, noting $\int_0^Ng = N\int_0^1f$.
 \end{proof}
 
-For smooth periodic functions the humble trapezoidal rule converges faster than any power of $N$ (for analytic ones, exponentially); this is behind the success of the fast Fourier transform. For non-periodic
+For smooth periodic functions the humble trapezoidal rule converges faster than any power of $N$ (for analytic ones, exponentially: Corollary~\ref{numerical-analysis:corollary-spectral-accuracy} below); this is behind the success of the fast Fourier transform. For non-periodic
 $f$, the Euler--Maclaurin formula shows $T_N(f) - \int f = c_1h^2 + c_2h^4 + \cdots$ with $h = 1/N$, and \emph{Richardson extrapolation} $\frac{4T_{2N} - T_N}{3}$ cancels the $h^2$ term (it is composite Simpson); iterating
 gives \emph{Romberg integration}.
+
+\subsection{Trigonometric interpolation and the discrete Fourier transform}\label{numerical-analysis:subsection-trigonometric-interpolation}
+
+Periodic functions are best approximated not by polynomials but by trigonometric polynomials, and the coefficients of the interpolant are computed by the fast Fourier transform. We use the notation of
+Section~\ref{harmonic-analysis:section-fourier-series}: functions have period $1$, $e_k(x) = e^{2\pi ikx}$ and $\hat f(k) = \int_0^1f(x)e^{-2\pi ikx}\,dx$. Fix $N \geq 1$, the equally spaced nodes $x_j = j/N$, and the set
+$K_N = \{k \in \ZZ : -N/2 < k \leq N/2\}$ of $N$ consecutive integers, one in each residue class modulo $N$.
+
+\begin{definition}\label{numerical-analysis:definition-trigonometric-interpolant}
+For a function $f$ of period $1$, the \emph{discrete Fourier coefficients} and the \emph{trigonometric interpolant} are
+\[
+\tilde f_N(k) = \frac1N\sum_{j=0}^{N-1}f(x_j)e^{-2\pi ikj/N}, \qquad I_Nf = \sum_{k \in K_N}\tilde f_N(k)e_k .
+\]
+\end{definition}
+
+So $\tilde f_N(k)$ is the trapezoidal rule $T_N$ of Proposition~\ref{numerical-analysis:proposition-periodic-trapezoid} applied to $f\overline{e_k}$, an approximation of $\hat f(k)$; it has period $N$ in $k$.
+
+\begin{lemma}\label{numerical-analysis:lemma-discrete-orthogonality}
+\begin{enumerate}
+\item $\frac1N\sum_{j=0}^{N-1}e_k(x_j)\overline{e_l(x_j)}$ is $1$ if $k \equiv l \pmod N$ and $0$ otherwise.
+\item $I_Nf$ is the unique function in $\operatorname{span}\{e_k : k \in K_N\}$ with $I_Nf(x_j) = f(x_j)$ for $0 \leq j < N$.
+\item The map $(f(x_j))_{j<N} \mapsto (\tilde f_N(k))_{k \in K_N}$ is $\frac1N$ times the discrete Fourier transform of Definition~\ref{algorithms:definition-dft} with $\omega = e^{-2\pi i/N}$ (indices $k$ read modulo $N$), and its inverse is the
+transform with $\omega^{-1}$. If $N$ is a power of $2$, both are computed with $O(N\log N)$ operations.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The sum is $\frac1N\sum_j\zeta^j$ with $\zeta = e^{2\pi i(k-l)/N}$, a root of $X^N - 1$; it is $1$ if $\zeta = 1$, and $\frac{\zeta^N - 1}{N(\zeta - 1)} = 0$ otherwise.
+(2) $I_Nf(x_m) = \sum_jf(x_j)\frac1N\sum_{k \in K_N}e^{2\pi ik(m-j)/N}$, and the inner sum is $1$ for $j = m$ and $0$ for $j \neq m$, by the same geometric sum ($K_N$ runs through all residues modulo $N$). By (1) the $N$ vectors
+$(e_k(x_j))_j$, $k \in K_N$, are orthogonal, so the interpolation conditions determine the coefficients uniquely.
+(3) is the definition, Lemma~\ref{algorithms:lemma-dft-inverse} and Theorem~\ref{algorithms:theorem-fft}.
+\end{proof}
+
+\begin{lemma}[Aliasing]\label{numerical-analysis:lemma-aliasing}
+Let $f$ be continuous with $\sum_k|\hat f(k)| < \infty$. Then $f = \sum_k\hat f(k)e_k$, uniformly, and
+\[
+\tilde f_N(k) = \sum_{m \in \ZZ}\hat f(k + mN) .
+\]
+\end{lemma}
+
+\begin{proof}
+The series converges absolutely and uniformly, and by Fej\'er's theorem (Theorem~\ref{harmonic-analysis:theorem-fejer}) its sum is $f$: the Ces\`aro means of a convergent series converge to its sum, and those of the Fourier series
+of $f$ converge to $f$. Inserting $f(x_j) = \sum_l\hat f(l)e_l(x_j)$ in the definition of $\tilde f_N(k)$ and using Lemma~\ref{numerical-analysis:lemma-discrete-orthogonality}(1) gives the formula.
+\end{proof}
+
+On the grid the frequencies $k$ and $k + mN$ cannot be told apart, $e_{k+mN}(x_j) = e_k(x_j)$: high frequencies masquerade as low ones (\emph{aliasing}, the effect that makes wheels turn backwards in films). Sampling at $N$ points per period
+therefore resolves only the frequencies in $K_N$, those below the \emph{Nyquist frequency} $N/2$.
+
+\begin{theorem}[Trigonometric interpolation]\label{numerical-analysis:theorem-trigonometric-interpolation}
+Let $f$ be continuous with $\sum_k|\hat f(k)| < \infty$. Then
+\[
+\|f - I_Nf\|_\infty \leq 2\sum_{k \notin K_N}|\hat f(k)|, \qquad T_N(f) - \int_0^1f = \sum_{m \neq 0}\hat f(mN) .
+\]
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{numerical-analysis:lemma-aliasing},
+\[
+f - I_Nf = \sum_{k \notin K_N}\hat f(k)e_k - \sum_{k \in K_N}\Bigl(\sum_{m \neq 0}\hat f(k + mN)\Bigr)e_k .
+\]
+The first sum is at most $\sum_{k \notin K_N}|\hat f(k)|$. In the second, each $l \notin K_N$ is $k + mN$ for exactly one $k \in K_N$ and $m \neq 0$, so it is bounded by the same quantity. The second formula is the case $k = 0$ of
+Lemma~\ref{numerical-analysis:lemma-aliasing}, as $T_N(f) = \tilde f_N(0)$ and $\int_0^1f = \hat f(0)$.
+\end{proof}
+
+So the error of trigonometric interpolation is governed by the decay of the Fourier coefficients, that is, by the smoothness of $f$.
+
+\begin{corollary}[Spectral accuracy]\label{numerical-analysis:corollary-spectral-accuracy}
+\begin{enumerate}
+\item If $f$ is of class $C^s$, $s \geq 1$, then $\|f - I_Nf\|_\infty \leq C_sN^{1/2 - s}\|f^{(s)}\|_2$, with $C_s$ depending only on $s$.
+\item Suppose $f$ extends to a holomorphic function on the strip $|\operatorname{Im}z| < a$, bounded there by $M$. Then for $0 < b < a$, $|\hat f(k)| \leq Me^{-2\pi b|k|}$, and
+\[
+\|f - I_Nf\|_\infty \leq \frac{4Me^{-\pi bN}}{1 - e^{-2\pi b}}, \qquad \Bigl|T_N(f) - \int_0^1f\Bigr| \leq \frac{2Me^{-2\pi bN}}{1 - e^{-2\pi bN}} .
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) By Proposition~\ref{harmonic-analysis:proposition-smoothness-decay}, $\sum_k|\hat f(k)| < \infty$ and $\hat f(k) = (2\pi ik)^{-s}\widehat{f^{(s)}}(k)$ for $k \neq 0$. For $k \notin K_N$, $|k| \geq N/2$. By Cauchy--Schwarz and Parseval
+(Example~\ref{functional-analysis:example-fourier}),
+\[
+\sum_{k \notin K_N}|\hat f(k)| \leq \Bigl(\sum_{|k| \geq N/2}(2\pi|k|)^{-2s}\Bigr)^{1/2}\|f^{(s)}\|_2,
+\]
+and comparing with an integral, $\sum_{|k| \geq N/2}|k|^{-2s} \leq 2\bigl((N/2)^{-2s} + \int_{N/2}^\infty x^{-2s}\,dx\bigr) \leq C N^{1 - 2s}$ for $N \geq 2$ (for $N = 1$ enlarge $C_s$). Apply Theorem~\ref{numerical-analysis:theorem-trigonometric-interpolation}.
+
+(2) The extension satisfies $f(z + 1) = f(z)$ on the strip, by the identity theorem (Theorem~\ref{complex-analysis:theorem-identity}), as both sides are holomorphic and agree on $\RR$. Let $k > 0$, and integrate
+$g(z) = f(z)e^{-2\pi ikz}$ over the boundary of the rectangle with vertices $0, 1, 1 - ib, -ib$; the integral is $0$ by Cauchy's theorem (Theorem~\ref{complex-analysis:theorem-cauchy-homotopy}; the strip is convex), and the two vertical sides
+cancel because $g(z + 1) = g(z)$. Hence $\hat f(k) = \int_0^1f(x - ib)e^{-2\pi ik(x - ib)}\,dx$, and $|e^{-2\pi ik(x - ib)}| = e^{-2\pi kb}$ gives $|\hat f(k)| \leq Me^{-2\pi bk}$. For $k < 0$ use the rectangle above the real axis.
+Then $\sum_{k \notin K_N}|\hat f(k)| \leq 2M\sum_{k \geq N/2}e^{-2\pi bk} \leq \frac{2Me^{-\pi bN}}{1 - e^{-2\pi b}}$, and $\sum_{m \neq 0}|\hat f(mN)| \leq 2M\sum_{m \geq 1}e^{-2\pi bmN}$.
+\end{proof}
+
+\begin{example}\label{numerical-analysis:example-trapezoid-exponential}
+Let $f(x) = e^{\cos2\pi x}$, entire, with $|f(x + iy)| \leq e^{\cosh 2\pi y}$. With $N = 10$ nodes the trapezoidal rule gives $\int_0^1f = 1.2660658777\ldots$ with error $2\hat f(10) + 2\hat f(20) + \cdots \approx 5.5 \cdot 10^{-10}$ (expanding
+$e^{\cos\theta} = \sum_n\cos^n\theta/n!$, the leading contribution to $\hat f(10)$ is $1/(10!\,2^{10}) \approx 2.7 \cdot 10^{-10}$). The bound of Corollary~\ref{numerical-analysis:corollary-spectral-accuracy}(2), optimised by taking $\sinh2\pi b = 10$,
+is $4.4 \cdot 10^{-9}$. Simpson's rule with the same number of points has an error of order $10^{-4}$.
+\end{example}
+
+\begin{proposition}[Spectral differentiation]\label{numerical-analysis:proposition-spectral-differentiation}
+Let $r \geq 1$ and let $f$ be continuous with $\sum_k|k|^r|\hat f(k)| < \infty$, so that $f$ is of class $C^r$ with $f^{(r)} = \sum_k(2\pi ik)^r\hat f(k)e_k$ (termwise differentiation of uniformly convergent series). Then
+\[
+\|f^{(r)} - (I_Nf)^{(r)}\|_\infty \leq 2(2\pi)^r\sum_{k \notin K_N}|k|^r|\hat f(k)| .
+\]
+The values $(I_Nf)^{(r)}(x_j)$ are computed from the $f(x_j)$ by a transform, a multiplication of $\tilde f_N(k)$ by $(2\pi ik)^r$, and an inverse transform: $O(N\log N)$ operations for $N = 2^m$.
+\end{proposition}
+
+\begin{proof}
+As in Theorem~\ref{numerical-analysis:theorem-trigonometric-interpolation}, $f^{(r)} - (I_Nf)^{(r)} = \sum_{k \notin K_N}(2\pi ik)^r\hat f(k)e_k - \sum_{k \in K_N}(2\pi ik)^r\sum_{m \neq 0}\hat f(k + mN)e_k$. For $k \in K_N$ and $m \neq 0$,
+$|k| \leq N/2 \leq |k + mN|$, so the second sum is bounded by $(2\pi)^r\sum_{l \notin K_N}|l|^r|\hat f(l)|$, like the first.
+\end{proof}
+
+For $f$ as in Corollary~\ref{numerical-analysis:corollary-spectral-accuracy}(2) the error is $O(N^re^{-\pi bN})$, against $O(N^{-2})$ for the centred difference quotient $(f(x + h) - f(x - h))/2h$, $h = 1/N$: this exponential
+convergence, called \emph{spectral accuracy}, is the reason for the success of spectral methods for smooth periodic problems (Subsection~\ref{numerical-analysis:subsection-spectral-methods}). For real $f$ and even $N$, $I_Nf$ is
+not real, because of the term $\tilde f_N(N/2)e_{N/2}$; replacing $e_{N/2}$ by $\cos(\pi Nx)$, which takes the same values at the nodes, gives a real interpolant with the same error bounds up to the term $2|\tilde f_N(N/2)|$. The same
+trick turns trigonometric interpolation of even functions into polynomial interpolation at Chebyshev points.
+
+\begin{corollary}[Chebyshev interpolation]\label{numerical-analysis:corollary-chebyshev-interpolation}
+For $\rho > 1$ let $E_\rho = \{\cos\zeta : |\operatorname{Im}\zeta| < \log\rho\}$, the open region bounded by the ellipse with foci $\pm1$ and semi-axes $\frac12(\rho + \rho^{-1})$, $\frac12(\rho - \rho^{-1})$. Let $f$ be holomorphic on $E_\rho$
+with $|f| \leq M$, and let $p_N$ be the polynomial of degree $\leq N$ interpolating $f$ at the \emph{Chebyshev points} $\cos(j\pi/N)$, $0 \leq j \leq N$. Then for $1 < r < \rho$,
+\[
+\max_{[-1, 1]}|f - p_N| \leq \frac{8M}{1 - r^{-1}}r^{-N} .
+\]
+\end{corollary}
+
+\begin{proof}
+\emph{Step 1: the ellipse.} $\cos(x + iy) = \cos x\cosh y - i\sin x\sinh y$; for fixed $|y| = s > 0$ this runs through the ellipse with foci $\pm1$ and semi-axes $\cosh s$, $\sinh s$, and these ellipses grow with $s$, while $s = 0$ gives
+$[-1, 1]$. So $E_\rho$ is the region bounded by the ellipse with $s = \log\rho$, as stated.
+
+\emph{Step 2: an even periodic function.} $g(\theta) = f(\cos2\pi\theta)$ is holomorphic on the strip $|\operatorname{Im}\theta| < a = \frac{\log\rho}{2\pi}$, bounded by $M$, even, of period $1$. Interpolate it at the $2N$ nodes $\theta_j = j/2N$; then
+$g(\theta_j) = f(\cos(j\pi/N))$. Since $g(\theta_{2N-j}) = g(-\theta_j) = g(\theta_j)$, the coefficients satisfy $\tilde g_{2N}(-k) = \tilde g_{2N}(k)$. Put
+\[
+Jg(\theta) = \tilde g_{2N}(0) + 2\sum_{k=1}^{N-1}\tilde g_{2N}(k)\cos2\pi k\theta + \tilde g_{2N}(N)\cos2\pi N\theta .
+\]
+It differs from $I_{2N}g$ only by $\tilde g_{2N}(N)(\cos2\pi N\theta - e_N(\theta))$, which vanishes at the nodes ($e_N(\theta_j) = (-1)^j$). So $Jg$ interpolates $g$, and
+$\|g - Jg\|_\infty \leq \|g - I_{2N}g\|_\infty + 2|\tilde g_{2N}(N)|$.
+
+\emph{Step 3: back to polynomials.} As $\cos2\pi k\theta = T_k(\cos2\pi\theta)$ (Example~\ref{special-functions:example-classical-polynomials}), $Jg(\theta) = p(\cos2\pi\theta)$ for a polynomial $p$ of degree $\leq N$, and $p(\cos(j\pi/N)) = g(\theta_j) = f(\cos(j\pi/N))$
+for $0 \leq j \leq N$. These are $N + 1$ distinct points, so $p = p_N$, and $\max_{[-1, 1]}|f - p_N| = \|g - Jg\|_\infty$.
+
+\emph{Step 4: the estimate.} Choose $b < a$ with $e^{2\pi b} = r$. By Corollary~\ref{numerical-analysis:corollary-spectral-accuracy}(2) with $2N$ nodes, $\|g - I_{2N}g\|_\infty \leq 4Mr^{-N}/(1 - r^{-1})$. By Lemma~\ref{numerical-analysis:lemma-aliasing},
+$\tilde g_{2N}(N) = \sum_m\hat g((2m + 1)N)$, so $|\tilde g_{2N}(N)| \leq 2M\sum_{i \geq 0}r^{-(2i+1)N} \leq 2Mr^{-N}/(1 - r^{-1})$. Add.
+\end{proof}
+
+\begin{example}\label{numerical-analysis:example-runge-chebyshev}
+For Runge's function $f(x) = 1/(1 + 25x^2)$, with poles at $\pm i/5$, the largest admissible ellipse has semi-minor axis $\sinh s = \frac15$, so $\rho = e^{\operatorname{arsinh}(1/5)} \approx 1.22$: the Chebyshev interpolants converge like $1.22^{-N}$,
+while the interpolants at equally spaced points diverge (Counterexample~\ref{special-functions:counterexample-runge}). For an entire function such as $e^x$ every $\rho$ is allowed and the convergence is faster than geometric. Integrating $p_N$
+exactly gives \emph{Clenshaw--Curtis quadrature}, which in practice rivals Gaussian quadrature; and the coefficients of $p_N$ in the basis $T_k$ are computed with the fast Fourier transform, as Step 2 shows \cite{trefethen-approximation}.
+\end{example}
 
 \subsection{Monte Carlo methods}\label{numerical-analysis:subsection-monte-carlo}
 
@@ -982,8 +1127,198 @@ k_1 &= f(t_n, y_n), & k_2 &= f(t_n + \tfrac h2, y_n + \tfrac h2k_1),\\
 k_3 &= f(t_n + \tfrac h2, y_n + \tfrac h2k_2), & k_4 &= f(t_n + h, y_n + hk_3),
 \end{aligned}
 \]
-$y_{n+1} = y_n + \frac h6(k_1 + 2k_2 + 2k_3 + k_4)$, which has order $4$; for $f$ depending only on $t$ it reduces to Simpson's rule. The order conditions grow quickly: order $p$ requires one condition for each rooted tree
-with at most $p$ vertices (Butcher's theory), and an explicit method of order $p \geq 5$ needs more than $p$ stages \cite[Chapter II]{hairer-norsett-wanner-1993}.
+$y_{n+1} = y_n + \frac h6(k_1 + 2k_2 + 2k_3 + k_4)$, which has order $4$ (Example~\ref{numerical-analysis:example-rk-order-four} below); for $f$ depending only on $t$ it reduces to Simpson's rule. Beyond order $2$ a direct Taylor
+expansion quickly becomes unmanageable; the next subsection organises it with rooted trees.
+
+\subsection{Order conditions and rooted trees}\label{numerical-analysis:subsection-rk-trees}
+
+To find the order of a Runge--Kutta method one compares the expansions in powers of $h$ of the numerical and of the exact solution. Proposition~\ref{numerical-analysis:proposition-rk-order} did this up to $h^2$; at $h^4$ the
+derivatives of $f$ already produce many terms, and a systematic bookkeeping is needed. Butcher's idea (1963) is that each term corresponds to a rooted tree.
+
+We consider \emph{autonomous} systems $y^{\prime} = f(y)$, $f \colon \RR^d \to \RR^d$. This is no loss of generality: for $Y = (t, y)$ the equation $y^{\prime} = f(t, y)$ becomes $Y^{\prime} = \tilde f(Y) = (1, f(t, y))$, and since
+$c_i = \sum_ja_{ij}$, the stages of the method applied to $Y^{\prime} = \tilde f(Y)$ have first component $t_n + c_ih$; so it is the method of Definition~\ref{numerical-analysis:definition-runge-kutta} applied to $y^{\prime} = f(t, y)$. For
+$f$ of class $C^m$ we write
+\[
+f^{(m)}(y)(v_1, \ldots, v_m) = \sum_{i_1, \ldots, i_m = 1}^d\partial_{i_1}\cdots\partial_{i_m}f(y)\,v_{1,i_1}\cdots v_{m,i_m}
+\]
+for the $m$-th derivative, an $m$-linear map $(\RR^d)^m \to \RR^d$, which is \emph{symmetric} (it does not depend on the order of the $v_l$) by Schwarz's theorem (Theorem~\ref{real-analysis:theorem-schwarz}). By the multinomial formula,
+Taylor's theorem (Theorem~\ref{real-analysis:theorem-taylor-several}) reads $f(y + v) = \sum_{m=0}^k\frac{1}{m!}f^{(m)}(y)(v, \ldots, v) + O(|v|^{k+1})$ for $f \in C^{k+1}$, uniformly for $y$ in compact sets.
+
+\begin{definition}\label{numerical-analysis:definition-rooted-trees}
+The set $\mathcal{T}$ of \emph{rooted trees} and the \emph{order} $|t|$ of $t \in \mathcal{T}$ are defined recursively: the single vertex $\bullet$ is a tree of order $1$; and if $t_1, \ldots, t_m$ are trees ($m \geq 1$), then
+$t = [t_1, \ldots, t_m]$ is a tree, of order $|t| = 1 + |t_1| + \cdots + |t_m|$. Here $[t_1, \ldots, t_m]$ depends only on the \emph{multiset} $\{t_1, \ldots, t_m\}$, not on the order of the $t_l$. (Formally, the trees of order
+$q \geq 2$ are the nonempty finite multisets of trees of orders $< q$ whose orders add up to $q - 1$.) We picture $t$ as a new root joined by edges to the roots of $t_1, \ldots, t_m$, so $|t|$ is the number of vertices, and the
+$t_l$ are the \emph{subtrees} of the root. Writing $t = [u_1^{\mu_1}, \ldots, u_r^{\mu_r}]$ when the distinct trees $u_1, \ldots, u_r$ occur $\mu_1, \ldots, \mu_r$ times, the \emph{density} $\gamma(t)$ and the \emph{symmetry}
+$\sigma(t)$ are defined by $\gamma(\bullet) = \sigma(\bullet) = 1$ and
+\[
+\gamma(t) = |t|\,\gamma(t_1)\cdots\gamma(t_m), \qquad \sigma(t) = \mu_1!\cdots\mu_r!\,\sigma(u_1)^{\mu_1}\cdots\sigma(u_r)^{\mu_r} .
+\]
+\end{definition}
+
+Unwinding the recursion, $\gamma(t)$ is the product, over all vertices $v$, of the number of vertices of the subtree hanging from $v$; and $\sigma(t)$ is the number of symmetries of $t$ (permutations of the vertices preserving the root
+and the edges), because a symmetry permutes the equal subtrees of the root and then acts by a symmetry on each. The \emph{tall tree} $\tau_q = [[\cdots[\bullet]\cdots]]$, a path with $q$ vertices rooted at an end, has
+$\gamma(\tau_q) = q!$ and $\sigma(\tau_q) = 1$.
+
+\begin{definition}\label{numerical-analysis:definition-elementary-differential}
+Let $f \colon \RR^d \to \RR^d$ be of class $C^{q}$ and $t \in \mathcal{T}$ with $|t| \leq q + 1$. The \emph{elementary differential} $F(t) \colon \RR^d \to \RR^d$ is defined by $F(\bullet)(y) = f(y)$ and
+\[
+F([t_1, \ldots, t_m])(y) = f^{(m)}(y)\bigl(F(t_1)(y), \ldots, F(t_m)(y)\bigr),
+\]
+which is well defined by the symmetry of $f^{(m)}$. For a Runge--Kutta method with coefficients $(a_{ij})$, $(b_i)$, the \emph{elementary weights} are $\Phi(t) = \sum_{i=1}^sb_i\phi_i(t)$, where
+\[
+\phi_i(\bullet) = 1, \qquad \phi_i([t_1, \ldots, t_m]) = \prod_{l=1}^m\Bigl(\sum_{j=1}^sa_{ij}\phi_j(t_l)\Bigr) .
+\]
+\end{definition}
+
+For instance $F([\bullet]) = f^{\prime}f$, $F([\bullet, \bullet]) = f^{\prime\prime}(f, f)$ and $F([[\bullet]]) = f^{\prime}f^{\prime}f$. In vector notation, with $\mathbf{1} = (1, \ldots, 1)^T$, $c = A\mathbf{1}$, $\phi(t) = (\phi_i(t))_i$ and products and powers of
+vectors taken componentwise, $\phi(\bullet) = \mathbf{1}$, $\phi([t_1, \ldots, t_m]) = (A\phi(t_1))\cdots(A\phi(t_m))$ and $\Phi(t) = b^T\phi(t)$; so $\phi([\bullet]) = c$, $\phi([\bullet, \bullet]) = c^2$, $\phi([[\bullet]]) = Ac$ and
+$\phi(\tau_q) = A^{q-1}\mathbf{1}$. The whole theory rests on the following computation.
+
+\begin{lemma}\label{numerical-analysis:lemma-b-series}
+Let $f \colon \RR^d \to \RR^d$ be of class $C^{p+1}$, $p \geq 0$, let $a \colon \mathcal{T} \to \RR$ be any function, and define $a^{\prime} \colon \mathcal{T} \to \RR$ by $a^{\prime}(\bullet) = 1$, $a^{\prime}([t_1, \ldots, t_m]) = a(t_1)\cdots a(t_m)$. For
+$y_0 \in \RR^d$ and real $h$ put
+\[
+\Delta_a(h) = \sum_{|t| \leq p}\frac{h^{|t|}}{\sigma(t)}a(t)F(t)(y_0) .
+\]
+If $r(h) = O(h^{p+1})$, then
+\[
+hf\bigl(y_0 + \Delta_a(h) + r(h)\bigr) = \sum_{|t| \leq p+1}\frac{h^{|t|}}{\sigma(t)}a^{\prime}(t)F(t)(y_0) + O(h^{p+2}),
+\]
+uniformly for $y_0$ in a compact set $K$ (if the bound on $r$ is uniform on $K$).
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: the remainder.} $\Delta_a(h) = O(h)$, and $f$ is Lipschitz on bounded sets, being $C^1$. So replacing $y_0 + \Delta_a + r$ by $y_0 + \Delta_a$ changes the left side by $O(h \cdot h^{p+1})$.
+
+\emph{Step 2: Taylor expansion.} By Taylor's theorem and $\Delta_a = O(h)$,
+\[
+hf(y_0 + \Delta_a) = \sum_{m=0}^p\frac{h}{m!}f^{(m)}(y_0)(\Delta_a, \ldots, \Delta_a) + O(h^{p+2}) .
+\]
+\emph{Step 3: multilinearity.} Expanding each $\Delta_a$, $hf^{(m)}(y_0)(\Delta_a, \ldots, \Delta_a)$ is the sum, over all ordered $m$-tuples $(t_1, \ldots, t_m)$ of trees of order $\leq p$, of
+\[
+h^{1 + |t_1| + \cdots + |t_m|}\frac{a(t_1)\cdots a(t_m)}{\sigma(t_1)\cdots\sigma(t_m)}f^{(m)}(y_0)\bigl(F(t_1)(y_0), \ldots, F(t_m)(y_0)\bigr) .
+\]
+The exponent of $h$ is $|t|$ for $t = [t_1, \ldots, t_m]$ (and the term $m = 0$ is $hf(y_0) = hF(\bullet)(y_0)$). Terms with $|t| > p + 1$ are $O(h^{p+2})$ and are dropped. Conversely every tree $t$ of order $\leq p + 1$ arises,
+since its subtrees have order $\leq p$ and their number is $m \leq p$.
+
+\emph{Step 4: counting.} Let $t = [u_1^{\mu_1}, \ldots, u_r^{\mu_r}]$ with distinct $u_l$ and $m = \mu_1 + \cdots + \mu_r$. The ordered $m$-tuples giving $t$ are the arrangements of this multiset; there are
+$m!/(\mu_1!\cdots\mu_r!)$ of them, and they all contribute the same term. So the coefficient of $F(t)(y_0)$ is
+\[
+\frac{h^{|t|}}{m!}\cdot\frac{m!}{\mu_1!\cdots\mu_r!}\cdot\prod_{l=1}^r\Bigl(\frac{a(u_l)}{\sigma(u_l)}\Bigr)^{\mu_l} = \frac{h^{|t|}}{\sigma(t)}a^{\prime}(t) .
+\]
+All the bounds are uniform for $y_0 \in K$, since the derivatives of $f$ up to order $p + 1$ are bounded on bounded sets.
+\end{proof}
+
+\begin{theorem}[The exact solution as a sum over trees]\label{numerical-analysis:theorem-exact-b-series}
+Let $f \colon \RR^d \to \RR^d$ be of class $C^{p}$ and $y$ the solution of $y^{\prime} = f(y)$, $y(0) = y_0$. Then
+\[
+y(h) = y_0 + \sum_{|t| \leq p}\frac{h^{|t|}}{\sigma(t)\gamma(t)}F(t)(y_0) + O(h^{p+1}),
+\]
+uniformly for $y_0$ in compact sets. Equivalently, $y^{(q)}(0) = \sum_{|t| = q}\frac{q!}{\sigma(t)\gamma(t)}F(t)(y_0)$ for $1 \leq q \leq p$.
+\end{theorem}
+
+\begin{proof}
+For $y_0$ in a compact set $K$ the solutions exist and stay in a compact set for $|s| \leq h_0$ (Theorem~\ref{real-analysis:theorem-picard-lindelof}, applied to $f$ modified outside a large ball to be globally Lipschitz). Put $e(t) = 1/\gamma(t)$; the
+recursion for $\gamma$ says exactly that $e^{\prime}(t) = |t|e(t)$, with $e^{\prime}$ as in Lemma~\ref{numerical-analysis:lemma-b-series}. We show by induction on $q \leq p$ that $y(s) = y_0 + \Delta_e(s) + O(s^{q+1})$ with the sum in
+$\Delta_e$ over $|t| \leq q$. For $q = 0$ this is $y(s) = y_0 + O(s)$. If it holds for $q < p$, Lemma~\ref{numerical-analysis:lemma-b-series} (with $p$ replaced by $q$; $f \in C^{q+1}$) gives
+\[
+f(y(s)) = \sum_{|t| \leq q+1}\frac{s^{|t| - 1}}{\sigma(t)}|t|e(t)F(t)(y_0) + O(s^{q+1}),
+\]
+and integrating $y(h) = y_0 + \int_0^hf(y(s))\,ds$ term by term gives the claim for $q + 1$. The last statement follows by comparison with Taylor's formula for $y \in C^{p+1}$, whose coefficients are unique.
+\end{proof}
+
+\begin{theorem}[Butcher]\label{numerical-analysis:theorem-butcher-order}
+A Runge--Kutta method with $c_i = \sum_ja_{ij}$ has order $\geq p$ (for all $f$ of class $C^{p+1}$) if and only if
+\[
+\Phi(t) = \frac{1}{\gamma(t)} \qquad \text{for every tree } t \text{ with } |t| \leq p .
+\]
+\end{theorem}
+
+\begin{proof}
+By the reduction above we may consider $y^{\prime} = f(y)$. One step from $y_0$ computes the stages $g_i = y_0 + h\sum_ja_{ij}f(g_j)$ and $y_1 = y_0 + h\sum_ib_if(g_i)$. For an explicit method the $g_i$ are computed in turn, and
+$g_i = y_0 + O(h)$; for an implicit one, for $h$ small the stages exist, are unique near $y_0$ and satisfy $g_i = y_0 + O(h)$, as the map $(g_i) \mapsto (y_0 + h\sum_ja_{ij}f(g_j))$ is a contraction of a closed ball around
+$(y_0, \ldots, y_0)$ (Theorem~\ref{general-topology:theorem-banach-fixed-point}). The local truncation error of Definition~\ref{numerical-analysis:definition-one-step} is $\tau = (y(h) - y_1)/h$, so the order is $\geq p$ if and only if
+$y_1 - y(h) = O(h^{p+1})$.
+
+\emph{Step 1: the stages.} Let $u_i(t) = \sum_ja_{ij}\phi_j(t)$, so that $\phi_i = u_i^{\prime}$ in the notation of Lemma~\ref{numerical-analysis:lemma-b-series}. We show by induction on $q \leq p$ that $g_i = y_0 + \Delta_{u_i}(h) + O(h^{q+1})$, the sum
+in $\Delta_{u_i}$ running over $|t| \leq q$. For $q = 0$ this is $g_i = y_0 + O(h)$. Given it for $q$, Lemma~\ref{numerical-analysis:lemma-b-series} gives
+$hf(g_j) = \sum_{|t| \leq q+1}\frac{h^{|t|}}{\sigma(t)}\phi_j(t)F(t)(y_0) + O(h^{q+2})$, and $g_i = y_0 + \sum_ja_{ij}hf(g_j)$ gives the claim for $q + 1$.
+
+\emph{Step 2: the numerical solution.} In the same way, from $y_1 = y_0 + \sum_ib_ihf(g_i)$ and the case $q = p - 1$ of Step 1,
+\[
+y_1 = y_0 + \sum_{|t| \leq p}\frac{h^{|t|}}{\sigma(t)}\Phi(t)F(t)(y_0) + O(h^{p+1}) .
+\]
+\emph{Step 3: sufficiency.} Subtracting Theorem~\ref{numerical-analysis:theorem-exact-b-series},
+\begin{equation}\label{numerical-analysis:equation-rk-local-error}
+y_1 - y(h) = \sum_{|t| \leq p}\frac{h^{|t|}}{\sigma(t)}\Bigl(\Phi(t) - \frac{1}{\gamma(t)}\Bigr)F(t)(y_0) + O(h^{p+1}),
+\end{equation}
+which is $O(h^{p+1})$, uniformly for $y_0$ in compact sets, if the conditions hold.
+
+\emph{Step 4: necessity.} Suppose the order is $\geq p$, and let $t$ be a tree of order $q \leq p$; by induction on $q$ we may assume $\Phi(u) = 1/\gamma(u)$ for $|u| < q$. Number the vertices of $t$ by $1, \ldots, q$, with $1$ the root, let
+$C(i)$ be the set of children of the vertex $i$ (its neighbours farther from the root), and let $t_i \in \mathcal{T}$ be the subtree formed by $i$ and its descendants, so that $t_i = [t_j : j \in C(i)]$, or $\bullet$ if $C(i) = \emptyset$,
+and $t_1 = t$. Consider the polynomial system on $\RR^q$
+\[
+y_i^{\prime} = f_i(y) = \prod_{j \in C(i)}y_j \qquad (1 \leq i \leq q),
+\]
+with $f_i = 1$ if $C(i)$ is empty, and $y_0 = 0$. \emph{Claim: for every tree $u$ and vertex $i$, $F(u)_i(0)$ is a nonnegative integer, which is positive if and only if $u = t_i$.} Indeed, since $f_i$ is a product of
+distinct variables, $\partial_{j_1}\cdots\partial_{j_m}f_i(0)$ is $1$ if $(j_1, \ldots, j_m)$ is an enumeration of $C(i)$ and $0$ otherwise. For $u = \bullet$, $F(u)_i(0) = f_i(0)$ is $1$ if $C(i) = \emptyset$, that is if $t_i = \bullet$,
+and $0$ otherwise. For $u = [u_1, \ldots, u_m]$,
+\[
+F(u)_i(0) = \sum_{(j_1, \ldots, j_m)}F(u_1)_{j_1}(0)\cdots F(u_m)_{j_m}(0),
+\]
+the sum over the enumerations of $C(i)$ (empty unless $m = |C(i)|$). By induction on $|u|$ each product is a nonnegative integer, positive if and only if $u_l = t_{j_l}$ for all $l$. Such an enumeration exists if and only if the
+multisets $\{u_1, \ldots, u_m\}$ and $\{t_j : j \in C(i)\}$ coincide, that is, if and only if $u = t_i$. This proves the claim.
+
+Now apply \eqref{numerical-analysis:equation-rk-local-error} to this system (the definition of the order is local, and $f$ is smooth). In the first component the terms with $|u| < q$ vanish by the induction hypothesis, and among
+the trees with $|u| = q$ only $u = t$ has $F(u)_1(0) \neq 0$. So the first component of $y_1 - y(h)$ is $\frac{h^q}{\sigma(t)}(\Phi(t) - \frac{1}{\gamma(t)})F(t)_1(0) + O(h^{q+1})$, and since it is $O(h^{p+1})$ with $p \geq q$ and
+$F(t)_1(0) > 0$, we get $\Phi(t) = 1/\gamma(t)$.
+\end{proof}
+
+\begin{example}[Methods of order four]\label{numerical-analysis:example-rk-order-four}
+The trees of order $\leq 4$, their densities and their conditions $b^T\phi(t) = 1/\gamma(t)$ are
+\[
+\begin{array}{llll}
+\bullet: & b^T\mathbf{1} = 1, & [\bullet]: & b^Tc = \frac12,\\[2pt]
+[\bullet, \bullet]: & b^Tc^2 = \frac13, & [[\bullet]]: & b^TAc = \frac16,\\[2pt]
+[\bullet, \bullet, \bullet]: & b^Tc^3 = \frac14, & [\bullet, [\bullet]]: & b^T(c \cdot Ac) = \frac18,\\[2pt]
+[[\bullet, \bullet]]: & b^TAc^2 = \frac1{12}, & [[[\bullet]]]: & b^TA^2c = \frac1{24},
+\end{array}
+\]
+eight conditions for order $4$. For the classical Runge--Kutta method, $c = (0, \frac12, \frac12, 1)^T$, $b = (\frac16, \frac13, \frac13, \frac16)^T$, and the nonzero $a_{ij}$ are $a_{21} = a_{32} = \frac12$, $a_{43} = 1$. Then
+$Ac = (0, 0, \frac14, \frac12)^T$, $Ac^2 = (0, 0, \frac18, \frac14)^T$, $A^2c = (0, 0, 0, \frac14)^T$, and
+\[
+\begin{aligned}
+b^Tc &= \tfrac13\cdot\tfrac12\cdot2 + \tfrac16 = \tfrac12, & b^Tc^2 &= \tfrac13\cdot\tfrac14\cdot2 + \tfrac16 = \tfrac13,\\
+b^Tc^3 &= \tfrac13\cdot\tfrac18\cdot2 + \tfrac16 = \tfrac14, & b^TAc &= \tfrac13\cdot\tfrac14 + \tfrac16\cdot\tfrac12 = \tfrac16,\\
+b^T(c \cdot Ac) &= \tfrac13\cdot\tfrac12\cdot\tfrac14 + \tfrac16\cdot\tfrac12 = \tfrac18, & b^TAc^2 &= \tfrac13\cdot\tfrac18 + \tfrac16\cdot\tfrac14 = \tfrac1{12},
+\end{aligned}
+\]
+and $b^TA^2c = \frac16\cdot\frac14 = \frac1{24}$. So the method has order $4$ by Theorem~\ref{numerical-analysis:theorem-butcher-order}. It does not have order $5$: for $[\bullet, \bullet, \bullet, \bullet]$, of density $5$,
+$b^Tc^4 = \frac13\cdot\frac1{16}\cdot2 + \frac16 = \frac{5}{24} \neq \frac15$.
+\end{example}
+
+\begin{corollary}\label{numerical-analysis:corollary-rk-barrier}
+\begin{enumerate}
+\item An explicit $s$-stage Runge--Kutta method has order at most $s$.
+\item The stability function (Definition~\ref{numerical-analysis:definition-stability-function}) of a Runge--Kutta method is $R(z) = 1 + zb^T(I - zA)^{-1}\mathbf{1} = 1 + \sum_{q \geq 1}\Phi(\tau_q)z^q$ for small $|z|$. If the method has order
+$p$, then $R(z) = e^z + O(z^{p+1})$; an explicit method with $p = s$ stages has $R(z) = \sum_{q=0}^s\frac{z^q}{q!}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) For an explicit method $A$ is strictly lower triangular, so $A^s = 0$, and the tall tree $\tau_{s+1}$ has $\Phi(\tau_{s+1}) = b^TA^s\mathbf{1} = 0 \neq \frac{1}{(s+1)!}$.
+
+(2) For $y^{\prime} = \lambda y$ and $z = h\lambda$, the stages $k_i$ satisfy $hk = z(y_n\mathbf{1} + Ahk)$, so $hk = z(I - zA)^{-1}\mathbf{1}\,y_n$ and $y_{n+1} = (1 + zb^T(I - zA)^{-1}\mathbf{1})y_n$. Expanding
+$(I - zA)^{-1} = \sum_{q \geq 0}z^qA^q$ for $|z|\|A\| < 1$ gives the series, with coefficients $b^TA^{q-1}\mathbf{1} = \Phi(\tau_q)$. Order $p$ gives $\Phi(\tau_q) = 1/\gamma(\tau_q) = 1/q!$ for $q \leq p$. If $p = s$ and the method is explicit,
+$A^s = 0$ and the series stops at $q = s$.
+\end{proof}
+
+\begin{remark}\label{numerical-analysis:remark-rk-tree-counts}
+The numbers of rooted trees of orders $1, 2, \ldots, 10$ are $1, 1, 2, 4, 9, 20, 48, 115, 286, 719$, so order $p$ requires $1, 2, 4, 8, 17, 37, 85, 200, 486, 1205$ conditions for $p = 1, \ldots, 10$. Explicit methods of order $p$
+need $s = p$ stages for $p \leq 4$, but $6$ stages for order $5$, $7$ for order $6$, $9$ for order $7$ and $11$ for order $8$ (Butcher's barriers) \cite[Chapter II]{hairer-norsett-wanner-1993}. Corollary~\ref{numerical-analysis:corollary-rk-barrier}(1)
+is the easy half. Implicit methods escape it: the $s$-stage Gauss methods, whose $c_i$ are the nodes of Gaussian quadrature, have order $2s$ \cite[Chapter II]{hairer-norsett-wanner-1993}. Sums over trees, called
+\emph{B-series} after Butcher, reappear in the backward error analysis of geometric integrators and, through the Connes--Kreimer Hopf algebra of rooted trees, in the renormalisation of quantum field theories.
+\end{remark}
 
 \subsection{Multistep methods}\label{numerical-analysis:subsection-multistep}
 
@@ -995,7 +1330,7 @@ condition}).
 
 The \emph{Adams--Bashforth} methods are obtained by integrating over $[t_{n+k-1}, t_{n+k}]$ the polynomial interpolating the previous values $f_n, \ldots, f_{n+k-1}$; they have $\rho(\zeta) = \zeta^k - \zeta^{k-1}$, which satisfies the root
 condition. Consistency means exactness on $y = 1$ and $y = t$. The \emph{Dahlquist equivalence theorem} (Theorem~\ref{numerical-analysis:theorem-dahlquist-equivalence} below) says that a consistent method converges (for every smooth $f$ and starting values converging to $y_0$) if and only if
-it is zero-stable, and the \emph{first Dahlquist barrier} says that a zero-stable $k$-step method has order at most $k + 1$ if $k$ is odd and $k + 2$ if $k$ is even \cite[Chapter III]{hairer-norsett-wanner-1993}. Consistency
+it is zero-stable, and the \emph{first Dahlquist barrier} (Theorem~\ref{numerical-analysis:theorem-dahlquist-barrier} below) says that a zero-stable $k$-step method has order at most $k + 1$ if $k$ is odd and $k + 2$ if $k$ is even. Consistency
 alone is not enough:
 
 \begin{counterexample}\label{numerical-analysis:counterexample-unstable-multistep}
@@ -1083,7 +1418,75 @@ Let $h_0$ satisfy $MhLB \leq \frac12$, move the term $MhLB\|E_{n+1}\|$ to the le
 \emph{Discrete Gronwall.} By induction $\mu_n \leq a(1 + hb)^n$: it holds for $n = 0$ as $M \geq 1$, and if it holds up to $n$, then $\mu_{n+1} \leq a + hb\sum_{m \leq n}a(1 + hb)^m = a(1 + hb)^{n+1}$. Hence $\mu_n \leq ae^{bT}$, which is the claimed bound with $K = 2M\max(1, T)e^{bT}$. Finally, if the method has order $p$, then $\lambda = O(h^{p+1})$ by Definition~\ref{numerical-analysis:definition-multistep-order}, and the bound is $O(h^p)$.
 \end{proof}
 
-So for multistep methods, as for one-step methods (Theorem~\ref{numerical-analysis:theorem-one-step-convergence}), \emph{consistency and stability imply convergence}: the same principle as the Lax equivalence theorem for partial differential equations below. The order of a zero-stable method is limited by the \emph{first Dahlquist barrier} quoted above; for instance a zero-stable two-step method can have order $4$ but not more, and order $4$ is attained by Milne--Simpson's $y_{n+2} - y_n = \frac h3(f_{n+2} + 4f_{n+1} + f_n)$, Simpson's rule in disguise.
+So for multistep methods, as for one-step methods (Theorem~\ref{numerical-analysis:theorem-one-step-convergence}), \emph{consistency and stability imply convergence}: the same principle as the Lax equivalence theorem for partial
+differential equations below. A $k$-step method has $2k + 1$ free coefficients ($\alpha_k = 1$), and the conditions for order $p$ are $p + 1$ linear equations, so one may hope for order $2k$; but stability limits the order to about
+half of that.
+
+\begin{lemma}[Kaluza]\label{numerical-analysis:lemma-kaluza}
+Let $a_0 = 1$ and $a_n > 0$ for $n \geq 1$, with $a_n^2 < a_{n-1}a_{n+1}$ for $n \geq 1$ (strict \emph{log-convexity}). Define $(c_n)$ by $c_0 = 1$ and $\sum_{l=0}^na_lc_{n-l} = 0$ for $n \geq 1$, so that
+$\sum_nc_nw^n = 1/\sum_na_nw^n$ as formal power series. Then $c_n < 0$ for every $n \geq 1$.
+\end{lemma}
+
+\begin{proof}
+Put $r_l = a_l/a_{l-1}$; log-convexity says $r_1 < r_2 < \cdots$. First $c_1 = -a_1 < 0$. Suppose $c_1, \ldots, c_n < 0$. Subtract $r_{n+1}$ times the relation $\sum_{l=0}^na_lc_{n-l} = 0$, rewritten as
+$\sum_{l=1}^{n+1}a_{l-1}c_{n+1-l} = 0$, from the relation $\sum_{l=0}^{n+1}a_lc_{n+1-l} = 0$. The terms with $l = n + 1$ cancel ($a_{n+1}c_0 = r_{n+1}a_nc_0$), and
+\[
+a_0c_{n+1} = \sum_{l=1}^na_{l-1}(r_{n+1} - r_l)\,c_{n+1-l} .
+\]
+Each term has $a_{l-1} > 0$, $r_{n+1} - r_l > 0$ and $c_{n+1-l} < 0$; so $c_{n+1} < 0$.
+\end{proof}
+
+\begin{theorem}[First Dahlquist barrier]\label{numerical-analysis:theorem-dahlquist-barrier}
+The order $p$ of a zero-stable linear $k$-step method satisfies $p \leq k + 1$ if $k$ is odd and $p \leq k + 2$ if $k$ is even.
+\end{theorem}
+
+\begin{proof}
+We may assume $p \geq 1$, so the method is consistent: $\rho(1) = 0$, and $1$ is a simple root of $\rho$ by the root condition.
+
+\emph{Step 1: the order in terms of $\zeta$.} By Proposition~\ref{numerical-analysis:proposition-multistep-order}, $\rho(e^h) - h\sigma(e^h) = O(h^{p+1})$. Both sides are holomorphic in $h$, so we may substitute $h = \log\zeta$, holomorphic near $\zeta = 1$
+with $\log\zeta = (\zeta - 1) + O((\zeta - 1)^2)$: $\rho(\zeta) - \log\zeta\,\sigma(\zeta) = O((\zeta - 1)^{p+1})$. As $\rho(1) = 0$ and $\log$ has a simple zero at $1$, $\rho(\zeta)/\log\zeta$ is holomorphic near $1$, and
+\[
+\frac{\rho(\zeta)}{\log\zeta} - \sigma(\zeta) = O\bigl((\zeta - 1)^p\bigr) .
+\]
+\emph{Step 2: a Cayley transform.} Put $\zeta = \frac{1 + z}{1 - z}$, which maps a neighbourhood of $z = 0$ onto one of $\zeta = 1$, with $\zeta - 1 = \frac{2z}{1 - z}$, and
+\[
+R(z) = \Bigl(\frac{1 - z}{2}\Bigr)^k\rho\Bigl(\frac{1 + z}{1 - z}\Bigr), \qquad S(z) = \Bigl(\frac{1 - z}{2}\Bigr)^k\sigma\Bigl(\frac{1 + z}{1 - z}\Bigr),
+\]
+polynomials of degree $\leq k$ (for instance $R(z) = 2^{-k}\sum_j\alpha_j(1 + z)^j(1 - z)^{k-j}$). Multiplying Step 1 by $(\frac{1 - z}{2})^k$, with $\ell(z) = \log\frac{1 + z}{1 - z}$,
+\begin{equation}\label{numerical-analysis:equation-dahlquist-barrier}
+\frac{R(z)}{\ell(z)} - S(z) = O(z^p) .
+\end{equation}
+\emph{Step 3: the coefficients of $R$ are $\geq 0$.} Write $\rho(\zeta) = \prod_{i=1}^k(\zeta - \zeta_i)$ with $\zeta_1 = 1$. Since $(1 - z)\bigl(\frac{1 + z}{1 - z} - \zeta_i\bigr) = (1 - \zeta_i) + (1 + \zeta_i)z$,
+\[
+R(z) = 2^{-k}\prod_{i=1}^k\bigl((1 - \zeta_i) + (1 + \zeta_i)z\bigr) .
+\]
+The factor for $\zeta_1 = 1$ is $2z$; a root $\zeta_i = -1$ gives the constant $2$; any other root gives $(1 + \zeta_i)(z - w_i)$ with $w_i = \frac{\zeta_i - 1}{\zeta_i + 1}$. As $\zeta_i = \frac{1 + w_i}{1 - w_i}$, $|\zeta_i| \leq 1$ means
+$|1 + w_i| \leq |1 - w_i|$, that is $\operatorname{Re}w_i \leq 0$; and $w_i \neq 0$ because $1$ is a simple root. So $R(z) = Cz\prod_i(z - w_i)$ with a constant $C \neq 0$. As $\rho$ is real, the non-real $w_i$ come in conjugate pairs, and
+$(z - w)(z - \bar w) = z^2 - 2\operatorname{Re}w\,z + |w|^2$ and $z - w$ for real $w < 0$ have nonnegative coefficients and positive constant terms. Replacing $R$, $S$ by $-R$, $-S$ if necessary, which does not affect
+\eqref{numerical-analysis:equation-dahlquist-barrier},
+\[
+R(z) = a_1z + a_2z^2 + \cdots + a_kz^k, \qquad a_1 > 0, \quad a_2, \ldots, a_k \geq 0 .
+\]
+\emph{Step 4: the expansion of $z/\ell(z)$.} For $|z| < 1$, $\ell(z) = 2\sum_{j \geq 0}\frac{z^{2j+1}}{2j+1}$, so $\frac{z}{\ell(z)} = \frac{1}{2L(z^2)}$ with $L(w) = \sum_{j \geq 0}\frac{w^j}{2j+1}$, holomorphic for $|w| < 1$ with $L(0) = 1$. Its
+coefficients are strictly log-convex, since $(2j - 1)(2j + 3) = (2j + 1)^2 - 4$. By Lemma~\ref{numerical-analysis:lemma-kaluza}, the Taylor series of $1/L$ at $0$ is $1 - \sum_{j \geq 1}\mu_{2j}w^j$ with all $\mu_{2j} > 0$ (for instance
+$\mu_2 = \frac13$, $\mu_4 = \frac{4}{45}$). Hence near $z = 0$
+\[
+\frac{R(z)}{\ell(z)} = \frac{R(z)}{z}\cdot\frac{z}{\ell(z)} = \frac12\bigl(a_1 + a_2z + \cdots + a_kz^{k-1}\bigr)\Bigl(1 - \sum_{j \geq 1}\mu_{2j}z^{2j}\Bigr) .
+\]
+\emph{Step 5: comparing coefficients.} Since $S$ has degree $\leq k$, \eqref{numerical-analysis:equation-dahlquist-barrier} says that the coefficients of $z^m$ in $R/\ell$ vanish for $k < m < p$. For $m \geq k$ that coefficient is
+\[
+-\frac12\sum_{j \geq 1}\mu_{2j}a_{m+1-2j}, \qquad a_l = 0 \text{ for } l \leq 0 .
+\]
+All terms are $\geq 0$. If $k$ is odd, the coefficient of $z^{k+1}$ contains the term with $2j = k + 1$, which is $\mu_{k+1}a_1 > 0$; so it is nonzero, and $p \leq k + 1$. If $k$ is even, the coefficient of $z^{k+2}$ contains
+$\mu_{k+2}a_1 > 0$, and $p \leq k + 2$.
+\end{proof}
+
+\begin{remark}\label{numerical-analysis:remark-dahlquist-barrier}
+The bounds are sharp. The implicit $k$-step Adams methods (Adams--Moulton), with $\rho(\zeta) = \zeta^k - \zeta^{k-1}$, are zero-stable of order $k + 1$, and for $k = 2$ Milne--Simpson's method
+$y_{n+2} - y_n = \frac h3(f_{n+2} + 4f_{n+1} + f_n)$, Simpson's rule in disguise, has order $4$ (Exercise~\ref{numerical-analysis:exercise-milne-simpson}). The proof shows more: a method of order $k + 2$ has $a_k = a_{k-2} = \cdots = a_2 = 0$, and one
+deduces that all roots of $\rho$ lie on the unit circle, which makes such methods only weakly stable, as for the leapfrog method of Exercise~\ref{numerical-analysis:exercise-leapfrog}. Explicit zero-stable $k$-step methods have order at
+most $k$, attained by Adams--Bashforth \cite[Section III.3]{hairer-norsett-wanner-1993}.
+\end{remark}
 
 \subsection{Stiffness}\label{numerical-analysis:subsection-stiffness}
 
@@ -1205,6 +1608,121 @@ The CFL condition $|a|k \leq h$ is necessary but not sufficient: the centred sch
 solves it with amplification factor $g = 1 - ia\lambda\sin\xi$, and $|g|^2 = 1 + a^2\lambda^2\sin^2\xi > 1$ (\emph{von Neumann analysis}). The \emph{Lax equivalence theorem} states that a consistent linear scheme for a well-posed
 linear problem converges if and only if it is stable \cite{leveque-2007}.
 
+\subsection{Conservation laws and finite volumes}\label{numerical-analysis:subsection-finite-volumes}
+
+For a nonlinear conservation law $u_t + F(u)_x = 0$ the solutions develop shocks, and only integral solutions in the sense of Definition~\ref{partial-differential-equations:definition-integral-solution} exist globally. A scheme must then reproduce the
+correct shock speeds, given by the Rankine--Hugoniot condition (Proposition~\ref{partial-differential-equations:proposition-rankine-hugoniot}), and this is a matter of the \emph{form} of the scheme. Divide the line into cells
+$C_j = [x_{j-1/2}, x_{j+1/2})$, $x_{j+1/2} = (j + \frac12)h$, and let $t_n = nk$, $\lambda = k/h$. For a smooth solution, integrating the equation over $C_j \times [t_n, t_{n+1}]$ shows that the cell averages
+$\bar u_j(t) = \frac1h\int_{C_j}u(x, t)\,dx$ satisfy
+\[
+\bar u_j(t_{n+1}) = \bar u_j(t_n) - \frac1h\int_{t_n}^{t_{n+1}}\bigl(F(u(x_{j+1/2}, t)) - F(u(x_{j-1/2}, t))\bigr)\,dt :
+\]
+the average changes only by the fluxes through the two ends of the cell. \emph{Finite volume methods} replace the time-averaged fluxes by functions of the neighbouring averages.
+
+\begin{definition}\label{numerical-analysis:definition-conservative-scheme}
+A \emph{numerical flux} is a function $G \colon \RR^2 \to \RR$, Lipschitz on bounded sets, which is \emph{consistent}: $G(u, u) = F(u)$. The \emph{conservative scheme} with flux $G$ is
+\[
+U^{n+1}_j = U^n_j - \lambda\bigl(G(U^n_j, U^n_{j+1}) - G(U^n_{j-1}, U^n_j)\bigr), \qquad U^0_j = \frac1h\int_{C_j}g\,dx .
+\]
+It is \emph{monotone} on an interval $[m, M]$ if $H(a, b, c) = b - \lambda\bigl(G(b, c) - G(a, b)\bigr)$ is nondecreasing in each of $a, b, c \in [m, M]$, so that $U^{n+1}_j = H(U^n_{j-1}, U^n_j, U^n_{j+1})$ depends monotonically on the data.
+\end{definition}
+
+\begin{example}\label{numerical-analysis:example-numerical-fluxes}
+\begin{enumerate}
+\item If $F^{\prime} \geq 0$, the \emph{upwind flux} is $G(u, v) = F(u)$: information travels to the right, and the flux at an interface is taken from the left. For $F(u) = au$ it is the upwind scheme of
+Subsection~\ref{numerical-analysis:subsection-fd-evolution}.
+\item The \emph{Lax--Friedrichs flux} $G(u, v) = \frac12(F(u) + F(v)) - \frac{1}{2\lambda}(v - u)$ gives the scheme $U^{n+1}_j = \frac12(U^n_{j-1} + U^n_{j+1}) - \frac\lambda2\bigl(F(U^n_{j+1}) - F(U^n_{j-1})\bigr)$.
+\item \emph{Godunov's flux} $G(u, v) = \min_{u \leq w \leq v}F(w)$ for $u \leq v$ and $\max_{v \leq w \leq u}F(w)$ for $u > v$ is the flux at $x = 0$ of the entropy solution of the Riemann problem with states $u$, $v$; the scheme
+solves the Riemann problems at all interfaces exactly and averages over the cells \cite{leveque-2002}.
+\end{enumerate}
+\end{example}
+
+\begin{counterexample}\label{numerical-analysis:counterexample-nonconservative}
+For Burgers' equation, $F(u) = u^2/2$, the quasilinear form $u_t + uu_x = 0$ suggests the upwind scheme $U^{n+1}_j = U^n_j - \lambda U^n_j(U^n_j - U^n_{j-1})$, which is consistent for smooth solutions. With $U^0_j = 1$ for $j \leq 0$
+and $U^0_j = 0$ for $j \geq 1$, every term $U^n_j(U^n_j - U^n_{j-1})$ vanishes, so $U^n = U^0$ for all $n$: the numerical solution converges, as $h \to 0$, to a shock standing still. But the shock with $u_l = 1$, $u_r = 0$ must move
+with speed $\frac12(u_l + u_r) = \frac12$ by Proposition~\ref{partial-differential-equations:proposition-rankine-hugoniot}; the limit is not an integral solution. The conservative upwind scheme with $G(u, v) = u^2/2$ (upwind, as
+$F^{\prime}(u) = u \geq 0$ for $u \in [0, 1]$) gives $U^1_1 = \frac\lambda2$, and the front moves.
+\end{counterexample}
+
+\begin{theorem}[Lax--Wendroff]\label{numerical-analysis:theorem-lax-wendroff}
+Let $F \in C^1(\RR)$, $g \in L^\infty(\RR)$, and $G$ a consistent numerical flux. Fix $\lambda$, let $h \to 0$ along a sequence, $k = \lambda h$, and let $u_h(x, t) = U^n_j$ for $(x, t) \in C_j \times [t_n, t_{n+1})$ be the solution of the
+conservative scheme. If $|u_h| \leq M$ for all $h$ and $u_h \to u$ in $L^1_{\mathrm{loc}}(\RR \times [0, \infty))$, then $u$ is an integral solution of $u_t + F(u)_x = 0$, $u(\cdot, 0) = g$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: summation by parts.} Let $\varphi \in C^1_c(\RR \times [0, \infty))$ and $\varphi^n_j = \varphi(x_j, t_n)$, $x_j = jh$. Multiply the scheme by $h\varphi^n_j$ and sum over $j \in \ZZ$ and $n \geq 0$; the sums are finite. With
+$G^n_{j+1/2} = G(U^n_j, U^n_{j+1})$, summation by parts in $n$ and in $j$,
+\[
+\begin{aligned}
+\sum_{n \geq 0}\varphi^n_j(U^{n+1}_j - U^n_j) &= -\varphi^0_jU^0_j - \sum_{n \geq 1}(\varphi^n_j - \varphi^{n-1}_j)U^n_j,\\
+\sum_j\varphi^n_j(G^n_{j+1/2} - G^n_{j-1/2}) &= -\sum_j(\varphi^n_{j+1} - \varphi^n_j)G^n_{j+1/2},
+\end{aligned}
+\]
+gives
+\begin{equation}\label{numerical-analysis:equation-lax-wendroff}
+hk\sum_{n \geq 1}\sum_j\frac{\varphi^n_j - \varphi^{n-1}_j}{k}U^n_j + hk\sum_{n \geq 0}\sum_j\frac{\varphi^n_{j+1} - \varphi^n_j}{h}G^n_{j+1/2} + h\sum_j\varphi^0_jU^0_j = 0 .
+\end{equation}
+\emph{Step 2: the initial term.} $h\sum_j\varphi^0_jU^0_j = \sum_j\int_{C_j}g(x)\varphi(x_j, 0)\,dx$ differs from $\int g(x)\varphi(x, 0)\,dx$ by at most $\|g\|_\infty\|\varphi_x\|_\infty h$ times the length of a fixed interval containing the
+support, so it converges to $\int_\RR g\varphi(\cdot, 0)$.
+
+\emph{Step 3: the time differences.} The first sum in \eqref{numerical-analysis:equation-lax-wendroff} is $\iint_{t \geq k}u_h\psi_h$, where $\psi_h = (\varphi^n_j - \varphi^{n-1}_j)/k$ on $C_j \times [t_n, t_{n+1})$. By the mean value theorem and the uniform
+continuity of $\varphi_t$, $\psi_h \to \varphi_t$ uniformly, and all supports lie in a fixed compact set $Q$. Then
+$|\iint u_h\psi_h - \iint u\varphi_t| \leq \|\psi_h\|_\infty\int_Q|u_h - u| + M\int_Q|\psi_h - \varphi_t|$, and the strip $t < k$ contributes $O(k)$; so the first sum tends to $\iint_{t>0}u\varphi_t$.
+
+\emph{Step 4: the fluxes.} Likewise the second sum is $\iint G\bigl(u_h(x, t), u_h(x + h, t)\bigr)\chi_h\,dx\,dt$ with $\chi_h = (\varphi^n_{j+1} - \varphi^n_j)/h \to \varphi_x$ uniformly. If $L$ is the Lipschitz constant of $G$ on $[-M, M]^2$, consistency
+gives $|G(u_h(x, t), u_h(x + h, t)) - F(u_h(x, t))| \leq L|u_h(x + h, t) - u_h(x, t)|$, and
+\[
+\begin{aligned}
+\int_Q|u_h(x + h, t) - u_h(x, t)| &\leq \int_{Q^{\prime}}|u_h - u| + \int_Q|u(x + h, t) - u(x, t)|\\
+&\quad + \int_Q|u - u_h| \to 0
+\end{aligned}
+\]
+for a slightly larger compact $Q^{\prime}$, by continuity of translation in $L^1$ (Proposition~\ref{measure-theory:proposition-translation-continuous}, applied to $u$ times the indicator of a compact set). As $F$ is Lipschitz on $[-M, M]$,
+$F(u_h) \to F(u)$ in $L^1(Q)$, and the second sum tends to $\iint_{t>0}F(u)\varphi_x$. So \eqref{numerical-analysis:equation-lax-wendroff} becomes, in the limit, the identity of Definition~\ref{partial-differential-equations:definition-integral-solution}.
+\end{proof}
+
+The theorem does not say that the scheme converges, nor that the limit is the entropy solution (Remark~\ref{partial-differential-equations:remark-entropy}); it says that conservative schemes cannot converge to wrong shocks, as the
+scheme of Counterexample~\ref{numerical-analysis:counterexample-nonconservative} does. Monotone schemes have the stability needed for convergence.
+
+\begin{theorem}[Monotone schemes]\label{numerical-analysis:theorem-monotone-schemes}
+Let the conservative scheme be monotone on $[m, M]$, and write $(TU)_j = H(U_{j-1}, U_j, U_{j+1})$ for sequences $U = (U_j)_{j \in \ZZ}$ with values in $[m, M]$. Then:
+\begin{enumerate}
+\item (\emph{maximum principle}) $\inf_iU_i \leq (TU)_j \leq \sup_iU_i$ for all $j$;
+\item (\emph{conservation}) if $U - V \in \ell^1$, then $\sum_j\bigl((TU)_j - (TV)_j\bigr) = \sum_j(U_j - V_j)$;
+\item (\emph{$L^1$-contraction}) if $U - V \in \ell^1$, then $\sum_j|(TU)_j - (TV)_j| \leq \sum_j|U_j - V_j|$;
+\item (\emph{total variation diminishing}) $\operatorname{TV}(TU) \leq \operatorname{TV}(U)$, where $\operatorname{TV}(U) = \sum_j|U_{j+1} - U_j|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By consistency $H(c, c, c) = c$. With $s = \sup_iU_i \in [m, M]$, monotonicity gives $(TU)_j \leq H(s, s, s) = s$; likewise for the infimum.
+
+(2) $(TU)_j - (TV)_j = (U_j - V_j) - \lambda(D_{j+1/2} - D_{j-1/2})$ with $D_{j+1/2} = G(U_j, U_{j+1}) - G(V_j, V_{j+1})$. If $L$ is the Lipschitz constant of $G$ on $[m, M]^2$, $|D_{j+1/2}| \leq L(|U_j - V_j| + |U_{j+1} - V_{j+1}|)$, which
+is summable; so $\sum_{|j| \leq J}(D_{j+1/2} - D_{j-1/2}) = D_{J+1/2} - D_{-J-1/2} \to 0$.
+
+(3) (\emph{Crandall--Tartar}.) Let $W = \max(U, V)$, taken entrywise; it has values in $[m, M]$ and $0 \leq W - V \leq |U - V|$. By monotonicity $TW \geq TU$ and $TW \geq TV$, so $(TU - TV)_+ \leq TW - TV$ entrywise, and by (2)
+\[
+\sum_j\bigl((TU)_j - (TV)_j\bigr)_+ \leq \sum_j\bigl((TW)_j - (TV)_j\bigr) = \sum_j(W_j - V_j) = \sum_j(U_j - V_j)_+ .
+\]
+Exchanging $U$ and $V$ and adding gives (3).
+
+(4) We may assume $\operatorname{TV}(U) < \infty$. Apply (3) to $V_j = U_{j+1}$: then $U - V \in \ell^1$, and $(TV)_j = (TU)_{j+1}$, since $T$ commutes with translations.
+\end{proof}
+
+\begin{proposition}\label{numerical-analysis:proposition-monotone-examples}
+Let $F$ be $C^1$ and $c = \max_{[m, M]}|F^{\prime}|$. If $\lambda c \leq 1$, the Lax--Friedrichs scheme is monotone on $[m, M]$, and so is the upwind scheme when $F^{\prime} \geq 0$ on $[m, M]$.
+\end{proposition}
+
+\begin{proof}
+For Lax--Friedrichs, $H(a, b, c) = \frac12(a + c) - \frac\lambda2(F(c) - F(a))$ has $\partial_aH = \frac12(1 + \lambda F^{\prime}(a)) \geq 0$, $\partial_bH = 0$, $\partial_cH = \frac12(1 - \lambda F^{\prime}(c)) \geq 0$. For the upwind scheme,
+$H(a, b, c) = b - \lambda(F(b) - F(a))$ has $\partial_aH = \lambda F^{\prime}(a) \geq 0$ and $\partial_bH = 1 - \lambda F^{\prime}(b) \geq 0$.
+\end{proof}
+
+The condition $\lambda\max|F^{\prime}| \leq 1$ is the CFL condition of Proposition~\ref{numerical-analysis:proposition-cfl}, with the characteristic speeds $F^{\prime}(u)$. By Theorem~\ref{numerical-analysis:theorem-monotone-schemes}(1) the values stay in
+$[m, M]$ when the data do, so the theorem applies at every step. The bounds on the total variation and on $L^1$-differences of time steps give compactness in $L^1_{\mathrm{loc}}$ (Helly's selection theorem), Lax--Wendroff's theorem
+identifies the limits as integral solutions, and Crandall and Majda proved that monotone schemes converge to the entropy solution \cite{leveque-2002}. Their price is accuracy: monotone schemes are at most first order (Harten, Hyman and Lax), and
+smear shocks over several cells. Second-order \emph{high-resolution} schemes keep the total variation diminishing property by limiting the slopes near discontinuities \cite{leveque-2002}.
+
 \subsection{The finite element method}\label{numerical-analysis:subsection-finite-elements}
 
 The finite element method discretises the weak formulation of Section~\ref{sobolev-spaces:section-elliptic-pde}: choose a finite-dimensional subspace $V_h$ of the Hilbert space $V$ and solve the weak equation only for test
@@ -1241,8 +1759,255 @@ $\int_{x_{j-1}}^{x_j}e^{\prime2} \leq h^2\int_{x_{j-1}}^{x_j}u^{\prime\prime2}$.
 \end{proof}
 
 In the basis of hat functions $\varphi_j$ ($\varphi_j(x_i) = \delta_{ij}$), the Galerkin equations form the \emph{stiffness matrix} $(\int\varphi_i^{\prime}\varphi_j^{\prime}) = h^{-1}\operatorname{tridiag}(-1, 2, -1)$, which is $h$ times the finite difference matrix
-$A_h$. In one dimension $u_h$ is even exact at the nodes (Exercise~\ref{numerical-analysis:exercise-fem-nodal}). In higher dimensions one uses triangulations and piecewise polynomials, and the error in $L^2$ is $O(h^2)$
-by a duality argument of Aubin and Nitsche \cite{brenner-scott-2008}.
+$A_h$. In one dimension $u_h$ is even exact at the nodes (Exercise~\ref{numerical-analysis:exercise-fem-nodal}). In two dimensions one uses triangulations and piecewise linear functions (Subsection~\ref{numerical-analysis:subsection-fem-2d}); the error in $L^2$ is then $O(h^2)$, by a duality argument of Aubin and Nitsche \cite{brenner-scott-2008}.
+
+\subsection{Finite elements in two dimensions}\label{numerical-analysis:subsection-fem-2d}
+
+Let $\Omega \subseteq \RR^2$ be a bounded open polygon. A \emph{triangulation} $\mathcal{T}$ of $\Omega$ is a finite set of closed nondegenerate triangles with union $\bar\Omega$ such that two distinct triangles meet in the empty set, a
+common vertex or a common edge. For $T \in \mathcal{T}$ let $h_T$ be its diameter (its longest edge) and $\rho_T$ the radius of its inscribed circle, and $h = \max_Th_T$. The \emph{linear finite element space} is
+\[
+V_h = \{v \in C(\bar\Omega) : v|_T \text{ is affine for every } T \in \mathcal{T}, \ v = 0 \text{ on } \partial\Omega\} .
+\]
+On a triangle with vertices $a_1, a_2, a_3$ the \emph{barycentric coordinates} $\lambda_1, \lambda_2, \lambda_3$ are the affine functions with $\lambda_i(a_j) = \delta_{ij}$, and an affine $v$ equals $\sum_iv(a_i)\lambda_i$. Prescribing values at
+all vertices and interpolating affinely on each triangle gives a continuous function, since on a common edge both affine functions are determined by the values at its two endpoints. So $v \in V_h$ is determined by its values at
+the interior vertices $a_1, \ldots, a_n$ (it vanishes at the vertices on $\partial\Omega$, and $\partial\Omega$ is a union of edges), and the \emph{hat functions} $\varphi_i \in V_h$ with $\varphi_i(a_j) = \delta_{ij}$ form a basis.
+
+\begin{lemma}[Conformity]\label{numerical-analysis:lemma-fem-conforming}
+$V_h \subseteq H^1_0(\Omega)$, and the weak gradient of $v \in V_h$ is its gradient on each triangle (defined almost everywhere).
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: weak derivatives.} Let $v$ be continuous on $\bar\Omega$, vanishing on $\partial\Omega$, and affine on each of finitely many closed convex polygons covering $\bar\Omega$, and extend it by $0$ to $\RR^2$. On every line $x_2 = s$ the
+function $x_1 \mapsto v(x_1, s)$ is continuous and affine on each of finitely many intervals, so for $\varphi \in C_c^\infty(\Omega)$, integrating by parts on each interval (the boundary terms telescope by continuity),
+$\int v\,\partial_1\varphi\,dx_1 = -\int g_1\varphi\,dx_1$, where $g_1$ is the derivative of $v$ in $x_1$ on the pieces. Integrating over $s$ (Fubini) shows that $g_1$ is the weak derivative $\partial_1v$; similarly for $\partial_2v$. As
+the piecewise gradient is bounded, $v \in H^1(\Omega)$.
+
+\emph{Step 2: truncation.} Let $v \in V_h$ and $\varepsilon > 0$, and let $\theta_\varepsilon(r) = r - \varepsilon$ for $r > \varepsilon$, $0$ for $|r| \leq \varepsilon$, $r + \varepsilon$ for $r < -\varepsilon$. On each triangle, $\theta_\varepsilon \circ v$ is affine on the convex
+polygons where $v \geq \varepsilon$, $|v| \leq \varepsilon$, $v \leq -\varepsilon$; so by Step 1 it lies in $H^1(\Omega)$, with gradient $\nabla v$ where $|v| > \varepsilon$ and $0$ where $|v| < \varepsilon$. It vanishes outside the compact set
+$\{x \in \bar\Omega : |v(x)| \geq \varepsilon\} \subseteq \Omega$, so its mollifications lie in $C_c^\infty(\Omega)$ for small parameter and converge to it in $H^1(\Omega)$ (Lemma~\ref{sobolev-spaces:lemma-mollify-weak}): $\theta_\varepsilon \circ v \in H^1_0(\Omega)$.
+
+\emph{Step 3: the limit.} $|v - \theta_\varepsilon \circ v| \leq \varepsilon$, and $|\nabla(v - \theta_\varepsilon \circ v)| = |\nabla v|\mathbf{1}_{\{|v| \leq \varepsilon\}}$ almost everywhere, which tends to $|\nabla v|\mathbf{1}_{\{v = 0\}} = 0$ almost everywhere (on each
+triangle either $v \equiv 0$, or $\{v = 0\}$ lies on a line), dominated by $|\nabla v|$. So $\theta_\varepsilon \circ v \to v$ in $H^1(\Omega)$, and $H^1_0(\Omega)$ is closed.
+\end{proof}
+
+\begin{lemma}[Interpolation on a triangle]\label{numerical-analysis:lemma-fem-interpolation}
+Let $T$ be a triangle, $u$ of class $C^2$ on a neighbourhood of $T$, $I_Tu$ the affine function equal to $u$ at the vertices, and $\|D^2u\|_{\infty, T}$ the supremum over $T$ of the operator norm of the Hessian. Then
+\[
+\|\nabla(u - I_Tu)\|_{\infty, T} \leq \frac{h_T^2}{\rho_T}\|D^2u\|_{\infty, T}, \qquad \|u - I_Tu\|_{\infty, T} \leq \frac{h_T^3}{\rho_T}\|D^2u\|_{\infty, T} .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: edge directions.} Let $e = u - I_Tu$, $a_1, a_2, a_3$ the vertices and $t_i = a_{i+1} - a_1$, $i = 1, 2$. As $e(a_1) = e(a_1 + t_i) = 0$, Rolle's theorem applied to $s \mapsto e(a_1 + st_i)$ gives $\xi_i$ on the edge with
+$\nabla e(\xi_i) \cdot t_i = 0$. Since $\nabla I_Tu$ is constant, $\nabla e(x) - \nabla e(\xi_i) = \nabla u(x) - \nabla u(\xi_i)$, which has length $\leq \|D^2u\|_\infty h_T$ for $x \in T$ (mean value theorem along the segment). So
+$|\nabla e(x) \cdot t_i| \leq \|D^2u\|_\infty h_T^2$.
+
+\emph{Step 2: the shape of $T$.} Let $B$ be the matrix with rows $t_1$, $t_2$, so $B\nabla e(x) = (t_1 \cdot \nabla e(x), t_2 \cdot \nabla e(x))$. For a $2 \times 2$ matrix, $B^{-1} = \operatorname{adj}(B)/\det B$, where the adjugate has the same entries
+up to sign and position, so $\|B^{-1}\| \leq \|B\|_F/|\det B| \leq \sqrt2h_T/(2|T|)$. The area is $|T| = \rho_Ts_T$, where $s_T$ is the half perimeter (join the centre of the inscribed circle to the vertices), and $s_T \geq h_T$ by the triangle
+inequality. So $\|B^{-1}\| \leq \frac{1}{\sqrt2\rho_T}$, and $|\nabla e(x)| \leq \frac{1}{\sqrt2\rho_T}\sqrt2\|D^2u\|_\infty h_T^2$.
+
+\emph{Step 3.} $e(x) = e(x) - e(a_1)$ is at most $h_T\|\nabla e\|_\infty$.
+\end{proof}
+
+\begin{counterexample}\label{numerical-analysis:counterexample-flat-triangle}
+The factor $1/\rho_T$ cannot be dropped. For the triangle with vertices $(\pm1, 0)$, $(0, \varepsilon)$ and $u = x_1^2$, the interpolant is $I_Tu = 1 - x_2/\varepsilon$, so $\partial_2(u - I_Tu) = 1/\varepsilon$, although $h_T = 2$ and
+$\|D^2u\| = 2$ stay fixed; here $\rho_T \leq \varepsilon/2$. Flat triangles with an angle close to $\pi$ must be avoided. A family of triangulations is \emph{shape regular} if $h_T/\rho_T \leq \kappa$ for all triangles, that is, if
+all angles are bounded below.
+\end{counterexample}
+
+\begin{theorem}[Linear finite elements in two dimensions]\label{numerical-analysis:theorem-fem-2d}
+Let $f \in L^2(\Omega)$ and let $u \in H^1_0(\Omega)$ be the weak solution of $-\Delta u = f$, $u = 0$ on $\partial\Omega$ (Theorem~\ref{sobolev-spaces:theorem-weak-existence}). Suppose $u \in C^2(\bar\Omega)$ and $u = 0$ on
+$\partial\Omega$. The Galerkin solution $u_h \in V_h$, $\int_\Omega\nabla u_h \cdot \nabla v = \int_\Omega fv$ for all $v \in V_h$, satisfies
+\[
+\|\nabla(u - u_h)\|_{L^2(\Omega)} \leq |\Omega|^{1/2}\max_{T \in \mathcal{T}}\frac{h_T^2}{\rho_T}\,\|D^2u\|_{\infty, \Omega} \leq \kappa|\Omega|^{1/2}\|D^2u\|_{\infty, \Omega}\,h
+\]
+for a triangulation with $h_T/\rho_T \leq \kappa$.
+\end{theorem}
+
+\begin{proof}
+On $H^1_0(\Omega)$, $\langle v, w\rangle = \int\nabla v \cdot \nabla w$ is an inner product whose norm is equivalent to the $H^1$ norm, by the Poincar\'e inequality used in the proof of Theorem~\ref{sobolev-spaces:theorem-weak-existence}; so
+$H^1_0(\Omega)$ is a Hilbert space for it, and $V_h \subseteq H^1_0(\Omega)$ by Lemma~\ref{numerical-analysis:lemma-fem-conforming}. C\'ea's lemma (Theorem~\ref{numerical-analysis:theorem-cea}) with $\alpha = \beta = 1$ gives
+$\|\nabla(u - u_h)\|_2 \leq \|\nabla(u - v)\|_2$ for all $v \in V_h$. Take for $v$ the interpolant $I_hu$, equal to $I_Tu$ on each $T$; it lies in $V_h$ because $u$ vanishes at the boundary vertices. By
+Lemma~\ref{numerical-analysis:lemma-fem-interpolation}, $\|\nabla(u - I_hu)\|_2^2 = \sum_T\int_T|\nabla(u - I_Tu)|^2 \leq \sum_T|T|\bigl(\frac{h_T^2}{\rho_T}\bigr)^2\|D^2u\|_\infty^2$, and $\sum_T|T| = |\Omega|$.
+\end{proof}
+
+The hypothesis $u \in C^2(\bar\Omega)$ fails near re-entrant corners, where $u$ behaves like $r^{\pi/\alpha}\sin(\pi\theta/\alpha)$ for an interior angle $\alpha > \pi$; one then refines the mesh towards the corner. With the
+Bramble--Hilbert lemma the estimate holds for $u \in H^2(\Omega)$, with $\|D^2u\|_{L^2}$ in place of $|\Omega|^{1/2}\|D^2u\|_\infty$ \cite{brenner-scott-2008}. The Galerkin equations are the linear system $Kc = F$ for the coefficients
+$u_h = \sum_ic_i\varphi_i$, with the \emph{stiffness matrix} $K_{ij} = \int\nabla\varphi_i \cdot \nabla\varphi_j$ and $F_i = \int f\varphi_i$. It is symmetric positive definite, and sparse: $K_{ij} = 0$ unless $a_i$ and $a_j$ are joined by an edge.
+
+\begin{proposition}[The cotangent formula]\label{numerical-analysis:proposition-cotangent-formula}
+Let $T$ be a triangle with vertices $a_i, a_j, a_k$ and angles $\theta_i, \theta_j, \theta_k$. Then $\int_T\nabla\lambda_i \cdot \nabla\lambda_j = -\frac12\cot\theta_k$ and $\int_T|\nabla\lambda_i|^2 = \frac12(\cot\theta_j + \cot\theta_k)$. Consequently,
+if the interior vertices $a_i$, $a_j$ are joined by an edge whose opposite angles in the two adjacent triangles are $\theta$, $\theta^{\prime}$, then $K_{ij} = -\frac12(\cot\theta + \cot\theta^{\prime})$.
+\end{proposition}
+
+\begin{proof}
+$\lambda_i$ is affine, vanishes on the edge opposite $a_i$ and equals $1$ at $a_i$; so $\nabla\lambda_i$ is perpendicular to that edge, points towards $a_i$, and has length $1/d_i$, $d_i$ the distance from $a_i$ to the opposite edge. The
+edges opposite $a_i$ and $a_j$ meet at $a_k$ with angle $\theta_k$, so the angle between $\nabla\lambda_i$ and $\nabla\lambda_j$ is $\pi - \theta_k$. With $p = |a_i - a_k|$, $q = |a_j - a_k|$, we have $d_i = p\sin\theta_k$,
+$d_j = q\sin\theta_k$ and $|T| = \frac12pq\sin\theta_k$, so
+\[
+\int_T\nabla\lambda_i \cdot \nabla\lambda_j = -|T|\frac{\cos\theta_k}{d_id_j} = -\frac{pq\sin\theta_k\cos\theta_k}{2pq\sin^2\theta_k} = -\frac12\cot\theta_k .
+\]
+As $\lambda_i + \lambda_j + \lambda_k = 1$, $\int_T|\nabla\lambda_i|^2 = -\int_T\nabla\lambda_i \cdot (\nabla\lambda_j + \nabla\lambda_k)$. Finally $K_{ij}$ is the sum of the contributions of the two triangles containing the edge, on which
+$\varphi_i$, $\varphi_j$ are barycentric coordinates.
+\end{proof}
+
+\begin{example}\label{numerical-analysis:example-fem-five-point}
+Divide the unit square into squares of side $h$ and each square into two triangles by the diagonal of slope $1$. For an interior vertex, the horizontal and vertical edges have opposite angles $\frac\pi4$ in both adjacent triangles,
+giving $K_{ij} = -1$, and the diagonal edges have opposite right angles, giving $K_{ij} = 0$. Since $\sum_j\varphi_j = 1$ (over all vertices), each row of the full matrix sums to $0$, so $K_{ii} = 4$. Thus $K = h^2\mathcal{A}_h$, the five-point
+Laplacian of Proposition~\ref{numerical-analysis:proposition-fast-poisson} below scaled by $h^2$, and with the load approximated by $F_i \approx h^2f(a_i)$ the finite element method reproduces the finite difference method. Its advantages
+appear on irregular domains and with variable coefficients, where triangulations adapt and C\'ea's lemma still holds.
+\end{example}
+
+\subsection{Multigrid}\label{numerical-analysis:subsection-multigrid}
+
+Jacobi's method damps the error components of high frequency quickly but those of low frequency very slowly (Proposition~\ref{numerical-analysis:proposition-discrete-laplacian}: the factor $\cos\pi h$). A smooth error, however, is
+well represented on a coarser grid, where it is cheaper to compute, and where it looks less smooth. \emph{Multigrid} combines the two: smoothing on the fine grid, correction on the coarse grid. We analyse it for the linear finite
+elements of Theorem~\ref{numerical-analysis:theorem-fem-1d} on $(0, 1)$.
+
+Let $h = 2^{-L}$, $V_h$ the linear finite elements on the grid $jh$ with $N = 2^L - 1$ interior nodes, and $A = A^{(L)} = h^{-1}\operatorname{tridiag}(-1, 2, -1)$ its stiffness matrix, so that for $v \in \RR^N$, the coefficient vector of
+$v_h = \sum_iv_i\varphi_i$, $\|v\|_A^2 = v^TAv = \int_0^1(v_h^{\prime})^2$. The space $V_{2h}$ of the grid of size $2h$ lies in $V_h$. The \emph{prolongation} $P \colon \RR^{(N-1)/2} \to \RR^N$ maps the coefficients of $w \in V_{2h}$ to
+its coefficients in $V_h$, its values at the fine nodes: $(Pw)_{2i} = w_i$, $(Pw)_{2i-1} = \frac12(w_{i-1} + w_i)$ (with $w_0 = w_{(N+1)/2} = 0$). Since $Pw$ and $w$ are the same function, $P^TAP = A^{(L-1)}$, the stiffness matrix
+of $V_{2h}$.
+
+\begin{definition}\label{numerical-analysis:definition-two-grid}
+The \emph{two-grid iteration} for $Ax = b$, with $\nu \geq 1$ smoothing steps, replaces $x$ by the result of:
+\begin{enumerate}
+\item \emph{smoothing}: $\nu$ times $x \leftarrow x + \frac h4(b - Ax)$ (Jacobi's method damped by the factor $\frac12$, as the diagonal of $A$ is $2/h$);
+\item \emph{coarse grid correction}: $x \leftarrow x + P(A^{(L-1)})^{-1}P^T(b - Ax)$.
+\end{enumerate}
+With $x^* = A^{-1}b$, the error $e = x - x^*$ becomes $E^{\mathrm{TG}}e$, where $E^{\mathrm{TG}} = (I - Q)S^\nu$, $S = I - \frac h4A$, $Q = P(A^{(L-1)})^{-1}P^TA$.
+\end{definition}
+
+\begin{theorem}[Two-grid convergence]\label{numerical-analysis:theorem-two-grid}
+For every $L \geq 2$ and $\nu \geq 1$,
+\[
+\|E^{\mathrm{TG}}\|_A \leq \Bigl(\frac{48}{2\nu + 1}\Bigr)^{1/2},
+\]
+the operator norm for $\|\cdot\|_A$. The bound does not depend on $h$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: $Q$ is an orthogonal projection.} $Q^2 = Q$, the range of $Q$ is that of $P$ (as $QP = P$), and $v^TAQw = v^TAP(A^{(L-1)})^{-1}P^TAw$ is symmetric in $v$ and $w$. So $Q$ is the orthogonal projection onto
+$\operatorname{range}P$ for the inner product $v^TAw$: in terms of functions, the projection onto $V_{2h}$ for $\int v^{\prime}w^{\prime}$.
+
+\emph{Step 2: approximation property.} We show $\|(I - Q)v\|_A^2 \leq 12h|Av|^2$, with $|\cdot|$ the Euclidean norm. Let $g = Av$, and let $F \in V_h$ with $\int_0^1F\varphi_i = g_i$ for all $i$. Its coefficients solve $\mathcal{M}F = g$ with the
+\emph{mass matrix} $\mathcal{M} = (\int\varphi_i\varphi_j) = \frac h6\operatorname{tridiag}(1, 4, 1) = \frac h6(6I - h^2A_h)$, whose eigenvalues $\frac h6(4 + 2\cos m\pi h)$ (Proposition~\ref{numerical-analysis:proposition-discrete-laplacian}) are
+$\geq \frac h3$; so $\|F\|_{L^2}^2 = F^T\mathcal{M}F = g^T\mathcal{M}^{-1}g \leq \frac3h|g|^2$. Let $u \in C^2[0, 1]$ solve $-u^{\prime\prime} = F$, $u(0) = u(1) = 0$. For each $i$, $\int u^{\prime}\varphi_i^{\prime} = \int F\varphi_i = g_i = \int v_h^{\prime}\varphi_i^{\prime}$:
+$v_h$ is the Galerkin approximation of $u$ in $V_h$, so $u - v_h$ is orthogonal to $V_h \supseteq V_{2h}$, and the projection $w_h$ of $v_h$ onto $V_{2h}$ is also the projection of $u$, the Galerkin approximation of $u$ in $V_{2h}$. By
+Pythagoras and Theorem~\ref{numerical-analysis:theorem-fem-1d} on the grid of size $2h$,
+\[
+\|(I - Q)v\|_A = \|(v_h - w_h)^{\prime}\|_2 \leq \|(u - w_h)^{\prime}\|_2 \leq 2h\|F\|_2,
+\]
+and squaring gives the claim.
+
+\emph{Step 3: smoothing property.} We show $|AS^\nu v|^2 \leq \frac{4}{h(2\nu + 1)}\|v\|_A^2$. In an orthonormal eigenbasis $(q_m)$ of $A$, with eigenvalues $\lambda_m = \frac4h\sin^2\frac{m\pi h}{2} \in (0, \frac4h)$, and $v = \sum_mc_mq_m$,
+\[
+|AS^\nu v|^2 = \sum_m\lambda_m^2\Bigl(1 - \frac{h\lambda_m}{4}\Bigr)^{2\nu}c_m^2 \leq \frac4h\max_{0 \leq \tau \leq 1}\tau(1 - \tau)^{2\nu}\sum_m\lambda_mc_m^2,
+\]
+and the maximum, attained at $\tau = \frac{1}{2\nu + 1}$, is at most $\frac{1}{2\nu + 1}$.
+
+\emph{Step 4.} $\|(I - Q)S^\nu v\|_A^2 \leq 12h|AS^\nu v|^2 \leq \frac{48}{2\nu + 1}\|v\|_A^2$.
+\end{proof}
+
+The proof shows the division of labour: the smoother makes $AS^\nu v$ small compared with $\|v\|_A/\sqrt h$, that is, it removes the oscillating components, and the coarse grid approximates what remains with an error controlled by
+the finite element estimate. The constant $48$ is far from optimal; the point is the independence of $h$, whereas Jacobi's convergence factor $\cos\pi h$ tends to $1$. Solving the coarse problem exactly is still expensive, so one
+solves it approximately by the same method, recursively.
+
+\begin{definition}\label{numerical-analysis:definition-multigrid-cycle}
+The \emph{multigrid cycle} $\mathrm{MG}_L(x, b)$ for $A^{(L)}x = b$ is: if $L = 1$, return $(A^{(1)})^{-1}b$; otherwise apply $\nu$ smoothing steps to $x$, put $r = P^T(b - A^{(L)}x)$, start from $\varepsilon = 0$ and apply $\gamma$ times
+$\varepsilon \leftarrow \mathrm{MG}_{L-1}(\varepsilon, r)$, and return $x + P\varepsilon$. For $\gamma = 1$ this is the \emph{V-cycle}, for $\gamma = 2$ the \emph{W-cycle}.
+\end{definition}
+
+\begin{proposition}[The W-cycle]\label{numerical-analysis:proposition-w-cycle}
+Let $E_L$ be the error operator of the multigrid cycle and $\delta = \sup_L\|E^{\mathrm{TG}}_L\|_{A^{(L)}}$, the supremum of the two-grid bounds. Then $\|E_L\|_{A^{(L)}} \leq \delta + \|E_{L-1}\|_{A^{(L-1)}}^\gamma$. For the W-cycle with
+$\delta \leq \frac14$, $\|E_L\|_{A^{(L)}} \leq 2\delta$ for all $L$. One cycle costs $O(\nu N)$ operations for the V-cycle and $O(\nu N\log N)$ for the W-cycle.
+\end{proposition}
+
+\begin{proof}
+After smoothing the error is $e^{\prime} = S^\nu e$, and the coarse problem is $A^{(L-1)}\varepsilon = r$ with $r = -P^TAe^{\prime}$, whose solution is $-\varepsilon^*$, $\varepsilon^* = (A^{(L-1)})^{-1}P^TAe^{\prime}$. The $\gamma$ cycles
+started from $0$ produce $\varepsilon = -(I - E_{L-1}^\gamma)\varepsilon^*$, so the new error is
+\[
+e^{\prime} + P\varepsilon = (I - Q)e^{\prime} + PE_{L-1}^\gamma\varepsilon^*, \qquad E_L = E^{\mathrm{TG}}_L + PE_{L-1}^\gamma(A^{(L-1)})^{-1}P^TAS^\nu .
+\]
+Now $\|Pw\|_{A^{(L)}} = \|w\|_{A^{(L-1)}}$ as $P^TAP = A^{(L-1)}$; $\|(A^{(L-1)})^{-1}P^TAv\|_{A^{(L-1)}} = \|Qv\|_A \leq \|v\|_A$; and $\|S^\nu\|_A \leq 1$, as $S$ is a polynomial in $A$ with eigenvalues in $(0, 1)$. This gives the
+recursive bound. For $\gamma = 2$, $\|E_1\| = 0$, and if $\|E_{L-1}\| \leq 2\delta$ then $\|E_L\| \leq \delta + 4\delta^2 \leq 2\delta$ when $\delta \leq \frac14$. For the cost, the work outside the recursive calls on level $l$ is
+$O(\nu2^l)$, so the work $W_L$ satisfies $W_L = \gamma W_{L-1} + O(\nu2^L)$, which gives $O(\nu2^L)$ for $\gamma = 1$ and $O(\nu L2^L)$ for $\gamma = 2$.
+\end{proof}
+
+With the constants of Theorem~\ref{numerical-analysis:theorem-two-grid}, $\delta \leq \frac14$ needs $\nu \geq 384$; sharper estimates show that one or two smoothing steps suffice. Braess and Hackbusch proved that the V-cycle converges with
+a factor $C/(C + \nu)$, independent of $h$, for every $\nu \geq 1$, for elliptic problems in any dimension; in two and three dimensions the W-cycle also costs $O(N)$ per cycle, and \emph{full multigrid}, which starts from the
+solution interpolated from the coarser grids, reaches the accuracy of the discretisation in $O(N)$ operations \cite[Chapter 6]{brenner-scott-2008}. No method can do better, as every unknown must at least be written down.
+
+\subsection{Spectral methods and fast Poisson solvers}\label{numerical-analysis:subsection-spectral-methods}
+
+Finite differences approximate derivatives locally, with errors $O(h^2)$. \emph{Spectral methods} expand the solution in global functions, here trigonometric polynomials, and inherit the spectral accuracy of
+Corollary~\ref{numerical-analysis:corollary-spectral-accuracy} when the solution is smooth. The fast Fourier transform makes them cheap.
+
+\begin{proposition}[Fourier collocation]\label{numerical-analysis:proposition-fourier-collocation}
+Let $f$ be continuous of period $1$ with $\sum_k|\hat f(k)| < \infty$.
+\begin{enumerate}
+\item The equation $-u^{\prime\prime} + u = f$ has the unique periodic solution $u = \sum_k\frac{\hat f(k)}{1 + 4\pi^2k^2}e_k$, of class $C^2$. There is a unique $u_N \in \operatorname{span}\{e_k : k \in K_N\}$ with $-u_N^{\prime\prime} + u_N = f$
+at the nodes $x_j$, namely $u_N = \sum_{k \in K_N}\frac{\tilde f_N(k)}{1 + 4\pi^2k^2}e_k$, and
+\[
+\|u - u_N\|_\infty \leq 2\sum_{k \notin K_N}|\hat f(k)| .
+\]
+\item For the heat equation $u_t = u_{xx}$ with periodic initial value $g = f$, the solution is $u(\cdot, t) = \sum_k\hat g(k)e^{-4\pi^2k^2t}e_k$, and the Fourier collocation solution
+$U_N(t) = \sum_{k \in K_N}\tilde g_N(k)e^{-4\pi^2k^2t}e_k$ satisfies $\sup_{t \geq 0}\|u(\cdot, t) - U_N(t)\|_\infty \leq 2\sum_{k \notin K_N}|\hat g(k)|$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The series for $u$ and its termwise second derivative converge absolutely and uniformly, so $u$ is $C^2$ and solves the equation; if $v$ is a periodic $C^2$ solution of $-v^{\prime\prime} + v = 0$, then
+$(1 + 4\pi^2k^2)\hat v(k) = 0$ by Proposition~\ref{harmonic-analysis:proposition-smoothness-decay}(1), so $v = 0$ (Fourier coefficients determine a continuous function, by Fej\'er's theorem). For $u_N$ as stated,
+$-u_N^{\prime\prime} + u_N = \sum_{k \in K_N}\tilde f_N(k)e_k = I_Nf$, which equals $f$ at the nodes; conversely the values at the nodes of $-v^{\prime\prime} + v$, for $v$ in the span, determine its coefficients by
+Lemma~\ref{numerical-analysis:lemma-discrete-orthogonality}(2), and so determine $v$. Finally
+\[
+u - u_N = \sum_{k \notin K_N}\frac{\hat f(k)}{1 + 4\pi^2k^2}e_k + \sum_{k \in K_N}\frac{\hat f(k) - \tilde f_N(k)}{1 + 4\pi^2k^2}e_k,
+\]
+and dropping the denominators, which are $\geq 1$, the bound follows from Lemma~\ref{numerical-analysis:lemma-aliasing} as in Theorem~\ref{numerical-analysis:theorem-trigonometric-interpolation}.
+
+(2) For $t > 0$ the series for $u$ may be differentiated termwise, as $k^2e^{-4\pi^2k^2t}$ is bounded; so $u$ solves the equation, and it is continuous on $t \geq 0$ with $u(\cdot, 0) = g$. The estimate is proved like (1), with the factors
+$e^{-4\pi^2k^2t} \leq 1$ in place of $(1 + 4\pi^2k^2)^{-1}$.
+\end{proof}
+
+Both computations cost $O(N\log N)$ operations, and the error is exponentially small for analytic data. In (2), $U_N$ solves the system of ordinary differential equations $\frac{d}{dt}c_k = -4\pi^2k^2c_k$, $k \in K_N$, for the coefficients, which
+is stiff: its eigenvalues reach $-\pi^2N^2$, so an explicit method would need time steps $O(N^{-2})$, as for the explicit difference scheme of Theorem~\ref{numerical-analysis:theorem-heat-scheme}. Here the system can be solved exactly;
+for nonlinear equations, such as Burgers' equation, products are computed at the nodes and transformed back (\emph{pseudospectral methods}), and the aliasing of Lemma~\ref{numerical-analysis:lemma-aliasing} must then be controlled, for
+instance by discarding the upper third of the frequencies. Spectral methods lose their advantage for solutions with discontinuities, whose Fourier coefficients decay only like $1/|k|$ (Example~\ref{harmonic-analysis:example-gibbs}).
+
+For problems with Dirichlet conditions the sine functions play the role of the exponentials. Let $A_h$ be the matrix of Proposition~\ref{numerical-analysis:proposition-discrete-laplacian}, $h = 1/(N + 1)$.
+
+\begin{proposition}[Fast Poisson solvers]\label{numerical-analysis:proposition-fast-poisson}
+Let $S \in M_N(\RR)$ be the \emph{discrete sine transform} $S_{jm} = \sin\frac{\pi jm}{N + 1}$, and $\Lambda = \operatorname{diag}(\mu_1, \ldots, \mu_N)$ with $\mu_m = \frac4{h^2}\sin^2\frac{m\pi h}{2}$.
+\begin{enumerate}
+\item $S^2 = \frac{N + 1}{2}I$ and $A_h = S\Lambda S^{-1}$, so $A_h^{-1}F = \frac{2}{N + 1}S\Lambda^{-1}SF$.
+\item For real $v$, $(Sv)_j = -\operatorname{Im}\sum_{m=0}^{2N+1}w_m\omega^{jm}$ with $\omega = e^{-2\pi i/(2N + 2)}$ and $w = (0, v_1, \ldots, v_N, 0, \ldots, 0) \in \RR^{2N+2}$. So if $2N + 2$ is a power of $2$, the system $A_hU = F$ is solved with
+$O(N\log N)$ operations.
+\item On the square $(0, 1)^2$ with the grid $(x_j, x_l)$, the \emph{five-point Laplacian}
+\[
+(\mathcal{A}_hU)_{jl} = h^{-2}\bigl(4U_{jl} - U_{j-1,l} - U_{j+1,l} - U_{j,l-1} - U_{j,l+1}\bigr), \qquad 1 \leq j, l \leq N,
+\]
+with $U = 0$ on the boundary of the grid, has the eigenvectors $(\sin(m\pi x_j)\sin(m^{\prime}\pi x_l))_{j,l}$ with eigenvalues $\mu_m + \mu_{m^{\prime}}$, and $\mathcal{A}_hU = F$ is solved by applying $S$ to the rows and the columns of
+the $N \times N$ arrays, with $O(N^2\log N)$ operations.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The columns of $S$ are the eigenvectors $v^{(m)}$ of Proposition~\ref{numerical-analysis:proposition-discrete-laplacian}; so $A_hS = S\Lambda$. They belong to distinct eigenvalues of the symmetric matrix $A_h$, hence are orthogonal, and
+\[
+|v^{(m)}|^2 = \sum_{j=1}^N\sin^2\frac{\pi jm}{N + 1} = \frac N2 - \frac12\sum_{j=1}^N\cos\frac{2\pi jm}{N + 1} = \frac{N + 1}{2},
+\]
+because $\sum_{j=0}^N\cos\frac{2\pi jm}{N + 1}$ is the real part of a sum of all $(N + 1)$-th roots of unity raised to the power $m$, which vanishes for $1 \leq m \leq N$. As $S$ is symmetric, $S^2 = S^TS = \frac{N + 1}{2}I$.
+
+(2) $\sin\frac{\pi jm}{N + 1} = -\operatorname{Im}\omega^{jm}$, and the $w_m$ are real. This is a discrete Fourier transform of length $2N + 2$ (Theorem~\ref{algorithms:theorem-fft}); with (1), solving costs two transforms and $N$
+divisions.
+
+(3) Applying the identity in the proof of Proposition~\ref{numerical-analysis:proposition-discrete-laplacian} in each variable, the second differences in $j$ and in $l$ multiply the product of sines by $h^2\mu_m$ and $h^2\mu_{m^{\prime}}$; the
+boundary values vanish. In matrix form, with $U$ and $F$ as $N \times N$ arrays, $\mathcal{A}_hU = A_hU + UA_h$, and $U = \frac{4}{(N + 1)^2}S\bigl((SFS)/(\mu_m + \mu_{m^{\prime}})\bigr)S$, the division entrywise.
+\end{proof}
+
+For comparison, the $N^2 \times N^2$ matrix $\mathcal{A}_h$ has bandwidth $N$, so banded Cholesky costs $O(N^4)$ operations, and conjugate gradients $O(N^3)$ (Theorem~\ref{numerical-analysis:theorem-cg}, since $\kappa = O(N^2)$).
+The fast Poisson solver is within a logarithm of the optimal cost $O(N^2)$, but it needs a rectangle and constant coefficients; multigrid reaches $O(N^2)$ without these restrictions.
 
 \section{Computing constants}\label{numerical-analysis:section-constants}
 
@@ -1384,7 +2149,7 @@ Each residue $16^{n-k} \bmod (8k + j)$ is computed by repeated squaring in $O(\l
 without computing the earlier digits; only a few floating point digits of the sum are needed, unless the fractional part happens to be extremely close to a multiple of $\frac1{16}$. The hexadecimal expansion begins
 $\pi = 3.243F6A8885A3\ldots$. No such formula is known for decimal digits of $\pi$.
 
-\noindent\textbf{Still planned in this chapter.} Multigrid; applications of the fast Fourier transform (proved in Theorem~\ref{algorithms:theorem-fft}) to spectral methods; Runge--Kutta order theory with trees; the first Dahlquist barrier with proof; finite elements in two dimensions; finite volumes and conservation laws; St\"ormer's classification of
+\noindent\textbf{Still planned in this chapter.} Error estimation and step size control with embedded Runge--Kutta pairs; the convergence proof of the V-cycle; finite elements of higher degree, the Bramble--Hilbert lemma and the Aubin--Nitsche estimate; high-resolution schemes and the convergence of monotone schemes; wavelets; St\"ormer's classification of
 two-term Machin formulas; Legendre's relation and a proof of the Gauss--Legendre algorithm; Ramanujan's series from modular forms; $e$, $\log2$, $\zeta(3)$ and Euler's constant.
 
 \section{Exercises}\label{numerical-analysis:section-exercises}
@@ -1433,6 +2198,36 @@ $P(R > r) = P(U_1 < e^{-r^2/2}) = e^{-r^2/2}$, so $R$ has density $re^{-r^2/2}$ 
 
 \begin{solution}
 Let $g(u) = f(1 - u)$, monotone in the opposite direction, and $V$ an independent copy of $U$. Then $(f(U) - f(V))(g(U) - g(V)) \leq 0$ pointwise, and taking expectations, $2E[f(U)g(U)] - 2E[f(U)]E[g(U)] \leq 0$, that is, $\operatorname{Cov}(f(U), g(U)) \leq 0$. As $g(U)$ has the law of $f(U)$, $\operatorname{Var}\frac{f(U) + g(U)}2 = \frac12\operatorname{Var}f(U) + \frac12\operatorname{Cov}(f(U), g(U)) \leq \frac12\operatorname{Var}f(U)$, which is the variance of the mean of two independent samples.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-aliasing}
+Show that for $N = 4$ the trigonometric interpolant of $\sin(6\pi x)$ is $-\sin(2\pi x)$.
+\end{exercise}
+
+\begin{solution}
+At $x_j = j/4$, $\sin(6\pi x_j) = \sin(3\pi j/2)$ takes the values $0, -1, 0, 1$, and so does $-\sin(2\pi x_j) = -\sin(\pi j/2)$. As $-\sin(2\pi x) = \frac{i}{2}(e_1 - e_{-1})$ lies in $\operatorname{span}\{e_k : k \in K_4\}$, $K_4 = \{-1, 0, 1, 2\}$, it is
+the interpolant by Lemma~\ref{numerical-analysis:lemma-discrete-orthogonality}(2). The frequency $3$ is aliased to $3 - 4 = -1$.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-trapezoid-trigonometric}
+Show that the trapezoidal rule $T_N$ integrates $e_k$ exactly if and only if $k = 0$ or $N \nmid k$; in particular it is exact for trigonometric polynomials of degree $< N$, and no rule with $N$ nodes is exact for all
+trigonometric polynomials of degree $N$.
+\end{exercise}
+
+\begin{solution}
+$T_N(e_k) = \frac1N\sum_{j=0}^{N-1}e^{2\pi ikj/N}$ is $1$ if $N \mid k$ and $0$ otherwise, by Lemma~\ref{numerical-analysis:lemma-discrete-orthogonality}(1), while $\int_0^1e_k = 1$ for $k = 0$ and $0$ otherwise. For the last claim, if the nodes are
+$y_1, \ldots, y_N$, the nonnegative trigonometric polynomial $\prod_{i=1}^N|e_1(x) - e_1(y_i)|^2$, of degree $N$, vanishes at the nodes but has positive integral.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-five-point-eigenvalue}
+Show that the smallest eigenvalue of the five-point Laplacian $\mathcal{A}_h$ on the unit square is $\frac{8}{h^2}\sin^2\frac{\pi h}{2}$, which tends to $2\pi^2$, the smallest Dirichlet eigenvalue of the square, and that the condition number
+of $\mathcal{A}_h$ is $\cot^2\frac{\pi h}{2} \sim \frac{4}{\pi^2h^2}$.
+\end{exercise}
+
+\begin{solution}
+By Proposition~\ref{numerical-analysis:proposition-fast-poisson}(3) the eigenvalues are $\mu_m + \mu_{m^{\prime}}$, and these $N^2$ eigenvectors are orthogonal, hence all of them; the smallest is $2\mu_1 = \frac8{h^2}\sin^2\frac{\pi h}{2} \to 2\pi^2$,
+the largest $2\mu_N = \frac8{h^2}\cos^2\frac{\pi h}{2}$, as $\sin\frac{N\pi h}{2} = \sin(\frac\pi2 - \frac{\pi h}{2})$. The ratio is $\cot^2\frac{\pi h}{2}$. On $(0, \pi)^2$ the smallest eigenvalue is $2$
+(Example~\ref{sobolev-spaces:example-dirichlet-eigenvalues}), and scaling to $(0, 1)^2$ multiplies eigenvalues by $\pi^2$.
 \end{solution}
 
 \subsection{Numerical linear algebra}\label{numerical-analysis:subsection-exercises-linear-algebra}
@@ -1565,6 +2360,80 @@ Show that the trapezoidal rule $y_{n+1} - y_n = \frac h2(f_{n+1} + f_n)$ (the on
 
 \begin{solution}
 $k = 1$, $\alpha = (-1, 1)$, $\beta = (\frac12, \frac12)$: $\sum\alpha_j = 0$, $\sum\alpha_jj = 1 = \sum\beta_j$, $\sum\alpha_jj^2 = 1 = 2\sum\beta_jj$, and $\sum\alpha_jj^3 = 1$, $3\sum\beta_jj^2 = \frac32$, so $C_3 = \frac{1}{6}(1 - \frac32) = -\frac1{12}$. For $f$ depending only on $t$, $\mathcal{L}(y, t, h) = \int_t^{t+h}f - \frac h2(f(t) + f(t + h)) = -\frac{h^3}{12}f^{\prime\prime}(\xi)$, consistent with $C_3h^3y^{(3)}$, $y^{(3)} = f^{\prime\prime}$.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-rk-two-stage}
+Find all explicit two-stage Runge--Kutta methods of order $2$, and show that none has order $3$.
+\end{exercise}
+
+\begin{solution}
+With $c_1 = 0$, $c_2 = a_{21}$, the conditions $b^T\mathbf{1} = 1$, $b^Tc = \frac12$ of Theorem~\ref{numerical-analysis:theorem-butcher-order} read $b_1 + b_2 = 1$, $b_2c_2 = \frac12$: the one-parameter family $b_2 = \frac{1}{2c_2}$,
+$b_1 = 1 - \frac{1}{2c_2}$, $c_2 \neq 0$ (the midpoint method is $c_2 = \frac12$, Heun's method $c_2 = 1$). Order $3$ would need $b^TAc = \frac16$, but $Ac = (0, a_{21}c_1)^T = 0$. This is also Corollary~\ref{numerical-analysis:corollary-rk-barrier}(1).
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-rk-order-five}
+List the nine rooted trees of order $5$ with their densities, write the nine conditions for order $5$, and check that the classical Runge--Kutta method violates the first and the last of them.
+\end{exercise}
+
+\begin{solution}
+The trees, densities and conditions are: $[\bullet^4]$, $\gamma = 5$, $b^Tc^4 = \frac15$; $[\bullet^2, [\bullet]]$, $\gamma = 10$, $b^T(c^2 \cdot Ac) = \frac1{10}$; $[\bullet, [\bullet, \bullet]]$, $\gamma = 15$, $b^T(c \cdot Ac^2) = \frac1{15}$;
+$[\bullet, [[\bullet]]]$, $\gamma = 30$, $b^T(c \cdot A^2c) = \frac1{30}$; $[[\bullet]^2]$, $\gamma = 20$, $b^T(Ac)^2 = \frac1{20}$; $[[\bullet^3]]$, $\gamma = 20$, $b^TAc^3 = \frac1{20}$; $[[\bullet, [\bullet]]]$, $\gamma = 40$,
+$b^TA(c \cdot Ac) = \frac1{40}$; $[[[\bullet, \bullet]]]$, $\gamma = 60$, $b^TA^2c^2 = \frac1{60}$; $[[[[\bullet]]]]$, $\gamma = 120$, $b^TA^3c = \frac1{120}$. Each density is $5$ times the densities of the subtrees of the root, for instance
+$\gamma([[\bullet]^2]) = 5 \cdot 2 \cdot 2$. These are all trees of order $5$: the subtrees of the root have orders adding up to $4$, namely $1 + 1 + 1 + 1$, $1 + 1 + 2$, $1 + 3$ (two trees of order $3$), $2 + 2$, or $4$ (four trees).
+For the classical method (data of Example~\ref{numerical-analysis:example-rk-order-four}), $b^Tc^4 = \frac5{24} \neq \frac15$ and $A^3c = 0$, so $b^TA^3c = 0 \neq \frac1{120}$, which also follows from Corollary~\ref{numerical-analysis:corollary-rk-barrier}(1).
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-implicit-midpoint-order}
+The \emph{implicit midpoint rule} is the one-stage method with $a_{11} = \frac12$, $b_1 = 1$, $c_1 = \frac12$. Show that it has order exactly $2$ and that it is A-stable.
+\end{exercise}
+
+\begin{solution}
+$\phi_1(t) = 2^{-(|t| - 1)}$ by induction (each vertex other than the root contributes a factor $a_{11} = \frac12$), so $\Phi(\bullet) = 1$, $\Phi([\bullet]) = \frac12$, but $\Phi([\bullet, \bullet]) = \frac14 \neq \frac13$: order exactly $2$ by
+Theorem~\ref{numerical-analysis:theorem-butcher-order}. By Corollary~\ref{numerical-analysis:corollary-rk-barrier}(2), $R(z) = 1 + \frac{z}{1 - z/2} = \frac{1 + z/2}{1 - z/2}$, the stability function of the trapezoidal rule, which is A-stable by
+Proposition~\ref{numerical-analysis:proposition-a-stability}.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-milne-simpson}
+Show that Milne--Simpson's method $y_{n+2} - y_n = \frac h3(f_{n+2} + 4f_{n+1} + f_n)$ is the only zero-stable linear two-step method of order $4$, and that its order is exactly $4$.
+\end{exercise}
+
+\begin{solution}
+With $\alpha_2 = 1$, the conditions of Proposition~\ref{numerical-analysis:proposition-multistep-order} for $q = 2, 3, 4$ read $\alpha_1 + 4 = 2(\beta_1 + 2\beta_2)$, $\alpha_1 + 8 = 3(\beta_1 + 4\beta_2)$, $\alpha_1 + 16 = 4(\beta_1 + 8\beta_2)$. Subtracting,
+the first two give $\beta_1 = 4 - 8\beta_2$ and then the third gives $\beta_2 = \frac13$, $\beta_1 = \frac43$, $\alpha_1 = 0$; the conditions for $q = 0, 1$ give $\alpha_0 = -1$, $\beta_0 = \alpha_1 + 2 - \beta_1 - \beta_2 = \frac13$. So order $4$ forces
+Milne--Simpson's method (zero-stability is not even needed for uniqueness), and it is zero-stable, as $\rho(\zeta) = \zeta^2 - 1$ has the simple roots $\pm1$. For $q = 5$, $\sum\alpha_jj^5 = 32 \neq \frac{100}{3} = 5\sum\beta_jj^4$, so the order is
+exactly $4 = k + 2$, the bound of Theorem~\ref{numerical-analysis:theorem-dahlquist-barrier}.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-godunov-burgers}
+Show that Godunov's flux for Burgers' equation is $G(u, v) = \frac12\max(u_+^2, v_-^2)$, with $u_+ = \max(u, 0)$, $v_- = \min(v, 0)$, and that Godunov's scheme is monotone on $[-M, M]$ if $\lambda M \leq 1$.
+\end{exercise}
+
+\begin{solution}
+For $u \leq v$, $\min_{[u, v]}w^2/2$ is $u^2/2$ if $u \geq 0$, $v^2/2$ if $v \leq 0$, and $0$ if $u < 0 < v$; for $u > v$, $\max_{[v, u]}w^2/2 = \max(u^2, v^2)/2$. In each case this is $\frac12\max(u_+^2, v_-^2)$ (for $u > v \geq 0$,
+$u_+^2 = u^2 \geq v^2$ and $v_- = 0$; for $0 \geq u > v$, $v_-^2 = v^2 \geq u^2$). So $G$ is nondecreasing in $u$, nonincreasing in $v$, and piecewise $C^1$ with $\partial_uG \in \{0, u_+\}$, $\partial_vG \in \{0, v_-\}$. Then
+$H(a, b, c) = b - \lambda(G(b, c) - G(a, b))$ is nondecreasing in $a$ and in $c$, and $\partial_bH = 1 - \lambda\partial_uG(b, c) + \lambda\partial_vG(a, b) \geq 1 - \lambda|b| \geq 0$ wherever it exists, since at most one of $b_+$, $b_-$ is
+nonzero; $H$ is Lipschitz, so it is nondecreasing in $b$.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-local-stiffness}
+Compute the element stiffness matrix $\bigl(\int_T\nabla\lambda_i \cdot \nabla\lambda_j\bigr)_{i,j}$ of the triangle with vertices $(0, 0)$, $(h, 0)$, $(0, h)$, check it against Proposition~\ref{numerical-analysis:proposition-cotangent-formula}, and show
+that in two dimensions element stiffness matrices do not change under scaling of the triangle.
+\end{exercise}
+
+\begin{solution}
+$\lambda_1 = 1 - (x + y)/h$, $\lambda_2 = x/h$, $\lambda_3 = y/h$ have gradients $(-1, -1)/h$, $(1, 0)/h$, $(0, 1)/h$, and $|T| = h^2/2$, so the matrix is $\frac12\left(\begin{smallmatrix}2 & -1 & -1\\ -1 & 1 & 0\\ -1 & 0 & 1\end{smallmatrix}\right)$.
+The angles are $\frac\pi2$ at $(0, 0)$ and $\frac\pi4$ at the other vertices, and indeed $-\frac12\cot\frac\pi2 = 0$, $-\frac12\cot\frac\pi4 = -\frac12$, $\frac12(\cot\frac\pi4 + \cot\frac\pi4) = 1$, $\frac12(\cot\frac\pi4 + \cot\frac\pi2) = \frac12$. Under
+$x \mapsto sx$ gradients scale by $s^{-1}$ and areas by $s^2$; equivalently, the cotangent formula involves only angles.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-jacobi-smoothing}
+For the damped Jacobi iteration $S = I - \frac h4A$ of Definition~\ref{numerical-analysis:definition-two-grid}, show that the components along the eigenvectors with $m \geq \frac{N+1}{2}$ are reduced at least by the factor $\frac12$ at each
+step, while the component with $m = 1$ is multiplied by $\cos^2\frac{\pi h}{2} \approx 1 - \frac{\pi^2h^2}{4}$.
+\end{exercise}
+
+\begin{solution}
+$S$ has the eigenvalues $1 - \frac h4\lambda_m = 1 - \sin^2\frac{m\pi h}{2} = \cos^2\frac{m\pi h}{2}$. For $m \geq \frac{N+1}{2}$, $\frac{m\pi h}{2} \geq \frac\pi4$ (as $(N + 1)h = 1$), so the factor is at most $\cos^2\frac\pi4 = \frac12$. For $m = 1$ it is
+$\cos^2\frac{\pi h}{2}$. The high frequencies are exactly those that the coarse grid of size $2h$ cannot represent, since $V_{2h}$ has only $\frac{N-1}{2}$ dimensions.
 \end{solution}
 
 \subsection{Constants}\label{numerical-analysis:subsection-exercises-constants}

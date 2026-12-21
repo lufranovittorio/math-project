@@ -258,8 +258,9 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   maps, optimal transport (Monge–Kantorovich, Brenier).
 
 ### X. Numerical Analysis and Optimisation
-- `numerical-analysis` (draft 2026-12-12): still to add spectral methods with the FFT, wavelets numerics, multigrid,
-  Runge-Kutta trees, first Dahlquist barrier, 2D finite elements, finite volumes (see its "Still planned" paragraph).
+- `numerical-analysis` (draft 2026-12-12): still to add step size control with embedded pairs, V-cycle convergence
+  proof, higher-degree finite elements with Bramble-Hilbert and Aubin-Nitsche, high-resolution (TVD) schemes and
+  convergence of monotone schemes, wavelets numerics (see its "Still planned" paragraph).
   Planned section `section-constants` (2026-12-06, from the list of 100 formulas): Archimedes and
   Viete for pi, Machin-type formulas, Gauss-Legendre/Brent-Salamin, Ramanujan and Chudnovsky series,
   BBP formula and hexadecimal digit extraction, fast computation of e, log 2, gamma, zeta(3).
@@ -715,6 +716,21 @@ spectral-sequences 300 (then everything below about 800 lines).
   parts).
 
 ## Done
+
+- [x] 2026-12-21: numerical-analysis, third block: Butcher's theory of Runge-Kutta order conditions (rooted trees,
+  density and symmetry, elementary differentials and weights, B-series composition lemma, exact solution as a sum
+  over trees, Butcher's theorem with both directions, order-4 conditions and proof that classical RK4 has order 4,
+  order <= s for explicit methods, stability function from the tall trees); Kaluza's lemma and the first Dahlquist
+  barrier with proof; trigonometric interpolation and the DFT (discrete orthogonality, aliasing, interpolation
+  error, spectral accuracy for C^s and analytic functions, exponential trapezoidal rule, spectral
+  differentiation, Chebyshev interpolation on Bernstein ellipses, Runge's function); Fourier collocation for
+  -u''+u=f and the heat equation, fast Poisson solvers with the discrete sine transform (1D and five-point 2D);
+  conservative finite volume schemes (numerical fluxes, nonconservative counterexample for Burgers, Lax-Wendroff
+  theorem, monotone schemes: maximum principle, Crandall-Tartar L1 contraction, TVD, CFL monotonicity);
+  linear finite elements in 2D (conformity in H^1_0, interpolation estimate h^2/rho, flat-triangle
+  counterexample, energy error estimate, cotangent formula, five-point stencil); multigrid (variational two-grid
+  method, approximation and smoothing properties, h-independent convergence, W-cycle bound, cost); exercises.
+  Bib: leveque-2002.
 
 - [x] 2026-12-21: numerical-analysis, second block: extended gamma lemma; backward error analysis of Gaussian
   elimination (basic recurrence lemma, LU backward error, triangular solves, backward stability with growth
