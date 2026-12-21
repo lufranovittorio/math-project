@@ -258,7 +258,8 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   maps, optimal transport (Monge–Kantorovich, Brenier).
 
 ### X. Numerical Analysis and Optimisation
-- `numerical-analysis` (draft 2026-12-12): still to add FFT, wavelets numerics, Monte Carlo methods, spectral methods.
+- `numerical-analysis` (draft 2026-12-12): still to add spectral methods with the FFT, wavelets numerics, multigrid,
+  Runge-Kutta trees, first Dahlquist barrier, 2D finite elements, finite volumes (see its "Still planned" paragraph).
   Planned section `section-constants` (2026-12-06, from the list of 100 formulas): Archimedes and
   Viete for pi, Machin-type formulas, Gauss-Legendre/Brent-Salamin, Ramanujan and Chudnovsky series,
   BBP formula and hexadecimal digit extraction, fast computation of e, log 2, gamma, zeta(3).
@@ -402,7 +403,7 @@ points / Hurwitz bound (curves), Perron-Frobenius (linear-algebra), PBW and Verm
 priority order:
 - schemes: Zariski's main theorem, Stein factorisation.
 - numerical-analysis: backward stability of Householder QR proved (now quoted from Higham); implicit
-  double shift; divide and conquer; error analysis of Gaussian elimination with partial pivoting.
+  double shift; divide and conquer.
 - riemannian-geometry, textbook comparison (Lee, Petersen, do Carmo): the soul theorem and the classical sphere
   theorem are quoted; with Toponogov's theorem now proved, proofs are within reach.
 - lie-groups / harmonic-analysis, textbook comparison (Knapp, Broecker-tom Dieck): Weyl's character and dimension
@@ -715,6 +716,13 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-21: numerical-analysis, second block: extended gamma lemma; backward error analysis of Gaussian
+  elimination (basic recurrence lemma, LU backward error, triangular solves, backward stability with growth
+  factor, growth factor bounds); multistep methods (order conditions, error constants, AB2/BDF2 examples,
+  root condition via companion matrix, Dahlquist's equivalence theorem with proof); Monte Carlo methods
+  (error and confidence intervals, inverse transform and rejection sampling, importance sampling, control
+  variates, quasi-Monte Carlo and MCMC remarks); exercises. Riemannian geometry: vector-valued form of
+  the covariant derivative of tensors; norms in the Ricci decomposition.
 - [x] 2026-12-21: several-complex-variables (Cartan-Thullen with proof via the polydisc distance lemma; new
   section on biholomorphic maps: Cartan's uniqueness and linearity theorems, automorphisms of the ball and
   of the polydisc, Poincare's theorem, Cayley transform and Siegel domain); algebraic-surfaces (normalisation,

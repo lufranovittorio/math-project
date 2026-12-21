@@ -12,7 +12,7 @@ Section~\ref{numerical-analysis:section-constants} shows how $\pi$ is computed t
 Section~\ref{special-functions:section-orthogonal-polynomials} and are used here. References: \cite{higham-2002}, \cite{trefethen-bau-1997}, \cite{hairer-norsett-wanner-1993}, \cite{leveque-2007}.
 
 \noindent\textbf{Prerequisites.} Chapter~\ref{real-analysis} (Real Analysis), Chapter~\ref{linear-algebra} (Linear Algebra), Chapter~\ref{special-functions} (Special Functions),
-Chapter~\ref{functional-analysis} (Functional Analysis), Chapter~\ref{ordinary-differential-equations} (Ordinary Differential Equations and Dynamical Systems) and Chapter~\ref{sobolev-spaces} (Sobolev
+Chapter~\ref{functional-analysis} (Functional Analysis), Chapter~\ref{probability} (Probability Theory), Chapter~\ref{ordinary-differential-equations} (Ordinary Differential Equations and Dynamical Systems) and Chapter~\ref{sobolev-spaces} (Sobolev
 Spaces and Weak Solutions).
 
 \begin{notation}\label{numerical-analysis:notation-numerical}
@@ -45,12 +45,17 @@ We may take $x > 0$, and $\beta^e \leq x < \beta^{e+1}$. The floating point numb
 So each operation commits a small \emph{relative} error; but errors can be amplified, as the following lemma quantifies.
 
 \begin{lemma}\label{numerical-analysis:lemma-gamma}
-If $|\delta_i| \leq \mathbf{u}$ for $1 \leq i \leq m$ and $m\mathbf{u} < 1$, then $\prod_{i=1}^m(1 + \delta_i) = 1 + \theta$ with $|\theta| \leq \gamma_m := \frac{m\mathbf{u}}{1 - m\mathbf{u}}$.
+Put $\gamma_m = \frac{m\mathbf{u}}{1 - m\mathbf{u}}$ for $m\mathbf{u} < 1$.
+\begin{enumerate}
+\item If $|\delta_i| \leq \mathbf{u}$ and $\rho_i \in \{1, -1\}$ for $1 \leq i \leq m$, then $\prod_{i=1}^m(1 + \delta_i)^{\rho_i} = 1 + \theta$ with $|\theta| \leq \gamma_m$.
+\item $\gamma_a + \gamma_b + \gamma_a\gamma_b \leq \gamma_{a+b}$ if $(a + b)\mathbf{u} < 1$; in particular $\gamma_a \leq \gamma_b$ for $a \leq b$, and $\gamma_a + \gamma_b \leq \gamma_{a+b}$.
+\end{enumerate}
 \end{lemma}
 
 \begin{proof}
-On one side $\prod(1 + \delta_i) \leq (1 + \mathbf{u})^m \leq e^{m\mathbf{u}} \leq 1 + \frac{m\mathbf{u}}{1 - m\mathbf{u}}$, since $e^s \leq \frac{1}{1 - s}$ for $0 \leq s < 1$. On the other, $\prod(1 + \delta_i) \geq (1 - \mathbf{u})^m \geq 1 - m\mathbf{u} \geq 1 - \gamma_m$ by
-Bernoulli's inequality.
+(1) On one side the product is at most $(1 - \mathbf{u})^{-m} \leq (1 - m\mathbf{u})^{-1} = 1 + \gamma_m$, by Bernoulli's inequality $(1 - \mathbf{u})^m \geq 1 - m\mathbf{u}$. On the other it is at least $(1 + \mathbf{u})^{-m} \geq e^{-m\mathbf{u}} \geq 1 - m\mathbf{u} \geq 1 - \gamma_m$.
+
+(2) $1 + \gamma_m = (1 - m\mathbf{u})^{-1}$, and $(1 - a\mathbf{u})(1 - b\mathbf{u}) = 1 - (a + b)\mathbf{u} + ab\mathbf{u}^2 \geq 1 - (a + b)\mathbf{u}$, so $(1 + \gamma_a)(1 + \gamma_b) \leq 1 + \gamma_{a+b}$.
 \end{proof}
 
 \begin{proposition}[Rounding errors in a sum]\label{numerical-analysis:proposition-summation}
@@ -242,6 +247,69 @@ For smooth periodic functions the humble trapezoidal rule converges faster than 
 $f$, the Euler--Maclaurin formula shows $T_N(f) - \int f = c_1h^2 + c_2h^4 + \cdots$ with $h = 1/N$, and \emph{Richardson extrapolation} $\frac{4T_{2N} - T_N}{3}$ cancels the $h^2$ term (it is composite Simpson); iterating
 gives \emph{Romberg integration}.
 
+\subsection{Monte Carlo methods}\label{numerical-analysis:subsection-monte-carlo}
+
+Quadrature rules in dimension $d$ suffer from the \emph{curse of dimensionality}: a product rule with $n$ nodes per coordinate uses $N = n^d$ points, and composite Simpson's rule, of error $O(n^{-4})$, then has error $O(N^{-4/d})$. Random sampling has an error of order $N^{-1/2}$ in every dimension. Here $X, X_1, X_2, \ldots$ are independent random variables with the same law $\mu$, on a probability space with expectation $E$ (Chapter~\ref{probability}), and $f$ is a real function with $E|f(X)| < \infty$.
+
+\begin{definition}\label{numerical-analysis:definition-monte-carlo}
+The \emph{Monte Carlo estimator} of $I = E[f(X)] = \int f\,d\mu$ is $I_N = \frac1N\sum_{i=1}^Nf(X_i)$.
+\end{definition}
+
+\begin{theorem}[Monte Carlo error]\label{numerical-analysis:theorem-monte-carlo}
+\begin{enumerate}
+\item $E[I_N] = I$ and $I_N \to I$ almost surely.
+\item If $\sigma^2 = \operatorname{Var}f(X) < \infty$, then $\operatorname{Var}I_N = \sigma^2/N$, and $P(|I_N - I| \geq \varepsilon) \leq \frac{\sigma^2}{N\varepsilon^2}$.
+\item If $0 < \sigma^2 < \infty$, then for every $z > 0$, $P\bigl(|I_N - I| \leq z\sigma/\sqrt N\bigr) \to \frac{1}{\sqrt{2\pi}}\int_{-z}^ze^{-u^2/2}du$; the same holds with $\sigma$ replaced by the sample standard deviation $s_N$, where $s_N^2 = \frac{1}{N-1}\sum_i(f(X_i) - I_N)^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Linearity of expectation, and the strong law of large numbers (Theorem~\ref{probability:theorem-strong-law}) for the i.i.d.\ integrable variables $f(X_i)$. (2) The $f(X_i)$ are independent, hence uncorrelated, so the variances add; the bound is the weak law (Theorem~\ref{probability:theorem-weak-law}). (3) The central limit theorem (Corollary~\ref{probability:corollary-clt}) applied to $\sqrt N(I_N - I)/\sigma$. By the strong law applied to $f(X_i)$ and $f(X_i)^2$, $s_N^2 = \frac{N}{N-1}\bigl(\frac1N\sum f(X_i)^2 - I_N^2\bigr) \to E[f(X)^2] - I^2 = \sigma^2$ almost surely, and Slutsky's lemma (Theorem~\ref{probability:theorem-slutsky}) allows replacing $\sigma$ by $s_N$.
+\end{proof}
+
+So $I_N \pm 1.96\,s_N/\sqrt N$ is an asymptotic $95\%$ confidence interval: unlike deterministic rules, Monte Carlo estimates its own error. Halving the error costs four times as many samples; what can be improved is the constant $\sigma$.
+
+\begin{example}\label{numerical-analysis:example-monte-carlo-pi}
+Let $X$ be uniform on $[0, 1]^2$ and $f = 1$ on the quarter disc $\{x_1^2 + x_2^2 \leq 1\}$, $0$ elsewhere. Then $I = \pi/4$ and $\sigma^2 = \frac\pi4(1 - \frac\pi4) \approx 0.169$. With $N = 10^6$ points, $4I_N$ estimates $\pi$ with standard deviation $4\sigma/\sqrt N \approx 0.0016$: two or three correct digits, compared with the billions of Section~\ref{numerical-analysis:section-constants}. Monte Carlo is a method for high dimensions and complicated domains, not for one-dimensional integrals.
+\end{example}
+
+Random numbers are produced by deterministic \emph{pseudorandom generators} imitating independent uniform variables on $[0, 1]$; other laws are obtained from uniform ones.
+
+\begin{proposition}[Inverse transform and rejection sampling]\label{numerical-analysis:proposition-sampling}
+\begin{enumerate}
+\item Let $F$ be a distribution function and $F^{-1}(u) = \inf\{x : F(x) \geq u\}$ for $0 < u < 1$. If $U$ is uniform on $(0, 1)$, then $F^{-1}(U)$ has distribution function $F$.
+\item Let $p$, $q$ be probability densities on $\RR^d$ with $p \leq Mq$. Let $Y_1, Y_2, \ldots$ have density $q$ and $U_1, U_2, \ldots$ be uniform on $(0, 1)$, all independent, and let $\tau$ be the first $i$ with $U_iMq(Y_i) \leq p(Y_i)$. Then $Y_\tau$ has density $p$, and $\tau$ is geometric with mean $M$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The set $\{x : F(x) \geq u\}$ is nonempty and bounded below, as $F \to 1$ at $+\infty$ and $F \to 0$ at $-\infty$; it is an interval $[F^{-1}(u), \infty)$, closed by right continuity of $F$. So $F^{-1}(u) \leq x$ if and only if $u \leq F(x)$, and $P(F^{-1}(U) \leq x) = P(U \leq F(x)) = F(x)$.
+
+(2) For a Borel set $A$, by Fubini, $P(Y_1 \in A, \text{accepted}) = \int_Aq(y)\frac{p(y)}{Mq(y)}\,dy = \frac1M\int_Ap$, where the integrand is read as $0$ where $q = 0$ (there $p = 0$ too). With $A = \RR^d$, each trial is accepted with probability $\frac1M$, independently, so $\tau$ is geometric with mean $M$. Summing over the index of the first acceptance, $P(Y_\tau \in A) = \sum_{i \geq 1}(1 - \frac1M)^{i-1}\frac1M\int_Ap = \int_Ap$.
+\end{proof}
+
+For example $-\frac1\lambda\log(1 - U)$ is exponential with parameter $\lambda$, and the Box--Muller method (Exercise~\ref{numerical-analysis:exercise-box-muller}) produces normal variables.
+
+\begin{proposition}[Variance reduction]\label{numerical-analysis:proposition-variance-reduction}
+\begin{enumerate}
+\item (\emph{Importance sampling}) Let $X$ have density $p$ and $q$ be a density with $q > 0$ where $fp \neq 0$. If $Y$ has density $q$, then $E\bigl[f(Y)p(Y)/q(Y)\bigr] = I$, with variance $\int f^2p^2/q - I^2$. This is minimal for $q = |f|p/\int|f|p$, and it is $0$ if moreover $f \geq 0$.
+\item (\emph{Control variates}) Let $g(X)$ have known mean and $0 < \operatorname{Var}g(X) < \infty$. Then $Z_c = f(X) - c\bigl(g(X) - E[g(X)]\bigr)$ has mean $I$, and its variance is minimal for $c = \operatorname{Cov}(f(X), g(X))/\operatorname{Var}g(X)$, where it equals $(1 - r^2)\operatorname{Var}f(X)$, $r$ being the correlation of $f(X)$ and $g(X)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $E[fp/q(Y)] = \int\frac{fp}{q}q = I$ and $E[(fp/q)^2(Y)] = \int\frac{f^2p^2}q$. By the Cauchy--Schwarz inequality, $\bigl(\int|f|p\bigr)^2 = \bigl(\int\frac{|f|p}{\sqrt q}\sqrt q\bigr)^2 \leq \int\frac{f^2p^2}q\int q = \int\frac{f^2p^2}q$, with equality for $q$ proportional to $|f|p$; if $f \geq 0$, the minimum is $I^2 - I^2 = 0$. (2) $\operatorname{Var}Z_c = \operatorname{Var}f - 2c\operatorname{Cov}(f, g) + c^2\operatorname{Var}g$, a quadratic in $c$ minimised at the stated value, where it equals $\operatorname{Var}f - \operatorname{Cov}(f, g)^2/\operatorname{Var}g$.
+\end{proof}
+
+The optimal importance density needs the unknown $I$, but it says what to aim for: sample more where $|f|p$ is large. Importance sampling is essential for rare events, where plain Monte Carlo sees no hits at all.
+
+\begin{remark}\label{numerical-analysis:remark-quasi-monte-carlo}
+\begin{enumerate}
+\item \emph{Quasi-Monte Carlo.} Replacing random points by deterministic \emph{low-discrepancy} sequences improves the rate. The \emph{star discrepancy} of $x_1, \ldots, x_N \in [0, 1]^d$ is $D_N^* = \sup_B\bigl|\frac{\#\{i : x_i \in B\}}{N} - \operatorname{vol}B\bigr|$, over boxes $B = \prod_j[0, b_j)$, and the \emph{Koksma--Hlawka inequality} $\bigl|\frac1N\sum f(x_i) - \int_{[0,1]^d}f\bigr| \leq V(f)D_N^*$ bounds the error by a variation $V(f)$ of $f$ (in the sense of Hardy and Krause) times the discrepancy. The van der Corput sequence (reverse the binary digits of $n$ behind the point: $\frac12, \frac14, \frac34, \frac18, \ldots$) and its $d$-dimensional generalisations (Halton sequences) have $D_N^* = O((\log N)^d/N)$ \cite[Chapter 2]{kuipers-niederreiter}.
+\item \emph{Markov chain Monte Carlo.} When independent samples from $\mu$ are not available, as for Gibbs measures known only up to a normalising constant, one samples a Markov chain with stationary distribution $\mu$ (the Metropolis algorithm of Remark~\ref{martingales:remark-mixing}); the ergodic theorem for Markov chains replaces the law of large numbers, and the error depends on the mixing time.
+\end{enumerate}
+\end{remark}
+
 \subsection{Nonlinear equations}\label{numerical-analysis:subsection-nonlinear-equations}
 
 \emph{Bisection}: if $f$ is continuous and $f(a)f(b) < 0$, halving the interval and keeping the half where the sign changes gives, after $k$ steps, an interval of length $(b - a)2^{-k}$ containing a zero (intermediate value
@@ -360,6 +428,82 @@ $\ell_{11} = \sqrt\alpha$ and $\ell_{i1} = c_i/\sqrt\alpha$, and then $L_SL_S^T 
 \end{proof}
 
 Cholesky's method costs $\frac13n^3$ flops, half of LU, and needs no pivoting: $|\ell_{ij}| \leq \sqrt{a_{ii}}$ since $a_{ii} = \sum_j\ell_{ij}^2$.
+
+\subsection{Backward error analysis of Gaussian elimination}\label{numerical-analysis:subsection-lu-backward-error}
+
+How accurate is Gaussian elimination in floating point arithmetic? Following Wilkinson, we do not compare the computed factors with the exact ones, which may be very sensitive, but ask of which matrix they are the \emph{exact} factors. For matrices, $|A|$ denotes the matrix $(|a_{ij}|)$, and $A \leq B$ is meant entrywise. All the algorithms of this subsection consist of steps of the following form.
+
+\begin{lemma}\label{numerical-analysis:lemma-backward-recurrence}
+Let $c$, $a_1, \ldots, a_{k-1}$, $b_1, \ldots, b_k$ be floating point numbers, $b_k \neq 0$, $k\mathbf{u} < 1$, and compute $y = \bigl(c - \sum_{i<k}a_ib_i\bigr)/b_k$ as $s_0 = c$, $s_i = \mathrm{fl}\bigl(s_{i-1} - \mathrm{fl}(a_ib_i)\bigr)$ for $i < k$, and $\hat y = \mathrm{fl}(s_{k-1}/b_k)$. Then
+\[
+b_k\hat y(1 + \theta_0) = c - \sum_{i<k}a_ib_i(1 + \theta_i), \qquad |\theta_i| \leq \gamma_k \text{ for all } i .
+\]
+The same holds if there is no division ($b_k = 1$ and $\hat y = s_{k-1}$).
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{numerical-analysis:proposition-rounding}, $\mathrm{fl}(a_ib_i) = a_ib_i(1 + \varepsilon_i)$, $s_i = (s_{i-1} - a_ib_i(1 + \varepsilon_i))(1 + \delta_i)$ and $\hat y = (s_{k-1}/b_k)(1 + \delta_k)$, all with $|\varepsilon_i|, |\delta_i| \leq \mathbf{u}$. Unrolling,
+\[
+s_{k-1} = c\prod_{j<k}(1 + \delta_j) - \sum_{i<k}a_ib_i(1 + \varepsilon_i)\prod_{i \leq j<k}(1 + \delta_j) .
+\]
+Divide by $\prod_{j<k}(1 + \delta_j)$ and substitute $s_{k-1} = b_k\hat y(1 + \delta_k)^{-1}$:
+\[
+b_k\hat y\prod_{j \leq k}(1 + \delta_j)^{-1} = c - \sum_{i<k}a_ib_i(1 + \varepsilon_i)\prod_{j<i}(1 + \delta_j)^{-1} .
+\]
+The product on the left has $k$ factors, and the one attached to $a_ib_i$ has $i \leq k - 1$ factors; apply Lemma~\ref{numerical-analysis:lemma-gamma}. Without division, $\delta_k$ is absent.
+\end{proof}
+
+\begin{theorem}[Backward error of the LU factorisation]\label{numerical-analysis:theorem-lu-backward}
+Let $A \in M_n(\RR)$ have floating point entries, $n\mathbf{u} < 1$, and suppose that Gaussian elimination without pivoting runs to completion in floating point arithmetic, producing $\hat L$ (unit lower triangular) and $\hat U$ (upper triangular). Then
+\[
+\hat L\hat U = A + \Delta A, \qquad |\Delta A| \leq \gamma_n|\hat L|\,|\hat U| .
+\]
+With partial pivoting the same holds with $A$ replaced by $PA$, where $P$ is the permutation chosen by the algorithm.
+\end{theorem}
+
+\begin{proof}
+Step $k$ of elimination computes the multipliers $\hat\ell_{ik} = \mathrm{fl}(\hat a^{(k)}_{ik}/\hat a^{(k)}_{kk})$ and updates $\hat a^{(k+1)}_{ij} = \mathrm{fl}\bigl(\hat a^{(k)}_{ij} - \mathrm{fl}(\hat\ell_{ik}\hat a^{(k)}_{kj})\bigr)$. Following one entry through the steps, $\hat u_{kj} = \hat a^{(k)}_{kj}$ ($j \geq k$) is computed from $a_{kj}$ by subtracting $\hat\ell_{k1}\hat u_{1j}, \hat\ell_{k2}\hat u_{2j}, \ldots$ in turn, and $\hat\ell_{ik}$ ($i > k$) from $a_{ik}$ by subtracting $\hat\ell_{i1}\hat u_{1k}, \ldots, \hat\ell_{i,k-1}\hat u_{k-1,k}$ and dividing by $\hat u_{kk}$: exactly the computation of Lemma~\ref{numerical-analysis:lemma-backward-recurrence}. For $j \geq k$ it gives, without division and with $\hat\ell_{kk} = 1$,
+\[
+\Bigl|a_{kj} - \sum_{m \leq k}\hat\ell_{km}\hat u_{mj}\Bigr| \leq \gamma_k\sum_{m \leq k}|\hat\ell_{km}||\hat u_{mj}| ,
+\]
+and for $i > k$, with division by $\hat u_{kk}$, $\bigl|a_{ik} - \sum_{m \leq k}\hat\ell_{im}\hat u_{mk}\bigr| \leq \gamma_k\sum_{m \leq k}|\hat\ell_{im}||\hat u_{mk}|$. As $\hat L$ is lower and $\hat U$ upper triangular, the sums are the entries of $\hat L\hat U$ and of $|\hat L||\hat U|$, and $\gamma_k \leq \gamma_n$. Row interchanges are exact, so elimination with partial pivoting performs the same operations as elimination without pivoting on $PA$.
+\end{proof}
+
+\begin{proposition}[Triangular systems]\label{numerical-analysis:proposition-triangular-backward}
+If the lower triangular system $Tx = b$ is solved by forward substitution, $x_k = \bigl(b_k - \sum_{i<k}t_{ki}x_i\bigr)/t_{kk}$, in floating point arithmetic with $n\mathbf{u} < 1$, the computed $\hat x$ satisfies $(T + \Delta T)\hat x = b$ with $|\Delta T| \leq \gamma_n|T|$. The same holds for upper triangular systems and back substitution.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{numerical-analysis:lemma-backward-recurrence}, $t_{kk}\hat x_k(1 + \theta_{k0}) + \sum_{i<k}t_{ki}\hat x_i(1 + \theta_{ki}) = b_k$ with $|\theta_{ki}| \leq \gamma_k \leq \gamma_n$. Put $\Delta t_{kk} = t_{kk}\theta_{k0}$ and $\Delta t_{ki} = t_{ki}\theta_{ki}$.
+\end{proof}
+
+\begin{corollary}[Backward stability of Gaussian elimination]\label{numerical-analysis:corollary-ge-backward}
+If $Ax = b$ is solved by the LU factorisation of Theorem~\ref{numerical-analysis:theorem-lu-backward} followed by two triangular solves, and $3n\mathbf{u} < 1$, the computed solution satisfies
+\[
+(A + \Delta A)\hat x = b, \qquad |\Delta A| \leq \gamma_{3n}|\hat L|\,|\hat U| .
+\]
+With partial pivoting, $(PA + \Delta A)\hat x = Pb$, and $\|\Delta A\|_\infty \leq n^2\gamma_{3n}\rho_n\|A\|_\infty$, where the \emph{growth factor} is $\rho_n = \max_{i,j,k}|\hat a^{(k)}_{ij}|/\max_{i,j}|a_{ij}|$.
+\end{corollary}
+
+\begin{proof}
+By Proposition~\ref{numerical-analysis:proposition-triangular-backward}, $(\hat L + \Delta L)\hat y = b$ and $(\hat U + \Delta U)\hat x = \hat y$ with $|\Delta L| \leq \gamma_n|\hat L|$ and $|\Delta U| \leq \gamma_n|\hat U|$. So $b = (\hat L + \Delta L)(\hat U + \Delta U)\hat x = (A + \Delta A)\hat x$ with
+\[
+\Delta A = (\hat L\hat U - A) + \Delta L\,\hat U + \hat L\,\Delta U + \Delta L\,\Delta U ,
+\]
+and $|\Delta A| \leq (3\gamma_n + \gamma_n^2)|\hat L||\hat U| \leq \gamma_{3n}|\hat L||\hat U|$ by Theorem~\ref{numerical-analysis:theorem-lu-backward} and Lemma~\ref{numerical-analysis:lemma-gamma}(2). With partial pivoting $|\hat\ell_{ij}| \leq 1$ and $|\hat u_{ij}| \leq \rho_n\max|a_{ij}|$, so every entry of $|\hat L||\hat U|$ is at most $n\rho_n\max|a_{ij}|$, every row sum at most $n^2\rho_n\max|a_{ij}| \leq n^2\rho_n\|A\|_\infty$, and $\|PA\|_\infty = \|A\|_\infty$.
+\end{proof}
+
+Combined with the perturbation theorem (Theorem~\ref{numerical-analysis:theorem-perturbation}), the relative error of $\hat x$ is at most about $\kappa_\infty(A)\,n^2\gamma_{3n}\rho_n$: the algorithm is as good as the conditioning of the problem allows, provided $\rho_n$ is moderate. The bound $n^2$ is pessimistic; in practice the backward error is of order $n\mathbf{u}\rho_n\|A\|$ or smaller.
+
+\begin{proposition}[The growth factor]\label{numerical-analysis:proposition-growth-factor}
+In exact arithmetic, Gaussian elimination with partial pivoting has $\rho_n \leq 2^{n-1}$, and the matrix of Counterexample~\ref{numerical-analysis:counterexample-pivoting}(2) attains this bound. Without pivoting $\rho_n$ is unbounded already for $n = 2$. For symmetric positive definite matrices, elimination without pivoting has $\rho_n \leq 1$.
+\end{proposition}
+
+\begin{proof}
+With partial pivoting $|\ell_{ik}| \leq 1$, so $|a^{(k+1)}_{ij}| \leq |a^{(k)}_{ij}| + |a^{(k)}_{kj}| \leq 2\max|a^{(k)}|$; induction gives $\max|a^{(k)}| \leq 2^{k-1}\max|a|$. For the matrix of the counterexample, the last column after $k$ steps has entries $2^k$ in the rows $k + 1, \ldots, n$, so $\rho_n = 2^{n-1}$. Without pivoting, $\bigl(\begin{smallmatrix}\varepsilon & 1\\ 1 & 1\end{smallmatrix}\bigr)$ gives $a^{(2)}_{22} = 1 - 1/\varepsilon$. For $A$ positive definite, the matrices $A^{(k)}$ restricted to the rows and columns $k, \ldots, n$ are Schur complements, which are positive definite (proof of Theorem~\ref{numerical-analysis:theorem-cholesky}); for a positive definite $S$, $|s_{ij}| \leq \sqrt{s_{ii}s_{jj}} \leq \max_is_{ii}$, and the diagonal entries can only decrease, as $s_{ii} - c_i^2/\alpha \leq s_{ii}$.
+\end{proof}
+
+So Gaussian elimination with partial pivoting is backward stable \emph{in practice} but not in the worst case. Matrices with large growth are extraordinarily rare among matrices met in applications and among random matrices; \emph{complete pivoting} (choosing the largest entry of the whole remaining block) has a much smaller worst-case growth, but costs more comparisons and is rarely used \cite[Chapter 9]{higham-2002}.
 
 \subsection{Least squares, QR and the SVD}\label{numerical-analysis:subsection-least-squares}
 
@@ -850,7 +994,7 @@ condition}).
 \end{definition}
 
 The \emph{Adams--Bashforth} methods are obtained by integrating over $[t_{n+k-1}, t_{n+k}]$ the polynomial interpolating the previous values $f_n, \ldots, f_{n+k-1}$; they have $\rho(\zeta) = \zeta^k - \zeta^{k-1}$, which satisfies the root
-condition. Consistency means exactness on $y = 1$ and $y = t$. The \emph{Dahlquist equivalence theorem} says that a consistent method converges (for every smooth $f$ and starting values converging to $y_0$) if and only if
+condition. Consistency means exactness on $y = 1$ and $y = t$. The \emph{Dahlquist equivalence theorem} (Theorem~\ref{numerical-analysis:theorem-dahlquist-equivalence} below) says that a consistent method converges (for every smooth $f$ and starting values converging to $y_0$) if and only if
 it is zero-stable, and the \emph{first Dahlquist barrier} says that a zero-stable $k$-step method has order at most $k + 1$ if $k$ is odd and $k + 2$ if $k$ is even \cite[Chapter III]{hairer-norsett-wanner-1993}. Consistency
 alone is not enough:
 
@@ -858,6 +1002,88 @@ alone is not enough:
 The explicit two-step method $y_{n+2} + 4y_{n+1} - 5y_n = h(4f_{n+1} + 2f_n)$ is consistent of order $3$ (check exactness for $y = 1, t, t^2, t^3$ with $f = y^{\prime}$), but $\rho(\zeta) = (\zeta - 1)(\zeta + 5)$ violates the root condition. For
 $y^{\prime} = 0$, $y(0) = 0$, with starting values $y_0 = 0$, $y_1 = \varepsilon$ (a rounding error), the method gives $y_n = \frac\varepsilon6(1 - (-5)^n)$. With $h = 1/n$ and even $\varepsilon = h^4$, the error at $t = 1$ is of size $5^n/n^4 \to \infty$.
 \end{counterexample}
+
+\begin{definition}\label{numerical-analysis:definition-multistep-order}
+The \emph{local truncation error} of the linear multistep method of Definition~\ref{numerical-analysis:definition-multistep} at a smooth function $y$ is
+\[
+\mathcal{L}(y, t, h) = \sum_{j=0}^k\alpha_jy(t + jh) - h\sum_{j=0}^k\beta_jy^{\prime}(t + jh) ,
+\]
+the residual left when the exact solution is inserted. The method has \emph{order} $p$ if $\mathcal{L}(y, t, h) = O(h^{p+1})$ for every $y \in C^{p+1}$, uniformly for $t$ in compact sets.
+\end{definition}
+
+\begin{proposition}[Order conditions]\label{numerical-analysis:proposition-multistep-order}
+The method has order $\geq p$ if and only if
+\[
+\sum_{j=0}^k\alpha_j = 0 \quad\text{and}\quad \sum_{j=0}^k\alpha_jj^q = q\sum_{j=0}^k\beta_jj^{q-1} \quad (1 \leq q \leq p),
+\]
+if and only if $\rho(e^h) - h\sigma(e^h) = O(h^{p+1})$ as $h \to 0$. Order $\geq 1$ is consistency, and then $\mathcal{L}(y, t, h) = C_{p+1}h^{p+1}y^{(p+1)}(t) + O(h^{p+2})$ for $y \in C^{p+2}$, where $C_{p+1} = \frac{1}{(p+1)!}\bigl(\sum_j\alpha_jj^{p+1} - (p + 1)\sum_j\beta_jj^p\bigr)$ is the \emph{error constant}.
+\end{proposition}
+
+\begin{proof}
+By Taylor's theorem, $y(t + jh) = \sum_{q \leq p}\frac{(jh)^q}{q!}y^{(q)}(t) + O(h^{p+1})$ and $y^{\prime}(t + jh) = \sum_{q \leq p}\frac{(jh)^{q-1}}{(q-1)!}y^{(q)}(t) + O(h^p)$, so
+\[
+\mathcal{L}(y, t, h) = \sum_{q=0}^p\frac{h^q}{q!}y^{(q)}(t)\Bigl(\sum_j\alpha_jj^q - q\sum_j\beta_jj^{q-1}\Bigr) + O(h^{p+1}) .
+\]
+If the conditions hold, this is $O(h^{p+1})$. Conversely, applying the method to the polynomials $y = t^q$, $q \leq p$, at $t = 0$, for which the remainders vanish, shows that the brackets must vanish. For $y = e^t$ at $t = 0$, $\mathcal{L} = \rho(e^h) - h\sigma(e^h)$, and its Taylor coefficients are the same brackets. The last statement is the next term of the expansion.
+\end{proof}
+
+\begin{example}\label{numerical-analysis:example-multistep-order}
+\begin{enumerate}
+\item The two-step Adams--Bashforth method $y_{n+2} - y_{n+1} = h\bigl(\frac32f_{n+1} - \frac12f_n\bigr)$: $\sum\alpha_jj = 1 = \sum\beta_j$, $\sum\alpha_jj^2 = 3 = 2\sum\beta_jj$, but $\sum\alpha_jj^3 = 7 \neq \frac92 = 3\sum\beta_jj^2$. It has order $2$, error constant $\frac{5}{12}$.
+\item The second \emph{backward differentiation formula} (BDF2) $y_{n+2} - \frac43y_{n+1} + \frac13y_n = \frac23hf_{n+2}$ is implicit, of order $2$ ($\sum\alpha_jj^2 = \frac83 = 2\sum\beta_jj$, but $\sum\alpha_jj^3 = \frac{20}3 \neq 8$), and $\rho(\zeta) = (\zeta - 1)(\zeta - \frac13)$ satisfies the root condition.
+\item The method of Counterexample~\ref{numerical-analysis:counterexample-unstable-multistep} satisfies the conditions up to $q = 3$ ($\sum\alpha_jj^3 = 12 = 3\sum\beta_jj^2$), but not for $q = 4$: it has order $3$, the highest possible for an explicit two-step method, as the four free coefficients can satisfy at most four conditions.
+\end{enumerate}
+\end{example}
+
+The roots of $\rho$ govern the propagation of errors. For the recurrence $\sum_j\alpha_jy_{n+j} = 0$, the vectors $Y_n = (y_n, \ldots, y_{n+k-1})^T$ satisfy $Y_{n+1} = C^TY_n$, where $C = C(\rho)$ is the companion matrix of $\rho$ (Definition~\ref{linear-algebra:definition-companion}): $C^T$ has ones above the diagonal and last row $(-\alpha_0, \ldots, -\alpha_{k-1})$.
+
+\begin{lemma}\label{numerical-analysis:lemma-root-condition}
+The powers $C^n$, $n \geq 0$, are bounded if and only if $\rho$ satisfies the root condition.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{linear-algebra:lemma-companion} the minimal and characteristic polynomials of $C$ both equal $\rho$. In the Jordan normal form of $C$ over $\CC$ (Theorem~\ref{linear-algebra:theorem-jordan}), the exponent of $(x - \lambda)$ in the minimal polynomial is the size of the largest block for $\lambda$, and in the characteristic polynomial the sum of their sizes. So each root $\lambda$ of $\rho$ of multiplicity $m$ has a single Jordan block $J_m(\lambda)$, and $C^n$ is bounded if and only if every $J_m(\lambda)^n$ is. The entries of $J_m(\lambda)^n$ are $\binom nl\lambda^{n-l}$, $0 \leq l < m$. If $|\lambda| < 1$ they tend to $0$; if $|\lambda| = 1$ and $m = 1$ the block is $\lambda^n$, of modulus $1$; if $|\lambda| > 1$, or $|\lambda| = 1$ and $m \geq 2$, the entries $\lambda^n$, respectively $n\lambda^{n-1}$, are unbounded.
+\end{proof}
+
+\begin{definition}\label{numerical-analysis:definition-multistep-convergent}
+The method is \emph{convergent} if for every initial value problem $y^{\prime} = f(t, y)$, $y(0) = y_0$, with $f$ smooth and Lipschitz in $y$, and every choice of starting values $y_j = y_j(h)$, $0 \leq j < k$, with $y_j(h) \to y_0$ as $h \to 0$, the numerical solution satisfies $\max_{0 \leq nh \leq T}|y_n - y(nh)| \to 0$ as $h \to 0$.
+\end{definition}
+
+\begin{theorem}[Dahlquist's equivalence theorem]\label{numerical-analysis:theorem-dahlquist-equivalence}
+A linear multistep method is convergent if and only if it is consistent and zero-stable. More precisely, let it be consistent and zero-stable, let $f$ be continuous and $L$-Lipschitz in $y$, and let $y$ be the exact solution on $[0, T]$. There are $h_0 > 0$ and $K$, depending only on the method, $L$ and $T$, such that for $h \leq h_0$
+\[
+\max_{0 \leq nh \leq T}|y_n - y(t_n)| \leq K\Bigl(\max_{j<k}|y_j - y(t_j)| + \frac1h\max_{0 \leq nh \leq T}|\mathcal{L}(y, t_n, h)|\Bigr) .
+\]
+In particular, a method of order $p$ with starting errors $O(h^p)$ has global error $O(h^p)$ for $y \in C^{p+1}$.
+\end{theorem}
+
+\begin{proof}
+We treat scalar equations; for systems, replace absolute values by norms. For implicit methods, $y_{n+k}$ is the fixed point of $z \mapsto h\beta_kf(t_{n+k}, z) + (\text{known terms})$, a contraction when $h|\beta_k|L < 1$ (Theorem~\ref{general-topology:theorem-banach-fixed-point}).
+
+\emph{Zero-stability is necessary.} Take $f = 0$ and $y_0 = 0$, so $y = 0$, and the method is the recurrence $\sum_j\alpha_jy_{n+j} = 0$. If $\rho$ has a root $\zeta$ with $|\zeta| > 1$, the sequence $hz^n$ ($z = \zeta$) solves the recurrence; if it has a root $\zeta$ with $|\zeta| = 1$ of multiplicity $\geq 2$, so does $hn\zeta^n$, because $\sum_j\alpha_j(n + j)\zeta^{n+j} = \zeta^n\bigl(n\rho(\zeta) + \zeta\rho^{\prime}(\zeta)\bigr) = 0$. The starting values are $O(h)$, but at $n = \lfloor T/h\rfloor$ the modulus is $h|\zeta|^n \to \infty$, respectively $hn \to T$. The real and imaginary parts are real solutions of the recurrence with starting values tending to $0$, and at least one of them does not tend to $0$ uniformly on $[0, T]$.
+
+\emph{Consistency is necessary.} With $f = 0$, $y_0 = 1$ and $y_j = 1$, convergence gives $y_n \to 1$, and passing to the limit in $\sum_j\alpha_jy_{n+j} = 0$ gives $\rho(1) = 0$. As $1$ is then a simple root (by zero-stability), $\rho^{\prime}(1) \neq 0$. For $f = 1$, $y_0 = 0$, the sequence $y_n = nhc$ with $c = \sigma(1)/\rho^{\prime}(1)$ solves the method, since $\sum_j\alpha_j(n + j)hc = hc(n\rho(1) + \rho^{\prime}(1)) = h\sigma(1) = h\sum_j\beta_j$, with starting values $jhc \to 0$. It converges to $ct$, while the solution is $t$; so $c = 1$.
+
+\emph{Sufficiency: the error recurrence.} Let $e_n = y_n - y(t_n)$. Subtracting $\sum_j\alpha_jy(t_{n+j}) = h\sum_j\beta_jf(t_{n+j}, y(t_{n+j})) + \mathcal{L}(y, t_n, h)$ from the method,
+\[
+\sum_j\alpha_je_{n+j} = \psi_n := h\sum_j\beta_j\bigl(f(t_{n+j}, y_{n+j}) - f(t_{n+j}, y(t_{n+j}))\bigr) - \mathcal{L}(y, t_n, h),
+\]
+with $|\psi_n| \leq hLB\sum_j|e_{n+j}| + \lambda$, where $B = \max_j|\beta_j|$ and $\lambda = \max_n|\mathcal{L}(y, t_n, h)|$. In terms of $E_n = (e_n, \ldots, e_{n+k-1})^T$ this reads $E_{n+1} = C^TE_n + \psi_ne_k$, so
+\[
+E_{n+1} = (C^T)^{n+1}E_0 + \sum_{m=0}^n(C^T)^{n-m}\psi_me_k .
+\]
+\emph{Estimates.} By Lemma~\ref{numerical-analysis:lemma-root-condition} there is $M \geq 1$ with $\|(C^T)^m\|_\infty \leq M$ for all $m$. With $\|\cdot\| = \|\cdot\|_\infty$, $\sum_j|e_{m+j}| \leq k\|E_m\| + \|E_{m+1}\|$, so
+\[
+\|E_{n+1}\| \leq M\|E_0\| + M\sum_{m=0}^n\bigl(hLB(k\|E_m\| + \|E_{m+1}\|) + \lambda\bigr) .
+\]
+Let $h_0$ satisfy $MhLB \leq \frac12$, move the term $MhLB\|E_{n+1}\|$ to the left, and put $\mu_n = \max_{m \leq n}\|E_m\|$. For $(n + 1)h \leq T$,
+\[
+\mu_{n+1} \leq a + hb\sum_{m=0}^n\mu_m, \qquad a = 2M\Bigl(\|E_0\| + \frac Th\lambda\Bigr), \quad b = 2MLB(k + 1) .
+\]
+\emph{Discrete Gronwall.} By induction $\mu_n \leq a(1 + hb)^n$: it holds for $n = 0$ as $M \geq 1$, and if it holds up to $n$, then $\mu_{n+1} \leq a + hb\sum_{m \leq n}a(1 + hb)^m = a(1 + hb)^{n+1}$. Hence $\mu_n \leq ae^{bT}$, which is the claimed bound with $K = 2M\max(1, T)e^{bT}$. Finally, if the method has order $p$, then $\lambda = O(h^{p+1})$ by Definition~\ref{numerical-analysis:definition-multistep-order}, and the bound is $O(h^p)$.
+\end{proof}
+
+So for multistep methods, as for one-step methods (Theorem~\ref{numerical-analysis:theorem-one-step-convergence}), \emph{consistency and stability imply convergence}: the same principle as the Lax equivalence theorem for partial differential equations below. The order of a zero-stable method is limited by the \emph{first Dahlquist barrier} quoted above; for instance a zero-stable two-step method can have order $4$ but not more, and order $4$ is attained by Milne--Simpson's $y_{n+2} - y_n = \frac h3(f_{n+2} + 4f_{n+1} + f_n)$, Simpson's rule in disguise.
 
 \subsection{Stiffness}\label{numerical-analysis:subsection-stiffness}
 
@@ -1158,8 +1384,7 @@ Each residue $16^{n-k} \bmod (8k + j)$ is computed by repeated squaring in $O(\l
 without computing the earlier digits; only a few floating point digits of the sum are needed, unless the fractional part happens to be extremely close to a multiple of $\frac1{16}$. The hexadecimal expansion begins
 $\pi = 3.243F6A8885A3\ldots$. No such formula is known for decimal digits of $\pi$.
 
-\noindent\textbf{Still planned in this chapter.} The QR algorithm with proof of convergence; multigrid; applications of the fast Fourier transform (proved in Theorem~\ref{algorithms:theorem-fft}) to spectral methods; the backward error analysis of
-Gaussian elimination; Runge--Kutta order theory with trees; Dahlquist's theorems with proofs; finite elements in two dimensions; finite volumes and conservation laws; Monte Carlo methods; St\"ormer's classification of
+\noindent\textbf{Still planned in this chapter.} Multigrid; applications of the fast Fourier transform (proved in Theorem~\ref{algorithms:theorem-fft}) to spectral methods; Runge--Kutta order theory with trees; the first Dahlquist barrier with proof; finite elements in two dimensions; finite volumes and conservation laws; St\"ormer's classification of
 two-term Machin formulas; Legendre's relation and a proof of the Gauss--Legendre algorithm; Ramanujan's series from modular forms; $e$, $\log2$, $\zeta(3)$ and Euler's constant.
 
 \section{Exercises}\label{numerical-analysis:section-exercises}
@@ -1192,6 +1417,22 @@ Let $p$ interpolate $f(x) = x^{n+1}$ at distinct nodes $x_0, \ldots, x_n$. Show 
 
 \begin{solution}
 $x^{n+1} - \prod_i(x - x_i)$ lies in $\mathcal{P}_n$ (the leading terms cancel) and agrees with $f$ at the nodes; by uniqueness it is $p$. So $f - p = \omega$, consistent with the theorem, since $f^{(n+1)} = (n + 1)!$.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-box-muller}
+(Box--Muller) Let $U_1$, $U_2$ be independent and uniform on $(0, 1)$, $R = \sqrt{-2\log U_1}$ and $\Theta = 2\pi U_2$. Show that $X = R\cos\Theta$ and $Y = R\sin\Theta$ are independent standard normal variables.
+\end{exercise}
+
+\begin{solution}
+$P(R > r) = P(U_1 < e^{-r^2/2}) = e^{-r^2/2}$, so $R$ has density $re^{-r^2/2}$ on $(0, \infty)$, and $(R, \Theta)$ has density $\frac{1}{2\pi}re^{-r^2/2}$ on $(0, \infty) \times (0, 2\pi)$. The polar coordinate map has Jacobian $r$, so by the change of variables formula (Theorem~\ref{measure-theory:theorem-change-of-variables}) $(X, Y)$ has density $\frac1{2\pi}e^{-(x^2 + y^2)/2} = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}\cdot\frac{1}{\sqrt{2\pi}}e^{-y^2/2}$, a product of standard normal densities.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-antithetic}
+(Antithetic variables) Let $f$ be monotone on $[0, 1]$ with $\int f^2 < \infty$ and $U$ uniform on $[0, 1]$. Show that $\operatorname{Cov}(f(U), f(1 - U)) \leq 0$, and deduce that $\frac12(f(U) + f(1 - U))$ has at most half the variance of $f(U)$: one pair of antithetic samples is better than two independent samples.
+\end{exercise}
+
+\begin{solution}
+Let $g(u) = f(1 - u)$, monotone in the opposite direction, and $V$ an independent copy of $U$. Then $(f(U) - f(V))(g(U) - g(V)) \leq 0$ pointwise, and taking expectations, $2E[f(U)g(U)] - 2E[f(U)]E[g(U)] \leq 0$, that is, $\operatorname{Cov}(f(U), g(U)) \leq 0$. As $g(U)$ has the law of $f(U)$, $\operatorname{Var}\frac{f(U) + g(U)}2 = \frac12\operatorname{Var}f(U) + \frac12\operatorname{Cov}(f(U), g(U)) \leq \frac12\operatorname{Var}f(U)$, which is the variance of the mean of two independent samples.
 \end{solution}
 
 \subsection{Numerical linear algebra}\label{numerical-analysis:subsection-exercises-linear-algebra}
@@ -1272,6 +1513,14 @@ Let $A$, $E$ be Hermitian with eigenvalues $\lambda_1(\cdot) \geq \cdots \geq \l
 By Theorem~\ref{linear-algebra:theorem-weyl-inequalities} with $j = 1$, $\lambda_i(A + E) \leq \lambda_i(A) + \lambda_1(E) \leq \lambda_i(A) + \|E\|_2$, and applied to $A = (A + E) + (-E)$, $\lambda_i(A) \leq \lambda_i(A + E) + \|E\|_2$. Bauer--Fike only says that each eigenvalue of $A + E$ is close to \emph{some} eigenvalue of $A$; Weyl pairs them in order, so that, for example, a double eigenvalue cannot attract three eigenvalues of $A + E$.
 \end{solution}
 
+\begin{exercise}\label{numerical-analysis:exercise-inner-product-backward}
+Show that the inner product $x^Ty$ of floating point vectors, computed by recursive summation, satisfies $\mathrm{fl}(x^Ty) = (x + \Delta x)^Ty$ with $|\Delta x| \leq \gamma_n|x|$, and that the relative error can be large when $|x|^T|y| \gg |x^Ty|$.
+\end{exercise}
+
+\begin{solution}
+Write $\hat s_1 = \mathrm{fl}(x_1y_1)$ and $\hat s_i = \mathrm{fl}(\hat s_{i-1} + \mathrm{fl}(x_iy_i))$. As in the proof of Proposition~\ref{numerical-analysis:proposition-summation}, $\hat s_n = \sum_ix_iy_i(1 + \varepsilon_i)\prod_{j = \max(i, 2)}^n(1 + \delta_j)$, with at most $n$ factors in each term, so $\hat s_n = \sum_ix_iy_i(1 + \theta_i)$ with $|\theta_i| \leq \gamma_n$ by Lemma~\ref{numerical-analysis:lemma-gamma}; put $\Delta x_i = x_i\theta_i$. The forward error is then at most $\gamma_n|x|^T|y|$, which is small relative to $|x^Ty|$ only without cancellation, as in Proposition~\ref{numerical-analysis:proposition-summation}.
+\end{solution}
+
 \subsection{Differential equations}\label{numerical-analysis:subsection-exercises-differential}
 
 \begin{exercise}\label{numerical-analysis:exercise-midpoint-oscillator}
@@ -1300,6 +1549,22 @@ In Theorem~\ref{numerical-analysis:theorem-fem-1d}, show that $u_h = I_hu$: the 
 \begin{solution}
 It suffices to show $B[u - I_hu, \varphi_j] = 0$ for every hat function, by uniqueness of the Galerkin solution. With $e = u - I_hu$, $\varphi_j^{\prime} = 1/h$ on $(x_{j-1}, x_j)$ and $-1/h$ on $(x_j, x_{j+1})$, so
 $\int e^{\prime}\varphi_j^{\prime} = \frac1h(e(x_j) - e(x_{j-1})) - \frac1h(e(x_{j+1}) - e(x_j)) = 0$, as $e$ vanishes at all nodes.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-leapfrog}
+The \emph{explicit midpoint} (leapfrog) method is $y_{n+2} - y_n = 2hf_{n+1}$. Show that it is zero-stable of order $2$, and that for $y^{\prime} = \lambda y$ with $\lambda < 0$ its numerical solution contains a component $c\zeta_2^n$ with $|\zeta_2| > 1$ for every $h > 0$, so that it is unsuitable for decaying solutions, although it converges by Theorem~\ref{numerical-analysis:theorem-dahlquist-equivalence}.
+\end{exercise}
+
+\begin{solution}
+$\rho(\zeta) = \zeta^2 - 1 = (\zeta - 1)(\zeta + 1)$ has simple roots on the unit circle, and $\sum\alpha_jj = 2 = \sum\beta_j$, $\sum\alpha_jj^2 = 4 = 2\sum\beta_jj$, $\sum\alpha_jj^3 = 8 \neq 6 = 3\sum\beta_jj^2$: order $2$. For $f = \lambda y$ and $z = h\lambda < 0$, the recurrence $y_{n+2} - 2zy_{n+1} - y_n = 0$ has characteristic roots $\zeta_{1,2} = z \pm \sqrt{z^2 + 1}$, with $\zeta_1\zeta_2 = -1$; so $\zeta_2 = z - \sqrt{z^2 + 1} < -1$. Any rounding error excites this \emph{parasitic} root, which grows like $|\zeta_2|^n \approx e^{-\lambda t}$ while the true solution decays like $e^{\lambda t}$. Convergence on $[0, T]$ is not contradicted, since $|\zeta_2|^n$ stays bounded for $nh \leq T$ as $h \to 0$.
+\end{solution}
+
+\begin{exercise}\label{numerical-analysis:exercise-adams-moulton}
+Show that the trapezoidal rule $y_{n+1} - y_n = \frac h2(f_{n+1} + f_n)$ (the one-step Adams--Moulton method) has order $2$ and error constant $-\frac1{12}$, and compare with the trapezoidal quadrature error of Proposition~\ref{numerical-analysis:proposition-newton-cotes}.
+\end{exercise}
+
+\begin{solution}
+$k = 1$, $\alpha = (-1, 1)$, $\beta = (\frac12, \frac12)$: $\sum\alpha_j = 0$, $\sum\alpha_jj = 1 = \sum\beta_j$, $\sum\alpha_jj^2 = 1 = 2\sum\beta_jj$, and $\sum\alpha_jj^3 = 1$, $3\sum\beta_jj^2 = \frac32$, so $C_3 = \frac{1}{6}(1 - \frac32) = -\frac1{12}$. For $f$ depending only on $t$, $\mathcal{L}(y, t, h) = \int_t^{t+h}f - \frac h2(f(t) + f(t + h)) = -\frac{h^3}{12}f^{\prime\prime}(\xi)$, consistent with $C_3h^3y^{(3)}$, $y^{(3)} = f^{\prime\prime}$.
 \end{solution}
 
 \subsection{Constants}\label{numerical-analysis:subsection-exercises-constants}
