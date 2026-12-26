@@ -15,7 +15,7 @@ modulo $p$?'' (Section~\ref{number-theory:section-quadratic}).
 \item Which integers are sums of two squares, and why is every positive integer a sum of four squares (Section~\ref{number-theory:section-squares})?
 \item How do the multiplicative functions $\varphi$, the number of divisors and the sum of divisors behave, and how does M\"obius inversion work (Section~\ref{number-theory:section-arithmetic-functions})? As
 an application we determine the even perfect numbers.
-\item What are the primes of the Gaussian integers $\ZZ[i]$ and of the Eisenstein integers $\ZZ[\omega]$, in how many ways is $n$ a sum of two squares, and how can unique factorisation fail
+\item What are the primes of the Gaussian integers $\ZZ[i]$ and of the Eisenstein integers $\ZZ[\omega]$, how are they distributed in the plane, what do they say about cubes and fourth powers, in how many ways is $n$ a sum of two squares, and how can unique factorisation fail
 (Section~\ref{number-theory:section-gaussian})?
 \item Which primes are of the form $x^2 + 2y^2$, $x^2 + 5y^2$, $x^2 + 7y^2$? Gauss's reduction theory of binary quadratic forms and the class number answer such questions, and explain why
 $n^2 + n + 41$ is prime for $0 \leq n \leq 39$; this leads to the Heegner numbers $1, 2, 3, 7, 11, 19, 43, 67, 163$ (Section~\ref{number-theory:section-quadratic-forms}).
@@ -501,6 +501,39 @@ is a square modulo $p$ depends only on $p$ modulo $4q$, although the squares mod
 \end{enumerate}
 \end{example}
 
+Factoring the top is the slow step for large numbers. Jacobi's extension of the symbol to odd bottoms that need not be prime makes it unnecessary.
+
+\begin{definition}\label{number-theory:definition-jacobi-symbol}
+Let $n \geq 1$ be odd, $n = p_1 \cdots p_r$ with primes not necessarily distinct, and let $a \in \ZZ$. The \emph{Jacobi symbol} is the product of Legendre symbols
+$(\frac{a}{n}) = \prod_{i=1}^r(\frac{a}{p_i})$; for $n = 1$ it is $1$. It is $0$ exactly when $\gcd(a, n) > 1$.
+\end{definition}
+
+\begin{proposition}\label{number-theory:proposition-jacobi-symbol}
+Let $m$, $n$ be odd positive integers and $a, b \in \ZZ$.
+\begin{enumerate}
+\item $(\frac{a}{n})$ depends only on $a$ modulo $n$, and $(\frac{ab}{n}) = (\frac{a}{n})(\frac{b}{n})$, $(\frac{a}{mn}) = (\frac{a}{m})(\frac{a}{n})$.
+\item $(\frac{-1}{n}) = (-1)^{(n-1)/2}$ and $(\frac{2}{n}) = (-1)^{(n^2-1)/8}$.
+\item If $\gcd(m, n) = 1$, then $(\frac{m}{n})(\frac{n}{m}) = (-1)^{\frac{m-1}{2}\cdot\frac{n-1}{2}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Multiplicativity in $n$ is the definition, and in $a$ it follows from Proposition~\ref{number-theory:proposition-euler-criterion}(3); if $a \equiv b \pmod n$ then $a \equiv b \pmod{p_i}$ for all $i$.
+
+(2) The functions $u \mapsto (-1)^{(u-1)/2}$ and $u \mapsto (-1)^{(u^2-1)/8}$ are multiplicative on odd integers: for odd $u, v$,
+$\frac{uv - 1}{2} - \frac{u - 1}{2} - \frac{v - 1}{2} = \frac{(u - 1)(v - 1)}{2} \equiv 0 \pmod 2$, and
+$\frac{u^2v^2 - 1}{8} - \frac{u^2 - 1}{8} - \frac{v^2 - 1}{8} = \frac{(u^2 - 1)(v^2 - 1)}{8} \equiv 0 \pmod 2$, as $8 \mid u^2 - 1$ (Example~\ref{number-theory:example-congruences}(2)). Both sides of each formula are therefore
+multiplicative in $n$, and they agree for primes by Corollary~\ref{number-theory:corollary-minus-one} and Proposition~\ref{number-theory:proposition-two}.
+
+(3) Both sides are multiplicative in $m$ and in $n$ separately, the right side by the computation in (2). Writing $m$ and $n$ as products of primes reduces the claim to
+Theorem~\ref{number-theory:theorem-quadratic-reciprocity}.
+\end{proof}
+
+So $(\frac{a}{n})$ is computed like a greatest common divisor: reduce $a$ modulo $n$, take out the factors $2$ with (2), exchange top and bottom with (3), and repeat; no factorisation is needed, and the number of steps is
+that of the Euclidean algorithm. When $n = p$ is prime the answer says whether $a$ is a square modulo $p$. When $n$ is composite, $(\frac{a}{n}) = -1$ still shows that $a$ is not a square modulo $n$, but
+$(\frac{a}{n}) = 1$ proves nothing: $(\frac{2}{15}) = (\frac{2}{3})(\frac{2}{5}) = (-1)(-1) = 1$, and $2$ is not a square modulo $15$, since it is not one modulo $3$. This gap is used in primality testing and in cryptography
+(Chapter~\ref{cryptography}).
+
 \begin{remark}\label{number-theory:remark-reciprocity}
 Gauss called the law the \emph{theorema aureum} and gave several proofs of it; the one above, by counting lattice points, is due to Eisenstein. Another proof, by Gauss sums, is in
 Section~\ref{number-theory:section-gauss-sums}: the cyclotomic field $\QQ(\zeta)$ of Theorem~\ref{fields:theorem-cyclotomic} contains a square root of $\pm q$, and comparing two ways of raising it
@@ -930,6 +963,320 @@ $\pi N$ of them, while by the theorem it equals $4\sum_{d \leq N}\chi(d)\lfloor 
 $1 - \frac13 + \frac15 - \cdots = \frac\pi4$.
 \end{example}
 
+\subsection{A portrait of the Gaussian primes}\label{number-theory:subsection-gaussian-portrait}
+
+Theorem~\ref{number-theory:theorem-gaussian-primes} lists the primes of $\ZZ[i]$ up to associates. We now restate it as a test that can be applied to a given number $a + bi$, look at the picture it produces, and study the fields
+$\ZZ[i]/(\pi)$, which are to a Gaussian prime $\pi$ what $\FF_p$ is to $p$.
+
+\begin{corollary}[Recognising a Gaussian prime]\label{number-theory:corollary-gaussian-prime-test}
+Let $z = a + bi \in \ZZ[i]$.
+\begin{enumerate}
+\item If $a \neq 0$ and $b \neq 0$, then $z$ is prime in $\ZZ[i]$ if and only if $a^2 + b^2$ is a prime number.
+\item If $b = 0$ or $a = 0$, then $z$ is prime in $\ZZ[i]$ if and only if $|a|$, respectively $|b|$, is a prime number congruent to $3$ modulo $4$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+The associates of $a + bi$ are $\pm(a + bi)$ and $\pm(-b + ai)$: so an associate of a point on a coordinate axis is on an axis, and an associate of a point off the axes is off the axes.
+
+(1) If $a^2 + b^2 = N(z)$ is a prime number, then $z$ is irreducible, hence prime. Conversely let $z$ be prime and off the axes. It is not associate to a rational prime, so by
+Theorem~\ref{number-theory:theorem-gaussian-primes} it is associate to $1 + i$ or to a factor of a prime $p \equiv 1 \pmod 4$, and its norm is $2$ or $p$.
+
+(2) Here $z$ is associate to the integer $n = |a|$ or $|b|$. The primes of the theorem lying on the axes are the associates of the $q \equiv 3 \pmod 4$; so $z$ is prime if and only if $n$ is such a $q$ (two associate positive
+integers are equal).
+\end{proof}
+
+\begin{example}\label{number-theory:example-gaussian-test}
+\begin{enumerate}
+\item $4 + 5i$ is prime, since $16 + 25 = 41$ is. $9 + 2i$ is not, since $81 + 4 = 85 = 5 \cdot 17$; and $3 + 4i$ is not, since $9 + 16 = 25$: it is $(2 + i)^2$. The numbers $7$ and $7i$ are prime, while $5 = (2 + i)(2 - i)$ and $13i$
+are not.
+\item In the sector $0 < b \leq a$ or $b = 0 < a$, the Gaussian primes of absolute value less than $10$ are
+\[
+\begin{gathered}
+1 + i, \ 2 + i, \ 3, \ 3 + 2i, \ 4 + i, \ 5 + 2i, \ 6 + i, \ 5 + 4i,\\
+7, \ 7 + 2i, \ 6 + 5i, \ 8 + 3i, \ 8 + 5i, \ 9 + 4i,
+\end{gathered}
+\]
+of norms $2, 5, 9, 13, 17, 29, 37, 41, 49, 53, 61, 73, 89, 97$. All others in this disc come from these by the symmetries below.
+\end{enumerate}
+\end{example}
+
+The next picture shows all Gaussian primes $a + bi$ with $a^2 + b^2 \leq 17^2$; the two lines are the axes.
+\begin{center}\begin{tikzpicture}[scale=0.24]
+\draw[gray!50] (-18,0) -- (18,0);
+\draw[gray!50] (0,-18) -- (0,18);
+\fill (-16,-5) circle (0.33) (-16,-1) circle (0.33) (-16,1) circle (0.33) (-16,5) circle (0.33) (-15,-4) circle (0.33) (-15,-2) circle (0.33)
+(-15,2) circle (0.33) (-15,4) circle (0.33) (-14,-9) circle (0.33) (-14,-1) circle (0.33) (-14,1) circle (0.33) (-14,9) circle (0.33)
+(-13,-10) circle (0.33) (-13,-8) circle (0.33) (-13,-2) circle (0.33) (-13,2) circle (0.33) (-13,8) circle (0.33) (-13,10) circle (0.33)
+(-12,-7) circle (0.33) (-12,7) circle (0.33) (-11,-6) circle (0.33) (-11,-4) circle (0.33) (-11,0) circle (0.33) (-11,4) circle (0.33)
+(-11,6) circle (0.33) (-10,-13) circle (0.33) (-10,-9) circle (0.33) (-10,-7) circle (0.33) (-10,-3) circle (0.33) (-10,-1) circle (0.33)
+(-10,1) circle (0.33) (-10,3) circle (0.33) (-10,7) circle (0.33) (-10,9) circle (0.33) (-10,13) circle (0.33) (-9,-14) circle (0.33)
+(-9,-10) circle (0.33) (-9,-4) circle (0.33) (-9,4) circle (0.33) (-9,10) circle (0.33) (-9,14) circle (0.33) (-8,-13) circle (0.33)
+(-8,-7) circle (0.33) (-8,-5) circle (0.33) (-8,-3) circle (0.33) (-8,3) circle (0.33) (-8,5) circle (0.33) (-8,7) circle (0.33)
+(-8,13) circle (0.33) (-7,-12) circle (0.33) (-7,-10) circle (0.33) (-7,-8) circle (0.33) (-7,-2) circle (0.33) (-7,0) circle (0.33)
+(-7,2) circle (0.33) (-7,8) circle (0.33) (-7,10) circle (0.33) (-7,12) circle (0.33) (-6,-11) circle (0.33) (-6,-5) circle (0.33)
+(-6,-1) circle (0.33) (-6,1) circle (0.33) (-6,5) circle (0.33) (-6,11) circle (0.33) (-5,-16) circle (0.33) (-5,-8) circle (0.33)
+(-5,-6) circle (0.33) (-5,-4) circle (0.33) (-5,-2) circle (0.33) (-5,2) circle (0.33) (-5,4) circle (0.33) (-5,6) circle (0.33)
+(-5,8) circle (0.33) (-5,16) circle (0.33) (-4,-15) circle (0.33) (-4,-11) circle (0.33) (-4,-9) circle (0.33) (-4,-5) circle (0.33)
+(-4,-1) circle (0.33) (-4,1) circle (0.33) (-4,5) circle (0.33) (-4,9) circle (0.33) (-4,11) circle (0.33) (-4,15) circle (0.33)
+(-3,-10) circle (0.33) (-3,-8) circle (0.33) (-3,-2) circle (0.33) (-3,0) circle (0.33) (-3,2) circle (0.33) (-3,8) circle (0.33)
+(-3,10) circle (0.33) (-2,-15) circle (0.33) (-2,-13) circle (0.33) (-2,-7) circle (0.33) (-2,-5) circle (0.33) (-2,-3) circle (0.33)
+(-2,-1) circle (0.33) (-2,1) circle (0.33) (-2,3) circle (0.33) (-2,5) circle (0.33) (-2,7) circle (0.33) (-2,13) circle (0.33)
+(-2,15) circle (0.33) (-1,-16) circle (0.33) (-1,-14) circle (0.33) (-1,-10) circle (0.33) (-1,-6) circle (0.33) (-1,-4) circle (0.33)
+(-1,-2) circle (0.33) (-1,-1) circle (0.33) (-1,1) circle (0.33) (-1,2) circle (0.33) (-1,4) circle (0.33) (-1,6) circle (0.33)
+(-1,10) circle (0.33) (-1,14) circle (0.33) (-1,16) circle (0.33) (0,-11) circle (0.33) (0,-7) circle (0.33) (0,-3) circle (0.33)
+(0,3) circle (0.33) (0,7) circle (0.33) (0,11) circle (0.33) (1,-16) circle (0.33) (1,-14) circle (0.33) (1,-10) circle (0.33)
+(1,-6) circle (0.33) (1,-4) circle (0.33) (1,-2) circle (0.33) (1,-1) circle (0.33) (1,1) circle (0.33) (1,2) circle (0.33)
+(1,4) circle (0.33) (1,6) circle (0.33) (1,10) circle (0.33) (1,14) circle (0.33) (1,16) circle (0.33) (2,-15) circle (0.33)
+(2,-13) circle (0.33) (2,-7) circle (0.33) (2,-5) circle (0.33) (2,-3) circle (0.33) (2,-1) circle (0.33) (2,1) circle (0.33)
+(2,3) circle (0.33) (2,5) circle (0.33) (2,7) circle (0.33) (2,13) circle (0.33) (2,15) circle (0.33) (3,-10) circle (0.33)
+(3,-8) circle (0.33) (3,-2) circle (0.33) (3,0) circle (0.33) (3,2) circle (0.33) (3,8) circle (0.33) (3,10) circle (0.33)
+(4,-15) circle (0.33) (4,-11) circle (0.33) (4,-9) circle (0.33) (4,-5) circle (0.33) (4,-1) circle (0.33) (4,1) circle (0.33)
+(4,5) circle (0.33) (4,9) circle (0.33) (4,11) circle (0.33) (4,15) circle (0.33) (5,-16) circle (0.33) (5,-8) circle (0.33)
+(5,-6) circle (0.33) (5,-4) circle (0.33) (5,-2) circle (0.33) (5,2) circle (0.33) (5,4) circle (0.33) (5,6) circle (0.33)
+(5,8) circle (0.33) (5,16) circle (0.33) (6,-11) circle (0.33) (6,-5) circle (0.33) (6,-1) circle (0.33) (6,1) circle (0.33)
+(6,5) circle (0.33) (6,11) circle (0.33) (7,-12) circle (0.33) (7,-10) circle (0.33) (7,-8) circle (0.33) (7,-2) circle (0.33)
+(7,0) circle (0.33) (7,2) circle (0.33) (7,8) circle (0.33) (7,10) circle (0.33) (7,12) circle (0.33) (8,-13) circle (0.33)
+(8,-7) circle (0.33) (8,-5) circle (0.33) (8,-3) circle (0.33) (8,3) circle (0.33) (8,5) circle (0.33) (8,7) circle (0.33)
+(8,13) circle (0.33) (9,-14) circle (0.33) (9,-10) circle (0.33) (9,-4) circle (0.33) (9,4) circle (0.33) (9,10) circle (0.33)
+(9,14) circle (0.33) (10,-13) circle (0.33) (10,-9) circle (0.33) (10,-7) circle (0.33) (10,-3) circle (0.33) (10,-1) circle (0.33)
+(10,1) circle (0.33) (10,3) circle (0.33) (10,7) circle (0.33) (10,9) circle (0.33) (10,13) circle (0.33) (11,-6) circle (0.33)
+(11,-4) circle (0.33) (11,0) circle (0.33) (11,4) circle (0.33) (11,6) circle (0.33) (12,-7) circle (0.33) (12,7) circle (0.33)
+(13,-10) circle (0.33) (13,-8) circle (0.33) (13,-2) circle (0.33) (13,2) circle (0.33) (13,8) circle (0.33) (13,10) circle (0.33)
+(14,-9) circle (0.33) (14,-1) circle (0.33) (14,1) circle (0.33) (14,9) circle (0.33) (15,-4) circle (0.33) (15,-2) circle (0.33)
+(15,2) circle (0.33) (15,4) circle (0.33) (16,-5) circle (0.33) (16,-1) circle (0.33) (16,1) circle (0.33) (16,5) circle (0.33);
+\end{tikzpicture}\end{center}
+If $a + bi$ is prime, so are its associates, obtained by rotations by multiples of $90^\circ$, and its conjugate $a - bi$. So the set of Gaussian primes is mapped to itself by the eight symmetries of the square, and it is determined by the
+part in a sector of $45^\circ$. On the diagonals there are only $\pm1 \pm i$, because $N(a \pm ai) = 2a^2$; on the axes, only the primes $3, 7, 11, 19, \ldots$; and apart from $\pm1 \pm i$ all primes
+$a + bi$ have $a + b$ odd: they lie on one colour of a chessboard, since $a^2 + b^2 \equiv a + b \pmod 2$. The picture suggests that the primes are spread evenly over all directions. This is true: Hecke proved in 1920 that the angles of the primes
+$a + bi$, ordered by norm, are equidistributed \cite{iwaniec-kowalski}.
+
+\begin{example}[Splitting the first primes]\label{number-theory:example-splitting-table}
+For $p < 100$ with $p \equiv 1 \pmod 4$:
+\[
+\begin{array}{ll}
+5 = (2 + i)(2 - i), & 13 = (3 + 2i)(3 - 2i),\\
+17 = (4 + i)(4 - i), & 29 = (5 + 2i)(5 - 2i),\\
+37 = (6 + i)(6 - i), & 41 = (5 + 4i)(5 - 4i),\\
+53 = (7 + 2i)(7 - 2i), & 61 = (6 + 5i)(6 - 5i),\\
+73 = (8 + 3i)(8 - 3i), & 89 = (8 + 5i)(8 - 5i),\\
+97 = (9 + 4i)(9 - 4i), &
+\end{array}
+\]
+while $3, 7, 11, 19, 23, 31, 43, 47, 59, 67, 71, 79, 83$ remain prime, and $2 = -i(1 + i)^2$ is the only prime that ramifies.
+\end{example}
+
+\begin{remark}[Factoring a Gaussian integer]\label{number-theory:remark-gaussian-algorithm}
+The proof of the theorem is also an algorithm. Given $z \neq 0$:
+\begin{enumerate}
+\item factor the positive integer $N(z)$ into rational primes;
+\item for every factor $2$, divide $z$ by $1 + i$; for every pair of factors $q \equiv 3 \pmod 4$, divide $z$ by $q$ (such $q$ occur in $N(z)$ with an even exponent);
+\item for every factor $p \equiv 1 \pmod 4$, find $p = a^2 + b^2$, for instance as in Example~\ref{number-theory:example-fermat}, and divide by $a + bi$ or by $a - bi$, whichever divides; $a + bi$ divides $w$ if and only if $p$
+divides both coordinates of $w(a - bi)$;
+\item what remains has norm $1$ and is one of $\pm1$, $\pm i$.
+\end{enumerate}
+The slow step is the first one. So factoring in $\ZZ[i]$ is as hard as factoring in $\ZZ$, and not harder.
+\end{remark}
+
+\subsection{Residue rings and residue fields}\label{number-theory:subsection-gaussian-residues}
+
+We write $\alpha \equiv \beta \pmod \gamma$ if $\gamma$ divides $\alpha - \beta$ in $\ZZ[i]$, that is, if $\alpha$ and $\beta$ have the same class in the quotient ring $\ZZ[i]/(\gamma)$. For integers $a, b, n$ this agrees with the congruence in $\ZZ$.
+
+\begin{proposition}\label{number-theory:proposition-gaussian-residue-count}
+For $\gamma \neq 0$ in $\ZZ[i]$, the ring $\ZZ[i]/(\gamma)$ has exactly $N(\gamma)$ elements.
+\end{proposition}
+
+\begin{proof}
+Write $c(\gamma)$ for the number of elements.
+
+\emph{Step 1.} For a positive integer $n$, $c(n) = n^2$: $a + bi \equiv a^{\prime} + b^{\prime}i \pmod n$ if and only if $a \equiv a^{\prime}$ and $b \equiv b^{\prime} \pmod n$.
+
+\emph{Step 2.} $c(\gamma\delta) = c(\gamma)c(\delta)$ whenever two of the three numbers are finite. Indeed $(\gamma\delta) \subseteq (\gamma) \subseteq \ZZ[i]$, the index of the first group in the third is the product of the two successive indices
+(Proposition~\ref{groups:proposition-index-multiplicative}), and multiplication by $\gamma$ is an isomorphism of groups $\ZZ[i]/(\delta) \cong (\gamma)/(\gamma\delta)$.
+
+\emph{Step 3.} $c(\gamma)$ is finite, since $(\gamma)$ contains the integer $N(\gamma) = \gamma\bar\gamma$ and so $c(\gamma) \leq N(\gamma)^2$. Complex conjugation is an automorphism of $\ZZ[i]$ that maps $(\gamma)$ to $(\bar\gamma)$, so
+$c(\gamma) = c(\bar\gamma)$. Hence $c(\gamma)^2 = c(\gamma)c(\bar\gamma) = c(N(\gamma)) = N(\gamma)^2$.
+\end{proof}
+
+\begin{theorem}[Residue fields]\label{number-theory:theorem-gaussian-residue-fields}
+Let $\pi$ be a prime of $\ZZ[i]$. Then $\ZZ[i]/(\pi)$ is a field with $N(\pi)$ elements:
+\begin{enumerate}
+\item $\ZZ[i]/(1 + i) \cong \FF_2$;
+\item if $\pi$ divides a prime $p \equiv 1 \pmod 4$, the inclusion of $\ZZ$ induces $\FF_p \cong \ZZ[i]/(\pi)$, under which $i$ corresponds to a square root of $-1$ modulo $p$, and the two primes $\pi$, $\bar\pi$ above $p$ correspond to the two
+square roots;
+\item if $q \equiv 3 \pmod 4$ is prime, $\ZZ[i]/(q) = \FF_q(i)$ is a field with $q^2$ elements.
+\end{enumerate}
+Moreover, for every $\alpha \in \ZZ[i]$ not divisible by $\pi$,
+\[
+\alpha^{N(\pi) - 1} \equiv 1 \pmod \pi .
+\]
+\end{theorem}
+
+\begin{proof}
+As $\pi$ is prime, $\ZZ[i]/(\pi)$ is an integral domain; it is finite, of $N(\pi)$ elements, by Proposition~\ref{number-theory:proposition-gaussian-residue-count}, and in a finite domain multiplication by a nonzero element is injective, hence
+bijective. So it is a field, and the last claim is Lagrange's theorem in its multiplicative group, of order $N(\pi) - 1$ (Theorem~\ref{groups:theorem-lagrange}).
+
+(1) The field has two elements. (2) The kernel of $\ZZ \to \ZZ[i]/(\pi)$ is an ideal containing $p$ and not $1$, so it is $p\ZZ$, and the injection $\FF_p \to \ZZ[i]/(\pi)$ between sets of $p$ elements is bijective. The image $x$ of $i$ in
+$\FF_p$ satisfies $x^2 = -1$. For $\bar\pi$, conjugation shows that the image of $-i$ is $x$, so the image of $i$ is $-x$. (3) The field has $q^2$ elements, and it is generated over the image of $\FF_q$ by $i$.
+\end{proof}
+
+For a composite modulus, let $\Phi(\gamma)$ be the number of units of the ring $\ZZ[i]/(\gamma)$, the analogue of Euler's function. The Chinese remainder theorem gives the analogue of its formula.
+
+\begin{proposition}\label{number-theory:proposition-gaussian-euler}
+For $\gamma \neq 0$, $\Phi(\gamma) = N(\gamma)\prod_{\pi \mid \gamma}\bigl(1 - \frac1{N(\pi)}\bigr)$, the product over the primes dividing $\gamma$, up to associates. If $\alpha$ and $\gamma$ have no common prime factor, then
+$\alpha^{\Phi(\gamma)} \equiv 1 \pmod \gamma$.
+\end{proposition}
+
+\begin{proof}
+If $\gamma$ and $\delta$ have no common prime factor, then $(\gamma) + (\delta) = \ZZ[i]$, because $\ZZ[i]$ is a principal ideal domain, and $\ZZ[i]/(\gamma\delta) \cong \ZZ[i]/(\gamma) \times \ZZ[i]/(\delta)$ by
+Theorem~\ref{rings:theorem-chinese-remainder}; so $\Phi(\gamma\delta) = \Phi(\gamma)\Phi(\delta)$, and it suffices to treat $\gamma = \pi^k$. The class of $\alpha$ is a unit modulo $\pi^k$ if and only if $\pi \nmid \alpha$ (then
+$(\alpha) + (\pi^k) = \ZZ[i]$). The multiples of $\pi$ form the ideal $(\pi)/(\pi^k)$, which has $N(\pi)^k/N(\pi)$ elements. So $\Phi(\pi^k) = N(\pi)^k(1 - \frac1{N(\pi)})$. The congruence is Lagrange's theorem in the group of units.
+\end{proof}
+
+\begin{example}\label{number-theory:example-gaussian-residues}
+\begin{enumerate}
+\item $\ZZ[i]/(3) = \FF_9$, and $1 + i$ generates its multiplicative group: $(1 + i)^2 = 2i$, $(1 + i)^4 = -4 \equiv -1$, so $1 + i$ has order $8$.
+\item Modulo $2 + i$, $i \equiv -2 = 3$, and indeed $3^2 = 9 \equiv -1 \pmod 5$; modulo $2 - i$, $i \equiv 2$. So $\ZZ[i]/(5) \cong \FF_5 \times \FF_5$ by $a + bi \mapsto (a + 3b, a + 2b)$.
+\item The three types of primes give three types of rings with $p^2$ elements: $\ZZ[i]/(p)$ is $\FF_p \times \FF_p$ if $p \equiv 1 \pmod 4$, the field $\FF_{p^2}$ if $p \equiv 3 \pmod 4$, and for $p = 2$ it is
+$\FF_2[\varepsilon]/(\varepsilon^2)$ with $\varepsilon = 1 + i$, which has a nilpotent element.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}[The Frobenius of a prime]\label{number-theory:proposition-gaussian-frobenius}
+Let $p$ be an odd prime and $z \in \ZZ[i]$. Then
+\[
+z^p \equiv \begin{cases} z \pmod p & \text{if } p \equiv 1 \pmod 4,\\ \bar z \pmod p & \text{if } p \equiv 3 \pmod 4. \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+Write $z = a + bi$. The binomial coefficients $\binom pk$ with $0 < k < p$ are divisible by $p$, so $z^p \equiv a^p + b^pi^p \pmod p$, and $a^p \equiv a$, $b^p \equiv b$ by Fermat's theorem (Corollary~\ref{groups:corollary-euler-fermat}).
+Finally $i^p = i$ if $p \equiv 1 \pmod 4$ and $i^p = i^3 = -i$ if $p \equiv 3 \pmod 4$.
+\end{proof}
+
+This small computation contains the idea behind all reciprocity laws. Raising to the $p$-th power modulo $p$ is an automorphism of $\ZZ[i]$ reduced modulo $p$, and it is the reduction of one of the two automorphisms of $\ZZ[i]$, the identity or conjugation;
+$p$ splits when it is the identity, and which one occurs depends only on $p$ modulo $4$, because $i$ is a fourth root of unity.
+
+\subsection{How many Gaussian primes, and how far apart}\label{number-theory:subsection-gaussian-distribution}
+
+\begin{proposition}\label{number-theory:proposition-gaussian-prime-count}
+Let $\pi(x; 4, a)$ be the number of primes $p \leq x$ with $p \equiv a \pmod 4$. For $x \geq 2$, the number of Gaussian primes of norm at most $x$, up to associates, is
+\[
+1 + 2\pi(x; 4, 1) + \pi(\sqrt x; 4, 3) .
+\]
+In particular there are infinitely many Gaussian primes off the axes, and infinitely many on the axes.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{number-theory:theorem-gaussian-primes}, $1 + i$ has norm $2$, each $p \equiv 1 \pmod 4$ gives two primes of norm $p$, and each $q \equiv 3 \pmod 4$ gives one prime of norm $q^2$. There are infinitely many primes
+$p \equiv 1 \pmod 4$ (Section~\ref{number-theory:section-quadratic}). There are infinitely many $q \equiv 3 \pmod 4$: if $q_1, \ldots, q_k$ are such primes, then $4q_1 \cdots q_k - 1 \equiv 3 \pmod 4$ is not a product of primes that are all
+$\equiv 1 \pmod 4$, so it has a prime factor $\equiv 3 \pmod 4$, which is none of the $q_j$.
+\end{proof}
+
+The inert primes contribute little, as they are counted only up to $\sqrt x$. By the prime number theorem for arithmetic progressions (Chapter~\ref{analytic-number-theory}), $\pi(x; 4, 1) \sim \frac12\frac{x}{\log x}$, so the number of Gaussian
+primes of norm at most $x$ up to associates is $\sim \frac x{\log x}$, exactly as for the rational primes. A Gaussian integer of norm about $x$ is prime with a frequency of about $\frac{4}{\pi\log x}$, as there are about $\frac{\pi x}4$ Gaussian integers of
+norm at most $x$ up to associates.
+
+\begin{proposition}[Prime-free discs]\label{number-theory:proposition-gaussian-gaps}
+For every $R > 0$ there is a disc of radius $R$ in $\CC$, centred at a Gaussian integer, that contains no Gaussian prime.
+\end{proposition}
+
+\begin{proof}
+Let $w_1, \ldots, w_m$ be the Gaussian integers with $|w_j| \leq R$, and choose pairwise non-associate Gaussian primes $\pi_1, \ldots, \pi_m$. The ideals $(\pi_j^2)$ are pairwise coprime, so by the Chinese remainder theorem
+(Theorem~\ref{rings:theorem-chinese-remainder}) there is $z \in \ZZ[i]$ with $z \equiv -w_j \pmod{\pi_j^2}$ for all $j$. The Gaussian integers in the disc of radius $R$ around $z$ are the $z + w_j$, and $z + w_j$ is divisible by $\pi_j^2$, so it is
+not prime.
+\end{proof}
+
+\begin{remark}[Open questions]\label{number-theory:remark-gaussian-moat}
+\begin{enumerate}
+\item \emph{The Gaussian moat problem.} Can one walk from the origin to infinity, stepping only on Gaussian primes, with steps of bounded length? On the real line this is impossible with the rational primes, because of the gaps
+$n! + 2, \ldots, n! + n$. In the plane, a prime-free disc can be walked around, so Proposition~\ref{number-theory:proposition-gaussian-gaps} does not answer the question, which is open. Gethner, Wagon and Wick showed by a computer
+search that steps shorter than $\sqrt{26}$ are not enough \cite{gethner-wagon-wick-1998}.
+\item \emph{Primes $n^2 + 1$.} By Corollary~\ref{number-theory:corollary-gaussian-prime-test}, for $n \geq 1$ the number $n + i$ is a Gaussian prime if and only if $n^2 + 1$ is a prime. Whether this happens infinitely often, that is, whether the
+line at height $1$ in the picture contains infinitely many primes, is one of Landau's problems of 1912, still open.
+\end{enumerate}
+\end{remark}
+
+\subsection{Fourth powers}\label{number-theory:subsection-quartic}
+
+Just as the Legendre symbol describes squares modulo $p$ through $\pm1$, fourth powers are described by the fourth roots of unity, which live in $\ZZ[i]$. We call $\alpha \in \ZZ[i]$ \emph{odd} if $1 + i \nmid \alpha$, that is, if $N(\alpha)$ is odd. If
+$\pi$ is an odd prime, then $N(\pi) \equiv 1 \pmod 4$ in both cases of Theorem~\ref{number-theory:theorem-gaussian-primes}.
+
+\begin{definition}\label{number-theory:definition-quartic-character}
+Let $\pi$ be an odd prime of $\ZZ[i]$ and $\alpha \in \ZZ[i]$. The \emph{quartic residue character} $(\frac{\alpha}{\pi})_4$ is $0$ if $\pi \mid \alpha$, and otherwise the unique element of $\{1, i, -1, -i\}$ with
+\[
+\alpha^{(N(\pi) - 1)/4} \equiv \Bigl(\frac{\alpha}{\pi}\Bigr)_4 \pmod \pi .
+\]
+\end{definition}
+
+\begin{proposition}\label{number-theory:proposition-quartic-character}
+The quartic character is well defined and multiplicative in $\alpha$, and for $\pi \nmid \alpha$ the congruence $x^4 \equiv \alpha \pmod \pi$ is solvable in $\ZZ[i]$ if and only if $(\frac{\alpha}{\pi})_4 = 1$. If $\pi$ divides $p \equiv 1 \pmod 4$, an
+integer $a$ with $p \nmid a$ is a fourth power modulo $p$ if and only if $(\frac{a}{\pi})_4 = 1$.
+\end{proposition}
+
+\begin{proof}
+The differences of two distinct units of $\ZZ[i]$ are associate to $1 + i$ or to $2$, which $\pi$ does not divide; so $1, i, -1, -i$ are distinct in the field $k = \ZZ[i]/(\pi)$, and they are all the roots of $x^4 - 1$ in $k$. By
+Theorem~\ref{number-theory:theorem-gaussian-residue-fields} the class of $\alpha^{(N(\pi) - 1)/4}$ is such a root. Multiplicativity is clear. The group $k^\times$ is cyclic, of order $N(\pi) - 1$ divisible by $4$
+(Lemma~\ref{fields:lemma-cyclic}); in a cyclic group of order $4m$ with generator $g$, $g^s$ is a fourth power if and only if $4 \mid s$, if and only if $(g^s)^m = 1$. The last statement follows from $\FF_p \cong \ZZ[i]/(\pi)$.
+\end{proof}
+
+When is $2$ a fourth power modulo $p$? The answer, found by Gauss, is again in terms of the Gaussian prime above $p$. The following proof is due to Dirichlet; it needs only the Jacobi symbol.
+
+\begin{theorem}[Gauss]\label{number-theory:theorem-quartic-two}
+Let $p \equiv 1 \pmod 4$ be a prime, $p = a^2 + b^2$ with $a > 0$ odd and $b > 0$ even, and let $f$ be the integer modulo $p$ with $b \equiv af \pmod p$. Then $f^2 \equiv -1$ and
+\[
+2^{(p-1)/4} \equiv f^{ab/2} \pmod p .
+\]
+Consequently $2$ is a fourth power modulo $p$ if and only if $8 \mid b$, that is, if and only if $p = x^2 + 64y^2$ for some $x, y \in \ZZ$.
+\end{theorem}
+
+\begin{proof}
+As $a^2 + b^2 \equiv 0$ and $p \nmid a$, $f^2 \equiv -1 \pmod p$. We compute two Jacobi symbols (Proposition~\ref{number-theory:proposition-jacobi-symbol}); since $p \equiv 1 \pmod 4$, top and bottom may be exchanged freely.
+
+\emph{Step 1: $(\frac{a}{p}) = 1$.} Indeed $(\frac{a}{p}) = (\frac{p}{a}) = (\frac{b^2}{a}) = 1$, as $p \equiv b^2 \pmod a$ and $\gcd(a, b) = 1$.
+
+\emph{Step 2: $(\frac{a + b}{p}) = (\frac{2}{a + b})$.} The number $a + b$ is odd, and it is prime to $p$, since $0 < a + b < a^2 + b^2 = p$. From $2p = (a + b)^2 + (a - b)^2$ we get $2p \equiv (a - b)^2 \pmod{a + b}$, and $a - b$ is prime to $a + b$: a
+common prime factor would be odd and divide $2a$ and $2b$. So $(\frac{2p}{a + b}) = 1$, and $(\frac{a + b}{p}) = (\frac{p}{a + b}) = (\frac{2}{a + b}) = (-1)^{((a + b)^2 - 1)/8}$.
+
+\emph{Step 3: comparison.} Euler's criterion gives $(a + b)^{(p-1)/2} \equiv (\frac{a + b}{p})$. On the one hand $(a + b)^2 = p + 2ab \equiv 2ab \equiv 2a^2f \pmod p$, so
+\[
+(a + b)^{(p-1)/2} \equiv (2a^2f)^{(p-1)/4} = (2f)^{(p-1)/4}a^{(p-1)/2} \equiv (2f)^{(p-1)/4}
+\]
+by Step 1. On the other hand $-1 \equiv f^2$ and $(a + b)^2 - 1 = p - 1 + 2ab$, so the right side is
+\[
+(-1)^{((a + b)^2 - 1)/8} \equiv f^{((a + b)^2 - 1)/4} = f^{(p-1)/4 + ab/2} .
+\]
+Cancelling $f^{(p-1)/4}$ gives $2^{(p-1)/4} \equiv f^{ab/2}$.
+
+\emph{Conclusion.} $2$ is a fourth power modulo $p$ if and only if $2^{(p-1)/4} \equiv 1$ (Proposition~\ref{number-theory:proposition-power-residues}). As $f$ has order $4$ modulo $p$ and $a$ is odd, this means $4 \mid \frac{ab}2$, that is, $8 \mid b$; and
+then $p = a^2 + 64(b/8)^2$. Conversely, if $p = x^2 + 64y^2$, then $b = 8|y|$ by the uniqueness in Theorem~\ref{number-theory:theorem-fermat-two-squares}.
+\end{proof}
+
+\begin{example}\label{number-theory:example-quartic-two}
+$73 = 3^2 + 8^2$, so $2$ is a fourth power modulo $73$; indeed $2^9 = 512 = 7 \cdot 73 + 1$, so $2^{18} \equiv 1$. For $17 = 1^2 + 4^2$, $2$ is a square ($6^2 = 36 \equiv 2$) but not a fourth power: $2^4 = 16 \equiv -1$. The first primes modulo which
+$2$ is a fourth power among the $p \equiv 1 \pmod 4$ are $73, 89, 113, 233, 257$, with $89 = 5^2 + 8^2$, $113 = 7^2 + 8^2$, $233 = 13^2 + 8^2$, $257 = 1^2 + 16^2$.
+\end{example}
+
+\begin{lemma}[Primary Gaussian integers]\label{number-theory:lemma-primary-gaussian}
+Every odd $\alpha \in \ZZ[i]$ has exactly one associate that is $\equiv 1 \pmod{(1 + i)^3}$; it is called \emph{primary}.
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{number-theory:proposition-gaussian-euler} the ring $\ZZ[i]/((1 + i)^3)$ has $8 \cdot \frac12 = 4$ units. The four units $1, i, -1, -i$ of $\ZZ[i]$ are incongruent modulo $(1 + i)^3$, their differences being associate to $1 + i$ or
+$(1 + i)^2$. So the class of $\alpha$ is the class of exactly one $u \in \{1, i, -1, -i\}$, and $u^{-1}\alpha$ is the associate wanted.
+\end{proof}
+
+For example $-3$, $-7$, $-1 + 2i$, $3 + 2i$ and $1 + 4i$ are primary: a sign convention that, like the restriction to positive primes in $\ZZ$, is needed to state a reciprocity law.
+
+\begin{remark}[Biquadratic reciprocity]\label{number-theory:remark-biquadratic}
+For non-associate primary primes $\pi$ and $\theta$ of $\ZZ[i]$,
+\[
+\Bigl(\frac{\pi}{\theta}\Bigr)_4 = \Bigl(\frac{\theta}{\pi}\Bigr)_4(-1)^{\frac{N(\pi) - 1}4\cdot\frac{N(\theta) - 1}4} .
+\]
+Gauss announced the law in 1832, in the paper in which he introduced the ring $\ZZ[i]$ and proved its unique factorisation: the statement, he wrote, becomes simple only when the field of arithmetic is extended to these numbers. The first published proofs are
+Eisenstein's (1844), by Gauss and Jacobi sums, see \cite[Chapter 9]{ireland-rosen}.
+\end{remark}
+
 \subsection{Eisenstein integers}\label{number-theory:subsection-eisenstein}
 
 Let $\omega = e^{2\pi i/3} = \frac{-1 + \sqrt{-3}}{2}$, a root of $x^2 + x + 1$, so that $\omega^2 = -1 - \omega = \bar\omega$. The ring of \emph{Eisenstein integers} is
@@ -1033,7 +1380,7 @@ Every prime of $\ZZ[\omega]$ not associate to $1 - \omega$ has exactly one prima
 \emph{Cubic reciprocity} (Eisenstein, 1844; stated by Jacobi) says that for primary primes $\pi_1$, $\pi_2$ of distinct norms, $(\frac{\pi_1}{\pi_2})_3 = (\frac{\pi_2}{\pi_1})_3$. Its proof uses
 the cubic analogues of Gauss sums and Jacobi sums \cite[Chapter 9]{ireland-rosen}. A consequence, conjectured by Euler and proved by Gauss, is that for a prime $p \equiv 1 \pmod 3$, $2$ is a cube
 modulo $p$ if and only if $p = x^2 + 27y^2$ for integers $x, y$: for example $31 = 2^2 + 27 \cdot 1^2$ and $2 \equiv 4^3 \pmod{31}$, while $7 = 2^2 + 3 \cdot 1^2$ is not of the form $x^2 + 27y^2$ and
-the cubes modulo $7$ are $\pm1$. Biquadratic reciprocity, in $\ZZ[i]$, is similar; Artin's reciprocity law of class field theory contains them all.
+the cubes modulo $7$ are $\pm1$. Biquadratic reciprocity, in $\ZZ[i]$, is similar (Remark~\ref{number-theory:remark-biquadratic}); Artin's reciprocity law of class field theory contains them all.
 \end{remark}
 
 \subsection{Failure of unique factorisation}\label{number-theory:subsection-failure-ufd}
@@ -1304,20 +1651,16 @@ $p_i \neq 3$ and $4 \equiv 1$). A prime $q \mid N$ satisfies $q > 3$ and $x^2 \e
 \end{solution}
 
 \begin{exercise}\label{number-theory:exercise-jacobi}
-For an odd $n = p_1 \cdots p_r$ (primes not necessarily distinct) and any integer $a$, the \emph{Jacobi symbol} is $(\frac{a}{n}) = \prod_i(\frac{a}{p_i})$. Show that it is multiplicative in $a$ and in $n$,
-that $(\frac{-1}{n}) = (-1)^{(n-1)/2}$, $(\frac{2}{n}) = (-1)^{(n^2-1)/8}$, and $(\frac{m}{n})(\frac{n}{m}) = (-1)^{\frac{m-1}{2}\cdot\frac{n-1}{2}}$ for coprime odd positive $m$, $n$. Use it to compute
-$(\frac{1001}{9907})$ without factoring $1001$, given that $9907$ is prime. Show by an example that $(\frac{a}{n}) = 1$ does not imply that $a$ is a square modulo $n$.
+Compute the Legendre symbol $(\frac{1001}{9907})$ without factoring $1001$, given that $9907$ is prime. Show that for an odd $n$ which is not a perfect square there is $a$ with $(\frac{a}{n}) = -1$.
 \end{exercise}
 
 \begin{solution}
-Multiplicativity in $n$ is the definition, and in $a$ follows from Proposition~\ref{number-theory:proposition-euler-criterion}(3). The functions $u \mapsto (-1)^{(u-1)/2}$ and $u \mapsto (-1)^{(u^2-1)/8}$
-are multiplicative on odd integers: for odd $u, v$, $\frac{uv - 1}{2} - \frac{u - 1}{2} - \frac{v - 1}{2} = \frac{(u - 1)(v - 1)}{2} \equiv 0 \pmod 2$, and
-$\frac{u^2v^2 - 1}{8} - \frac{u^2 - 1}{8} - \frac{v^2 - 1}{8} = \frac{(u^2 - 1)(v^2 - 1)}{8} \equiv 0 \pmod 2$, as $8 \mid u^2 - 1$ (Example~\ref{number-theory:example-congruences}(2)). So the two
-supplementary laws pass from primes to products. Likewise $(m, n) \mapsto (-1)^{\frac{m-1}{2}\frac{n-1}{2}}$ is multiplicative in each variable, so reciprocity for the Jacobi symbol follows from the prime
-case by writing both $m$ and $n$ as products of primes. Now $1001 \equiv 1 \pmod 4$, so $(\frac{1001}{9907}) = (\frac{9907}{1001}) = (\frac{898}{1001}) = (\frac{2}{1001})(\frac{449}{1001})$. As
+We use Proposition~\ref{number-theory:proposition-jacobi-symbol}. As $1001 \equiv 1 \pmod 4$, $(\frac{1001}{9907}) = (\frac{9907}{1001}) = (\frac{898}{1001}) = (\frac{2}{1001})(\frac{449}{1001})$. As
 $1001 \equiv 1 \pmod 8$, $(\frac{2}{1001}) = 1$, and $449 \equiv 1 \pmod 4$ gives $(\frac{449}{1001}) = (\frac{1001}{449}) = (\frac{103}{449}) = (\frac{449}{103}) = (\frac{37}{103}) = (\frac{103}{37}) =
-(\frac{29}{37}) = (\frac{37}{29}) = (\frac{8}{29}) = (\frac{2}{29})^3 = -1$, as $29 \equiv 5 \pmod 8$. So $(\frac{1001}{9907}) = -1$, and $1001$ is not a square modulo $9907$. Finally
-$(\frac{2}{15}) = (\frac{2}{3})(\frac{2}{5}) = (-1)(-1) = 1$, but $2$ is not a square modulo $15$, since it is not a square modulo $3$.
+(\frac{29}{37}) = (\frac{37}{29}) = (\frac{8}{29}) = (\frac{2}{29})^3 = -1$, as $29 \equiv 5 \pmod 8$. So $1001$ is not a square modulo $9907$.
+
+For the second part, some prime $p$ divides $n$ with an odd exponent $k$; write $n = p^km$ with $p \nmid m$. By the Chinese remainder theorem (Theorem~\ref{number-theory:theorem-crt}) choose $a$ that is a non-square modulo $p$ and
+$\equiv 1 \pmod m$. Then $(\frac{a}{n}) = (\frac{a}{p})^k(\frac{1}{m}) = (-1)^k = -1$.
 \end{solution}
 
 \begin{exercise}\label{number-theory:exercise-mersenne}
@@ -1358,6 +1701,35 @@ Factor $11 + 7i$ into Gaussian primes, and list all representations of $65$ as a
 $N(11 + 7i) = 170 = 2 \cdot 5 \cdot 17$. Dividing by $1 + i$: $(11 + 7i)(1 - i)/2 = 9 - 2i$, of norm $85$. Of the primes $2 \pm i$ of norm $5$, $2 - i$ divides: $(9 - 2i)(2 + i)/5 = 4 + i$, of norm $17$.
 So $11 + 7i = (1 + i)(2 - i)(4 + i)$. For $65 = 5 \cdot 13$, $r_2(65) = 4(d_1 - d_3) = 4 \cdot 4 = 16$, the divisors $1, 5, 13, 65$ all being $\equiv 1 \pmod 4$; the representations are
 $(\pm1, \pm8)$, $(\pm8, \pm1)$, $(\pm4, \pm7)$, $(\pm7, \pm4)$, coming from $65 = 1 + 64 = 16 + 49$.
+\end{solution}
+
+\begin{exercise}\label{number-theory:exercise-gaussian-recognise}
+Which of $11$, $11i$, $13$, $10 + 3i$, $7 + 4i$, $6 + 6i$, $15 + 2i$, $1 + 20i$ are Gaussian primes? Factor those that are not.
+\end{exercise}
+
+\begin{solution}
+By Corollary~\ref{number-theory:corollary-gaussian-prime-test}: $11$ and $11i$ are prime ($11 \equiv 3 \pmod 4$); $13 = (3 + 2i)(3 - 2i)$ is not. $10 + 3i$ has norm $109$, prime, so it is prime. $7 + 4i$ has norm $65 = 5 \cdot 13$:
+$(7 + 4i)(2 - i)/5 = (18 + i)/5$ is not in $\ZZ[i]$, and $(7 + 4i)(2 + i)/5 = (10 + 15i)/5 = 2 + 3i$, so $7 + 4i = (2 - i)(2 + 3i)$. $6 + 6i = 2 \cdot 3 \cdot (1 + i) = -i \cdot 3(1 + i)^3$. $15 + 2i$ has norm $229$, prime, so it is prime, and
+$1 + 20i$ has norm $401$, prime, so it is prime.
+\end{solution}
+
+\begin{exercise}\label{number-theory:exercise-gaussian-coprime-norm}
+Let $z = a + bi$ with $\gcd(a, b) = 1$. Show that no prime $q \equiv 3 \pmod 4$ divides $a^2 + b^2$, that $z$ is not divisible by both $\pi$ and $\bar\pi$ for any $\pi$ above $p \equiv 1 \pmod 4$, and that $\ZZ[i]/(z) \cong \ZZ/(a^2 + b^2)\ZZ$.
+\end{exercise}
+
+\begin{solution}
+If $q \mid N(z) = z\bar z$ with $q$ prime in $\ZZ[i]$, then $q \mid z$ or $q \mid \bar z$, so $q \mid a$ and $q \mid b$, a contradiction. If the non-associate primes $\pi$ and $\bar\pi$ both divide $z$, so does $p = \pi\bar\pi$, again impossible.
+Let $n = a^2 + b^2$. The kernel of $\ZZ \to \ZZ[i]/(z)$ consists of the integers $m$ with $m/z = m(a - bi)/n \in \ZZ[i]$, that is, $n \mid ma$ and $n \mid mb$; as $\gcd(a, b) = 1$ this means $n \mid m$. So $\ZZ/n\ZZ$ embeds in $\ZZ[i]/(z)$, which has $n$
+elements by Proposition~\ref{number-theory:proposition-gaussian-residue-count}.
+\end{solution}
+
+\begin{exercise}\label{number-theory:exercise-gaussian-units-mod-five}
+Find the structure of the group of units of $\ZZ[i]/(5)$ and of $\ZZ[i]/(3)$, and the values $\Phi(5)$, $\Phi(3)$, $\Phi(1 + 7i)$.
+\end{exercise}
+
+\begin{solution}
+$\ZZ[i]/(5) \cong \FF_5 \times \FF_5$, so its group of units is $\ZZ/4\ZZ \times \ZZ/4\ZZ$, of order $16 = 25(1 - \frac15)^2$; $\ZZ[i]/(3) = \FF_9$ has the cyclic group of units $\ZZ/8\ZZ$. $N(1 + 7i) = 50 = 2 \cdot 5^2$, and
+$1 + 7i$ is not divisible by $5$, so it is divisible by $1 + i$ and by the square of one prime of norm $5$: $\Phi(1 + 7i) = 50 \cdot \frac12 \cdot \frac45 = 20$.
 \end{solution}
 
 \begin{exercise}\label{number-theory:exercise-sqrt-minus-two}

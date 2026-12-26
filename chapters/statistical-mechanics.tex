@@ -6,9 +6,9 @@
 A litre of air contains about $10^{22}$ molecules. Nobody can solve their equations of motion, and nobody wants to: what one observes are a few quantities, the pressure, the temperature, the energy, which are averages over enormous numbers of particles. Statistical mechanics, created by Maxwell, Boltzmann and Gibbs, replaces the exact state by a probability measure, and explains the laws of thermodynamics as laws of large numbers. Its most striking phenomenon is the \emph{phase transition}: water freezes at one
 temperature, iron loses its magnetism at another, and nothing in the local interactions of the molecules announces it. Mathematically, a phase transition is a non-analyticity of a limit, or the non-uniqueness of an infinite-volume measure, and to prove that it happens is hard.
 
-The chapter introduces the ensembles of Gibbs and their variational principle, solves the Ising model in one dimension and in the mean-field approximation, proves the existence of a phase transition in two dimensions by Peierls' argument, and then turns to two models of pure probability born in this context: percolation, and random walks seen as electrical networks. General references are \cite{friedli-velenik}, \cite{grimmett-percolation} and \cite{lyons-peres}.
+The chapter introduces the ensembles of Gibbs and their variational principle, solves the Ising model in one dimension and in the mean-field approximation, proves the existence of a phase transition in two dimensions by Peierls' argument, together with Griffiths' inequalities, Kramers--Wannier duality and the Lee--Yang theorem, and then turns to two models of pure probability born in this context: percolation, and random walks seen as electrical networks. General references are \cite{friedli-velenik}, \cite{grimmett-percolation} and \cite{lyons-peres}.
 
-\noindent\textbf{Prerequisites.} Chapter~\ref{probability} (Probability), Chapter~\ref{martingales} (Martingales), Chapter~\ref{information-theory} (Information Theory), Chapter~\ref{graph-theory} (Graph Theory) and Chapter~\ref{classical-mechanics} (Classical Mechanics).
+\noindent\textbf{Prerequisites.} Chapter~\ref{probability} (Probability), Chapter~\ref{martingales} (Martingales), Chapter~\ref{information-theory} (Information Theory), Chapter~\ref{graph-theory} (Graph Theory), Chapter~\ref{complex-analysis} (Complex Analysis), for the Lee--Yang theorem, and Chapter~\ref{classical-mechanics} (Classical Mechanics).
 
 \begin{notation}\label{statistical-mechanics:notation-temperature}
 We measure temperature $T$ in units of energy, so that Boltzmann's constant is $1$, and write $\beta = \frac1T$ for the \emph{inverse temperature}. Logarithms are natural. For a finite set $\Omega$ and a function $f$ on it, $\langle f\rangle_p = \sum_\omega p(\omega)f(\omega)$ is the expectation with respect to the probability $p$.
@@ -199,11 +199,144 @@ If $\beta J \geq \log3$, then $\langle\sigma_0\rangle_n^+ \geq \frac56$ and $\la
 and $\langle\sigma_0\rangle_n^+ = 1 - 2\mu(\sigma_0 = -1) \geq \frac56$.
 \end{proof}
 
-By the correlation inequalities of Griffiths, Kelly and Sherman, $\langle\sigma_0\rangle_n^+$ decreases with $n$, and its limit, the spontaneous magnetisation, is positive at low temperature and zero at high temperature. Onsager computed in $1944$ the free energy of the model on $\ZZ^2$ exactly \cite{onsager-1944}: the critical point is $\sinh(2\beta_cJ) = 1$, that is $\beta_cJ = \frac12\log(1 + \sqrt2)$, and the spontaneous magnetisation, announced by Onsager and proved by Yang in $1952$, is
+\subsection{The inequalities of Griffiths}\label{statistical-mechanics:subsection-griffiths}
+
+Is there one temperature that separates order and disorder? This requires that the magnetisation be monotone in $\beta$, which is plausible but not obvious. It follows from inequalities for the correlations. For $A \subseteq \Lambda$ write $\sigma_A = \prod_{i \in A}\sigma_i$, with $\sigma_\emptyset = 1$, and consider the general Gibbs measure on
+$\{1, -1\}^\Lambda$ with weights $\exp\bigl(\sum_AK_A\sigma_A\bigr)$, where the $K_A$ are real numbers. The Ising model has $K_{\{i, j\}} = \beta J$ for the edges and $K_{\{i\}} = \beta h$.
+
+\begin{theorem}[Griffiths, Kelly, Sherman]\label{statistical-mechanics:theorem-gks}
+If $K_C \geq 0$ for all $C \subseteq \Lambda$, then for all $A, B \subseteq \Lambda$
+\[
+\langle\sigma_A\rangle \geq 0, \qquad \langle\sigma_A\sigma_B\rangle \geq \langle\sigma_A\rangle\langle\sigma_B\rangle .
+\]
+So $\langle\sigma_A\rangle$ is a nondecreasing function of every $K_B$, as long as all $K_C$ are $\geq 0$.
+\end{theorem}
+
+\begin{proof}
+\emph{First inequality.} $Z\langle\sigma_A\rangle = \sum_\sigma\sigma_A\prod_Ce^{K_C\sigma_C}$. Expand the exponentials in power series and multiply out: we get a series with nonnegative coefficients of terms $\sum_\sigma\sigma_{A}\sigma_{C_1}\cdots\sigma_{C_r}$. Such a product of spins is a product $\prod_i\sigma_i^{n_i}$, and $\sum_\sigma\prod_i\sigma_i^{n_i} = \prod_i(1 + (-1)^{n_i}) \geq 0$.
+
+\emph{Second inequality} (Ginibre's proof). Take two independent copies $\sigma$, $\sigma^{\prime}$ of the system. Then
+\[
+Z^2\bigl(\langle\sigma_A\sigma_B\rangle - \langle\sigma_A\rangle\langle\sigma_B\rangle\bigr) = \sum_{\sigma, \sigma^{\prime}}\sigma_A(\sigma_B - \sigma^{\prime}_B)\,e^{\sum_CK_C(\sigma_C + \sigma^{\prime}_C)} .
+\]
+Substitute $\sigma^{\prime}_i = \sigma_i\tau_i$ with $\tau \in \{1, -1\}^\Lambda$, so that $\sigma^{\prime}_C = \sigma_C\tau_C$. The sum becomes
+\[
+\sum_\tau(1 - \tau_B)\sum_\sigma\sigma_A\sigma_B\,e^{\sum_CK_C(1 + \tau_C)\sigma_C} .
+\]
+For fixed $\tau$ the inner sum is nonnegative by the first inequality, applied to the numbers $K_C(1 + \tau_C) \geq 0$ and to the product $\sigma_A\sigma_B$, which is $\sigma_D$ for the symmetric difference $D$; and $1 - \tau_B \geq 0$.
+
+\emph{Monotonicity.} $\frac{\partial}{\partial K_B}\langle\sigma_A\rangle = \langle\sigma_A\sigma_B\rangle - \langle\sigma_A\rangle\langle\sigma_B\rangle \geq 0$.
+\end{proof}
+
+\begin{theorem}\label{statistical-mechanics:theorem-critical-temperature}
+For the Ising model on $\ZZ^2$ with $h = 0$ the limit $m^*(\beta) = \lim_n\langle\sigma_0\rangle_n^+$ exists, the \emph{spontaneous magnetisation}; it is nondecreasing in $\beta$. There is $\beta_c$ with $\frac1{4J} \leq \beta_c \leq \frac{\log3}J$ such that $m^*(\beta) = 0$ for $\beta < \beta_c$ and $m^*(\beta) > 0$ for $\beta > \beta_c$.
+\end{theorem}
+
+\begin{proof}
+\emph{Existence.} The plus boundary condition gives, besides the pairs in $\Lambda_n$, terms $\beta J\sigma_i\sigma_j$ with $\sigma_j = 1$, that is, constants $K_{\{i\}} \geq 0$ for the spins near the boundary. Take the system in $\Lambda_{n+1}$ with plus boundary condition and add $K\sum_i\sigma_i$ over $i \in \Lambda_{n+1} \setminus \Lambda_n$. By Theorem~\ref{statistical-mechanics:theorem-gks}
+$\langle\sigma_0\rangle$ is nondecreasing in $K \geq 0$; for $K = 0$ it is $\langle\sigma_0\rangle_{n+1}^+$, and for $K \to \infty$ it tends to $\langle\sigma_0\rangle_n^+$, because only the configurations with $\sigma_i = 1$ on $\Lambda_{n+1} \setminus \Lambda_n$ survive. So $\langle\sigma_0\rangle_n^+$ decreases with $n$ and is $\geq 0$. For each $n$ it is
+nondecreasing in $\beta$, and so is the limit. Let $\beta_c = \sup\{\beta : m^*(\beta) = 0\}$. By Theorem~\ref{statistical-mechanics:theorem-peierls}, $\beta_c \leq \frac{\log3}J$.
+
+\emph{High temperature.} Let $K = \beta J$, $x \in \Lambda_n$ and let $s = \sigma_1 + \sigma_2 + \sigma_3 + \sigma_4$ be the sum of the spins at the neighbours of $x$, some of which may be boundary spins. Given all the other spins, $\sigma_x$ has the expectation $\frac{e^{Ks} - e^{-Ks}}{e^{Ks} + e^{-Ks}} = \tanh(Ks)$. As an odd function of four signs, symmetric in them, this has the form
+$\tanh(Ks) = a\,s + b\,e_3$, where $e_3$ is the sum of the four products of three of the $\sigma_i$: if all signs are $+$, $s = e_3 = 4$, and if one is $-$, $s = 2$ and $e_3 = -2$, so
+\[
+a = \frac{\tanh4K + 2\tanh2K}8 \leq K , \qquad b = \frac{\tanh4K - 2\tanh2K}8 \leq 0 ,
+\]
+because $\tanh$ is concave on $[0, \infty)$ with $\tanh(0) = 0$ and $\tanh(u) \leq u$. The expectations of the products in $e_3$ are nonnegative by Theorem~\ref{statistical-mechanics:theorem-gks}, so $\langle\sigma_x\rangle_n^+ \leq K\sum_{y \sim x}\langle\sigma_y\rangle_n^+$. Starting from $x = 0$ and iterating, as long as the points are in $\Lambda_n$, we get
+$\langle\sigma_0\rangle_n^+ \leq (4K)^{n+1}$, which tends to $0$ if $K < \frac14$. So $\beta_cJ \geq \frac14$.
+\end{proof}
+
+Onsager computed in $1944$ the free energy of the model on $\ZZ^2$ exactly \cite{onsager-1944}: the critical point is $\sinh(2\beta_cJ) = 1$, that is $\beta_cJ = \frac12\log(1 + \sqrt2) \approx 0.44$, and the spontaneous magnetisation, announced by Onsager and proved by Yang in $1952$, is
 $(1 - \sinh^{-4}(2\beta J))^{1/8}$ for $\beta > \beta_c$, with the critical exponent $\frac18$. In three dimensions no exact solution is known.
 
+\subsection{Duality}\label{statistical-mechanics:subsection-duality}
+
+The value of the critical point had been guessed by Kramers and Wannier three years before Onsager, from a symmetry that exchanges high and low temperatures. Let $a, b \geq 2$ and let $G = (V, E)$ be the rectangle $\{1, \ldots, a\} \times \{1, \ldots, b\}$ in $\ZZ^2$. Let $G^*$ be the set of the $(a - 1)(b - 1)$ unit squares inside the rectangle, two squares being
+neighbours if they share an edge. A subset $E^{\prime} \subseteq E$ is \emph{even} if every vertex is an end of an even number of edges of $E^{\prime}$. Write $K = \beta J$, let $Z_G(K) = \sum_\sigma\exp(K\sum_{ij \in E}\sigma_i\sigma_j)$ be the partition function on $V$ with no condition at the boundary, and let $Z^+_{G^*}(K)$ be the partition function for spins on the squares, with
+all spins outside the rectangle equal to $+1$: each $e \in E$ separates two squares, or a square and the exterior, and contributes $K$ times the product of the two spins.
+
+\begin{theorem}[Kramers--Wannier duality]\label{statistical-mechanics:theorem-kramers-wannier}
+Let $K, K^* > 0$ with $\sinh(2K)\sinh(2K^*) = 1$. Then
+\[
+Z_G(K) = 2^{|V|}\Bigl(\frac{\sinh2K}2\Bigr)^{|E|/2}Z^+_{G^*}(K^*) .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{High temperature expansion.} For $\sigma_i\sigma_j = \pm1$, $e^{K\sigma_i\sigma_j} = \cosh K\,(1 + \sigma_i\sigma_j\tanh K)$. Multiplying out over $E$ and summing over $\sigma$, the term of a subset $E^{\prime}$ contains each $\sigma_i$ with the exponent equal to the number of edges of $E^{\prime}$ at $i$, and its sum is $2^{|V|}$ if $E^{\prime}$ is even and $0$ otherwise. So
+\[
+Z_G(K) = 2^{|V|}(\cosh K)^{|E|}\sum_{E^{\prime}\text{ even}}(\tanh K)^{|E^{\prime}|} .
+\]
+
+\emph{Low temperature expansion.} For a configuration $\tau$ on the squares let $\Gamma(\tau) \subseteq E$ be the set of edges that separate different spins. Its weight is $e^{K^*(|E| - 2|\Gamma(\tau)|)}$. We claim that $\tau \mapsto \Gamma(\tau)$ is a bijection onto the even subsets. Going around a vertex one meets four squares or parts of the exterior, and the spin changes an
+even number of times; so $\Gamma(\tau)$ is even. $\tau$ is determined by $\Gamma(\tau)$, starting from the exterior. Conversely let $E^{\prime}$ be even, and let the spin of a square be $(-1)^c$, where $c$ is the number of horizontal edges of $E^{\prime}$ met by the vertical half line going up from its centre; outside the rectangle put $+1$. Two vertically adjacent
+squares have different spins if and only if the horizontal edge between them is in $E^{\prime}$. For two horizontally adjacent squares, with $e = \{(i, j), (i, j + 1)\}$ between them, add the numbers of edges of $E^{\prime}$ at the vertices $(i, k)$, $k \geq j + 1$. The sum is even; it counts the horizontal edges of $E^{\prime}$ met by the two half lines once, the
+vertical edges above $e$ twice, and $e$ once if $e \in E^{\prime}$. So the spins differ if and only if $e \in E^{\prime}$. The same computation holds at the left and right sides of the rectangle; at its lower side, the number $c$ of a half line starting below the rectangle is even, by adding up the degrees of the vertices to the left of it. So $\Gamma(\tau) = E^{\prime}$, and
+\[
+Z^+_{G^*}(K^*) = e^{K^*|E|}\sum_{E^{\prime}\text{ even}}e^{-2K^*|E^{\prime}|} .
+\]
+
+\emph{Comparison.} $\sinh(2K)\sinh(2K^*) = 1$ is equivalent to $e^{-2K^*} = \tanh K$: if $t = \tanh K$, $\sinh2K = \frac{2t}{1 - t^2}$, and $\sinh2K^* = \frac{1 - u^2}{2u}$ for $u = e^{-2K^*}$, a decreasing function of $u$ that has the value $\frac{1 - t^2}{2t}$ at $u = t$. So the two sums are equal, and the quotient of the factors for each edge is
+$\cosh K\,e^{-K^*} = \cosh K\sqrt{\tanh K} = \sqrt{\sinh K\cosh K} = \sqrt{\tfrac12\sinh2K}$.
+\end{proof}
+
+Let $\psi(K) = \lim\frac1{|V|}\log Z_G(K)$ as $a, b \to \infty$. The limit exists and does not depend on the boundary condition, because cutting a rectangle into smaller ones, or changing the boundary condition, changes the energy only along the boundaries, which contain a negligible proportion of the edges \cite{friedli-velenik}. As $|E| \sim 2|V|$, the theorem gives
+\[
+\psi(K) = \psi(K^*) + \log\sinh(2K) .
+\]
+When $K$ grows from $0$ to $\infty$, $K^*$ decreases from $\infty$ to $0$. If $\psi$ is not analytic at a point $K_c$, it is not analytic at $K_c^*$ either. So \emph{if there is exactly one} singular point, it must satisfy $K_c = K_c^*$, that is, $\sinh(2K_c) = 1$, the value found by Onsager.
+
+\subsection{The theorem of Lee and Yang}\label{statistical-mechanics:subsection-lee-yang}
+
+For the Ising model on a finite graph with the field $h$, let $z = e^{-2\beta h}$. If $S$ is the set of the minus spins, the energy is a constant plus $2J$ times the number of edges leaving $S$ plus $2h|S|$. So
+\[
+Z = e^{\beta J|E| + \beta h|\Lambda|}P(z), \qquad P(z) = \sum_{S \subseteq \Lambda}z^{|S|}e^{-2\beta J|\partial S|},
+\]
+where $\partial S$ is the set of edges with exactly one end in $S$. The coefficients of $P$ are positive, so there are no zeros for real $h$. Lee and Yang found in $1952$ where the complex zeros are \cite{lee-yang-1952}.
+
+\begin{lemma}\label{statistical-mechanics:lemma-asano}
+Call a polynomial in $z_1, \ldots, z_n$ \emph{stable} here if it has no zeros with $|z_i| < 1$ for all $i$.
+\begin{enumerate}
+\item For $-1 < a < 1$, $1 + az_1 + az_2 + z_1z_2$ is stable.
+\item (Asano's contraction) Let $A + Bz_1 + Cz_2 + Dz_1z_2$ be stable, where $A, B, C, D$ are polynomials in the other variables $z_3, \ldots, z_n$. Then $A + Dz_1$ is stable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) A zero has $z_2 = -\frac{1 + az_1}{a + z_1}$ (if $z_1 = -a$, the polynomial is $1 - a^2 \neq 0$). For $|z_1| < 1$, $|1 + az_1|^2 - |a + z_1|^2 = (1 - a^2)(1 - |z_1|^2) > 0$, so $|z_2| > 1$.
+
+(2) Fix $z_3, \ldots, z_n$ with absolute values less than $1$. Putting $z_1 = z_2 = z$, the polynomial $A + (B + C)z + Dz^2$ has no zeros with $|z| < 1$. So $A \neq 0$, and if $D \neq 0$ the product of the two roots is $\frac AD$, with $|\frac AD| \geq 1$. Hence $A + Dz_1 \neq 0$ for $|z_1| < 1$.
+\end{proof}
+
+\begin{theorem}[Lee--Yang circle theorem]\label{statistical-mechanics:theorem-lee-yang}
+Let $\beta, J > 0$. For every finite graph all the zeros of $P$ lie on the circle $|z| = 1$. In other words, $Z \neq 0$ unless $h$ is purely imaginary.
+\end{theorem}
+
+\begin{proof}
+Let $a = e^{-2\beta J} \in (0, 1)$. Consider the polynomial in one variable for each vertex
+\[
+\tilde P = \sum_{S \subseteq \Lambda}a^{|\partial S|}\prod_{i \in S}z_i .
+\]
+We show that it is stable; then $P(z) \neq 0$ for $|z| < 1$. Take a separate variable $z_{e,i}$ for each edge $e$ and each end $i$ of $e$. The product over the edges $e = \{i, j\}$ of $1 + az_{e,i} + az_{e,j} + z_{e,i}z_{e,j}$ is stable by the lemma. It is the sum over all subsets $T$ of the set of these variables, of the product of the variables in $T$ times $a$ to the number of edges with
+exactly one of their two variables in $T$. Now contract the variables belonging to the same vertex $i$ two at a time: a contraction keeps the terms that contain both variables or none, and replaces the product of the two by one variable. After all the contractions, the terms that are left are those in which, for each vertex, all or none of its variables occur, and this is
+$\tilde P$ (an isolated vertex contributes a factor $1 + z_i$, which is stable). By the lemma $\tilde P$ is stable.
+
+Finally $|\partial S| = |\partial(\Lambda \setminus S)|$ gives $P(z) = z^{|\Lambda|}P(\frac1z)$. So if $P(z) = 0$ with $|z| > 1$, then $P(\frac1z) = 0$ with $|\frac1z| < 1$, which is impossible.
+\end{proof}
+
+\begin{corollary}\label{statistical-mechanics:corollary-lee-yang}
+Let $G_n$ be finite graphs with $N_n$ vertices, whose degrees are bounded by a constant, and suppose that $\psi(h) = \lim_n\frac1{N_n}\log Z_{G_n}(h)$ exists for every real $h > 0$. Then $\psi$ is a real analytic function of $h > 0$. So an Ising ferromagnet has no phase transition in $h$ at any $h \neq 0$.
+\end{corollary}
+
+\begin{proof}
+In the half plane $U = \{\operatorname{Re}h > 0\}$, $|e^{-2\beta h}| < 1$, so $Z_{G_n}$ has no zeros, and since $U$ is convex it has a holomorphic logarithm there, real for real $h$. Let $\varphi_n = \exp(\frac1{N_n}\log Z_{G_n})$. As $|Z_{G_n}(h)| \leq 2^{N_n}e^{\beta JcN_n + \beta|h|N_n}$ for a constant $c$, the functions $\varphi_n$ are locally bounded. By Montel's theorem
+(Theorem~\ref{complex-analysis:theorem-montel}) every subsequence has a subsequence converging to a holomorphic function, which on the positive half line is $e^\psi$; by the identity theorem the limit does not depend on the subsequence. So $e^\psi$ is the restriction of a holomorphic function, and it is positive, because $Z_{G_n}(h) \geq e^{\beta hN_n}$ (the term with all spins $+$) for $h > 0$. Hence
+$\psi$ is real analytic.
+\end{proof}
+
 \begin{remark}[Lee and Yang]\label{statistical-mechanics:remark-lee-yang}
-For a finite graph $Z$ is a polynomial in $z = e^{-2\beta h}$, up to a factor, and has no real positive zeros. Lee and Yang proved in $1952$ that, for every ferromagnetic Ising model, all its zeros lie on the unit circle $|z| = 1$ \cite{lee-yang-1952}. In the limit of infinite volume the zeros may accumulate on the circle and pinch the real axis at $z = 1$, that is $h = 0$; this is the only place where a phase transition in $h$ can occur. The theorem has become a chapter of the theory of stable polynomials.
+In the limit of infinite volume the zeros may accumulate on the circle and pinch the real axis at $z = 1$, that is $h = 0$; by the corollary this is the only place where a phase transition in $h$ can occur, and at low temperature it does occur, by Theorem~\ref{statistical-mechanics:theorem-peierls}. The proof by contraction is due to Asano and Ruelle. It has become a chapter of the theory of stable
+polynomials, with applications to combinatorics.
 \end{remark}
 
 \section{Percolation}\label{statistical-mechanics:section-percolation}
@@ -263,6 +396,36 @@ A self-avoiding path of length $m + n$ is a path of length $m$ followed by a tra
 \end{proof}
 
 For the hexagonal lattice Duminil-Copin and Smirnov proved in $2012$ that $\mu = \sqrt{2 + \sqrt2}$, as Nienhuis had predicted. For $\ZZ^2$, $\mu \approx 2.638$ is known only numerically.
+
+\subsection{Positive association}\label{statistical-mechanics:subsection-harris}
+
+If one path is open, the others are more likely to be open too. This is the content of an inequality of Harris, found in his work on percolation \cite{harris-1960}. For a finite or countable set $E$ order $\{0, 1\}^E$ coordinate by coordinate. A function $f$ on it is \emph{increasing} if $\omega \leq \omega^{\prime}$ implies $f(\omega) \leq f(\omega^{\prime})$, and an event is increasing
+if its indicator function is: opening more edges cannot destroy it.
+
+\begin{theorem}[Harris' inequality]\label{statistical-mechanics:theorem-harris}
+Let the coordinates of $\omega \in \{0, 1\}^E$ be independent. If $f$ and $g$ are bounded, measurable and increasing, then $E[fg] \geq E[f]E[g]$. In particular $P(A \cap B) \geq P(A)P(B)$ for increasing events.
+\end{theorem}
+
+\begin{proof}
+\emph{One coordinate.} If $E$ has one element and $P(\omega = 1) = p$, then $E[fg] - E[f]E[g] = p(1 - p)(f(1) - f(0))(g(1) - g(0)) \geq 0$.
+
+\emph{Finitely many coordinates.} By induction. Let $\omega = (\omega^{\prime}, \omega_n)$. For fixed $\omega_n$, the functions $f(\cdot, \omega_n)$ and $g(\cdot, \omega_n)$ are increasing, so with $F(\omega_n) = E[f \mid \omega_n]$ and $G(\omega_n) = E[g \mid \omega_n]$, the induction hypothesis gives $E[fg \mid \omega_n] \geq F(\omega_n)G(\omega_n)$. As $F$ and $G$ are increasing functions
+of $\omega_n$, the case of one coordinate gives $E[fg] \geq E[FG] \geq E[F]E[G] = E[f]E[g]$.
+
+\emph{Countably many.} Let $f_n$ and $g_n$ be the conditional expectations of $f$ and $g$ given the first $n$ coordinates. They are increasing, so $E[f_ng_n] \geq E[f]E[g]$, and they converge almost surely and boundedly to $f$ and $g$ by L\'evy's theorem (Corollary~\ref{martingales:corollary-levy-upward}).
+\end{proof}
+
+\begin{corollary}\label{statistical-mechanics:corollary-correlation-length}
+For bond percolation on $\ZZ^d$ with $0 < p < 1$ let $\tau_n$ be the probability that $0$ and $ne_1$ are in the same open cluster. The limit $\kappa(p) = -\lim_n\frac1n\log\tau_n \geq 0$ exists, and $\tau_n \leq e^{-\kappa(p)n}$ for all $n$.
+\end{corollary}
+
+\begin{proof}
+The events that $0$ is connected to $ne_1$, and $ne_1$ to $(n + m)e_1$, are increasing, and together they imply that $0$ is connected to $(n + m)e_1$. By Theorem~\ref{statistical-mechanics:theorem-harris} and translation invariance, $\tau_{n+m} \geq \tau_n\tau_m$. Also $\tau_n \geq p^n > 0$. So $-\log\tau_n$ is subadditive and nonnegative, and by Lemma~\ref{statistical-mechanics:lemma-fekete} the limit
+exists and equals $\inf_n(-\frac1n\log\tau_n)$.
+\end{proof}
+
+For $p > p_c$, $\tau_n \geq \theta(p)^2$ when the infinite cluster is unique, by the same inequality, so $\kappa(p) = 0$; for $p < p_c$ one can show that $\kappa(p) > 0$ \cite{grimmett-percolation}, and $\frac1{\kappa(p)}$ is called the \emph{correlation length}. The inequality of Fortuin, Kasteleyn and Ginibre extends Harris' theorem to measures that are not products, such as the Gibbs measures of
+the Ising model with $J > 0$ \cite{fkg-1971}.
 
 \section{Random walks and electrical networks}\label{statistical-mechanics:section-networks}
 
@@ -350,7 +513,7 @@ At a critical point, such as $\beta_c$ for the Ising model or $p_c$ for percolat
 of scale acts on the space of models, and critical points are its fixed points. In two dimensions, the scaling limits are expected to be conformally invariant. For percolation on the triangular lattice and for the Ising model on $\ZZ^2$ this has been proved by Smirnov, and the boundaries of the clusters converge to the \emph{Schramm--Loewner evolutions} $\mathrm{SLE}_6$ and $\mathrm{SLE}_3$, random curves described by the Loewner equation driven by a Brownian motion. The quantum counterpart of this chapter, with the Bose--Einstein
 condensation and the stability of matter, is still planned.
 
-\noindent\textbf{Still planned in this chapter.} Infinite-volume Gibbs measures and the conditions of Dobrushin, Lanford and Ruelle; Dobrushin's uniqueness criterion; the GKS and FKG inequalities with proofs; a proof of the Lee--Yang theorem; Onsager's solution; the Russo--Seymour--Welsh method and Kesten's theorem; Burton--Keane; uniform spanning trees and Kirchhoff's theorem; large deviations and the equivalence of ensembles; quantum statistical mechanics.
+\noindent\textbf{Still planned in this chapter.} Infinite-volume Gibbs measures and the conditions of Dobrushin, Lanford and Ruelle; Dobrushin's uniqueness criterion; the FKG inequality for Gibbs measures; Onsager's solution; the Russo--Seymour--Welsh method and Kesten's theorem; Burton--Keane; uniform spanning trees and Kirchhoff's theorem; large deviations and the equivalence of ensembles; quantum statistical mechanics.
 
 \section{Exercises}\label{statistical-mechanics:section-exercises}
 
@@ -401,4 +564,28 @@ Let $H(x, y) = \frac a2x^2 + G(y)$ on $\RR \times \RR^m$, with $a > 0$ and $G$ s
 
 \begin{solution}
 The density factorises, so $\langle\frac a2x^2\rangle = \frac{\int\frac a2x^2e^{-\beta ax^2/2}dx}{\int e^{-\beta ax^2/2}dx} = \frac1{2\beta}$, by the substitution $x = s/\sqrt{\beta a}$ and $\int s^2e^{-s^2/2}ds = \int e^{-s^2/2}ds$. Each atom has $3$ quadratic terms of kinetic and $3$ of potential energy, so $U = 3NT$ and $C = 3N$. For quantised oscillators of frequency $\varepsilon$ the mean energy is $\frac{\varepsilon}{e^{\beta\varepsilon} - 1}$ instead of $T$, which is $\approx T$ for $T \gg \varepsilon$, but exponentially small for $T \ll \varepsilon$: the quanta freeze. Einstein explained in this way in $1907$ the low heat capacity of diamond.
+\end{solution}
+
+\begin{exercise}\label{statistical-mechanics:exercise-lee-yang-line}
+Let $G$ be the graph with two vertices and one edge. Compute $P(z)$ and verify the Lee--Yang theorem. What happens for $J < 0$?
+\end{exercise}
+
+\begin{solution}
+$P(z) = 1 + 2az + z^2$ with $a = e^{-2\beta J}$. For $J > 0$, $a < 1$, the discriminant $4(a^2 - 1)$ is negative, and the two roots are complex conjugate with product $1$, so they are on the unit circle. For $J < 0$, $a > 1$, and the roots are real, negative and distinct with product $1$: they are not on the circle.
+\end{solution}
+
+\begin{exercise}\label{statistical-mechanics:exercise-square-root-trick}
+Let $A_1, \ldots, A_k$ be increasing events with the same probability in a percolation model. Show that $P(A_1) \geq 1 - (1 - P(A_1 \cup \cdots \cup A_k))^{1/k}$.
+\end{exercise}
+
+\begin{solution}
+The complements are decreasing events. Harris' inequality for the increasing functions $-\mathbf{1}_{A_i^c}$, or for $1 - \mathbf{1}_{A_i^c}$, gives $P(A_1^c \cap A_2^c) \geq P(A_1^c)P(A_2^c)$, and by induction $P(\bigcap A_i^c) \geq P(A_1^c)^k$. So $1 - P(\bigcup A_i) \geq (1 - P(A_1))^k$. (If one of four sides of a square is reached with probability near $1$, then each side is, by symmetry: this is how the lemma is used.)
+\end{solution}
+
+\begin{exercise}\label{statistical-mechanics:exercise-gks-antiferromagnet}
+Show by an example with three spins that the first inequality of Theorem~\ref{statistical-mechanics:theorem-gks} fails if some $K_C$ are negative.
+\end{exercise}
+
+\begin{solution}
+Take one constant $K_{\{1, 2\}} = -K < 0$ and the others $0$: $\langle\sigma_1\sigma_2\rangle = -\tanh K < 0$. A more interesting example is a triangle with all three constants equal to $-K$. Then $\langle\sigma_1\sigma_2\rangle < 0$ too, but the three products cannot all be $-1$, since their product is $1$: the spins are \emph{frustrated}, and as $K \to \infty$, $\langle\sigma_1\sigma_2\rangle \to -\frac13$.
 \end{solution}

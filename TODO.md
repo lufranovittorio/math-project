@@ -199,16 +199,16 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 - `statistics` (draft 2026-11-08): to deepen: factorisation theorem in general (Halmos–Savage),
   minimal sufficiency, Basu, completeness of exponential families, multiparameter Cramér–Rao,
   MLE consistency (Wald) for general parameter spaces, Slutsky and the delta method, Le Cam
-  theory (LAN, contiguity, Hájek convolution), Wilks with proof, UMP tests for monotone
+  theory (LAN, contiguity, Hájek convolution), Wilks for several parameters, UMP tests for monotone
   likelihood ratio and UMPU tests, Pearson chi-square, Gaussian vectors and Cochran in general,
-  James–Stein with proof, admissibility and minimax, Bernstein–von Mises, DKW, Kolmogorov–
+  admissibility and minimax, Bernstein–von Mises, DKW, Kolmogorov–
   Smirnov, empirical processes, bootstrap consistency, density estimation, VC theorem with full
   proof, Rademacher complexity, PAC lower bounds, kernels and SVMs, time series.
 - `information-theory` (draft 2026-11-25): to deepen: full proof of channel achievability (joint
   typicality lemma), strong converse and error exponents, rate-distortion theorem with proof,
   Lempel–Ziv and universal coding, arithmetic coding, entropy rate of stationary and Markov
-  sources, Shannon–McMillan–Breiman, Slepian–Wolf and network information theory, BCH, Golay,
-  cyclic codes, MacWilliams identities, Berlekamp–Welch decoding, LDPC and polar codes, linear
+  sources, Shannon–McMillan–Breiman, Slepian–Wolf and network information theory, BCH, construction of the Golay code,
+  cyclic codes, Berlekamp–Welch decoding, LDPC and polar codes, linear
   programming bound, entropy power inequality with proof, Fisher information and de Bruijn,
   quantum information in full (Holevo, Schumacher, stabiliser codes, teleportation).
 
@@ -221,12 +221,12 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   (Apéry/Beukers)); the chapter can be renamed "Diophantine Approximation and Transcendence".
 - `additive-number-theory` (draft 2026-11-07): to deepen: the circle method for Waring
   (Hardy–Littlewood asymptotic, Vinogradov's three primes), Brun's sieve, Selberg's sieve,
-  Freiman/Plünnecke, partitions (Hardy–Ramanujan).
+  Freiman's theorem, Szemerédi in full, partitions (Hardy–Ramanujan).
 - `diophantine-equations` (draft 2026-11-07): to deepen: Skolem's p-adic method, Thue's theorem
   with proof, number of representations by three squares, Legendre's theorem on ax²+by²+cz²
   with an elementary proof, more Mordell curves, Kummer's regular primes (after cyclotomic fields).
-- `cryptography` (draft 2026-11-08): to deepen: AKS with full proof, Solovay–Strassen and Jacobi
-  symbols, the quadratic sieve in detail, index calculus, elliptic curve cryptography (after
+- `cryptography` (draft 2026-11-08): to deepen: AKS with full proof,
+  the quadratic sieve in detail, index calculus, elliptic curve cryptography (after
   elliptic-curves-arithmetic), LWE and lattice cryptography, security definitions.
 - `algebraic-number-theory` (draft 2026-11-08): to deepen: Kummer theory, quadratic fields and
   binary quadratic forms (ideal classes = form classes), Hermite's theorem, proof of the class number
@@ -249,8 +249,8 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   proof, Lienard's theorem, Poincare maps and structural stability, circle maps and rotation number
   (Denjoy), Sharkovskii with proof, symbolic dynamics and the horseshoe, Hamiltonian systems and
   KAM (survey), delay equations, pole placement with proof, Kalman filter.
-- `ergodic-theory` (planned): plus the ergodicity of the Gauss map (see continued-fractions),
-  Furstenberg's multiple recurrence and Szemerédi, topological dynamics, entropy (Kolmogorov–Sinai).
+- `ergodic-theory` (draft): to deepen: Shannon–McMillan–Breiman, Oseledets, ergodic decomposition,
+  Furstenberg's multiple recurrence and Szemerédi, topological entropy and the variational principle.
 - `sobolev-spaces` (planned, PDE): plus first-order equations and characteristics, conservation
   laws and shocks, the Navier–Stokes and Euler equations (survey), dispersive equations,
   Schauder estimates, De Giorgi–Nash–Moser.
@@ -266,7 +266,8 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
   BBP formula and hexadecimal digit extraction, fast computation of e, log 2, gamma, zeta(3).
 - `convex-analysis` (draft 2026-12-12): still to add semidefinite programming, interior point methods,
   combinatorial optimisation (matchings, network flows, integer programming), stochastic gradient.
-- `game-theory` (draft 2026-12-12): still to add evolutionary game theory, social choice (Arrow's theorem), voting.
+- `game-theory` (draft 2026-12-12): still to add Lemke–Howson, Bayesian games, the full folk theorem, Rubinstein's
+  bargaining, the nucleolus, Myerson's optimal auction, price of anarchy.
 
 ### XI. Differential Geometry
 - `differential-topology` (draft 2026-12-12; still to add: proofs of extension theorem, 1-manifolds, trace formula, handle attachment, Morse homology, Pontryagin-Thom in full): transversality, intersection numbers, Poincare-Hopf, Whitney embedding, Nash-Kuiper and Nash isometric embedding (added 2026-12-06), Morse theory and handles, classification of surfaces, cobordism, h-cobordism and exotic spheres (survey).
@@ -350,7 +351,7 @@ notion is developed twice). This list supersedes the chapter lists of Phase 1 be
 
 ### XV. Mathematical Physics (new part)
 - `continuum-mechanics` (draft 2026-12-12): still to add: isotropy theorem for Hooke's law, Korn in general, Ball's theorem, Arnold's geometry of Euler, airfoils, Stokes flow, Leray's theorem with proof, boundary layers, Riemann problem, water waves and KdV.
-- `statistical-mechanics` (draft 2026-12-12): still to add: DLR Gibbs measures, Lee-Yang and Onsager with proofs, Kesten's p_c = 1/2, Burton-Keane, FKG and BK inequalities, Pólya via networks in Z^3.
+- `statistical-mechanics` (draft 2026-12-12): still to add: DLR Gibbs measures, Onsager with proof, Kesten's p_c = 1/2, Burton-Keane, FKG for Gibbs measures and BK, Pólya via networks in Z^3.
 - Supersymmetry and supermathematics (user, 2026-11-07): super linear algebra is in
   `multilinear-algebra` (section-super: super vector spaces, Koszul rule, superalgebras, supertrace,
   Berezin integral, fermionic Gaussians). Still to do: Lie superalgebras (gl(m|n), osp, Kac's
@@ -717,6 +718,18 @@ spectral-sequences 300 (then everything below about 800 lines).
 
 ## Done
 
+- [x] 2026-12-26: primes of Z[i] (user request) and a round of improvements in twelve chapters.
+  number-theory: portrait of the Gaussian primes with figure, splitting table, residue fields, Euler and Frobenius,
+  counting and gaps, quartic character, 2 is a quartic residue iff p = x^2 + 64y^2; Jacobi symbol in the text.
+  cryptography: Solovay-Strassen, Goldwasser-Micali. additive-number-theory: Roth, Behrend, Sidon sets, Elekes'
+  sum-product bound, combinatorial Nullstellensatz, Erdos-Heilbronn, Erdos-Ginzburg-Ziv. game-theory: potential and
+  congestion games, Braess, correlated equilibria, repeated games (folk theorem), Nash bargaining,
+  Gibbard-Satterthwaite, revenue equivalence and first-price auctions. ergodic-theory: Kingman, Furstenberg-Kesten,
+  conditional entropy, Kolmogorov-Sinai. random-matrices: operator norm by nets, Johnson-Lindenstrauss.
+  functional-analysis: Banach-Stone, Muntz. local-fields: infinite Galois theory (Krull). statistics: Wilks (one
+  parameter), Stein's identity, James-Stein. statistical-mechanics: GKS, critical temperature, Kramers-Wannier,
+  Lee-Yang, Harris, correlation length. classical-geometry: Steiner's porism, Descartes' circle theorem, Apollonian
+  gasket with figure. information-theory: MacWilliams, Golay weights, Kelly.
 - [x] 2026-12-21: numerical-analysis, third block: Butcher's theory of Runge-Kutta order conditions (rooted trees,
   density and symmetry, elementary differentials and weights, B-series composition lemma, exact solution as a sum
   over trees, Butcher's theorem with both directions, order-4 conditions and proof that classical RK4 has order 4,

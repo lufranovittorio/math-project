@@ -113,6 +113,44 @@ proper subgroup. A random $a$ not coprime to $n$ reveals compositeness through $
 A finer count gives the bound $\varphi(n)/4$ \cite{crandall-pomerance}. Each round costs one exponentiation, so the test runs in polynomial time. If the generalised Riemann hypothesis holds, every odd
 composite $n$ has a non-liar $a < 2\log^2n$ (Bach), which would make the test deterministic \cite{crandall-pomerance}.
 
+\subsection{The Solovay--Strassen test}\label{cryptography:subsection-solovay-strassen}
+
+Before Miller and Rabin, Solovay and Strassen (1977) had repaired the Fermat test in another way \cite{solovay-strassen-1977}, by comparing two computations of a Legendre symbol. For a prime $n$, Euler's criterion says
+$a^{(n-1)/2} \equiv (\frac{a}{n}) \pmod n$; and the Jacobi symbol on the right (Definition~\ref{number-theory:definition-jacobi-symbol}) can be computed without knowing whether $n$ is prime.
+
+\begin{proposition}\label{cryptography:proposition-jacobi-algorithm}
+For $0 \leq a < n$ with $n$ odd, the Jacobi symbol $(\frac{a}{n})$ is computed with $O(\log n)$ divisions with remainder.
+\end{proposition}
+
+\begin{proof}
+If $a = 0$ the symbol is $0$ (or $1$ if $n = 1$). Otherwise write $a = 2^ka^{\prime}$ with $a^{\prime}$ odd. By Proposition~\ref{number-theory:proposition-jacobi-symbol}, $(\frac{2^k}{n})$ is read off from $n$ modulo $8$, and if
+$\gcd(a^{\prime}, n) = 1$, then $(\frac{a^{\prime}}{n}) = \pm(\frac{n}{a^{\prime}}) = \pm(\frac{n \bmod a^{\prime}}{a^{\prime}})$ with a sign read off from $a^{\prime}$ and $n$ modulo $4$; if the greatest common divisor is not $1$, both symbols are
+$0$ and the same formula holds. The pair $(a, n)$ has been replaced by $(n \bmod a^{\prime}, a^{\prime})$ with $a^{\prime} \leq a$. After two such steps the bottom $n$ has become at most $n \bmod a^{\prime}$, which is less than $n/2$ (if
+$a^{\prime} \leq n/2$ it is $< a^{\prime} \leq n/2$, and otherwise it is $n - a^{\prime} < n/2$). So the bottom is at least halved every two steps.
+\end{proof}
+
+\begin{theorem}[Solovay--Strassen]\label{cryptography:theorem-solovay-strassen}
+Let $n > 1$ be odd and $E_n = \{a \in U_n : a^{(n-1)/2} \equiv (\frac{a}{n}) \pmod n\}$. Then $E_n$ is a subgroup of $U_n$, equal to $U_n$ if $n$ is prime, and of index at least $2$ if $n$ is composite. So the test ``choose $a$ at random in
+$[1, n - 1]$ and check that $(\frac{a}{n}) \neq 0$ and $a^{(n-1)/2} \equiv (\frac{a}{n})$'', repeated $r$ times independently, never rejects a prime, and accepts a composite number with probability at most $2^{-r}$.
+\end{theorem}
+
+\begin{proof}
+Both sides of the congruence are multiplicative in $a$, so $E_n$ is a subgroup, and for a prime $n$ Euler's criterion (Proposition~\ref{number-theory:proposition-euler-criterion}) gives $E_n = U_n$. Suppose that $E_n = U_n$ with $n$ composite.
+Squaring, $a^{n-1} \equiv 1 \pmod n$ for all $a \in U_n$, so $n$ is a Carmichael number and is squarefree by Proposition~\ref{cryptography:proposition-korselt}. Write $n = pm$ with $p$ prime, $p \nmid m$ and $m > 1$ odd. By the Chinese remainder
+theorem there is $a$ with $a \equiv g \pmod p$, where $g$ is a non-square modulo $p$, and $a \equiv 1 \pmod m$. Then $(\frac{a}{n}) = (\frac{g}{p})(\frac{1}{m}) = -1$, so $a^{(n-1)/2} \equiv -1 \pmod n$, and in particular modulo $m$. But
+$a^{(n-1)/2} \equiv 1 \pmod m$, so $m \mid 2$, which is impossible. So $E_n$ is a proper subgroup.
+
+If $n$ is composite, a random $a$ either has $\gcd(a, n) > 1$, that is $(\frac{a}{n}) = 0$, and is rejected, or lies in $U_n$ and is accepted with probability at most $\frac12$.
+\end{proof}
+
+\begin{example}\label{cryptography:example-solovay-strassen}
+The Carmichael number $561 = 3 \cdot 11 \cdot 17$ passes the Fermat test for every base prime to it. For $a = 5$: $5^{280} \equiv 1 \pmod 3$ and modulo $11$ (as $5^2 \equiv 1 \pmod 3$ and $5^{10} \equiv 1 \pmod{11}$), and modulo $17$,
+$5^{280} = 5^{16 \cdot 17 + 8} \equiv 5^8 \equiv -1$, since $5$ is not a square modulo $17$. So $5^{280} \not\equiv \pm1 \pmod{561}$, and $561$ is composite. The set $E_n$ contains every strong liar for $n$, so for each base the
+Miller--Rabin test is at least as reliable, and it needs no Jacobi symbol \cite{crandall-pomerance}. The Solovay--Strassen test was one of the first striking examples of a randomised algorithm for a problem for which no fast deterministic algorithm was known.
+\end{example}
+
+\subsection{Certificates and deterministic tests}\label{cryptography:subsection-certificates}
+
 \begin{theorem}[Lucas, Lehmer]\label{cryptography:theorem-lucas}
 An integer $n \geq 2$ is prime if and only if there is $a$ with $a^{n-1} \equiv 1 \pmod n$ and $a^{(n-1)/q} \not\equiv 1 \pmod n$ for every prime $q \mid n - 1$.
 \end{theorem}
@@ -274,6 +312,35 @@ padded with random bits before encryption; Coppersmith's method, based on the LL
 discrete logarithms in polynomial time on a quantum computer, by finding periods of $x \mapsto a^x \bmod n$ with the quantum Fourier transform \cite{shor-1997}. This motivates \emph{post-quantum} systems,
 such as those based on the \emph{learning with errors} problem, whose hardness is related to worst-case problems on lattices \cite{regev-2009}.
 \end{remark}
+
+\subsection{Hiding one bit: quadratic residuosity}\label{cryptography:subsection-goldwasser-micali}
+
+The RSA function is deterministic: the same message always gives the same cipher, so an eavesdropper who suspects that the message is ``yes'' or ``no'' encrypts both and compares. Goldwasser and Micali \cite{goldwasser-micali-1984} proposed in 1982 that encryption
+must be \emph{randomised}, and gave the first system of this kind, based on the gap between the Jacobi symbol and squares.
+
+\begin{definition}\label{cryptography:definition-goldwasser-micali}
+Let $n = pq$ with distinct odd primes $p$, $q$. The \emph{public key} is $(n, y)$, where $y$ is a non-square modulo $p$ and modulo $q$; the \emph{private key} is $p$. A bit $b \in \{0, 1\}$ is encrypted as $c = y^bx^2 \bmod n$, with $x \in U_n$ chosen
+at random for every bit.
+\end{definition}
+
+\begin{proposition}\label{cryptography:proposition-goldwasser-micali}
+\begin{enumerate}
+\item $b = 0$ if and only if $(\frac{c}{p}) = 1$; so the owner of $p$ recovers $b$ by one computation of a Legendre symbol.
+\item Every cipher has $(\frac{c}{n}) = 1$. The ciphers of $0$ are uniformly distributed on the squares of $U_n$, and those of $1$ on the elements of $U_n$ with Jacobi symbol $1$ that are not squares; the two sets have the same number
+$\varphi(n)/4$ of elements.
+\item If $c$ encrypts $b$ and $c^{\prime}$ encrypts $b^{\prime}$, then $cc^{\prime}$ encrypts $b + b^{\prime} \bmod 2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $(\frac{c}{p}) = (\frac{y}{p})^b = (-1)^b$. (2) $(\frac{y}{n}) = (\frac{y}{p})(\frac{y}{q}) = 1$, so $(\frac{c}{n}) = 1$. By the Chinese remainder theorem $U_n \cong U_p \times U_q$, and $c \in U_n$ is a square if and only if it is a square modulo
+$p$ and modulo $q$; so $U_n$ falls into four classes of $\varphi(n)/4$ elements according to $((\frac{c}{p}), (\frac{c}{q})) \in \{\pm1\}^2$, those with Jacobi symbol $1$ being the classes $(1, 1)$, the squares, and $(-1, -1)$. The homomorphism
+$x \mapsto x^2$ has fibres of equal size, so $x^2$ is uniform on the squares, and $yx^2$ is uniform on the coset of $y$, which is the class $(-1, -1)$. (3) $y^bx^2 \cdot y^{b^{\prime}}x^{\prime2}$ is $y^{b + b^{\prime}}(xx^{\prime})^2$, and
+$y^2$ is a square.
+\end{proof}
+
+So reading the bit without the key means exactly to distinguish, among numbers with $(\frac{c}{n}) = 1$, the squares from the others. No way is known to do this faster than by factoring $n$; that it is hard is the \emph{quadratic residuosity assumption}. The price is that every bit
+becomes a number of the size of $n$. Property (3), computing with encrypted data, is the simplest example of \emph{homomorphic} encryption.
 
 \section{Secret sharing}\label{cryptography:section-secret-sharing}
 
@@ -614,4 +681,22 @@ With $p = 7$, $q = 11$ and $n = 77$, decrypt the Rabin ciphertext $c = 23$, and 
 
 \begin{solution}
 $m_p = 23^{2} \bmod 7 = 2^2 = 4$ and $m_q = 23^3 \bmod 11 = 1^3 = 1$. The roots modulo $77$ have residues $(\pm4 \bmod 7, \pm1 \bmod 11)$: $x \equiv 4 \pmod 7$, $x \equiv 1 \pmod{11}$ gives $x = 67$; $x \equiv 4$, $x \equiv -1$ gives $x = 32$; the others are $77 - 67 = 10$ and $77 - 32 = 45$. Indeed $10^2 = 100 \equiv 23$ and $32^2 = 1024 = 13 \cdot 77 + 23$. Then $\gcd(32 - 10, 77) = \gcd(22, 77) = 11$.
+\end{solution}
+
+\begin{exercise}\label{cryptography:exercise-euler-liars}
+Find the subgroup $E_n$ of Theorem~\ref{cryptography:theorem-solovay-strassen} for $n = 15$, and compare it with the set of all $a \in U_{15}$ with $a^{14} \equiv 1$.
+\end{exercise}
+
+\begin{solution}
+$U_{15} = \{1, 2, 4, 7, 8, 11, 13, 14\}$ has exponent $4$. So $a^{14} = a^2$, which is $1$ for $a \in \{1, 4, 11, 14\}$. Further $a^7 = a^{-1}$, so $a \in E_{15}$ requires $a^{-1} \equiv (\frac{a}{15}) = \pm1$, that is, $a = 1$ or $a = 14$. As
+$(\frac{14}{15}) = (\frac{-1}{15}) = (-1)^7 = -1$, both belong to $E_{15} = \{1, 14\}$, of index $4$ in $U_{15}$. The Fermat liars $4$ and $11$ are detected by the Jacobi symbol.
+\end{solution}
+
+\begin{exercise}\label{cryptography:exercise-goldwasser-micali}
+In the system of Definition~\ref{cryptography:definition-goldwasser-micali} with $p = 7$, $q = 11$, show that $y = 6$ is admissible, and decrypt the ciphers $c = 15$ and $c = 41$.
+\end{exercise}
+
+\begin{solution}
+$6 \equiv -1$ is a non-square modulo $7$, since $7 \equiv 3 \pmod 4$. Modulo $11$ the squares are $1, 3, 4, 5, 9$, so $6$ is a non-square. $15 \equiv 1 \pmod 7$ is a square: the bit is $0$ (and $15 \equiv 4 \pmod{11}$ is a square, as it must be).
+$41 \equiv 6 \pmod 7$ is a non-square: the bit is $1$ (and $41 \equiv 8 \pmod{11}$ is a non-square).
 \end{solution}

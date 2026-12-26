@@ -311,6 +311,25 @@ denominator, $-n^{-1}\ell_n^{\prime\prime}(\theta_0) \to I_1(\theta_0)$ almost s
 conclusion follows from Slutsky's lemma (Theorem~\ref{probability:theorem-slutsky}(2)).
 \end{proof}
 
+\begin{theorem}[Wilks, one parameter]\label{statistics:theorem-wilks}
+Under the hypotheses of Theorem~\ref{statistics:theorem-mle-normality}, under $P_{\theta_0}$,
+\[
+2\bigl(\ell_n(\hat\theta_n) - \ell_n(\theta_0)\bigr) \Rightarrow \chi^2_1 .
+\]
+\end{theorem}
+
+\begin{proof}
+As $\ell_n^{\prime}(\hat\theta_n) = 0$, Taylor's formula at $\hat\theta_n$ gives $\ell_n(\theta_0) = \ell_n(\hat\theta_n) + \frac12(\theta_0 - \hat\theta_n)^2\ell_n^{\prime\prime}(\hat\theta_n) + \frac16(\theta_0 - \hat\theta_n)^3\ell_n^{\prime\prime\prime}(\tilde\theta_n)$ with $\tilde\theta_n$ between $\theta_0$ and $\hat\theta_n$. So
+\[
+2\bigl(\ell_n(\hat\theta_n) - \ell_n(\theta_0)\bigr) = \bigl(\sqrt n(\hat\theta_n - \theta_0)\bigr)^2\Bigl(-\frac1n\ell_n^{\prime\prime}(\hat\theta_n) + \frac{\hat\theta_n - \theta_0}{3n}\ell_n^{\prime\prime\prime}(\tilde\theta_n)\Bigr) .
+\]
+For $\theta$ near $\theta_0$, $|\frac1n\ell_n^{\prime\prime\prime}(\theta)| \leq \frac1n\sum M(X_i)$, which converges to $E_{\theta_0}M < \infty$. As $\hat\theta_n \to \theta_0$ in probability, the last term tends to $0$ in probability, and so does $\frac1n\ell_n^{\prime\prime}(\hat\theta_n) - \frac1n\ell_n^{\prime\prime}(\theta_0)$, by the mean value theorem. So the bracket tends to $I_1(\theta_0)$ in
+probability, by the law of large numbers. By Theorem~\ref{statistics:theorem-mle-normality}, $\sqrt n(\hat\theta_n - \theta_0) \Rightarrow I_1(\theta_0)^{-1/2}Z$ with $Z \sim N(0, 1)$, and Theorem~\ref{probability:theorem-slutsky} shows that the product converges in distribution to $I_1(\theta_0)^{-1}Z^2 \cdot I_1(\theta_0) = Z^2$.
+\end{proof}
+
+The limit does not depend on the model nor on $\theta_0$. So one can test the hypothesis $\theta = \theta_0$ at the asymptotic level $5\%$ by rejecting it when $2(\ell_n(\hat\theta_n) - \ell_n(\theta_0)) > 3.84$, and the set of the $\theta_0$ that are not rejected, $\{\theta : \ell_n(\theta) \geq \ell_n(\hat\theta_n) - 1.92\}$, is an approximate confidence set. For example, for $60$ heads in $100$ tosses,
+$2\bigl(60\log\frac{0.6}{0.5} + 40\log\frac{0.4}{0.5}\bigr) \approx 4.03$, so the hypothesis of a fair coin is rejected at this level, though barely.
+
 So the MLE asymptotically attains the Cram\'er--Rao bound $\frac{1}{nI_1(\theta)}$: it is \emph{asymptotically efficient}. H\'ajek and Le Cam made this precise: no regular estimator does better asymptotically, by the
 \emph{convolution} and \emph{local asymptotic minimax theorems} \cite{van-der-vaart}.
 
@@ -456,8 +475,46 @@ than their parents: with $\operatorname{Var}x = \operatorname{Var}Y$ and correla
 \begin{remark}\label{statistics:remark-high-dimensional}
 When $p$ is comparable to or larger than $n$, least squares breaks down, and one adds a penalty: \emph{ridge regression} minimises $|Y - X\beta|^2 + \lambda|\beta|^2$, with solution $(X^{\mathsf T}X + \lambda I)^{-1}X^{\mathsf T}Y$, and the
 \emph{lasso} minimises $|Y - X\beta|^2 + \lambda\sum|\beta_j|$, whose solutions are sparse. Such biased estimators can have much smaller risk; already for $p \geq 3$ and $Y \sim N(\beta, I_p)$ the estimator $Y$ of $\beta$ is
-inadmissible, being dominated by the \emph{James--Stein estimator} $(1 - \frac{p - 2}{|Y|^2})Y$ (Stein's paradox) \cite{lehmann-casella}.
+inadmissible, being dominated by the \emph{James--Stein estimator} $(1 - \frac{p - 2}{|Y|^2})Y$ (Stein's paradox), as we now prove.
 \end{remark}
+
+\subsection{Stein's paradox}\label{statistics:subsection-stein}
+
+Let $Y$ have the law $N(\theta, I_p)$ in $\RR^p$: we measure $p$ unknown numbers $\theta_1, \ldots, \theta_p$ once each, with independent normal errors of variance $1$. The numbers may have nothing to do with each other. The obvious estimate of $\theta$ is $Y$ itself, with the risk $E_\theta|Y - \theta|^2 = p$. For $p = 1, 2$ nothing better exists, in the sense that no other
+estimator has a risk $\leq p$ for all $\theta$ and $< p$ for some $\theta$ \cite{lehmann-casella}. Stein found in 1956 that this is false from $p = 3$ on.
+
+\begin{lemma}[Stein's identity]\label{statistics:lemma-stein-identity}
+Let $X \sim N(m, 1)$ and let $h \colon \RR \to \RR$ be of class $C^1$ with $h$ and $h^{\prime}$ bounded. Then $E[(X - m)h(X)] = E[h^{\prime}(X)]$.
+\end{lemma}
+
+\begin{proof}
+The density $\varphi(x) = \frac1{\sqrt{2\pi}}e^{-(x - m)^2/2}$ satisfies $\varphi^{\prime}(x) = -(x - m)\varphi(x)$. So $\int(x - m)h(x)\varphi(x)\,dx = -\int h\varphi^{\prime} = \int h^{\prime}\varphi$, integrating by parts; the boundary terms vanish because $h$ is bounded.
+\end{proof}
+
+\begin{theorem}[James--Stein]\label{statistics:theorem-james-stein}
+Let $p \geq 3$, $Y \sim N(\theta, I_p)$ and $\hat\theta = \bigl(1 - \frac{p - 2}{|Y|^2}\bigr)Y$. For every $\theta \in \RR^p$,
+\[
+E_\theta|\hat\theta - \theta|^2 = p - (p - 2)^2E_\theta\Bigl[\frac1{|Y|^2}\Bigr] < p .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Integrability.} $E_\theta[|Y|^{-2}] < \infty$, because the density of $Y$ is bounded and $\int_{|y| \leq 1}|y|^{-2}dy < \infty$ for $p \geq 3$.
+
+\emph{Stein's identity in $p$ variables.} Let $g_i(y) = \frac{y_i}{|y|^2}$. We claim that $E_\theta[(Y_i - \theta_i)g_i(Y)] = E_\theta[\partial_ig_i(Y)]$. Almost surely $(Y_j)_{j \neq i} \neq 0$; for fixed values of these coordinates, not all zero, $g_i$ is a smooth function of $y_i$, bounded with its derivative, so Lemma~\ref{statistics:lemma-stein-identity} gives the identity for the
+integral over $y_i$. Integrate over the other coordinates by Fubini's theorem: this is allowed since $|\partial_ig_i| = \bigl|\frac1{|y|^2} - \frac{2y_i^2}{|y|^4}\bigr| \leq \frac1{|y|^2}$, and $|(Y_i - \theta_i)g_i(Y)| \leq \frac{|Y - \theta|}{|Y|}$ is integrable by the Cauchy--Schwarz inequality.
+
+\emph{The risk.} Summing over $i$, $E_\theta\bigl[\frac{\langle Y - \theta, Y\rangle}{|Y|^2}\bigr] = E_\theta\bigl[\sum_i\partial_ig_i(Y)\bigr] = (p - 2)E_\theta[|Y|^{-2}]$. So for a real number $a$
+\[\begin{aligned}
+E_\theta\Bigl|Y - \theta - \frac{aY}{|Y|^2}\Bigr|^2 &= p - 2a\,E_\theta\Bigl[\frac{\langle Y - \theta, Y\rangle}{|Y|^2}\Bigr] + a^2E_\theta\Bigl[\frac1{|Y|^2}\Bigr]\\
+&= p - \bigl(2a(p - 2) - a^2\bigr)E_\theta\Bigl[\frac1{|Y|^2}\Bigr] ,
+\end{aligned}\]
+which is smallest for $a = p - 2$, where it is the stated value.
+\end{proof}
+
+At $\theta = 0$, $|Y|^2 \sim \chi^2_p$ and $E|Y|^{-2} = \frac1{p - 2}$, so the risk is $2$ instead of $p$. Far from $0$ the gain is small, but it is always there; and $0$ can be replaced by any other point chosen in advance. The reason is that $|Y|^2$ is on average $|\theta|^2 + p$: the observed vector is too long, and shrinking it helps. The paradox is only
+apparent: the estimator improves the \emph{total} error, and it may be worse for a single coordinate. The estimator and its risk are in \cite{james-stein-1961}. The same effect explains why ridge regression is useful, and why the results of the best players of a season are usually less good in the next one.
+
 
 \section{Bayesian inference}\label{statistics:section-bayesian}
 
@@ -699,4 +756,21 @@ For i.i.d.\ $\mathrm{Exp}(\lambda)$ samples, find the asymptotic law of $\sqrt n
 \begin{solution}
 $\sqrt n(\bar X - \frac1\lambda) \Rightarrow N(0, \frac{1}{\lambda^2})$ by the central limit theorem, and $g(t) = 1/t$ has $g^{\prime}(\frac1\lambda) = -\lambda^2$, so by Proposition~\ref{statistics:proposition-delta-method}, $\sqrt n(1/\bar X - \lambda) \Rightarrow N(0, \lambda^4 \cdot \frac{1}{\lambda^2}) = N(0, \lambda^2)$. The Fisher information of one observation is
 $I_1(\lambda) = E[(\frac1\lambda - X)^2] = \frac{1}{\lambda^2}$, so the asymptotic variance $\lambda^2 = I_1(\lambda)^{-1}$ attains the bound; indeed $1/\bar X$ is the MLE.
+\end{solution}
+
+\begin{exercise}\label{statistics:exercise-positive-part}
+Show that the \emph{positive part} estimator $\hat\theta_+ = \max\bigl(0, 1 - \frac{p-2}{|Y|^2}\bigr)Y$ has a risk at most that of the James--Stein estimator $\hat\theta$, for every $\theta$.
+\end{exercise}
+
+\begin{solution}
+Let $r = 1 - \frac{p-2}{|Y|^2}$. The two estimators have the same norm where $r \geq 0$, and $|\hat\theta_+| = 0 \leq |\hat\theta|$ elsewhere. As $|\hat\theta - \theta|^2 = |\hat\theta|^2 - 2\langle\hat\theta, \theta\rangle + |\theta|^2$, it suffices to see that $E[\mathbf{1}_{\{r < 0\}}\,r\langle Y, \theta\rangle] \leq 0$. Fix $\rho = |Y|$ with $r < 0$: the density of $Y$ at $y$ is proportional to
+$e^{\langle y, \theta\rangle}$ on the sphere $|y| = \rho$, and pairing $y$ with $-y$, the average of $\langle y, \theta\rangle$ has the sign of $\langle y, \theta\rangle(e^{\langle y, \theta\rangle} - e^{-\langle y, \theta\rangle}) \geq 0$. Multiplied by $r < 0$ it is $\leq 0$.
+\end{solution}
+
+\begin{exercise}\label{statistics:exercise-wilks-poisson}
+Compute the likelihood ratio statistic $2(\ell_n(\hat\lambda) - \ell_n(\lambda_0))$ for a sample of size $n$ from the Poisson law, and compare it with $\frac{n(\bar X - \lambda_0)^2}{\lambda_0}$ for $\bar X$ near $\lambda_0$.
+\end{exercise}
+
+\begin{solution}
+$\ell_n(\lambda) = n\bar X\log\lambda - n\lambda + \text{const}$, $\hat\lambda = \bar X$, so the statistic is $2n\bigl(\bar X\log\frac{\bar X}{\lambda_0} - \bar X + \lambda_0\bigr)$. With $\bar X = \lambda_0(1 + u)$ it is $2n\lambda_0((1 + u)\log(1 + u) - u) = n\lambda_0u^2 + O(n|u|^3)$, and $n\lambda_0u^2 = \frac{n(\bar X - \lambda_0)^2}{\lambda_0}$.
 \end{solution}

@@ -7,7 +7,8 @@ Game theory is the mathematics of strategic interaction: several agents, each ch
 is a profile of choices from which no agent gains by deviating alone. Section~\ref{game-theory:section-strategic} introduces games in normal form, dominance and equilibria. Section~\ref{game-theory:section-zero-sum}
 proves von Neumann's minimax theorem for two-person zero-sum games, by linear programming duality, and Section~\ref{game-theory:section-existence} proves Nash's theorem with Brouwer's fixed point theorem, and
 Sperner's combinatorial lemma behind it. Section~\ref{game-theory:section-extensive} treats games played in turns: backward induction, Zermelo's theorem, strategy stealing. Section~\ref{game-theory:section-cooperative}
-is about cooperative games: the core and the Shapley value. Section~\ref{game-theory:section-social-choice} proves Arrow's impossibility theorem and analyses the second-price auction, and
+is about cooperative games: the core, the Shapley value and Nash's bargaining solution. Potential games, correlated equilibria and repeated games are in Sections~\ref{game-theory:section-potential} and~\ref{game-theory:section-repeated}.
+Section~\ref{game-theory:section-social-choice} proves Arrow's impossibility theorem and the Gibbard--Satterthwaite theorem, and analyses auctions up to revenue equivalence, and
 Section~\ref{game-theory:section-combinatorial} treats combinatorial games such as Nim. Section~\ref{game-theory:section-evolutionary} is a short introduction to evolutionary stability. Stable matchings were treated in
 Theorem~\ref{graph-theory:theorem-gale-shapley}. References: \cite{osborne-rubinstein-1994}, \cite{maschler-solan-zamir-2013}, \cite{von-neumann-morgenstern-1944}.
 
@@ -187,6 +188,76 @@ The same argument works in every dimension, by induction. Sperner's lemma gives 
 point $x$ with $\lambda_i(f(x)) \leq \lambda_i(x)$ for all $i$, that is, a fixed point. It also gives a proof that the game of
 Hex cannot end in a draw \cite{gale-1979}.
 
+\section{Potential games and correlated equilibria}\label{game-theory:section-potential}
+
+Nash's theorem gives equilibria in mixed strategies, which are sometimes hard to interpret. We describe a class of games that have pure equilibria, reached by the players themselves, and then a notion of equilibrium that is weaker than Nash's and simpler to compute.
+
+\subsection{Potential games}\label{game-theory:subsection-potential}
+
+\begin{definition}\label{game-theory:definition-potential-game}
+A strategic game is a \emph{potential game} if there is a function $\Phi \colon S_1 \times \cdots \times S_n \to \RR$, a \emph{potential}, such that for every player $i$, all $s_{-i}$ and all $s_i, t_i \in S_i$,
+\[
+u_i(t_i, s_{-i}) - u_i(s_i, s_{-i}) = \Phi(t_i, s_{-i}) - \Phi(s_i, s_{-i}) .
+\]
+\end{definition}
+
+So one function records the incentives of all players at once. In the prisoner's dilemma this is possible, although the interests are opposed: only the differences seen by the player who moves matter.
+
+\begin{theorem}[Monderer--Shapley]\label{game-theory:theorem-potential}
+Every finite potential game has a Nash equilibrium in pure strategies. Moreover, if the players change their strategies one at a time, each change increasing the payoff of the player who makes it, then after finitely many steps no such change is possible, and the profile reached is an equilibrium.
+\end{theorem}
+
+\begin{proof}
+A change of strategy of player $i$ that increases $u_i$ increases $\Phi$ by the same amount. Since $\Phi$ takes finitely many values, a sequence of such changes is finite. A profile at which no such change exists is a Nash equilibrium by definition; a maximum of $\Phi$ is one.
+\end{proof}
+
+\begin{example}[Congestion games]\label{game-theory:example-congestion}
+There is a finite set $E$ of \emph{resources} (roads, machines), and a strategy of player $i$ is a subset of $E$, chosen in a given family $S_i$ (the routes from home to work). If $k$ players use the resource $e$, each of them pays the cost $c_e(k)$. So with
+$k_e(s) = \#\{j : e \in s_j\}$, $u_i(s) = -\sum_{e \in s_i}c_e(k_e(s))$. Rosenthal found in 1973 \cite{rosenthal-1973} that
+\[
+\Phi(s) = -\sum_{e \in E}\sum_{k=1}^{k_e(s)}c_e(k)
+\]
+is a potential. Indeed, let player $i$ join last: without $i$, the resource $e$ has $m_e$ users, and with $i$ using $s_i$, $\Phi$ is lower by $\sum_{e \in s_i}c_e(m_e + 1)$ than without $i$; this is $-u_i(s)$. So $\Phi(s) - u_i(s)$ does not depend on $s_i$. Thus drivers who keep changing to a
+better route end in an equilibrium, whatever the costs. Conversely every finite potential game is isomorphic to a congestion game \cite{monderer-shapley-1996}.
+\end{example}
+
+\begin{example}[Braess's paradox]\label{game-theory:example-braess}
+Equilibria can be bad for everyone, and more roads can make them worse. Let $4000$ drivers go from $A$ to $B$ through $C$ or through $D$. The roads $A \to C$ and $D \to B$ take $k/100$ minutes when $k$ drivers use them, and $C \to B$ and $A \to D$ take $45$ minutes. In equilibrium $2000$ drivers choose each way, and need
+$20 + 45 = 65$ minutes. Now open a very fast road $C \to D$, taking $0$ minutes. Then $A \to C$, costing at most $40$, is always better than $A \to D$, and similarly $D \to B$ is better than $C \to B$. So all drivers go $A \to C \to D \to B$, and need $40 + 40 = 80$ minutes. Nobody can
+do better alone; closing the new road would save each of them $15$ minutes.
+\end{example}
+
+\subsection{Correlated equilibria}\label{game-theory:subsection-correlated}
+
+In a mixed equilibrium the players randomise independently. Aumann \cite{aumann-1974} allowed them to observe correlated signals: a mediator draws a profile $s$ from a known probability distribution and tells each player privately only their own part $s_i$, as a recommendation; it is in nobody's interest to disobey.
+
+\begin{definition}\label{game-theory:definition-correlated}
+A \emph{correlated equilibrium} of a finite game is a probability distribution $\pi$ on $S = S_1 \times \cdots \times S_n$ such that for every player $i$ and all $s_i, t_i \in S_i$,
+\[
+\sum_{s_{-i}}\pi(s_i, s_{-i})\bigl(u_i(s_i, s_{-i}) - u_i(t_i, s_{-i})\bigr) \geq 0 .
+\]
+\end{definition}
+
+If $s_i$ is recommended with positive probability, dividing by this probability turns the condition into: given the recommendation $s_i$, the conditional expected payoff of $s_i$ is at least that of $t_i$.
+
+\begin{proposition}\label{game-theory:proposition-correlated}
+The correlated equilibria of a finite game form a nonempty compact convex polytope in $\Delta(S)$. A product distribution $\pi(s) = \prod_i\sigma_i(s_i)$ is a correlated equilibrium if and only if $\sigma$ is a mixed Nash equilibrium. So the convex hull of the set of Nash equilibria consists of correlated equilibria.
+\end{proposition}
+
+\begin{proof}
+The conditions are finitely many linear inequalities in $\pi$, on the simplex $\Delta(S)$, so they define a polytope (Theorem~\ref{discrete-geometry:theorem-minkowski-weyl}). For a product distribution the left side is $\sigma_i(s_i)(u_i(s_i, \sigma_{-i}) - u_i(t_i, \sigma_{-i}))$. This is $\geq 0$ for all
+$i, s_i, t_i$ if and only if every $s_i$ in the support of $\sigma_i$ is a best response to $\sigma_{-i}$, that is, by Lemma~\ref{game-theory:lemma-indifference}, if and only if $\sigma$ is a Nash equilibrium. Such a $\sigma$ exists by Theorem~\ref{game-theory:theorem-nash}, so the polytope is not empty.
+\end{proof}
+
+In particular correlated equilibria can be found by linear programming, while no fast method is known for Nash equilibria.
+
+\begin{example}[Chicken]\label{game-theory:example-chicken}
+Two drivers approach a crossing and can \emph{stop} or \emph{go}. The payoffs are $(4, 4)$ if both stop, $(5, 1)$ and $(1, 5)$ if only the first, respectively only the second, goes, and $(0, 0)$ if both go. The Nash equilibria are the two in which exactly one stops, and the mixed one with probability $\frac12$ for each action:
+against it, stopping gives $\frac{4 + 1}2$ and going $\frac{5 + 0}2$. A traffic light that shows green to one driver and red to the other, with probability $\frac12$ each way, gives the correlated equilibrium $\frac12\delta_{(\mathrm{go}, \mathrm{stop})} + \frac12\delta_{(\mathrm{stop}, \mathrm{go})}$ with the payoffs $(3, 3)$, better than
+$(\frac52, \frac52)$. One can do better still: the distribution $\frac13$ on each of $(\mathrm{stop}, \mathrm{stop})$, $(\mathrm{go}, \mathrm{stop})$, $(\mathrm{stop}, \mathrm{go})$ is a correlated equilibrium. If told to go, a driver knows that the other stops, and $5 > 4$; if told to stop, the other stops or goes with probability $\frac12$, and
+stopping gives $\frac52$, as does going. The payoffs are $(\frac{10}3, \frac{10}3)$, outside the convex hull of those of the Nash equilibria, whose sum is at most $6$.
+\end{example}
+
 \section{Extensive games}\label{game-theory:section-extensive}
 
 \begin{definition}\label{game-theory:definition-extensive-game}
@@ -237,6 +308,49 @@ square. So the first player could have made that move first and then followed th
 \end{proof}
 
 This \emph{strategy-stealing argument} proves the existence of a winning strategy without describing it; for general rectangles none is known. The same argument shows that the first player wins Hex.
+
+\section{Repeated games}\label{game-theory:section-repeated}
+
+In the prisoner's dilemma both players defect, although both would gain from cooperating. When the same players meet again and again, cooperation can be an equilibrium, because defecting today can be punished tomorrow.
+
+\begin{definition}\label{game-theory:definition-repeated-game}
+Let $G$ be a finite strategic game and $0 < \delta < 1$. In the \emph{repeated game} $G^\infty(\delta)$ the players play $G$ at the times $t = 0, 1, 2, \ldots$, each time knowing all past choices. A strategy of player $i$ assigns to every finite \emph{history} (the list of the profiles played so far) an element of $S_i$. If the profiles
+$s^0, s^1, \ldots$ are played, the payoff of player $i$ is the discounted average
+\[
+(1 - \delta)\sum_{t \geq 0}\delta^tu_i(s^t) .
+\]
+The \emph{minmax value} of player $i$ is $\underline{v}_i = \min_{s_{-i}}\max_{s_i}u_i(s_i, s_{-i})$.
+\end{definition}
+
+The factor $1 - \delta$ makes the payoff of a constant sequence equal to the payoff in $G$. One can read $\delta$ as the probability that the game goes on for one more round, or as a measure of patience.
+
+\begin{theorem}[Folk theorem, Friedman's version]\label{game-theory:theorem-folk}
+\begin{enumerate}
+\item In every Nash equilibrium of $G^\infty(\delta)$ in pure strategies, player $i$ has a payoff of at least $\underline{v}_i$.
+\item Let $e$ be a Nash equilibrium of $G$ in pure strategies, and let $a$ be a profile with $u_i(a) > u_i(e)$ for all $i$. There is $\delta_0 < 1$ such that for $\delta_0 \leq \delta < 1$ the game $G^\infty(\delta)$ has a Nash equilibrium in which $a$ is played at all times. It can be chosen such that after \emph{every} history, also after a deviation, the
+strategies form an equilibrium of the game that remains.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Given the strategies of the others, player $i$ can compute at each time, from the history, the profile $s_{-i}$ that the others are going to play, and choose a best response to it, which gives at least $\underline{v}_i$ at each time. So the equilibrium payoff is at least $(1 - \delta)\sum\delta^t\underline{v}_i = \underline{v}_i$.
+
+(2) Consider the \emph{grim trigger} strategies: play $a_i$ as long as everybody has always played according to $a$; otherwise play $e_i$ for ever. If all follow them, $a$ is always played and player $i$ gets $u_i(a)$. Consider a history without deviations, and suppose that player $i$ changes strategy, first deviating at a certain time $T$
+of the remaining game, while the others keep their strategies. Up to time $T$ the payoffs are the same. At time $T$ player $i$ gets at most $M_i = \max_su_i(s)$. From then on the others play $e_{-i}$, and as $e$ is an equilibrium, player $i$ gets at most $u_i(e)$ each time. Compared with not deviating, and dividing by $\delta^T$, the
+deviation is not profitable if
+\[
+(1 - \delta)M_i + \delta u_i(e) \leq u_i(a), \qquad\text{that is,}\qquad \delta \geq \frac{M_i - u_i(a)}{M_i - u_i(e)} .
+\]
+The right side is less than $1$, since $u_i(e) < u_i(a) \leq M_i$; let $\delta_0$ be the largest of these numbers. After a history with a deviation the strategies prescribe $e$ for ever, whatever happens. A player who changes strategy gets at most $u_i(e)$ at each time, so no change is profitable.
+\end{proof}
+
+The result was known to everybody before anybody published it, whence its name; the version above is in \cite{friedman-1971}. The full folk theorem says that, under a mild condition on the dimension, every payoff vector in the convex hull of $\{u(s)\}$ whose components exceed the minmax values is an equilibrium payoff for $\delta$ near $1$
+\cite{osborne-rubinstein-1994}. So repetition explains cooperation, but it also has little predictive power: almost everything is possible.
+
+\begin{example}[The repeated prisoner's dilemma]\label{game-theory:example-repeated-dilemma}
+Let the payoffs be $3$ each if both cooperate, $1$ each if both defect, and $5$ and $0$ if one defects and the other cooperates. Then $M_i = 5$, $u_i(a) = 3$ and $u_i(e) = 1$, so cooperation is supported by the grim trigger for $\delta \geq \frac{5 - 3}{5 - 1} = \frac12$. For smaller $\delta$ it is not: the punishment comes too late to
+matter. If the game is repeated a \emph{known} finite number of times, cooperation unravels: both defect in the last round, hence there is nothing to lose in the last but one, and so on, by backward induction.
+\end{example}
 
 \section{Cooperative games}\label{game-theory:section-cooperative}
 
@@ -300,6 +414,42 @@ $\varphi_i(cu_T) = c/|T|$ for $i \in T$ and $0$ otherwise. By additivity, $\varp
 In the glove game, player $1$ contributes $1$ unless arriving first, so $\varphi_1 = \frac23$, and $\varphi_2 = \varphi_3 = \frac16$: unlike the core, the Shapley value rewards the right gloves for their potential. In \emph{weighted voting games}
 ($v(S) = 1$ if the weights in $S$ reach a quota), the Shapley value is the \emph{Shapley--Shubik power index}; it can differ greatly from the weights (Exercise~\ref{game-theory:exercise-weighted-voting}) \cite{shapley-1953}.
 
+\subsection{Bargaining}\label{game-theory:subsection-bargaining}
+
+Two players can reach any point of a set $S$ of pairs of utilities if they agree, and get $d = (d_1, d_2)$ if they do not. Nash \cite{nash-1950-bargaining} asked which agreement is reasonable, and found that a few axioms leave only one answer.
+
+\begin{definition}\label{game-theory:definition-bargaining}
+A \emph{bargaining problem} is a pair $(S, d)$ with $S \subseteq \RR^2$ compact and convex, $d \in S$, and some $x \in S$ with $x_1 > d_1$, $x_2 > d_2$. A \emph{solution} assigns to every bargaining problem a point $F(S, d) \in S$. Nash's axioms are:
+\begin{enumerate}
+\item \emph{Pareto optimality}: there is no $x \in S$ with $x \neq F(S, d)$ and $x_i \geq F_i(S, d)$ for $i = 1, 2$;
+\item \emph{symmetry}: if $S$ is symmetric under $(x_1, x_2) \mapsto (x_2, x_1)$ and $d_1 = d_2$, then $F_1(S, d) = F_2(S, d)$;
+\item \emph{invariance}: if $A(x) = (\alpha_1x_1 + \beta_1, \alpha_2x_2 + \beta_2)$ with $\alpha_1, \alpha_2 > 0$, then $F(A(S), A(d)) = A(F(S, d))$;
+\item \emph{independence of irrelevant alternatives}: if $T \subseteq S$ and $F(S, d) \in T$, then $F(T, d) = F(S, d)$.
+\end{enumerate}
+\end{definition}
+
+Invariance expresses that utilities have no natural zero and no natural unit.
+
+\begin{theorem}[Nash's bargaining solution]\label{game-theory:theorem-bargaining}
+There is exactly one solution with these axioms: $F(S, d)$ is the point of $\{x \in S : x_1 \geq d_1, x_2 \geq d_2\}$ at which the product $(x_1 - d_1)(x_2 - d_2)$ is largest.
+\end{theorem}
+
+\begin{proof}
+\emph{The point is well defined.} The set $S^+ = \{x \in S : x \geq d\}$ is compact, so the product has a maximum $m$ on it, and $m > 0$. If $x \neq y$ both attained it, then $(x_1 - d_1, x_2 - d_2)$ and $(y_1 - d_1, y_2 - d_2)$ are two points of the strictly convex curve $uv = m$, $u, v > 0$, and at their midpoint, which
+corresponds to a point of $S^+$, $uv > m$: a contradiction.
+
+\emph{The axioms hold.} (1) Increasing one coordinate, without decreasing the other, increases the product, as both factors are positive at the maximum. (2) The reflection maps the maximum point to a maximum point, so it is fixed. (3) $A$ multiplies the product by $\alpha_1\alpha_2$. (4) A maximum over $S^+$ that lies in $T$ is the maximum over
+$T^+$.
+
+\emph{Uniqueness.} Let $F$ satisfy the axioms, let $(S, d)$ be a bargaining problem and $z$ the maximum point of the product. By invariance we may assume $d = (0, 0)$ and $z = (1, 1)$, since $z_i > d_i$. We claim that $x_1 + x_2 \leq 2$ for all $x \in S$. For $0 < \varepsilon \leq 1$ the point $(1 - \varepsilon)z + \varepsilon x$ is in $S$, and for small
+$\varepsilon$ it is in $S^+$; its product is $(1 + \varepsilon(x_1 - 1))(1 + \varepsilon(x_2 - 1)) = 1 + \varepsilon(x_1 + x_2 - 2) + O(\varepsilon^2)$, which is at most $1$; so $x_1 + x_2 \leq 2$. As $S$ is bounded, it is contained in a symmetric set
+$S^{\prime} = \{x : x_1 + x_2 \leq 2, \ |x_1 - x_2| \leq R, \ x_1 + x_2 \geq -R\}$. By symmetry $F(S^{\prime}, 0)$ is on the diagonal, and by Pareto optimality it is $(1, 1)$. Since $(1, 1) \in S \subseteq S^{\prime}$, axiom (4) gives $F(S, 0) = (1, 1) = z$.
+\end{proof}
+
+\begin{example}\label{game-theory:example-bargaining}
+Two people divide $100$ euros and get nothing if they do not agree. If both value money linearly, the solution is $50$ each. If the utility of the second is $\sqrt{y}$ for $y$ euros, one maximises $(100 - y)\sqrt y$: the derivative $\frac{100 - y}{2\sqrt y} - \sqrt y$ vanishes at $y = \frac{100}3$. The player who is more averse to risk gets less.
+\end{example}
+
 \section{Social choice and mechanisms}\label{game-theory:section-social-choice}
 
 \subsection{Arrow's theorem}\label{game-theory:subsection-arrow}
@@ -338,8 +488,56 @@ $\{a, b\}$. But in passing from $\Pi_I$ to $\Pi_{II}$ only $d$'s ranking changed
 contradicting that $d^{\prime}$ dictates it. So $d^{\prime} = d$, and $d$ dictates every pair: $F$ is the dictatorship of $d$.
 \end{proof}
 
-Arrow's theorem (1951) \cite{arrow-1951} is the founding result of social choice theory. Its relative for voting rules that choose a single winner is the \emph{Gibbard--Satterthwaite theorem}: with at least three possible
-winners, every voting rule that is onto and \emph{strategy-proof} (no voter ever gains by misreporting their ranking) is dictatorial \cite{gibbard-1973}, \cite{satterthwaite-1975}.
+Arrow's theorem (1951) \cite{arrow-1951} is the founding result of social choice theory.
+
+\subsection{Strategic voting}\label{game-theory:subsection-gibbard}
+
+An election usually has to produce a winner, not a ranking. Anyone who has voted for the second best candidate, because the favourite had no chance, has met the next question: is there a voting rule for which it is always best to vote sincerely?
+
+\begin{definition}\label{game-theory:definition-strategy-proof}
+A \emph{voting rule} is a map $f \colon \mathcal{L}^n \to A$. It is \emph{strategy-proof} if no voter can gain by lying: for every profile $P = (\succ_1, \ldots, \succ_n)$, every voter $i$ and every $P^{\prime}$ that differs from $P$ only in the ranking of $i$, either $f(P^{\prime}) = f(P)$ or $f(P) \succ_i f(P^{\prime})$. It is \emph{dictatorial} if there is a
+voter $d$ such that $f(P)$ is always the first alternative of $\succ_d$.
+\end{definition}
+
+\begin{lemma}\label{game-theory:lemma-monotone-voting}
+Let $f$ be a strategy-proof voting rule.
+\begin{enumerate}
+\item (Monotonicity) Let $f(P) = a$, and let $P^{\prime}$ be a profile such that for every voter $i$, every alternative ranked below $a$ in $\succ_i$ is also ranked below $a$ in $\succ_i^{\prime}$. Then $f(P^{\prime}) = a$.
+\item (Unanimity) If $f$ is onto and all voters rank $a$ above $b$ in $P$, then $f(P) \neq b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Changing the rankings one at a time, we may assume that $P$ and $P^{\prime}$ differ only for the voter $i$. Suppose $f(P^{\prime}) = b \neq a$. Strategy-proofness at $P$ gives $a \succ_i b$, so $a \succ_i^{\prime} b$ by hypothesis. But then at $P^{\prime}$ voter $i$ gains by reporting $\succ_i$, which changes the winner from $b$ to $a$: a
+contradiction.
+
+(2) \emph{If all voters rank $a$ first in $Q$, then $f(Q) = a$.} As $f$ is onto, $f(Q_0) = a$ for some profile $Q_0$. Passing from $Q_0$ to $Q$ satisfies the hypothesis of (1), since in $Q$ everything is below $a$. Now suppose that all voters rank $a$ above $b$ in $P$ and $f(P) = b$. Let $Q$ be obtained from $P$ by moving $a$ to the first place in all
+rankings. The set of alternatives below $b$ does not change, so $f(Q) = b$ by (1), while $f(Q) = a$ by the first part.
+\end{proof}
+
+\begin{theorem}[Gibbard--Satterthwaite]\label{game-theory:theorem-gibbard-satterthwaite}
+If $|A| \geq 3$, every voting rule that is strategy-proof and onto is dictatorial.
+\end{theorem}
+
+\begin{proof}
+We construct from $f$ a social welfare function and apply Arrow's theorem.
+
+\emph{Step 1: construction.} For a profile $P$ and a subset $X \subseteq A$ let $P^X$ be the profile in which every voter moves the elements of $X$ to the top, keeping the order inside $X$ and inside $A \setminus X$. By Lemma~\ref{game-theory:lemma-monotone-voting}(2), $f(P^X) \in X$ for $X \neq \emptyset$: an alternative outside $X$ is ranked below
+every element of $X$ by all voters. For $a \neq b$ define $a \succ_P b$ if $f(P^{\{a, b\}}) = a$. Exactly one of $a \succ_P b$, $b \succ_P a$ holds.
+
+\emph{Step 2: a consequence of monotonicity.} \emph{If $f(P) = a$, then $a \succ_P b$ for every $b \neq a$.} In passing from $P$ to $P^{\{a, b\}}$, an alternative below $a$ stays below $a$ for every voter. So $f(P^{\{a, b\}}) = a$.
+
+\emph{Step 3: independence and unanimity.} Whether $a \succ_P b$ depends only on how the voters compare $a$ and $b$: if $P$ and $Q$ agree on this, then the alternatives below $a$ in $P^{\{a, b\}}$ are all of $A \setminus \{a, b\}$, together with $b$ for the voters with $a$ above $b$, and the same holds in $Q^{\{a, b\}}$. So if
+$f(P^{\{a, b\}}) = a$, then $f(Q^{\{a, b\}}) = a$ by monotonicity. If all voters rank $a$ above $b$, then $a \succ_P b$ by Lemma~\ref{game-theory:lemma-monotone-voting}(2).
+
+\emph{Step 4: transitivity.} Suppose that there is a cycle $a \succ_P b$, $b \succ_P c$, $c \succ_P a$. Let $Q = P^{\{a, b, c\}}$, in which $a, b, c$ are compared as in $P$. By Step 3, $\succ_Q$ has the same cycle. By Step 1, $f(Q) \in \{a, b, c\}$, and by Step 2, $f(Q)$ precedes the other two in $\succ_Q$; but in a cycle no element precedes both others. So $\succ_P$ is
+a complete relation without cycles of length three, that is, a strict linear order.
+
+\emph{Step 5: conclusion.} $P \mapsto \succ_P$ is a social welfare function with unanimity and independence of irrelevant alternatives. By Theorem~\ref{game-theory:theorem-arrow} there is a voter $d$ with $\succ_P$ equal to $\succ_d$ for all $P$. By Step 2, $f(P)$ is the first alternative of $\succ_P$, that is, of $\succ_d$.
+\end{proof}
+
+The theorem was found independently by Gibbard and by Satterthwaite \cite{gibbard-1973}, \cite{satterthwaite-1975}. Each hypothesis is needed. For two alternatives majority voting (with an odd number of voters) is strategy-proof. A constant rule is strategy-proof and not onto. And the usual plurality rule, in which the alternative with the most first places wins,
+is onto and not dictatorial, so it can be manipulated. The ways out are to restrict the possible preferences, as in the next subsection, where the players care about money in a simple way, or to give up the requirement that sincerity be a dominant strategy.
 
 \subsection{Auctions}\label{game-theory:subsection-auctions}
 
@@ -355,8 +553,53 @@ Fix the other bids and let $m$ be their maximum. Bidding $b_i$ wins at price $m$
 If $v_i < m$, bidding $v_i$ loses and earns $0$, while any winning bid would earn $v_i - m < 0$. If $v_i = m$, every outcome earns $0$.
 \end{proof}
 
-Truthful bidding is therefore a Nash equilibrium (in dominant strategies), and the object goes to the bidder who values it most \cite{vickrey-1961}. In the first-price auction bidders shade their bids below their values; by
-the \emph{revenue equivalence theorem}, with independent private values drawn from a common distribution, the expected revenue is the same in both formats \cite{myerson-1981}.
+Truthful bidding is therefore a Nash equilibrium (in dominant strategies), and the object goes to the bidder who values it most \cite{vickrey-1961}. In the \emph{first-price} auction the winner pays their own bid, so bidders shade their bids below their values. Which format is better for the seller? To answer we must say what the bidders know about each other.
+
+\begin{definition}\label{game-theory:definition-private-values}
+In the model of \emph{independent private values} the values $v_1, \ldots, v_n$, $n \geq 2$, are independent random variables with the same continuous distribution function $F$ on $[0, 1]$; bidder $i$ knows $v_i$, and only the distribution of the others. We assume $F$ strictly increasing on $[0, 1]$, so that ties have probability $0$. A \emph{symmetric
+equilibrium} of an auction is a function $\beta$ such that bidding $\beta(v_i)$ maximises the expected utility of bidder $i$ for every value $v_i$, when all others bid according to $\beta$. We write $G(v) = F(v)^{n-1}$, the probability that all the other values are at most $v$.
+\end{definition}
+
+\begin{theorem}[Revenue equivalence]\label{game-theory:theorem-revenue-equivalence}
+Consider an auction and a symmetric equilibrium in which the bidder with the highest value wins and a bidder with value $0$ has expected payment $0$. Then the expected payment of a bidder with value $v$ is
+\[
+m(v) = vG(v) - \int_0^vG(x)\,dx .
+\]
+In particular the expected revenue $n\,E[m(v_1)]$ of the seller is the same for all such auctions.
+\end{theorem}
+
+\begin{proof}
+A bidder with value $v$ who behaves as if the value were $w$ wins with probability $G(w)$ and pays $m(w)$ on average. So the expected utility is $vG(w) - m(w)$, and in equilibrium it is maximal at $w = v$. Let $U(v) = vG(v) - m(v)$. For all $v, w$,
+\[
+U(v) \geq vG(w) - m(w) = U(w) + (v - w)G(w) .
+\]
+For $w < v$ this and the same inequality with $v$ and $w$ exchanged give $(v - w)G(w) \leq U(v) - U(w) \leq (v - w)G(v)$. Adding over the intervals of a subdivision of $[0, v]$ we see that $U(v) - U(0)$ lies between the lower and the upper Riemann sums of the increasing function $G$, so $U(v) - U(0) = \int_0^vG$. Finally $U(0) = -m(0) = 0$.
+\end{proof}
+
+\begin{corollary}[First-price auctions]\label{game-theory:corollary-first-price}
+In the first-price auction with independent private values,
+\[
+\beta(v) = \frac{m(v)}{G(v)} = v - \frac1{G(v)}\int_0^vG(x)\,dx \quad (v > 0), \qquad \beta(0) = 0,
+\]
+is a symmetric equilibrium. The expected revenue is the same as in the second-price auction. For values uniform on $[0, 1]$, $\beta(v) = \frac{n - 1}nv$, and the revenue is $\frac{n - 1}{n + 1}$.
+\end{corollary}
+
+\begin{proof}
+\emph{$\beta$ is strictly increasing.} Let $0 < w < v$. Since $G(w)\beta(w) = m(w)$,
+\[
+G(v)(\beta(v) - \beta(w)) = m(v) - m(w) - (G(v) - G(w))\beta(w) .
+\]
+As $\int_w^vG \leq (v - w)G(v)$, $m(v) - m(w) = vG(v) - wG(w) - \int_w^vG \geq w(G(v) - G(w))$. So the difference is at least $(w - \beta(w))(G(v) - G(w)) > 0$. Also $\beta(v) > 0 = \beta(0)$, and $\beta$ is continuous ($0 \leq \beta(v) \leq v$ gives the continuity at $0$).
+
+\emph{Equilibrium.} A bid above $\beta(1)$ is worse than $\beta(1)$, which already wins with probability $1$. So we may assume that a bidder with value $v$ bids $\beta(w)$, $w \in [0, 1]$; the expected utility is $G(w)(v - \beta(w)) = vG(w) - m(w) = (v - w)G(w) + \int_0^wG$. For $w = v$ it is $\int_0^vG$, and the difference is
+$\int_w^vG - (v - w)G(w) \geq 0$, for $w \leq v$ and for $w \geq v$, as $G$ is increasing.
+
+\emph{Revenue.} Both auctions satisfy the hypotheses of Theorem~\ref{game-theory:theorem-revenue-equivalence}; in the second-price auction the equilibrium is truthful bidding (Theorem~\ref{game-theory:theorem-vickrey}). For the uniform distribution $G(v) = v^{n-1}$, so $m(v) = v^n - \frac{v^n}n = \frac{n - 1}nv^n$, $\beta(v) = \frac{n - 1}nv$, and
+$n\int_0^1m(v)\,dv = \frac{n - 1}{n + 1}$, which is indeed the expected value of the second largest of $n$ uniform variables.
+\end{proof}
+
+The bid $\beta(v)$ is the expected value of the largest of the other values, given that it is less than $v$: the winner of the first-price auction pays exactly what the second-price auction would cost on average. Myerson \cite{myerson-1981} went further and determined the auction with the largest possible revenue; for the uniform distribution it is the second-price auction with the
+minimal price $\frac12$.
 
 \section{Combinatorial games}\label{game-theory:section-combinatorial}
 
@@ -443,8 +686,8 @@ $\sigma$ is the only candidate.
 
 The \emph{replicator dynamics} $\dot x_k = x_k\bigl((Ax)_k - x^TAx\bigr)$ model the population shares $x_k$ of the pure strategies; evolutionarily stable strategies are asymptotically stable rest points \cite{hofbauer-sigmund-1998}.
 
-\noindent\textbf{Still planned in this chapter.} the Lemke--Howson algorithm; correlated equilibria; Bayesian games and
-incomplete information; repeated games and the folk theorem; bargaining (Nash's solution); the nucleolus; Myerson's optimal auction; Conway's theory of partisan games with proofs; Hex.
+\noindent\textbf{Still planned in this chapter.} the Lemke--Howson algorithm; Bayesian games in general;
+the folk theorem with minmax punishments; Rubinstein's bargaining by alternating offers; the nucleolus; Myerson's optimal auction; the price of anarchy; Conway's theory of partisan games with proofs; Hex.
 
 \section{Exercises}\label{game-theory:section-exercises}
 
@@ -490,4 +733,38 @@ Solve the game with rows $T, B$ and columns $L, M, R$ and payoffs $(T, L) = (1, 
 \begin{solution}
 For player $2$, $M$ strictly dominates $R$ ($2 > 1$ against $T$, $1 > 0$ against $B$). Without $R$, $T$ strictly dominates $B$ for player $1$ ($1 > 0$ twice). Against $T$, player $2$ prefers $M$ ($2 > 0$). The unique Nash equilibrium is
 $(T, M)$, by Proposition~\ref{game-theory:proposition-iterated-dominance}.
+\end{solution}
+
+\begin{exercise}\label{game-theory:exercise-potential-dilemma}
+Find a potential for the prisoner's dilemma with the payoffs of Example~\ref{game-theory:example-repeated-dilemma}, and show that matching pennies has no potential.
+\end{exercise}
+
+\begin{solution}
+Write $C$ and $D$ for cooperating and defecting. Defecting instead of cooperating brings $5 - 3 = 2$ if the other cooperates and $1 - 0 = 1$ if the other defects. So $\Phi(C, C) = 0$, $\Phi(C, D) = \Phi(D, C) = 2$, $\Phi(D, D) = 3$ is a potential; its maximum is the equilibrium $(D, D)$. In matching pennies there is no pure equilibrium, so by
+Theorem~\ref{game-theory:theorem-potential} there is no potential.
+\end{solution}
+
+\begin{exercise}\label{game-theory:exercise-plurality}
+Five voters rank three candidates: two have $a \succ b \succ c$, two have $b \succ a \succ c$, and one has $c \succ b \succ a$. The candidate with most first places wins, ties being broken in alphabetical order. Show that a voter gains by not voting sincerely.
+\end{exercise}
+
+\begin{solution}
+Sincerely, $a$ and $b$ have two first places and $c$ one, and the tie is broken in favour of $a$, the worst candidate for the fifth voter. If this voter reports $b \succ c \succ a$, $b$ wins with three first places, which the voter prefers to $a$.
+\end{solution}
+
+\begin{exercise}\label{game-theory:exercise-bargaining-triangle}
+Find Nash's solution for the triangle $S$ with vertices $(0, 0)$, $(4, 0)$, $(0, 1)$ and $d = (0, 0)$, directly and from the axioms.
+\end{exercise}
+
+\begin{solution}
+Maximise $x_1x_2$ on $x_1 + 4x_2 = 4$: $(4 - 4x_2)x_2$ is largest at $x_2 = \frac12$, so the solution is $(2, \frac12)$. From the axioms: $A(x) = (x_1/4, x_2)$ maps $S$ to the triangle with vertices $(0, 0), (1, 0), (0, 1)$, which is symmetric, and whose symmetric Pareto optimal point is $(\frac12, \frac12)$; applying $A^{-1}$ gives $(2, \frac12)$.
+\end{solution}
+
+\begin{exercise}\label{game-theory:exercise-tit-for-tat}
+In the repeated prisoner's dilemma of Example~\ref{game-theory:example-repeated-dilemma}, \emph{tit for tat} cooperates at time $0$ and then repeats the other player's last move. Show that if both players use it, no player gains by defecting once and then returning to tit for tat, if and only if $\delta \geq \frac23$; and that defecting for ever is not profitable if and only if $\delta \geq \frac12$.
+\end{exercise}
+
+\begin{solution}
+After one defection, two players using tit for tat alternate: the deviator gets $5, 0, 5, 0, \ldots$, with the payoff $(1 - \delta)\frac5{1 - \delta^2} = \frac5{1 + \delta}$, which is at most $3$ if and only if $\delta \geq \frac23$. Defecting for ever gives $5, 1, 1, \ldots$, with the payoff $5(1 - \delta) + \delta = 5 - 4\delta$, at most $3$ if and only if
+$\delta \geq \frac12$.
 \end{solution}

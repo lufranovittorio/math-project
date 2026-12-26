@@ -223,6 +223,77 @@ E\tfrac1p\operatorname{tr}S^2 = \tfrac{1}{pn^2}\sum_{i,i^{\prime},j,j^{\prime}}E
 A term is nonzero only if $i = i^{\prime}$ or $j = j^{\prime}$: the first gives $pn^2$ terms and the second $p^2n$, overlapping in $pn$ terms (with $Ex^4$ in place of $1$). So the second moment is $1 + \frac pn + O(\frac1n) \to 1 + c$.
 \end{example}
 
+\section{Nonasymptotic bounds}\label{random-matrices:section-nonasymptotic}
+
+The theorems so far describe matrices whose size tends to infinity. In statistics, computer science and geometry one needs inequalities for matrices of a given size, that hold with a probability that one can compute. Two simple tools, exponential moments and nets, already give a lot.
+
+\subsection{The norm of a random matrix}\label{random-matrices:subsection-operator-norm}
+
+\begin{definition}\label{random-matrices:definition-subgaussian}
+We call a random variable $X$ \emph{subgaussian} (with constant $1$) if $E[e^{sX}] \leq e^{s^2/2}$ for all $s \in \RR$. A subset $N$ of the unit sphere $S^{n-1} \subseteq \RR^n$ is a \emph{$\delta$-net} if every point of the sphere has distance at most $\delta$ from a point of $N$.
+\end{definition}
+
+A variable with the law $N(0, 1)$ satisfies this with equality, and a random sign $\pm1$ does since $\cosh s \leq e^{s^2/2}$ (compare the power series). By Markov's inequality, $P(X \geq u) \leq e^{-su + s^2/2}$, and $s = u$ gives $P(X \geq u) \leq e^{-u^2/2}$ for $u \geq 0$.
+
+\begin{lemma}\label{random-matrices:lemma-net}
+Let $0 < \delta < \frac12$.
+\begin{enumerate}
+\item $S^{n-1}$ has a $\delta$-net with at most $(1 + \frac2\delta)^n$ points.
+\item If $M$, $N$ are $\delta$-nets of $S^{m-1}$ and $S^{n-1}$, then every real $m \times n$ matrix has $\|A\| \leq \frac1{1 - 2\delta}\max_{y \in M,\, x \in N}\langle Ax, y\rangle$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $N$ be a maximal set of points of the sphere with mutual distances $> \delta$; by maximality it is a $\delta$-net. The balls of radius $\frac\delta2$ around the points of $N$ are disjoint and contained in the ball of radius $1 + \frac\delta2$ around $0$. Comparing volumes, $|N|(\frac\delta2)^n \leq (1 + \frac\delta2)^n$.
+
+(2) Let $\|A\| = \langle Ax_0, y_0\rangle$ with unit vectors $x_0$, $y_0$, and choose $x \in N$, $y \in M$ at distance at most $\delta$ from them. Then
+$\langle Ax_0, y_0\rangle - \langle Ax, y\rangle = \langle A(x_0 - x), y_0\rangle + \langle Ax, y_0 - y\rangle \leq 2\delta\|A\|$.
+\end{proof}
+
+\begin{theorem}\label{random-matrices:theorem-operator-norm}
+Let $A$ be a random $m \times n$ matrix whose entries are independent and subgaussian. For all $t \geq 0$,
+\[
+P\bigl(\|A\| \geq 5(\sqrt{m + n} + t)\bigr) \leq e^{-t^2} .
+\]
+If moreover the entries have variance $1$, then $E\|A\|^2 \geq \max(m, n)$. So the norm is of the order of $\sqrt{m + n}$.
+\end{theorem}
+
+\begin{proof}
+For unit vectors $x$, $y$ the variable $\langle Ax, y\rangle = \sum A_{ij}x_jy_i$ is subgaussian, since by independence $E[e^{s\langle Ax, y\rangle}] \leq \prod_{i,j}e^{s^2x_j^2y_i^2/2} = e^{s^2/2}$. Take $\frac14$-nets with at most $9^m$ and $9^n$ points. By Lemma~\ref{random-matrices:lemma-net}(2), $\|A\| \geq 2u$ implies
+$\langle Ax, y\rangle \geq u$ for one of the at most $9^{m+n}$ pairs, so $P(\|A\| \geq 2u) \leq 9^{m+n}e^{-u^2/2}$. For $u = \frac52(\sqrt{m + n} + t)$, $\frac{u^2}2 \geq \frac{25}8(m + n) + t^2$, and $\frac{25}8 > \log9 \approx 2.2$. For the lower bound, $\|A\|^2 \geq |Ae_1|^2 = \sum_iA_{i1}^2$ has the mean $m$, and similarly
+for the transpose.
+\end{proof}
+
+The matrix with all entries $1$ has the norm $\sqrt{mn}$. A matrix of random signs has a much smaller norm, because the entries cancel each other in every direction. For Gaussian matrices the constant can be taken near $1$: $\|A\|$ is about $\sqrt m + \sqrt n$, in accordance with the right end
+$(1 + \sqrt y)^2$ of the Marchenko--Pastur law.
+
+\subsection{The Johnson--Lindenstrauss lemma}\label{random-matrices:subsection-johnson-lindenstrauss}
+
+\begin{lemma}\label{random-matrices:lemma-chi-square}
+Let $g$ be a standard Gaussian vector in $\RR^k$ and $0 < \varepsilon \leq 1$. Then $P\bigl(\bigl||g|^2 - k\bigr| \geq \varepsilon k\bigr) \leq 2e^{-k\varepsilon^2/12}$.
+\end{lemma}
+
+\begin{proof}
+For $s < \frac12$, $E[e^{sg_1^2}] = \frac1{\sqrt{2\pi}}\int e^{-(1 - 2s)x^2/2}dx = (1 - 2s)^{-1/2}$. So for $0 < s < \frac12$, $P(|g|^2 \geq (1 + \varepsilon)k) \leq e^{-s(1 + \varepsilon)k}(1 - 2s)^{-k/2}$, and with $1 - 2s = \frac1{1 + \varepsilon}$ this is $\exp(-\frac k2(\varepsilon - \log(1 + \varepsilon)))$. As
+$\log(1 + \varepsilon) \leq \varepsilon - \frac{\varepsilon^2}2 + \frac{\varepsilon^3}3 \leq \varepsilon - \frac{\varepsilon^2}6$, it is at most $e^{-k\varepsilon^2/12}$. Similarly, for $\varepsilon < 1$ and $s = -\frac{\varepsilon}{2(1 - \varepsilon)}$, $P(|g|^2 \leq (1 - \varepsilon)k) \leq \exp(\frac k2(\varepsilon + \log(1 - \varepsilon))) \leq e^{-k\varepsilon^2/4}$;
+for $\varepsilon = 1$ this probability is $0$.
+\end{proof}
+
+\begin{theorem}[Johnson--Lindenstrauss]\label{random-matrices:theorem-johnson-lindenstrauss}
+Let $x_1, \ldots, x_N \in \RR^n$, $N \geq 2$, $0 < \varepsilon \leq 1$, and let $k \geq 24\varepsilon^{-2}\log N$ be an integer. There is a linear map $L \colon \RR^n \to \RR^k$ with
+\[
+(1 - \varepsilon)|x_i - x_j|^2 \leq |Lx_i - Lx_j|^2 \leq (1 + \varepsilon)|x_i - x_j|^2 \qquad \text{for all } i, j .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $L = \frac1{\sqrt k}A$, where $A$ is a $k \times n$ matrix with independent $N(0, 1)$ entries. For a vector $v \neq 0$ the coordinates of $Av/|v|$ are independent with the law $N(0, 1)$, so by Lemma~\ref{random-matrices:lemma-chi-square} the inequalities $(1 - \varepsilon)|v|^2 \leq |Lv|^2 \leq (1 + \varepsilon)|v|^2$ fail with probability at most
+$2e^{-k\varepsilon^2/12} \leq 2N^{-2}$. Apply this to the at most $\frac{N(N-1)}2$ nonzero differences $x_i - x_j$: with probability at least $1 - \frac{N(N - 1)}{N^2} = \frac1N > 0$ none of them fails.
+\end{proof}
+
+The dimension $k$ does not depend on $n$ at all. A million points in a space of any dimension can be put in a space of dimension $24 \cdot 4 \cdot \log 10^6 \approx 1330$, with all squared distances changed by at most $50\%$; and the map does not even look at the points, as almost any random matrix will do. This makes it a standard tool for reducing the size of
+data. The theorem is a lemma in \cite{johnson-lindenstrauss-1984}; the order $\varepsilon^{-2}\log N$ of the dimension cannot be improved \cite{larsen-nelson-2017}.
+
 \section{Edges, universality and further directions}\label{random-matrices:section-survey}
 
 \emph{The largest eigenvalue.} For Wigner matrices with entries of finite fourth moment, $\lambda_1(W_n)/\sqrt n \to 2$ almost surely (F\"uredi--Koml\'os, Bai--Yin): no eigenvalue escapes the support of the semicircle. Its fluctuations live on the scale $n^{-2/3}$: for the GUE,
@@ -292,4 +363,21 @@ Show that Lemma~\ref{random-matrices:lemma-trace-inequality} gives, dually, $\op
 \begin{solution}
 Apply the lemma to $A$ and $-B$: $\lambda_i(-B) = -\lambda_{n+1-i}(B)$, so $-\operatorname{tr}(AB) \leq -\sum_i\lambda_i(A)\lambda_{n+1-i}(B)$. For the second claim, $\sum_i\lambda_i(A + B)^2 = \operatorname{tr}(A + B)^2 = \operatorname{tr}A^2 + 2\operatorname{tr}AB + \operatorname{tr}B^2 \leq \sum_i\lambda_i(A)^2 + 2\sum_i\lambda_i(A)\lambda_i(B) + \sum_i\lambda_i(B)^2$.
 Equality holds iff $\operatorname{tr}(AB) = \sum_i\lambda_i(A)\lambda_i(B)$, for example when $A$ and $B$ are diagonal in a common orthonormal basis with their eigenvalues in the same order.
+\end{solution}
+
+\begin{exercise}\label{random-matrices:exercise-almost-orthogonal}
+Let $0 < \varepsilon < 1$ and $N \leq e^{\varepsilon^2n/4}$. Show that there are $N$ unit vectors in $\RR^n$ with $|\langle x, y\rangle| \leq \varepsilon$ for any two of them. (No more than $n$ can be orthogonal.)
+\end{exercise}
+
+\begin{solution}
+Let $x_1, \ldots, x_N$ be independent, with coordinates $\pm\frac1{\sqrt n}$ chosen at random. For $i \neq j$, $\sqrt n\langle x_i, x_j\rangle = \sum_l\frac{\pm1}{\sqrt n}$ with independent signs is subgaussian, so $P(|\langle x_i, x_j\rangle| > \varepsilon) \leq 2e^{-\varepsilon^2n/2}$. There are $\frac{N(N-1)}2$ pairs, and $N(N - 1)e^{-\varepsilon^2n/2} < N^2e^{-\varepsilon^2n/2} \leq 1$, so with positive
+probability all the scalar products are at most $\varepsilon$ in absolute value.
+\end{solution}
+
+\begin{exercise}\label{random-matrices:exercise-net-lower}
+Show that a $\delta$-net of $S^{n-1}$, $0 < \delta < 1$, has at least $(2\delta)^{-n}\bigl(1 - (1 - \delta)^n\bigr)$ points. So the exponential growth in $n$ of the nets in Lemma~\ref{random-matrices:lemma-net} cannot be avoided for small $\delta$.
+\end{exercise}
+
+\begin{solution}
+The balls of radius $2\delta$ around the points of the net cover the shell $1 - \delta \leq |x| \leq 1$, because $x$ has distance at most $\delta$ from $\frac x{|x|}$. Comparing volumes, $|N|(2\delta)^n \geq 1 - (1 - \delta)^n$.
 \end{solution}
